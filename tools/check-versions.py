@@ -8,7 +8,7 @@ Rules:
     numbers of the dashboard. Tab names and the dashboard header carry major.minor only.
   - Across parts major.minor is the same. A patch release only bumps the parts it changed, so
     patch numbers may differ between parts.
-  - EXPECTED_PACKAGES in 'HBC+ health' lists exactly the package files in packages/.
+  - EXPECTED_PACKAGES in 'HBC+ health' lists exactly the package files in packages/hbc_plus/.
   - Every tab is identical in node-red/hbc-plus-all-flows.json and in its own file.
   - versions.json (the release manifest) matches the files.
   - With --tag: the newest version in the repository equals the tag (v prefix optional).
@@ -29,7 +29,7 @@ def check(root, tag=None):
     # packages: every file has its own version
     for name, ver in v['packages'].items():
         if ver is None:
-            errors.append(f'packages/{name}.yaml: no sensor hbc_version_{name}')
+            errors.append(f'packages/hbc_plus/{name}.yaml: no sensor hbc_version_{name}')
         else:
             parts[f'{name}.yaml'] = ver
     # flows: one part, every place the same
@@ -49,16 +49,16 @@ def check(root, tag=None):
                 errors.append(f'node-red: {k} should end in v{mm(flows)}')
     for k, x in exp.items():
         if x != package_names(root):
-            errors.append(f'node-red: {k} = {x}, packages/ has {package_names(root)}')
+            errors.append(f'node-red: {k} = {x}, packages/hbc_plus/ has {package_names(root)}')
     if not exp:
         errors.append("node-red: no EXPECTED_PACKAGES in 'HBC+ health'")
     # the fixed package list in sensor.hbc_package_version (hbc_control.yaml)
     lists = v.get('package_lists') or []
     if not lists:
-        errors.append('packages/hbc_control.yaml: no hbc_packages list in sensor.hbc_package_version')
+        errors.append('packages/hbc_plus/hbc_control.yaml: no hbc_packages list in sensor.hbc_package_version')
     for x in lists:
         if x != package_names(root):
-            errors.append(f'packages/hbc_control.yaml: hbc_packages = {x}, packages/ has {package_names(root)}')
+            errors.append(f'packages/hbc_plus/hbc_control.yaml: hbc_packages = {x}, packages/hbc_plus/ has {package_names(root)}')
     # dashboard: one part
     d = v['dashboard']
     dash = sorted({x for k, x in d.items() if k.startswith('dash')})

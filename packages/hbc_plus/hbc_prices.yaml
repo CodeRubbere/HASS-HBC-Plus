@@ -1,0 +1,384 @@
+# yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v1.3 - prices: Grid Clock feed, price guard and Batterijplan
+#
+# One package file for: hbc_gridclock.yaml, hbc_price_guard.yaml, hbc_batterijplan.yaml.
+# Merged in v1.3 (fewer files to copy). Each part keeps its own section below, marked "---- <part> ----";
+# entity ids did not change, so your settings and history stay.
+###########################################################################################################
+
+# ==== hbc_gridclock =======================================================================================
+###########################################################################################################
+# HBC+ v1.2 - Grid Clock feed (buy and sell prices)
+#
+# Tariff data source "Grid Clock" reads the public files on cdn.gridclock.eu:
+#   v1/hbc/{zone}/index.json            suppliers (slug) and grid operators of a zone
+#   v1/hbc/{zone}/{slug}/latest.json    all-in buy and sell price per slot, today + tomorrow
+# No token and no registration. HBC+ sends nothing but the zone and the supplier's slug (in the
+# URL); the request passes Cloudflare, like any web request. Grid Clock computes the prices from
+# the supplier's formula, VAT and the country's energy tax, and switches NL to separate sell
+# prices on 1 January 2027 (end of net metering) by itself.
+#
+# Node-RED (tab "HBC+ Strategy Price", group "Grid Clock suppliers") fills the supplier and
+# grid-operator selects from index.json and keeps the choice in the two input_texts below:
+# HA forgets runtime select options after a restart, so the select is only the dashboard
+# control and the input_text is what is remembered.
+###########################################################################################################
+
+# ==== hbc_price_guard =====================================================================================
+###########################################################################################################
+# HBC+ v1.2 - Price guard (negative prices)
+#
+# While the current quarter's price is below a threshold, Node-RED swaps the strategy that is about
+# to run (see the user guide, "Price guard"):
+#   export_negative (sell < export threshold): Sell -> Charge PV, Zero import -> Self-consumption,
+#                                              Standby / peak shave -> Charge PV
+#   import_negative (buy < import threshold):  every strategy except Full stop -> Charge, until full
+# Off by default. "On" only takes effect with Tariff data source = Grid Clock (all-in prices);
+# otherwise it behaves as Monitor. The import override also stays in Monitor while a phase carries
+# two batteries and the phase guard is not on Enforce.
+#
+# Everything here is plain Home Assistant: sensor.hbc_price_state and the binary sensors also work
+# when Node-RED is down, so a PV limiter or your own automation can use them.
+###########################################################################################################
+
+# ==== hbc_batterijplan ====================================================================================
+###########################################################################################################
+# HBC+ v1.3 - Batterijplan indicator (F10)
+#
+# Batterijplan (github.com/satscan1/hbc-batterijplan) is a Home Assistant integration that can steer HBC+.
+# With HBC+ on Dynamic and Batterijplan's Live switch on, Batterijplan sets the Dynamic mode of the coming
+# quarter's price class every quarter (input_select.house_battery_strategy_dynamic_default / _cheapest /
+# _expensive) and may replace HBC+'s solar forecast with a charge target. You turn it on and off with control
+# mode External + Batterijplan (packages/hbc_plus/hbc_dashboard.yaml switches switch.batterijplan_live). This package
+# only shows it on the dashboard; it changes nothing in the control.
+#
+#   binary_sensor.hbc_managed_by_batterijplan   on while switch.batterijplan_live is on and sensor.batterijplan
+#                                               reports modus 'live' (Batterijplan only reports 'live' while it
+#                                               steers: HBC+ on Dynamic, or its own Charge for a charge block, or
+#                                               a Fixed contract). v1.3 2026-11-29: no longer also requires
+#                                               Dynamic, so a charge block does not switch it off.
+#       attribute action_now       Batterijplan's action for this quarter: L charge from the grid, O discharge,
+#                                  H hold, V feed in, Z solar only
+#       attribute solar_override   true while Batterijplan replaces the solar forecast with a charge target
+#
+# Without Batterijplan installed the sensor stays off and the dashboard looks as before.
+###########################################################################################################
+
+input_select:
+  # ---- hbc_gridclock ----
+  # Bidding zone of the feed. Zones with a supplier catalogue on Grid Clock.
+  house_battery_gridclock_zone:
+    name: Grid Clock zone
+    icon: mdi:map-marker-radius
+    options:
+      - NL
+      - BE
+
+  # Filled by Node-RED from index.json; the first option is always the market price.
+  house_battery_gridclock_provider:
+    name: Supplier
+    icon: mdi:domain
+    options:
+      - Market price (no supplier)
+
+  # BE only: distribution + transport per kWh of the chosen grid operator is added to the buy
+  # price. NL has no per-kWh grid cost, so the list there is just "None".
+  house_battery_gridclock_grid_operator:
+    name: Grid operator
+    icon: mdi:transmission-tower
+    options:
+      - None
+
+  # ---- hbc_price_guard ----
+  house_battery_price_guard_mode:
+    name: Price guard
+    icon: mdi:cash-lock
+    # Default = the first option: a new install starts "Off". No `initial:` on purpose -
+    # HA restores the user's choice after a restart.
+    options: ["Off", "Monitor", "On"]
+
+input_text:
+  # ---- hbc_gridclock ----
+  # The chosen supplier's slug (empty = market price). Written by Node-RED, do not edit.
+  house_battery_gridclock_provider_slug:
+    name: Grid Clock supplier (slug)
+    icon: mdi:identifier
+    max: 80
+  # The chosen grid operator's name (empty = none). Written by Node-RED, do not edit.
+  house_battery_gridclock_grid_operator_name:
+    name: Grid Clock grid operator
+    icon: mdi:identifier
+    max: 100
+
+template:
+  # ---- hbc_gridclock ----
+  # Version of this package file (HBC+ version check: 'HBC+ health' in Node-RED compares every
+  # package with the flows; tools/set-version.py sets it on a release).
+  - sensor:
+      - name: "HBC version hbc_prices"
+        unique_id: hbc_version_hbc_prices
+        icon: mdi:tag-outline
+        state: "1.3.0"
+
+  # Status of the last feed fetch, from the event Node-RED fires after every fetch.
+  # Entity id: sensor.hbc_grid_clock_feed (HA derives it from the name below; keep the name).
+  - trigger:
+      - trigger: event
+        event_type: hbc_gridclock_status
+    sensor:
+      - name: "HBC Grid Clock feed"
+        unique_id: hbc_gridclock
+        icon: mdi:cloud-download-outline
+        state: "{{ trigger.event.data.state | default('unknown') }}"
+        attributes:
+          reason: "{{ trigger.event.data.reason | default('') }}"
+          zone: "{{ trigger.event.data.zone | default(none) }}"
+          slug: "{{ trigger.event.data.slug | default(none) }}"
+          supplier: "{{ trigger.event.data.supplier | default(none) }}"
+          grid_operator: "{{ trigger.event.data.grid_operator | default(none) }}"
+          grid_ct_kwh: "{{ trigger.event.data.grid_ct_kwh | default(0) }}"
+          net_metering_ends_on: "{{ trigger.event.data.net_metering_ends_on | default(none) }}"
+          # For the dashboard: "ends 1 Jan 2027" (first day without net metering) or "none"
+          # (no net metering in this zone, e.g. Belgium).
+          net_metering: >-
+            {%- set d = trigger.event.data.net_metering_ends_on | default(none) -%}
+            {%- if d -%}ends {{ strptime(d, '%Y-%m-%d').strftime('%-d %b %Y') }}{%- else -%}none{%- endif -%}
+          prices_until: "{{ trigger.event.data.prices_until | default(none) }}"
+          checked_at: "{{ trigger.event.data.checked_at | default(none) }}"
+
+  - sensor:
+      # The sell price of the interval we are in right now: what an exported kWh earns.
+      # Same source and same interval as sensor.hbc_energy_price_now (the buy price), from
+      # the `sell` field Dynamic adds to every mark. Equal to the buy price for every source
+      # without separate sell prices (net metering).
+      - name: "HBC energy export price now"
+        unique_id: hbc_energy_export_price_now
+        unit_of_measurement: "ct/kWh"
+        icon: mdi:transmission-tower-export
+        availability: "{{ has_value('sensor.hbc_energy_prices_data') }}"
+        state: >-
+          {%- set now_ts = as_timestamp(now()) -%}
+          {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+          {%- set ns = namespace(p=none) -%}
+          {%- for iv in marks -%}
+            {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                   and now_ts < as_timestamp(iv.end, 0) -%}
+              {%- set ns.p = iv.sell if iv.sell is defined else iv.price -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ (ns.p | float(0)) | round(2) if ns.p is not none else 'unknown' }}
+        attributes:
+          # true when this interval has a sell price that differs from the buy price
+          separate: >-
+            {%- set now_ts = as_timestamp(now()) -%}
+            {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+            {%- set ns = namespace(s=false) -%}
+            {%- for iv in marks -%}
+              {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                     and now_ts < as_timestamp(iv.end, 0) and iv.sell is defined -%}
+                {%- set ns.s = (iv.sell | float(0)) != (iv.price | float(0)) -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.s }}
+
+  - sensor:
+      # HBC+ v1.3: the bare market price (day-ahead, no VAT, tax, supplier margin or grid costs) of the
+      # interval we are in right now, from the `market` field Dynamic adds to every mark. Only the Grid
+      # Clock feed has it (its `spot`); with any other source the field is null and this sensor is
+      # unavailable. Same interval as sensor.hbc_energy_price_now (buy) and ..._export_price_now (sell).
+      - name: "HBC energy market price now"
+        unique_id: hbc_energy_market_price_now
+        unit_of_measurement: "ct/kWh"
+        icon: mdi:chart-line
+        availability: >-
+          {%- set now_ts = as_timestamp(now()) -%}
+          {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+          {%- set ns = namespace(p=none) -%}
+          {%- for iv in marks -%}
+            {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                   and now_ts < as_timestamp(iv.end, 0) -%}
+              {%- set ns.p = iv.market if iv.market is defined else none -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.p is number }}
+        state: >-
+          {%- set now_ts = as_timestamp(now()) -%}
+          {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+          {%- set ns = namespace(p=none) -%}
+          {%- for iv in marks -%}
+            {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                   and now_ts < as_timestamp(iv.end, 0) -%}
+              {%- set ns.p = iv.market if iv.market is defined else none -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ (ns.p | float(0)) | round(2) if ns.p is number else 'unknown' }}
+
+  - binary_sensor:
+      # Any interval in the current price list with a separate sell price. Drives the dashboard:
+      # the "Sell now" tile, the sell line in the chart and the "selling rarely pays" card.
+      - name: "HBC sell prices separate"
+        unique_id: hbc_sell_prices_separate
+        icon: mdi:scale-unbalanced
+        state: >-
+          {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+          {{ marks | selectattr('sell', 'defined') | selectattr('sell', 'ne', none)
+             | map(attribute='sell') | list
+             != marks | selectattr('sell', 'defined') | selectattr('sell', 'ne', none)
+             | map(attribute='price') | list }}
+
+  # ---- hbc_price_guard ----
+
+  - sensor:
+      # normal / export_negative / import_negative for the current quarter, from Dynamic's marks.
+      - name: "HBC price state"
+        unique_id: hbc_price_state
+        icon: mdi:cash-clock
+        state: >-
+          {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+          {%- set imp = states('input_number.house_battery_price_guard_import_threshold') | float(0) -%}
+          {%- set exp = states('input_number.house_battery_price_guard_export_threshold') | float(0) -%}
+          {%- set now_ts = as_timestamp(now()) -%}
+          {%- set ns = namespace(s='normal') -%}
+          {%- for iv in marks -%}
+            {%- if as_timestamp(iv.start, 0) <= now_ts and now_ts < as_timestamp(iv.end, 0) -%}
+              {%- set buy = iv.price | float(0) -%}
+              {%- set sell = (iv.sell if iv.sell is defined and iv.sell is not none else iv.price) | float(0) -%}
+              {%- set ns.s = 'import_negative' if buy < imp else ('export_negative' if sell < exp else 'normal') -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.s }}
+        attributes:
+          # end of the current run of quarters in this state, and start of the next non-normal run
+          until: >-
+            {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+            {%- set imp = states('input_number.house_battery_price_guard_import_threshold') | float(0) -%}
+            {%- set exp = states('input_number.house_battery_price_guard_export_threshold') | float(0) -%}
+            {%- set now_ts = as_timestamp(now()) -%}
+            {%- set ns = namespace(cur=none, until=none, done=false) -%}
+            {%- for iv in marks if not ns.done -%}
+              {%- set buy = iv.price | float(0) -%}
+              {%- set sell = (iv.sell if iv.sell is defined and iv.sell is not none else iv.price) | float(0) -%}
+              {%- set s = 'import_negative' if buy < imp else ('export_negative' if sell < exp else 'normal') -%}
+              {%- if ns.cur is none and as_timestamp(iv.start, 0) <= now_ts and now_ts < as_timestamp(iv.end, 0) -%}
+                {%- set ns.cur = s -%}{%- set ns.until = iv.end -%}
+              {%- elif ns.cur is not none -%}
+                {%- if s == ns.cur -%}{%- set ns.until = iv.end -%}{%- else -%}{%- set ns.done = true -%}{%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.until }}
+          # Plain text on purpose: "today 13:30", "tomorrow 12:00" or "none in the price list".
+          # (An empty timestamp showed as January 1, 1970 on the dashboard.)
+          next_negative: >-
+            {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+            {%- set imp = states('input_number.house_battery_price_guard_import_threshold') | float(0) -%}
+            {%- set exp = states('input_number.house_battery_price_guard_export_threshold') | float(0) -%}
+            {%- set now_ts = as_timestamp(now()) -%}
+            {%- set ns = namespace(prev=none, nxt=none) -%}
+            {%- for iv in marks if ns.nxt is none -%}
+              {%- set buy = iv.price | float(0) -%}
+              {%- set sell = (iv.sell if iv.sell is defined and iv.sell is not none else iv.price) | float(0) -%}
+              {%- set neg = buy < imp or sell < exp -%}
+              {%- if as_timestamp(iv.start, 0) > now_ts and neg and ns.prev == false -%}
+                {%- set ns.nxt = iv.start -%}
+              {%- endif -%}
+              {%- if as_timestamp(iv.end, 0) > now_ts -%}{%- set ns.prev = neg -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.nxt -%}
+              {%- set t = as_timestamp(ns.nxt) -%}
+              {%- set day = 'today' if t | timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else 'tomorrow' -%}
+              {{ day }} {{ t | timestamp_custom('%H:%M') }}
+            {%- else -%}
+              none in the price list
+            {%- endif -%}
+          buy: "{{ states('sensor.hbc_energy_price_now') }}"
+          sell: "{{ states('sensor.hbc_energy_export_price_now') }}"
+
+  - binary_sensor:
+      # Feeding in costs money right now (also true while you are paid to import).
+      - name: "HBC export price negative"
+        unique_id: hbc_export_price_negative
+        icon: mdi:transmission-tower-export
+        state: "{{ states('sensor.hbc_price_state') in ['export_negative', 'import_negative'] }}"
+      # You are paid to import right now.
+      - name: "HBC import price negative"
+        unique_id: hbc_import_price_negative
+        icon: mdi:transmission-tower-import
+        state: "{{ is_state('sensor.hbc_price_state', 'import_negative') }}"
+      # Signal for a PV limiter (HPVC, an inverter automation): exporting costs money and the
+      # batteries cannot take more. HBC+ itself never curtails.
+      - name: "HBC PV curtail advised"
+        unique_id: hbc_pv_curtail_advised
+        icon: mdi:solar-power-variant-outline
+        state: >-
+          {%- set full = states('input_number.house_battery_total_available_energy') | float(0)
+                         >= states('input_number.house_battery_total_max_available_energy') | float(0) - 0.1 -%}
+          {{ is_state('binary_sensor.hbc_export_price_negative', 'on') and full }}
+      # A phase that carries two (or more) batteries in the phase map. Used by the price guard's
+      # safety rule for import_negative (charging at full power needs phase guard Enforce then).
+      - name: "HBC phase shared"
+        unique_id: hbc_phase_shared
+        icon: mdi:call-split
+        state: >-
+          {%- set n = states('input_number.house_battery_count') | int(1) -%}
+          {%- set ns = namespace(phases=[]) -%}
+          {%- for i in range(1, n + 1) -%}
+            {%- set p = states('input_select.marstek_m' ~ i ~ '_phase') -%}
+            {%- if p in ['L1', 'L2', 'L3'] -%}{%- set ns.phases = ns.phases + [p] -%}{%- endif -%}
+          {%- endfor -%}
+          {{ ns.phases | length != ns.phases | unique | list | length }}
+
+  # What the price guard did in the last control cycle (event from Node-RED).
+  - trigger:
+      - trigger: event
+        event_type: hbc_price_guard_status
+    sensor:
+      - name: "HBC price guard"
+        unique_id: hbc_price_guard
+        icon: mdi:cash-lock
+        state: "{{ trigger.event.data.kind | default('none') }}"
+        attributes:
+          action: "{{ trigger.event.data.action | default('') }}"
+          reason: "{{ trigger.event.data.reason | default('') }}"
+          price_state: "{{ trigger.event.data.state | default('normal') }}"
+          mode: "{{ trigger.event.data.mode | default('') }}"
+
+  # ---- hbc_batterijplan ----
+
+  - binary_sensor:
+      - name: HBC managed by Batterijplan
+        unique_id: hbc_managed_by_batterijplan
+        icon: mdi:battery-sync
+        state: >
+          {{ is_state('switch.batterijplan_live', 'on')
+             and state_attr('sensor.batterijplan', 'modus') == 'live' }}
+        attributes:
+          action_now: "{{ state_attr('sensor.batterijplan', 'actie') }}"
+          solar_override: "{{ state_attr('sensor.batterijplan_zon_voor_hbc', 'modus') == 'laaddoel' }}"
+      # v1.3 2026-11-30: on when Batterijplan is not installed (its switch.batterijplan_live does not exist or
+      # is unavailable). The dashboard then shows a warning and a red border on the Batterijplan button.
+      - name: HBC Batterijplan missing
+        unique_id: hbc_batterijplan_missing
+        icon: mdi:battery-alert-variant-outline
+        state: "{{ states('switch.batterijplan_live') in ['unknown', 'unavailable'] }}"
+
+input_number:
+  # ---- hbc_price_guard ----
+  # Below this buy price (ct/kWh) you are paid to import: charge. Starts at its minimum, 0.
+  house_battery_price_guard_import_threshold:
+    name: Import threshold
+    icon: mdi:transmission-tower-export
+    min: 0
+    max: 20
+    step: 0.1
+    unit_of_measurement: "ct/kWh"
+    mode: box
+  # Below this sell price (ct/kWh) feeding in costs money: stop exporting. Starts at 0.
+  house_battery_price_guard_export_threshold:
+    name: Export threshold
+    icon: mdi:transmission-tower-import
+    min: 0
+    max: 20
+    step: 0.1
+    unit_of_measurement: "ct/kWh"
+    mode: box

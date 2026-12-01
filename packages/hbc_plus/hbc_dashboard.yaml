@@ -1,0 +1,699 @@
+# yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v1.3 - dashboard helpers and help
+#
+# One package file for: hbc_dashboard.yaml, hbc_help.yaml.
+# Merged in v1.3 (fewer files to copy). Each part keeps its own section below, marked "---- <part> ----";
+# entity ids did not change, so your settings and history stay.
+###########################################################################################################
+
+# ==== hbc_dashboard =======================================================================================
+###########################################################################################################
+# HBC+ control mode and mode (preview, 2026-11-25)
+#
+# Splits "Choose strategy" into two questions for the dashboard:
+#   input_select.hbc_control_mode       who decides?            Manual, Schedule, Price, External
+#   input_select.hbc_manual_mode   what does the battery do (with control mode Manual)?
+#   input_select.hbc_external_controller   which external controller (with control mode External)?
+#
+# Nothing in Node-RED changes. The control loop keeps routing on input_select.house_battery_strategy:
+#   Manual   -> the chosen mode (Self-consumption, Charge PV, ...)
+#   Schedule -> Timed
+#   Price    -> Dynamic
+#   External -> Helios (controller HELIOS), Dynamic + Batterijplan Live on (controller Batterijplan), or Dynamic
+#               on its own (No controller: both buttons off)
+#
+# Batterijplan (v1.3, 2026-11-29): External + Batterijplan writes Dynamic and turns switch.batterijplan_live on.
+# Any other choice turns Live off FIRST (Batterijplan then puts your own Dynamic modes and strategy back) and only
+# then writes the new strategy, so Batterijplan's restore never overwrites your new choice. Turning Live on or off
+# in Batterijplan itself moves the choice along (on -> External + Batterijplan, off -> External + None).
+#
+# Sync, both ways, without loops:
+#   - "apply": a change of control mode or manual mode writes house_battery_strategy, as an ordinary user choice,
+#     so the Strategy arbiter makes it the new base. It only writes when the result differs from that base.
+#   - "follow": when the arbiter's base changes (an older dashboard, the app, your own automation, the phase
+#     overload Full stop), control mode and mode follow. Holds (calibration, self-test, Oscillation Guard, your own
+#     scripts) do NOT change control mode or mode: they show as an override in sensor.hbc_control_state.
+#
+# Mode names on the dashboard are friendly names; the internal strategy names stay unchanged, so no flow or
+# automation breaks. The sub-strategy lists of Timed and Dynamic still show the internal names.
+###########################################################################################################
+
+# ==== hbc_help ============================================================================================
+###########################################################################################################
+# HBC+ v1.3 - dashboard explanations (one open at a time)
+###########################################################################################################
+# The info and period headings on the dashboard open an explanation when tapped. Only one is open at a
+# time: input_select.hbc_help_open holds the open one ('none' = all closed).
+# - Tapping the open heading again closes it; tapping another heading switches to that one.
+# - All explanations close 5 minutes after the last tap, and after every HA restart.
+# - Shared by every device and user: opening one on the phone also opens it on the tablet.
+# Add an option below for every new explanation on the dashboard.
+###########################################################################################################
+
+input_boolean:
+  # ---- hbc_dashboard ----
+  hbc_show_alert_info:
+    name: "HBC+ show problem details"
+    icon: mdi:alert-outline
+    initial: false   # collapsed by default: off after every HA restart, and again each time a problem starts or clears
+    # on: the dashboard shows the full text of warnings and errors under their one-line heading
+  hbc_show_steering_info:
+    name: "HBC+ show steering info"
+    icon: mdi:information-outline
+    initial: false   # collapsed by default: off after every HA restart
+    # on: the dashboard shows the full Batterijplan / HELIOS explanation under its one-line heading
+  hbc_dashboard_mode:
+    name: "HBC+ dashboard mode"
+    icon: mdi:view-dashboard-outline
+    initial: true   # default: on after every HA restart
+    # on: the 2nd column shows Now; off ("Control mode" badge): the control mode settings
+  hbc_show_selftest_details:
+    name: "HBC+ show self-test details"
+    icon: mdi:clipboard-text-outline
+    initial: false   # collapsed by default: off after every HA restart
+    # on: the Batteries (new) view shows every check and the phase table, not only the summary
+  hbc_show_phase_details:
+    name: "HBC+ show phase details"
+    icon: mdi:sine-wave
+    # on: the Phase guard (new) view shows why this battery, since when, setpoint and guard per phase
+  hbc_show_batteries:
+    name: "HBC+ show batteries"
+    icon: mdi:home-battery
+    # the "Batteries" badge toggles the Batteries column (3rd column); off after an HA restart and on entering Dashboard mode
+  hbc_show_strategy:
+    name: "HBC+ show strategy"
+    icon: mdi:strategy
+    # the dashboard's "Strategies" badge toggles the Charge / Charge Deadline / Sell column
+
+input_select:
+  # ---- hbc_dashboard ----
+  hbc_control_mode:
+    name: "HBC+ control mode"
+    icon: mdi:account-question
+    options:
+      - Manual     # you pick one mode
+      - Schedule   # Timed: a mode per period
+      - Price      # Dynamic: a mode per price class
+      - External   # an external optimizer decides: HELIOS or Batterijplan (input_select.hbc_external_controller)
+
+  # Batterijplan (v1.3, 2026-11-29): which external controller decides with control mode External. The HELIOS and
+  # Batterijplan buttons are toggles, at most one on (script.hbc_external_toggle): tapping the one that is on sets No controller ('None' is turned into
+  # an empty value by Home Assistant templates, so the option is called No controller).
+  # No 'initial': your choice is kept across restarts.
+  hbc_external_controller:
+    name: "HBC+ external controller"
+    icon: mdi:robot-outline
+    options:
+      - No controller # no external controller: HBC+ runs Dynamic on its own (as Price), Batterijplan Live off
+      - HELIOS        # strategy Helios: the HELIOS flow decides
+      - Batterijplan  # strategy Dynamic + switch.batterijplan_live on: Batterijplan decides per quarter
+
+  hbc_manual_mode:
+    name: "HBC+ mode (manual)"
+    icon: mdi:home-battery
+    options:
+      - Self-consumption     # Self-consumption
+      - Solar only           # Charge PV
+      - Zero import          # Zero import
+      - Standby              # Standby / peak shave
+      - Charge               # Charge
+      - Charge by deadline   # Charge Deadline
+      - Sell                 # Sell
+      - Stop                 # Full stop
+
+  # ---- hbc_help ----
+  hbc_help_open:
+    name: HBC+ open explanation
+    icon: mdi:help-circle-outline
+    initial: none # always closed after a restart
+    options:
+      - none
+      - ov_strategy # Overview: About strategies
+      - pr_dynamic # Prices: Using the dynamic strategy
+      - pr_source # Prices: About tariff data sources
+      - pr_guard # Prices: Negative prices
+      - cs_charge_goal # Charge & Sell: Charge until
+      - cs_forecast # Charge & Sell: Configure your solar forecast
+      - cs_charge_then # Charge & Sell: When done charging, switch to strategy
+      - cs_dl_goal # Charge & Sell: Charge Deadline until
+      - cs_dl_window # Charge & Sell: Charge Deadline window
+      - cs_dl_then # Charge & Sell: When done, switch to strategy
+      - cs_sell_goal # Charge & Sell: Sell until
+      - cs_sell_then # Charge & Sell: When done, switch to strategy (2)
+      - td_dynamic # Timed & Dynamic: Using the dynamic strategy
+      - td_tips # Timed & Dynamic: Tips for strategy selection
+      - td_regular # Timed & Dynamic: Regular period
+      - td_cheap # Timed & Dynamic: Cheap periods
+      - td_expensive # Timed & Dynamic: Expensive periods
+      - td_timed # Timed & Dynamic: Using the timed strategy
+      - td_load # Timed & Dynamic: Charge only what the expensive hours need
+      - sv_savings # Savings: Savings
+      - sv_rte # Savings: Round-trip efficiency
+      - pg_settings # Phase guard: Phase guard settings
+      - pg_peak # Phase guard: Peak shaving
+      - pg_import # Phase guard: Grid power limit during import from grid (CAPTAR)
+      - pg_export # Phase guard: Grid power limit during export to grid
+      - pg_ev # Phase guard: Home Energy Control
+      - pid_tuning # PID Control: Help | setup and tuning PID control
+      - pid_history # PID Control: PID history
+      - bt_calib # Batteries: Battery calibration
+      - bt_priority # Batteries: Cycle which battery to charge first
+      - bt_idle # Batteries: Optimize stop and go behavior
+      - bt_selftest # Batteries: Check the setup and the phase map
+      - bt_m1 # Batteries: Marstek M1
+      - bt_m2 # Batteries: Marstek M2
+      - bt_m3 # Batteries: Marstek M3
+      - bt_m4 # Batteries: Marstek M4
+      - bt_m5 # Batteries: Marstek M5
+      - bt_m6 # Batteries: Marstek M6
+      - st_phase # Settings: Limits and battery selection per phase
+      - st_notify # Settings: Notifications
+      - st_ev # Settings: EV Stop Trigger
+
+template:
+  # ---- hbc_dashboard ----
+  - sensor:
+      # What actually runs now, and why. State = the mode in friendly words.
+      - name: "HBC control state"
+        unique_id: hbc_control_state
+        icon: mdi:play-circle-outline
+        state: >-
+          {%- set names = {'Self-consumption': 'Self-consumption', 'Charge PV': 'Solar only',
+                           'Zero import': 'Zero import', 'Standby / peak shave': 'Standby', 'Charge': 'Charge',
+                           'Charge Deadline': 'Charge by deadline', 'Sell': 'Sell', 'Full stop': 'Stop',
+                           'Timed': 'Schedule', 'Dynamic': 'Price', 'Helios': 'HELIOS', 'Self-test': 'Self-test'} -%}
+          {%- set eff = states('input_select.house_battery_strategy') -%}
+          {%- set sub = states('input_text.house_battery_strategy_active_sub_strategy') -%}
+          {%- set run = sub if sub not in ['', 'unknown', 'unavailable'] else eff -%}
+          {{ names.get(run, run) }}
+        attributes:
+          control_mode: "{{ states('input_select.hbc_control_mode') }}"
+          mode: >-
+            {%- set p = states('input_select.hbc_control_mode') -%}
+            {{ states('input_select.hbc_manual_mode') if p == 'Manual'
+               else ('per period' if p == 'Schedule' else ('per price class' if p == 'Price'
+               else ('from Batterijplan' if is_state('input_select.hbc_external_controller', 'Batterijplan')
+               else ('from HELIOS' if is_state('input_select.hbc_external_controller', 'HELIOS') else 'per price class')))) }}
+          reason: >-
+            {%- set p = states('input_select.hbc_control_mode') -%}
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {%- set eff = states('input_select.house_battery_strategy') -%}
+            {%- set held = (j.get('h') or {}).items() | selectattr('1.a') | selectattr('1.s', 'eq', eff) | list -%}
+            {%- if is_state('binary_sensor.hbc_heartbeat_stale', 'on') -%}
+              HBC+ is not steering the batteries (no heartbeat)
+            {%- elif not is_state('input_select.marstek_master_battery_mode', 'Full control') -%}
+              The Marstek firmware is in control ({{ states('input_select.marstek_master_battery_mode') }})
+            {%- elif held | count > 0 -%}
+              {%- set h = held[0][1] -%}
+              Held by {{ held[0][0] }}{{ (' until ' ~ (h.x / 1000) | timestamp_custom('%H:%M')) if h.x is defined and h.x }}
+            {%- elif p == 'Manual' -%}
+              Your choice
+            {%- elif p == 'Schedule' -%}
+              {%- set per = states('input_text.house_battery_strategy_timed_period_selected') -%}
+              {{ 'Period ' ~ per if per not in ['', 'unknown', 'unavailable'] else 'Schedule' }}
+            {%- elif p == 'Price' or (p == 'External' and not is_state('sensor.hbc_steered_by', 'HELIOS')) -%}
+              {%- set ts = as_timestamp(now()) -%}
+              {%- set ns = namespace(m=none) -%}
+              {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+                {%- if iv.start is defined and iv.end is defined
+                       and as_timestamp(iv.start, 0) <= ts < as_timestamp(iv.end, 0) -%}
+                  {%- set ns.m = iv.get('mark') -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') -%}Managed by Batterijplan · {% elif p == 'External' and is_state('input_select.hbc_external_controller', 'Batterijplan') -%}Batterijplan not live, HBC+ decides · {% elif p == 'External' and is_state('input_select.hbc_external_controller', 'HELIOS') -%}HELIOS not available, HBC+ decides · {% elif p == 'External' -%}No external controller, HBC+ decides · {% endif -%}
+              {{ {'low': 'Cheap quarter', 'high': 'Expensive quarter'}.get(ns.m, 'Normal quarter' if (state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | count > 0 else 'No prices yet') }}
+            {%- else -%}
+              Planned by HELIOS
+            {%- endif -%}
+          override: >-
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {%- set holds = (j.get('h') or {}).items() | selectattr('1.a') | list -%}
+            {%- set ev = states('input_text.house_battery_strategy_ev_sensor_entity_id') -%}
+            {%- if is_state('binary_sensor.hbc_phase_limit_exceeded', 'on') or is_state('binary_sensor.hbc_phase_circuit_limit_exceeded', 'on') -%}
+              Safety: phase overload
+            {%- elif holds | selectattr('0', 'eq', 'guard') | list | count > 0 -%}
+              Safety: Oscillation Guard holds Full stop
+            {%- elif ev not in ['', 'unknown', 'unavailable'] and is_state(ev, 'on') -%}
+              EV charging: {{ states('input_select.house_battery_strategy_ev_stop_trigger_strategy') }}
+            {%- elif is_state('sensor.hbc_price_guard', 'override') -%}
+              Negative price: {{ state_attr('sensor.hbc_price_guard', 'action') or state_attr('sensor.hbc_price_guard', 'reason') }}
+            {%- elif holds | count > 0 -%}
+              {%- set ns = namespace(l=[]) -%}
+              {%- for k, v in holds -%}
+                {%- set ns.l = ns.l + [k ~ ' (' ~ v.s ~ ((' until ' ~ (v.x / 1000) | timestamp_custom('%H:%M')) if v.x is defined and v.x else '') ~ ')'] -%}
+              {%- endfor -%}
+              Hold: {{ ns.l | join(', ') }}
+            {%- endif -%}
+
+      # The clock for the time badge is sensor.hbc_time in hbc_control.yaml.
+
+      # Who decides what the batteries do: Marstek (the firmware), Batterijplan (External + Batterijplan, Live and
+      # steering), HELIOS (External + HELIOS, flow installed and a HELIOS plan) or HBC+. Whenever the chosen external
+      # controller is not there - not installed, Live off, or no HELIOS plan - it is HBC+: HBC+ then steers with the
+      # user's own Price settings. The dashboard explains why under External (alert, red border on the button).
+      # (Before 1 Dec 2026 this sensor also had 'Batterijplan offline' and 'HELIOS offline'.)
+      - name: "HBC steered by"
+        unique_id: hbc_steered_by
+        icon: mdi:steering
+        state: >-
+          {%- if not is_state('input_select.marstek_master_battery_mode', 'Full control') -%} Marstek
+          {%- elif is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') -%} Batterijplan
+          {%- elif is_state('input_select.hbc_control_mode', 'External')
+                   and is_state('input_select.hbc_external_controller', 'HELIOS')
+                   and not is_state('binary_sensor.hbc_helios_flow_missing', 'on')
+                   and states('input_number.helios_optimizer_energy_plan') not in ['unknown', 'unavailable'] -%} HELIOS
+          {%- else -%} HBC+
+          {%- endif -%}
+
+      # The control mode as the Control mode badge shows it: External only while an external controller really steers
+      # (sensor.hbc_steered_by is Batterijplan or HELIOS). With External chosen but that controller not there (not
+      # installed, Live off, no HELIOS plan, or neither button on) HBC+ runs Price, so the badge says Price. Your choice
+      # in input_select.hbc_control_mode stays External, so the dashboard keeps showing why under External.
+      - name: "HBC control mode shown"
+        unique_id: hbc_control_mode_shown
+        icon: mdi:account-question
+        state: >-
+          {%- set p = states('input_select.hbc_control_mode') -%}
+          {{ 'Price' if p == 'External' and states('sensor.hbc_steered_by') not in ['Batterijplan', 'HELIOS'] else p }}
+        attributes:
+          chosen: "{{ states('input_select.hbc_control_mode') }}"
+
+  - binary_sensor:
+      - name: "HBC override active"
+        unique_id: hbc_override_active
+        icon: mdi:alert-circle-outline
+        state: "{{ (state_attr('sensor.hbc_control_state', 'override') or '') | trim != '' }}"
+
+      # On only when HBC+ health reports a real version problem (Node-RED flow, package file or config setting).
+      # Off while sensor.hbc_health is unavailable, so the dashboard shows no false warning after a restart.
+      - name: "HBC version mismatch"
+        unique_id: hbc_version_mismatch
+        icon: mdi:tag-off-outline
+        state: "{{ state_attr('sensor.hbc_health', 'version_ok') == false }}"
+
+  # Version of this package file (HBC+ version check: 'HBC+ health' in Node-RED compares every
+  # package with the flows; tools/set-version.py sets it on a release).
+  - sensor:
+      - name: "HBC version hbc_dashboard"
+        unique_id: hbc_version_hbc_dashboard
+        icon: mdi:tag-outline
+        state: "1.3.0"
+
+  # v1.3 2026-11-30: on when the HELIOS strategy flow is not installed in Node-RED: the tab
+  # 'HBC+ Strategy Helios (placeholder)' is loaded (it registers with HBC+ health), or the placeholder is running
+  # (strategy display 'Helios (not installed)'). A real HELIOS flow replaces that tab. The dashboard then shows a
+  # warning and a red border on the HELIOS button.
+  - binary_sensor:
+      - name: HBC HELIOS flow missing
+        unique_id: hbc_helios_flow_missing
+        icon: mdi:robot-off-outline
+        state: >-
+          {%- set fv = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {{ 'Helios (placeholder)' in (fv | join('|'))
+             or is_state('input_text.house_battery_strategy_active_sub_strategy', 'Helios (not installed)') }}
+
+  # ---- hbc_help ----
+###########################################################################################################
+# VERSION
+###########################################################################################################
+
+script:
+  # ---- hbc_dashboard ----
+  # A Controller, Control mode or External button on the Overview: select the option and leave Dashboard mode, so
+  # the settings that belong to the choice show right away. Only these three selects are accepted.
+  hbc_dashboard_select:
+    alias: "HBC+ dashboard: select and leave Dashboard mode"
+    icon: mdi:gesture-tap-button
+    mode: queued
+    fields:
+      entity_id:
+        description: input_select.marstek_master_battery_mode, input_select.hbc_control_mode or input_select.hbc_external_controller
+        required: true
+        selector:
+          entity:
+            domain: input_select
+      option:
+        description: The option to select
+        required: true
+        selector:
+          text:
+    sequence:
+      - condition: template
+        value_template: >-
+          {{ entity_id in ['input_select.marstek_master_battery_mode', 'input_select.hbc_control_mode',
+                           'input_select.hbc_external_controller']
+             and option in state_attr(entity_id, 'options') }}
+      - action: input_select.select_option
+        target:
+          entity_id: "{{ entity_id }}"
+        data:
+          option: "{{ option }}"
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.hbc_dashboard_mode
+
+  # HELIOS / Batterijplan buttons under control mode External: toggles, at most one on. Tapping the one that is on
+  # turns it off (No controller: HBC+ runs Dynamic on its own); tapping the other one switches to it.
+  hbc_external_toggle:
+    alias: "HBC+ dashboard: toggle the external controller"
+    icon: mdi:toggle-switch-outline
+    mode: queued
+    fields:
+      controller:
+        description: HELIOS or Batterijplan
+        required: true
+        selector:
+          select:
+            options:
+              - HELIOS
+              - Batterijplan
+    sequence:
+      - condition: template
+        value_template: "{{ controller in ['HELIOS', 'Batterijplan'] }}"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.hbc_external_controller
+        data:
+          option: "{{ 'No controller' if is_state('input_select.hbc_external_controller', controller) else controller }}"
+
+  # ---- hbc_help ----
+  hbc_help_toggle:
+    alias: "HBC+: open or close an explanation"
+    icon: mdi:help-circle-outline
+    mode: queued
+    fields:
+      section:
+        description: Option of input_select.hbc_help_open to open (closes it when it is already open)
+        example: dyn_cheap
+    sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.hbc_help_open
+        data:
+          option: >-
+            {{ 'none' if is_state('input_select.hbc_help_open', section)
+               or section not in state_attr('input_select.hbc_help_open', 'options') else section }}
+
+automation:
+  # ---- hbc_dashboard ----
+  # Control mode, manual mode or external controller changed on the dashboard -> write the internal strategy, and
+  # turn Batterijplan Live on or off with it (Batterijplan v1.3, 2026-11-29).
+  - id: hbc_control_mode_apply
+    alias: "HBC+ control mode: apply control mode and mode"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_select.hbc_control_mode
+          - input_select.hbc_manual_mode
+          - input_select.hbc_external_controller
+        not_from: [unknown, unavailable]
+        not_to: [unknown, unavailable]
+    conditions:
+      - "{{ trigger.from_state is not none }}"
+      - >-
+        {{ trigger.entity_id == 'input_select.hbc_control_mode'
+           or (trigger.entity_id == 'input_select.hbc_manual_mode' and is_state('input_select.hbc_control_mode', 'Manual'))
+           or (trigger.entity_id == 'input_select.hbc_external_controller' and is_state('input_select.hbc_control_mode', 'External')) }}
+    actions:
+      - variables:
+          modes:
+            Self-consumption: Self-consumption
+            Solar only: Charge PV
+            Zero import: Zero import
+            Standby: Standby / peak shave
+            Charge: Charge
+            Charge by deadline: Charge Deadline
+            Sell: Sell
+            Stop: Full stop
+          control_modes:
+            Schedule: Timed
+            Price: Dynamic
+          control_mode: "{{ states('input_select.hbc_control_mode') }}"
+          batterijplan: >-
+            {{ control_mode == 'External' and is_state('input_select.hbc_external_controller', 'Batterijplan') }}
+          # Live was already on: Batterijplan already steers the strategy (its own Charge for a charge block, or
+          # Self-consumption / Charge with a Fixed contract), so step 2 leaves that alone.
+          live_before: "{{ is_state('switch.batterijplan_live', 'on') }}"
+          target: >-
+            {%- if control_mode == 'Manual' -%}{{ modes.get(states('input_select.hbc_manual_mode'), '') }}
+            {%- elif control_mode == 'External' -%}
+              {{ 'Helios' if is_state('input_select.hbc_external_controller', 'HELIOS') else 'Dynamic' }}
+            {%- else -%}{{ control_modes.get(control_mode, '') }}
+            {%- endif -%}
+      # 1. Leaving Batterijplan: Live off FIRST. Batterijplan then puts your own Dynamic modes and strategy back; the
+      #    call returns when that is done, so the strategy below is written after it and is not overwritten.
+      - if: "{{ not batterijplan and is_state('switch.batterijplan_live', 'on') }}"
+        then:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.batterijplan_live
+            continue_on_error: true
+      # 2. The strategy, as an ordinary user choice, so the Strategy arbiter makes it the new base. Only when it
+      #    differs from that base (read again: step 1 may have changed it), and not over Batterijplan's own strategy
+      #    when Live was already on (Fixed or Day/night contract, or a Charge it set for a charge block).
+      - variables:
+          base: >-
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {{ j.get('b') or states('input_select.house_battery_strategy') }}
+      - if: >-
+          {{ target != '' and target != base
+             and target in (state_attr('input_select.house_battery_strategy', 'options') or [])
+             and not (batterijplan and live_before
+                      and (state_attr('sensor.batterijplan', 'contract') not in [none, 'dynamisch'] or base == 'Charge')) }}
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.house_battery_strategy
+            data:
+              option: "{{ target }}"
+      # 3. Batterijplan chosen: Live on once HBC+ runs Dynamic (Batterijplan only steers from Dynamic). Not installed:
+      #    nothing to switch; HBC+ runs Dynamic on its own and the dashboard says Batterijplan is offline.
+      - if: "{{ batterijplan and is_state('switch.batterijplan_live', 'off') }}"
+        then:
+          - wait_template: "{{ is_state('input_select.house_battery_strategy', 'Dynamic') }}"
+            timeout: "00:00:30"
+            continue_on_timeout: true
+          - action: switch.turn_on
+            target:
+              entity_id: switch.batterijplan_live
+            continue_on_error: true
+
+  # The arbiter's base changed elsewhere, Batterijplan Live was switched in Batterijplan itself, or HA started
+  # -> control mode, mode and external controller follow.
+  #   Live on and base Dynamic, Charge or Self-consumption (Batterijplan sets Charge for a charge block and, with a
+  #   Fixed contract, Self-consumption / Charge itself) -> External + Batterijplan.
+  #   External + Batterijplan chosen and base Dynamic -> stays (also while Live is still being switched on, or when
+  #   Batterijplan is not installed).
+  #   Live switched off in Batterijplan while External + Batterijplan was chosen -> External + No controller (HBC+ decides).
+  #   External + No controller (both buttons off) and base Dynamic -> stays.
+  - id: hbc_control_mode_follow
+    alias: "HBC+ control mode: follow the chosen strategy"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: input_text.hbc_strategy_arbiter
+      - trigger: state
+        entity_id: switch.batterijplan_live
+        from: ["on", "off"]
+        to: ["on", "off"]
+        id: batterijplan
+      - trigger: homeassistant
+        event: start
+    actions:
+      - if: "{{ trigger.platform == 'homeassistant' }}"
+        then:
+          - delay: "00:01:00"   # give Node-RED time to restore the arbiter state
+      - variables:
+          modes:
+            Self-consumption: Self-consumption
+            Charge PV: Solar only
+            Zero import: Zero import
+            Standby / peak shave: Standby
+            Charge: Charge
+            Charge Deadline: Charge by deadline
+            Sell: Sell
+            Full stop: Stop
+          control_modes:
+            Timed: Schedule
+            Dynamic: Price
+            Helios: External
+          base: >-
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {{ j.get('b') or states('input_select.house_battery_strategy') }}
+          live: "{{ is_state('switch.batterijplan_live', 'on') }}"
+          live_off: "{{ trigger.id == 'batterijplan' and not live }}"
+          # External + Batterijplan already chosen and base Dynamic: keep it (Live is switched on just after the
+          # strategy, or Batterijplan is not installed and HBC+ runs Dynamic on its own).
+          batterijplan: >-
+            {{ (live and base in ['Dynamic', 'Charge', 'Self-consumption'])
+               or (base == 'Dynamic' and is_state('input_select.hbc_control_mode', 'External')
+                   and is_state('input_select.hbc_external_controller', 'Batterijplan')) }}
+          # External with both buttons off (controller None) runs Dynamic too: keep it.
+          external_none: >-
+            {{ not batterijplan and base == 'Dynamic' and is_state('input_select.hbc_control_mode', 'External')
+               and is_state('input_select.hbc_external_controller', 'No controller') }}
+          control_mode: >-
+            {{ 'External' if (batterijplan or external_none) else control_modes.get(base, 'Manual' if base in modes else '') }}
+          controller: "{{ 'Batterijplan' if batterijplan else ('HELIOS' if base == 'Helios' else '') }}"
+          mode: "{{ '' if (batterijplan or external_none) else modes.get(base, '') }}"
+      # Live switched off in Batterijplan itself while External + Batterijplan was chosen: the Batterijplan button
+      # goes off (controller None); HBC+ runs Dynamic on its own.
+      - if: >-
+          {{ live_off and is_state('input_select.hbc_control_mode', 'External')
+             and is_state('input_select.hbc_external_controller', 'Batterijplan') }}
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.hbc_external_controller
+            data:
+              option: No controller
+      # Any other Live-off (HBC+ itself turned it off on a new choice) changes nothing here.
+      - condition: template
+        value_template: "{{ not live_off and control_mode != '' }}"
+      # Mode and controller first, then control mode: so "apply" never sees the new control mode with an old choice.
+      - if: "{{ mode != '' and not is_state('input_select.hbc_manual_mode', mode) }}"
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.hbc_manual_mode
+            data:
+              option: "{{ mode }}"
+      - if: "{{ controller != '' and not is_state('input_select.hbc_external_controller', controller) }}"
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.hbc_external_controller
+            data:
+              option: "{{ controller }}"
+      - if: "{{ not is_state('input_select.hbc_control_mode', control_mode) }}"
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.hbc_control_mode
+            data:
+              option: "{{ control_mode }}"
+
+  # Batteries, Prices and Strategy share the 4th column: at most one is on, so at most one badge says "Hide ...".
+  # Turning one on turns the other two off. At HA start and after reloading automations it also checks: when more
+  # than one is on (restored state, an old package, a change made while this automation was off), the one changed
+  # last stays on and the others go off.
+  - id: hbc_batteries_prices_exclusive
+    alias: "HBC+ dashboard: Batteries, Prices or Strategy, one at a time"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_boolean.hbc_show_batteries
+          - input_boolean.house_battery_control_show_price_list
+          - input_boolean.hbc_show_strategy
+        to: "on"
+        id: switched_on
+      - trigger: homeassistant
+        event: start
+        id: check
+      - trigger: event
+        event_type: automation_reloaded
+        id: check
+    actions:
+      - variables:
+          columns:
+            - input_boolean.hbc_show_batteries
+            - input_boolean.house_battery_control_show_price_list
+            - input_boolean.hbc_show_strategy
+          keep: >-
+            {%- if trigger.id == 'switched_on' -%}{{ trigger.entity_id }}
+            {%- else -%}{{ (expand(columns) | selectattr('state', 'eq', 'on') | sort(attribute='last_changed', reverse=true)
+                             | map(attribute='entity_id') | list + [''])[0] }}
+            {%- endif -%}
+          turn_off: "{{ columns | reject('eq', keep) | select('is_state', 'on') | list }}"
+      - condition: template
+        value_template: "{{ keep != '' and turn_off | count > 0 }}"
+      - action: input_boolean.turn_off
+        target:
+          entity_id: "{{ turn_off }}"
+
+  # Warning, error and info notices start collapsed: when HBC+ health goes from ok to a problem, or back to ok, the
+  # problem details are folded away. Tap the notice to unfold it; it stays open until the problem starts or clears.
+  - id: hbc_alert_info_collapse
+    alias: "HBC+ dashboard: problem notices start collapsed"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.hbc_health
+        not_from: [unknown, unavailable]
+        not_to: [unknown, unavailable]
+    conditions:
+      - "{{ (trigger.from_state.state == 'ok') != (trigger.to_state.state == 'ok') }}"
+      - condition: state
+        entity_id: input_boolean.hbc_show_alert_info
+        state: "on"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.hbc_show_alert_info
+
+  # Collapsed by default (2026-12-01): a view has no "opened" event, so details that were unfolded fold away again
+  # by themselves 5 minutes after the last tap, and after every HA restart (initial: false). The next visit then
+  # starts with every section collapsed. The folded settings rows (fold-entity-row) start closed on every page load.
+  - id: hbc_details_auto_collapse
+    alias: "HBC+ dashboard: fold details away after 5 minutes"
+    mode: parallel
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_boolean.hbc_show_alert_info
+          - input_boolean.hbc_show_steering_info
+          - input_boolean.hbc_show_selftest_details
+        to: "on"
+        for: "00:05:00"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: "{{ trigger.entity_id }}"
+
+  # Columns (2026-11-30): Status & control is always shown. Dashboard mode on: 2nd column Now; Dashboard mode off
+  # ("Control mode" badge): 2nd column the Manual / Schedule / Price / External settings. The 3rd column is whatever
+  # the Batteries / Prices / Strategies badge has on (one at a time, see the exclusive rule above), in both
+  # modes. Switching Dashboard mode on (the "Dashboard mode" badge, any control mode) or an HA restart empties the
+  # 3rd column; switching to the control mode view keeps what was open.
+  - id: hbc_dashboard_columns_reset_on_start
+    alias: "HBC+ dashboard: 3rd column empty in Dashboard mode"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_boolean.hbc_dashboard_mode
+        from: "off"
+        to: "on"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.hbc_show_batteries
+            - input_boolean.house_battery_control_show_price_list
+            - input_boolean.hbc_show_strategy
+
+  # ---- hbc_help ----
+  - id: hbc_help_auto_close
+    alias: "HBC+: close the open explanation after 5 minutes"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: input_select.hbc_help_open
+        for: "00:05:00"
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.state != 'none' }}"
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.hbc_help_open
+        data:
+          option: none

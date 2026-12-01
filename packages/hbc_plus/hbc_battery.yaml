@@ -1,0 +1,1818 @@
+# yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v1.3 - batteries: phase guard, setup self-test and calibration
+#
+# One package file for: hbc_phase_guard.yaml, hbc_selftest.yaml, hbc_calibration.yaml.
+# Merged in v1.3 (fewer files to copy). Each part keeps its own section below, marked "---- <part> ----";
+# entity ids did not change, so your settings and history stay.
+###########################################################################################################
+
+# ==== hbc_phase_guard =====================================================================================
+###########################################################################################################
+# HBC+ phase guard - helpers and sensors                                         (v0.1, 2026-11-14)
+#
+# Part of the HBC+ phase guard (see docs/user-guide.en.md, "Design background and decisions").
+# Only creates entities; nothing in HBC reads them yet, so loading this changes no behaviour.
+#   - settings: guard mode, sharing, grid fuse, battery circuit, margin, selection, swap delta, dwell
+#   - battery -> phase map for M1..M6 (input_select.marstek_mN_phase)
+#   - per phase: battery power, charge/discharge headroom (same formula as Node-RED):
+#       room = min(grid fuse - margin -/+ house net, battery circuit - margin)
+#   - binary_sensor.hbc_phase_limit_exceeded: grid power on a phase above the grid fuse for 10 s
+#   - binary_sensor.hbc_phase_circuit_limit_exceeded: the batteries on a phase above the battery circuit for 10 s
+#   - MQTT sensors for the Node-RED phase planner status (hbc/phase/L1..L3 + summary, retained JSON),
+#     published by node-red/hbc-plus-phase-monitor.json (read-only tab)
+#   - script.hbc_phase_guard_defaults: run once after the first restart to set the defaults
+#   - automation hbc_phase_guard_settings_changed: notifies when one of the safety settings changes, and by whom
+#   - automation hbc_phase_overload_full_stop: Full stop when a phase stays overloaded by the batteries
+#     (guard on Enforce; on Monitor it only notifies)
+#     (helpers without 'initial:' start at their minimum / first option; they are restored after that)
+#
+# Signs (confirmed): sensor.marstek_mN_battery_power > 0 = charging; sensor.p1_meter_power_phase_N > 0 = import.
+# Used by: dashboards/dashboard_hbc_plus.yaml (view 'Phases').
+###########################################################################################################
+
+# ==== hbc_selftest ========================================================================================
+###########################################################################################################
+# HBC+ v1.3 - setup self-test (F8)
+#
+# One button (Batteries view, Battery phase test) checks that everything HBC+ needs is there and working,
+# and measures per battery which phase it is connected to.
+#
+#   script.hbc_selftest_run             run the test (field phase_detection, default true)
+#   script.hbc_selftest_abort           stop a running test; the batteries go back to your strategy
+#   script.hbc_selftest_apply_phase_map copy the measured phases into input_select.marstek_mN_phase
+#   sensor.hbc_self_test_status         ok / warnings / errors / aborted / running, attribute checks
+#   sensor.hbc_self_test_phases         ok / mismatch / uncertain / skipped / not_started / timeout /
+#                                       aborted / error, attribute batteries (measured, current, delta per phase)
+#   sensor.hbc_self_test_phase_changes  number of batteries whose measured phase differs from the phase map now
+#
+# Part 1, the checks, runs in HA and does not move the batteries. Part 2, phase detection, needs Node-RED:
+# the tab 'HBC+ Self-test v1.3' (node-red/03 self-test (HBC+).json). The script holds the strategy
+# 'Self-test' through the Strategy arbiter (requester selftest, priority 90); Node-RED then lets one battery
+# at a time charge at 800 W for about 35 s and looks on which P1 phase the import rises. About 1 minute per
+# battery, up to 3 minutes when the house load changes during a measurement. Each battery takes about 9 Wh.
+# The hold is released at the end, and it expires by itself after (batteries x 4 + 5) minutes.
+#
+# The test NEVER changes the phase map itself: apply a measured phase with the button on the dashboard.
+# Signs as everywhere in HBC+: sensor.p1_meter_power_phase_N > 0 = import, battery power > 0 = charging.
+# Requires: hbc_control.yaml (Strategy arbiter, heartbeat, notifications), the phase guard part above and the
+# strategy option 'Self-test' in input_select.house_battery_strategy (hbc_control.yaml, v1.3).
+###########################################################################################################
+
+# ==== hbc_calibration =====================================================================================
+###########################################################################################################
+# HBC+ v1.3 - battery calibration (F4)
+#
+# In winter a battery may not reach its charge cutoff for weeks, and the SoC its BMS reports drifts. When a
+# battery has not been full for "Calibrate after" days, HBC+ charges it full once in the cheapest block after
+# midnight, with Charge Deadline:
+#   15:05      the prices of tomorrow are in: which batteries are due? Notify: only a notification.
+#              Auto: enough forecast PV surplus tomorrow -> wait for the sun; otherwise plan the cheapest
+#              block between 00:00 and "Full by", long enough at 60 % of the charge power.
+#   block      save the Charge Deadline settings and charge cutoffs, cutoff -> 100 %, window = the block,
+#              goal "batteries are full", then hold "Charge Deadline" through the Strategy arbiter
+#              (script.hbc_strategy_hold, requester "calibration", priority 40).
+#   finish     every battery full for 5 min, 15 min past the block, a manual strategy choice, or an HA
+#              restart: release the hold, put the settings and cutoffs back, notify.
+#   give up    three nights in a row without success -> stop and notify; reset once the battery was full.
+# Needs hbc_control.yaml (notifications, hold/release scripts) and
+# hbc_deadline_charge.yaml (Charge Deadline).
+###########################################################################################################
+
+input_select:
+  # ---- hbc_phase_guard ----
+  house_battery_phase_guard_mode:
+    name: Phase guard mode
+    icon: mdi:shield-sync-outline
+    options: ["Off", "Monitor", "Enforce"]
+  house_battery_phase_sharing:
+    name: Phase sharing
+    icon: mdi:call-split
+    options: ["One battery per phase", "Shared headroom"]
+  house_battery_phase_selection:
+    name: Active battery selection
+    icon: mdi:sort-variant
+    options: ["SoC balance", "Fixed order", "Rotate daily"]
+  marstek_m1_phase:
+    name: Marstek M1 phase
+    icon: mdi:sine-wave
+    options: ["L1", "L2", "L3", "Own circuit"]
+  marstek_m2_phase:
+    name: Marstek M2 phase
+    icon: mdi:sine-wave
+    options: ["L1", "L2", "L3", "Own circuit"]
+  marstek_m3_phase:
+    name: Marstek M3 phase
+    icon: mdi:sine-wave
+    options: ["L1", "L2", "L3", "Own circuit"]
+  marstek_m4_phase:
+    name: Marstek M4 phase
+    icon: mdi:sine-wave
+    options: ["L1", "L2", "L3", "Own circuit"]
+  marstek_m5_phase:
+    name: Marstek M5 phase
+    icon: mdi:sine-wave
+    options: ["L1", "L2", "L3", "Own circuit"]
+  marstek_m6_phase:
+    name: Marstek M6 phase
+    icon: mdi:sine-wave
+    options: ["L1", "L2", "L3", "Own circuit"]
+
+  # ---- hbc_calibration ----
+  house_battery_calibration_mode:
+    name: Battery calibration
+    icon: mdi:battery-sync
+    options:
+      - "Off"
+      - Notify
+      - Auto
+
+input_number:
+  # ---- hbc_phase_guard ----
+  # Main (grid) fuse per phase: house and batteries draw through it together.
+  house_battery_phase_limit_w:
+    name: Grid fuse per phase
+    min: 1000
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fuse
+  # Group (circuit breaker) the batteries of one phase share. Only the batteries are counted on it.
+  # No separate battery group? Set it to the grid fuse value.
+  house_battery_phase_circuit_limit_w:
+    name: Battery circuit per phase
+    min: 500
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:home-lightning-bolt-outline
+  # Margin kept free under BOTH limits (grid fuse and battery circuit) for meter error and load steps.
+  house_battery_phase_margin_w:
+    name: Phase limit margin
+    min: 0
+    max: 1000
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:arrow-collapse-vertical
+  house_battery_phase_switch_soc_delta:
+    name: Phase swap SoC delta
+    min: 1
+    max: 30
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:battery-sync-outline
+  house_battery_phase_min_dwell:
+    name: Phase swap minimum dwell
+    min: 1
+    max: 120
+    step: 1
+    unit_of_measurement: min
+    mode: box
+    icon: mdi:timer-sand
+
+  # ---- hbc_calibration ----
+  house_battery_calibration_days:
+    name: Calibrate after
+    icon: mdi:calendar-refresh
+    min: 3
+    max: 60
+    step: 1
+    unit_of_measurement: d
+    mode: box
+
+mqtt:
+  # ---- hbc_phase_guard ----
+  sensor:
+    - name: "HBC+ phase L1 active"
+      unique_id: hbc_phase_l1_active
+      state_topic: hbc/phase/L1
+      value_template: "{{ value_json.active | default('none') }}"
+      json_attributes_topic: hbc/phase/L1
+      icon: mdi:battery-sync
+    - name: "HBC+ phase L2 active"
+      unique_id: hbc_phase_l2_active
+      state_topic: hbc/phase/L2
+      value_template: "{{ value_json.active | default('none') }}"
+      json_attributes_topic: hbc/phase/L2
+      icon: mdi:battery-sync
+    - name: "HBC+ phase L3 active"
+      unique_id: hbc_phase_l3_active
+      state_topic: hbc/phase/L3
+      value_template: "{{ value_json.active | default('none') }}"
+      json_attributes_topic: hbc/phase/L3
+      icon: mdi:battery-sync
+    - name: "HBC+ phase findings"
+      unique_id: hbc_phase_findings
+      state_topic: hbc/phase/summary
+      value_template: "{{ value_json.findings | default(0) }}"
+      json_attributes_topic: hbc/phase/summary
+      icon: mdi:shield-alert-outline
+
+template:
+  # ---- hbc_phase_guard ----
+  # Version of this package file (HBC+ version check: 'HBC+ health' in Node-RED compares every
+  # package with the flows; tools/set-version.py sets it on a release).
+  - sensor:
+      - name: "HBC version hbc_battery"
+        unique_id: hbc_version_hbc_battery
+        icon: mdi:tag-outline
+        state: "1.3.0"
+
+  - sensor:
+      - name: "HBC+ phase L1 battery power"
+        unique_id: hbc_phase_l1_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery-outline
+        state: >
+          {% set ns = namespace(p=0) %}
+          {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
+            {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L1' %}
+              {% set ns.p = ns.p + states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.p | round(0) }}
+      # charge room = min(grid fuse - margin - house net, battery circuit - margin)
+      # house net = P1 phase - batteries on the phase (import +); discharge room uses + house net
+      - name: "HBC+ phase L1 charge headroom"
+        unique_id: hbc_phase_l1_charge_headroom
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-arrow-up-outline
+        availability: "{{ has_value('sensor.p1_meter_power_phase_1') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set mar = states('input_number.house_battery_phase_margin_w') | float(200) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set house = states('sensor.p1_meter_power_phase_1') | float(0)
+                         - states('sensor.hbc_phase_l1_battery_power') | float(0) %}
+          {{ [[lim - mar - house, circ - mar] | min, 0] | max | round(0) }}
+      - name: "HBC+ phase L1 discharge headroom"
+        unique_id: hbc_phase_l1_discharge_headroom
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-arrow-down-outline
+        availability: "{{ has_value('sensor.p1_meter_power_phase_1') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set mar = states('input_number.house_battery_phase_margin_w') | float(200) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set house = states('sensor.p1_meter_power_phase_1') | float(0)
+                         - states('sensor.hbc_phase_l1_battery_power') | float(0) %}
+          {{ [[lim - mar + house, circ - mar] | min, 0] | max | round(0) }}
+      - name: "HBC+ phase L2 battery power"
+        unique_id: hbc_phase_l2_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery-outline
+        state: >
+          {% set ns = namespace(p=0) %}
+          {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
+            {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L2' %}
+              {% set ns.p = ns.p + states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.p | round(0) }}
+      # charge room = min(grid fuse - margin - house net, battery circuit - margin)
+      # house net = P1 phase - batteries on the phase (import +); discharge room uses + house net
+      - name: "HBC+ phase L2 charge headroom"
+        unique_id: hbc_phase_l2_charge_headroom
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-arrow-up-outline
+        availability: "{{ has_value('sensor.p1_meter_power_phase_2') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set mar = states('input_number.house_battery_phase_margin_w') | float(200) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set house = states('sensor.p1_meter_power_phase_2') | float(0)
+                         - states('sensor.hbc_phase_l2_battery_power') | float(0) %}
+          {{ [[lim - mar - house, circ - mar] | min, 0] | max | round(0) }}
+      - name: "HBC+ phase L2 discharge headroom"
+        unique_id: hbc_phase_l2_discharge_headroom
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-arrow-down-outline
+        availability: "{{ has_value('sensor.p1_meter_power_phase_2') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set mar = states('input_number.house_battery_phase_margin_w') | float(200) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set house = states('sensor.p1_meter_power_phase_2') | float(0)
+                         - states('sensor.hbc_phase_l2_battery_power') | float(0) %}
+          {{ [[lim - mar + house, circ - mar] | min, 0] | max | round(0) }}
+      - name: "HBC+ phase L3 battery power"
+        unique_id: hbc_phase_l3_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery-outline
+        state: >
+          {% set ns = namespace(p=0) %}
+          {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
+            {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L3' %}
+              {% set ns.p = ns.p + states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.p | round(0) }}
+      # charge room = min(grid fuse - margin - house net, battery circuit - margin)
+      # house net = P1 phase - batteries on the phase (import +); discharge room uses + house net
+      - name: "HBC+ phase L3 charge headroom"
+        unique_id: hbc_phase_l3_charge_headroom
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-arrow-up-outline
+        availability: "{{ has_value('sensor.p1_meter_power_phase_3') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set mar = states('input_number.house_battery_phase_margin_w') | float(200) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set house = states('sensor.p1_meter_power_phase_3') | float(0)
+                         - states('sensor.hbc_phase_l3_battery_power') | float(0) %}
+          {{ [[lim - mar - house, circ - mar] | min, 0] | max | round(0) }}
+      - name: "HBC+ phase L3 discharge headroom"
+        unique_id: hbc_phase_l3_discharge_headroom
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-arrow-down-outline
+        availability: "{{ has_value('sensor.p1_meter_power_phase_3') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set mar = states('input_number.house_battery_phase_margin_w') | float(200) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set house = states('sensor.p1_meter_power_phase_3') | float(0)
+                         - states('sensor.hbc_phase_l3_battery_power') | float(0) %}
+          {{ [[lim - mar + house, circ - mar] | min, 0] | max | round(0) }}
+      # Plain sum of all batteries' max charge power, for comparison with what HBC reports to planners
+      - name: "House battery installed max charge power"
+        unique_id: house_battery_installed_max_charge_power
+        unit_of_measurement: W
+        device_class: power
+        icon: mdi:battery-plus-variant
+        state: >
+          {% set ns = namespace(p=0) %}
+          {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
+            {% set ns.p = ns.p + states('number.marstek_m' ~ i ~ '_max_charge_power') | float(0) %}
+          {% endfor %}
+          {{ ns.p | round(0) }}
+      # Load per phase in % of the phase guard limits, for the gauges on the Phase guard view. A gauge
+      # card cannot read its range from a helper; in % the bands follow the settings by themselves.
+      # Grid load = P1 phase power / grid fuse (import +, export -).
+      # Circuit load = batteries on the phase / battery circuit (charge +, discharge -).
+      # No state_class and kept out of the recorder: they follow the P1 meter every second (see P5).
+      - name: "HBC+ phase L1 grid load"
+        unique_id: hbc_phase_l1_grid_load
+        unit_of_measurement: "%"
+        icon: mdi:fuse
+        availability: "{{ has_value('sensor.p1_meter_power_phase_1') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {{ (states('sensor.p1_meter_power_phase_1') | float(0) / [lim, 1] | max * 100) | round(0) | int }}
+        attributes:
+          limit_w: "{{ states('input_number.house_battery_phase_limit_w') | float(3680) | round(0) | int }}"
+          guard_w: >-
+            {{ (states('input_number.house_battery_phase_limit_w') | float(3680)
+                - states('input_number.house_battery_phase_margin_w') | float(200)) | round(0) | int }}
+      - name: "HBC+ phase L1 circuit load"
+        unique_id: hbc_phase_l1_circuit_load
+        unit_of_measurement: "%"
+        icon: mdi:home-lightning-bolt-outline
+        state: >
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
+                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
+          {{ (states('sensor.hbc_phase_l1_battery_power') | float(0) / [circ, 1] | max * 100) | round(0) | int }}
+        attributes:
+          limit_w: >-
+            {{ states('input_number.house_battery_phase_circuit_limit_w')
+               | float(states('input_number.house_battery_phase_limit_w') | float(3680)) | round(0) | int }}
+      - name: "HBC+ phase L2 grid load"
+        unique_id: hbc_phase_l2_grid_load
+        unit_of_measurement: "%"
+        icon: mdi:fuse
+        availability: "{{ has_value('sensor.p1_meter_power_phase_2') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {{ (states('sensor.p1_meter_power_phase_2') | float(0) / [lim, 1] | max * 100) | round(0) | int }}
+        attributes:
+          limit_w: "{{ states('input_number.house_battery_phase_limit_w') | float(3680) | round(0) | int }}"
+          guard_w: >-
+            {{ (states('input_number.house_battery_phase_limit_w') | float(3680)
+                - states('input_number.house_battery_phase_margin_w') | float(200)) | round(0) | int }}
+      - name: "HBC+ phase L2 circuit load"
+        unique_id: hbc_phase_l2_circuit_load
+        unit_of_measurement: "%"
+        icon: mdi:home-lightning-bolt-outline
+        state: >
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
+                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
+          {{ (states('sensor.hbc_phase_l2_battery_power') | float(0) / [circ, 1] | max * 100) | round(0) | int }}
+        attributes:
+          limit_w: >-
+            {{ states('input_number.house_battery_phase_circuit_limit_w')
+               | float(states('input_number.house_battery_phase_limit_w') | float(3680)) | round(0) | int }}
+      - name: "HBC+ phase L3 grid load"
+        unique_id: hbc_phase_l3_grid_load
+        unit_of_measurement: "%"
+        icon: mdi:fuse
+        availability: "{{ has_value('sensor.p1_meter_power_phase_3') }}"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {{ (states('sensor.p1_meter_power_phase_3') | float(0) / [lim, 1] | max * 100) | round(0) | int }}
+        attributes:
+          limit_w: "{{ states('input_number.house_battery_phase_limit_w') | float(3680) | round(0) | int }}"
+          guard_w: >-
+            {{ (states('input_number.house_battery_phase_limit_w') | float(3680)
+                - states('input_number.house_battery_phase_margin_w') | float(200)) | round(0) | int }}
+      - name: "HBC+ phase L3 circuit load"
+        unique_id: hbc_phase_l3_circuit_load
+        unit_of_measurement: "%"
+        icon: mdi:home-lightning-bolt-outline
+        state: >
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
+                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
+          {{ (states('sensor.hbc_phase_l3_battery_power') | float(0) / [circ, 1] | max * 100) | round(0) | int }}
+        attributes:
+          limit_w: >-
+            {{ states('input_number.house_battery_phase_circuit_limit_w')
+               | float(states('input_number.house_battery_phase_limit_w') | float(3680)) | round(0) | int }}
+
+  - binary_sensor:
+      - name: "HBC+ phase limit exceeded"
+        unique_id: hbc_phase_limit_exceeded
+        device_class: problem
+        icon: mdi:fuse-alert
+        delay_on: "00:00:10"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {{ [states('sensor.p1_meter_power_phase_1'),
+              states('sensor.p1_meter_power_phase_2'),
+              states('sensor.p1_meter_power_phase_3')]
+             | map('float', 0) | map('abs') | max > lim }}
+      - name: "HBC+ phase circuit limit exceeded"
+        unique_id: hbc_phase_circuit_limit_exceeded
+        device_class: problem
+        icon: mdi:home-lightning-bolt
+        delay_on: "00:00:10"
+        state: >
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
+                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
+          {{ [states('sensor.hbc_phase_l1_battery_power'),
+              states('sensor.hbc_phase_l2_battery_power'),
+              states('sensor.hbc_phase_l3_battery_power')]
+             | map('float', 0) | map('abs') | max > circ }}
+
+  # ---- hbc_selftest ----
+
+  - trigger:
+      - trigger: event
+        event_type: hbc_selftest_progress
+        id: progress
+      - trigger: event
+        event_type: hbc_selftest_done
+        id: done
+    sensor:
+      - name: "HBC+ self-test status"
+        unique_id: hbc_self_test_status
+        icon: mdi:clipboard-check-outline
+        state: "{{ 'running' if trigger.id == 'progress' else (trigger.event.data.status | default('unknown')) }}"
+        attributes:
+          run_id: "{{ trigger.event.data.run_id | default('') }}"
+          step: "{{ trigger.event.data.step | default('') if trigger.id == 'progress' else '' }}"
+          checks: >-
+            {{ trigger.event.data.checks if trigger.event.data.checks is defined
+               else ([] if trigger.id == 'progress' else (this.attributes.checks | default([]))) }}
+          finished: "{{ now().isoformat() if trigger.id == 'done' else (this.attributes.finished | default(none)) }}"
+
+  - trigger:
+      - trigger: event
+        event_type: hbc_selftest_phase_result
+    sensor:
+      - name: "HBC+ self-test phases"
+        unique_id: hbc_self_test_phases
+        icon: mdi:sine-wave
+        state: "{{ trigger.event.data.status | default('unknown') }}"
+        attributes:
+          run_id: "{{ trigger.event.data.run_id | default('') }}"
+          reason: "{{ trigger.event.data.reason | default('') }}"
+          batteries: "{{ trigger.event.data.batteries | default([]) }}"
+          finished: "{{ trigger.event.data.finished | default(now().isoformat()) }}"
+
+  - sensor:
+      - name: "HBC+ self-test phase changes"
+        unique_id: hbc_self_test_phase_changes
+        icon: mdi:swap-horizontal
+        state: >-
+          {%- set ns = namespace(n=0) -%}
+          {%- for b in state_attr('sensor.hbc_self_test_phases', 'batteries') or [] -%}
+            {%- set cur = states('input_select.marstek_' ~ (b.id | lower) ~ '_phase') -%}
+            {%- if b.certain and b.measured in ['L1', 'L2', 'L3'] and cur in ['L1', 'L2', 'L3'] and cur != b.measured -%}
+              {%- set ns.n = ns.n + 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.n }}
+
+  # ---- hbc_calibration ----
+
+  # When each battery last reached its charge cutoff (cutoff - 1 %). Starts counting on a new installation,
+  # so there is no calibration straight away. Kept across restarts (trigger-based).
+
+  - trigger:
+      - trigger: template
+        value_template: >-
+          {{ states('sensor.marstek_m1_battery_state_of_charge') | float(-1)
+             >= states('input_number.marstek_m1_charging_cutoff_capacity') | float(101) - 1 }}
+        id: full
+      - trigger: time_pattern
+        minutes: "/30"
+        id: tick
+      - trigger: homeassistant
+        event: start
+        id: start
+    sensor:
+      - name: "HBC M1 last full"
+        unique_id: hbc_m1_last_full
+        device_class: timestamp
+        icon: mdi:battery-check
+        state: >-
+          {%- set full = states('sensor.marstek_m1_battery_state_of_charge') | float(-1)
+                          >= states('input_number.marstek_m1_charging_cutoff_capacity') | float(101) - 1 -%}
+          {%- if full or this.state in ['unknown', 'unavailable', '', none] -%}{{ now().isoformat() }}
+          {%- else -%}{{ this.state }}{%- endif -%}
+
+  - trigger:
+      - trigger: template
+        value_template: >-
+          {{ states('sensor.marstek_m2_battery_state_of_charge') | float(-1)
+             >= states('input_number.marstek_m2_charging_cutoff_capacity') | float(101) - 1 }}
+        id: full
+      - trigger: time_pattern
+        minutes: "/30"
+        id: tick
+      - trigger: homeassistant
+        event: start
+        id: start
+    sensor:
+      - name: "HBC M2 last full"
+        unique_id: hbc_m2_last_full
+        device_class: timestamp
+        icon: mdi:battery-check
+        state: >-
+          {%- set full = states('sensor.marstek_m2_battery_state_of_charge') | float(-1)
+                          >= states('input_number.marstek_m2_charging_cutoff_capacity') | float(101) - 1 -%}
+          {%- if full or this.state in ['unknown', 'unavailable', '', none] -%}{{ now().isoformat() }}
+          {%- else -%}{{ this.state }}{%- endif -%}
+
+  - trigger:
+      - trigger: template
+        value_template: >-
+          {{ states('sensor.marstek_m3_battery_state_of_charge') | float(-1)
+             >= states('input_number.marstek_m3_charging_cutoff_capacity') | float(101) - 1 }}
+        id: full
+      - trigger: time_pattern
+        minutes: "/30"
+        id: tick
+      - trigger: homeassistant
+        event: start
+        id: start
+    sensor:
+      - name: "HBC M3 last full"
+        unique_id: hbc_m3_last_full
+        device_class: timestamp
+        icon: mdi:battery-check
+        state: >-
+          {%- set full = states('sensor.marstek_m3_battery_state_of_charge') | float(-1)
+                          >= states('input_number.marstek_m3_charging_cutoff_capacity') | float(101) - 1 -%}
+          {%- if full or this.state in ['unknown', 'unavailable', '', none] -%}{{ now().isoformat() }}
+          {%- else -%}{{ this.state }}{%- endif -%}
+
+  - trigger:
+      - trigger: template
+        value_template: >-
+          {{ states('sensor.marstek_m4_battery_state_of_charge') | float(-1)
+             >= states('input_number.marstek_m4_charging_cutoff_capacity') | float(101) - 1 }}
+        id: full
+      - trigger: time_pattern
+        minutes: "/30"
+        id: tick
+      - trigger: homeassistant
+        event: start
+        id: start
+    sensor:
+      - name: "HBC M4 last full"
+        unique_id: hbc_m4_last_full
+        device_class: timestamp
+        icon: mdi:battery-check
+        state: >-
+          {%- set full = states('sensor.marstek_m4_battery_state_of_charge') | float(-1)
+                          >= states('input_number.marstek_m4_charging_cutoff_capacity') | float(101) - 1 -%}
+          {%- if full or this.state in ['unknown', 'unavailable', '', none] -%}{{ now().isoformat() }}
+          {%- else -%}{{ this.state }}{%- endif -%}
+
+  - trigger:
+      - trigger: template
+        value_template: >-
+          {{ states('sensor.marstek_m5_battery_state_of_charge') | float(-1)
+             >= states('input_number.marstek_m5_charging_cutoff_capacity') | float(101) - 1 }}
+        id: full
+      - trigger: time_pattern
+        minutes: "/30"
+        id: tick
+      - trigger: homeassistant
+        event: start
+        id: start
+    sensor:
+      - name: "HBC M5 last full"
+        unique_id: hbc_m5_last_full
+        device_class: timestamp
+        icon: mdi:battery-check
+        state: >-
+          {%- set full = states('sensor.marstek_m5_battery_state_of_charge') | float(-1)
+                          >= states('input_number.marstek_m5_charging_cutoff_capacity') | float(101) - 1 -%}
+          {%- if full or this.state in ['unknown', 'unavailable', '', none] -%}{{ now().isoformat() }}
+          {%- else -%}{{ this.state }}{%- endif -%}
+
+  - trigger:
+      - trigger: template
+        value_template: >-
+          {{ states('sensor.marstek_m6_battery_state_of_charge') | float(-1)
+             >= states('input_number.marstek_m6_charging_cutoff_capacity') | float(101) - 1 }}
+        id: full
+      - trigger: time_pattern
+        minutes: "/30"
+        id: tick
+      - trigger: homeassistant
+        event: start
+        id: start
+    sensor:
+      - name: "HBC M6 last full"
+        unique_id: hbc_m6_last_full
+        device_class: timestamp
+        icon: mdi:battery-check
+        state: >-
+          {%- set full = states('sensor.marstek_m6_battery_state_of_charge') | float(-1)
+                          >= states('input_number.marstek_m6_charging_cutoff_capacity') | float(101) - 1 -%}
+          {%- if full or this.state in ['unknown', 'unavailable', '', none] -%}{{ now().isoformat() }}
+          {%- else -%}{{ this.state }}{%- endif -%}
+
+  - sensor:
+      # Number of batteries due for a calibration; attributes: which ones, and days since full per battery.
+      - name: "HBC calibration due"
+        unique_id: hbc_calibration_due
+        icon: mdi:battery-alert-variant-outline
+        state: >-
+          {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
+          {%- set lim = states('input_number.house_battery_calibration_days') | float(14) -%}
+          {%- set ns = namespace(c=0) -%}
+          {%- for i in range(1, n + 1) -%}
+            {%- set t = as_timestamp(states('sensor.hbc_m' ~ i ~ '_last_full'), none) -%}
+            {%- if t is not none and (as_timestamp(now()) - t) / 86400 >= lim -%}{%- set ns.c = ns.c + 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {{ ns.c }}
+        attributes:
+          days: >-
+            {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
+            {%- set ns = namespace(d={}) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- set t = as_timestamp(states('sensor.hbc_m' ~ i ~ '_last_full'), none) -%}
+              {%- if t is not none -%}
+                {%- set ns.d = dict(ns.d, **{('M' ~ i): ((as_timestamp(now()) - t) / 86400) | round(1)}) -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.d }}
+          batteries: >-
+            {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
+            {%- set lim = states('input_number.house_battery_calibration_days') | float(14) -%}
+            {%- set ns = namespace(b=[]) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- set t = as_timestamp(states('sensor.hbc_m' ~ i ~ '_last_full'), none) -%}
+              {%- if t is not none and (as_timestamp(now()) - t) / 86400 >= lim -%}
+                {%- set ns.b = ns.b + [i] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.b }}
+          # v1.3 2026-11-30: one-line summary of the settings, for the folded Settings row on the Batteries view.
+          settings: >-
+            {{ states('input_select.house_battery_calibration_mode') }} · after
+            {{ states('input_number.house_battery_calibration_days') | int(14) }} days · full by
+            {{ states('input_datetime.house_battery_calibration_deadline')[:5] }}
+
+      # Readable status for the dashboard.
+      - name: "HBC calibration status"
+        unique_id: hbc_calibration_status
+        icon: mdi:battery-sync
+        state: >-
+          {%- set s = states('input_text.hbc_calibration_state') -%}
+          {%- set j = s | from_json if s.startswith('{') else {} -%}
+          {%- set b = j.get('b', []) | map('string') | map('regex_replace', '^', 'M') | join(', ') -%}
+          {%- set p = j.get('p', 'idle') -%}
+          {%- if is_state('input_select.house_battery_calibration_mode', 'Off') -%}off
+          {%- elif p == 'planned' -%}{{ b }} planned {{ j.get('s') }}-{{ j.get('e') }}
+          {%- elif p == 'running' -%}{{ b }} charging until {{ j.get('e') }}
+          {%- elif p == 'gave_up' -%}{{ b }}: gave up after 3 nights
+          {%- elif p == 'waiting_pv' -%}{{ b }}: waiting for the sun
+          {%- else -%}idle{%- endif -%}
+
+script:
+  # ---- hbc_phase_guard ----
+  hbc_phase_guard_defaults:
+    alias: "HBC+ phase guard: apply defaults"
+    icon: mdi:restore
+    mode: single
+    sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_phase_guard_mode
+        data:
+          option: "Monitor"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_phase_sharing
+        data:
+          option: "One battery per phase"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_phase_selection
+        data:
+          option: "SoC balance"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_phase_limit_w
+        data:
+          value: 3680
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_phase_circuit_limit_w
+        data:
+          value: 3680
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_phase_margin_w
+        data:
+          value: 200
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_phase_switch_soc_delta
+        data:
+          value: 5
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_phase_min_dwell
+        data:
+          value: 15
+      # default map: M1/M4 = L1, M2/M5 = L2, M3/M6 = L3
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.marstek_m1_phase
+        data:
+          option: "L1"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.marstek_m2_phase
+        data:
+          option: "L2"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.marstek_m3_phase
+        data:
+          option: "L3"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.marstek_m4_phase
+        data:
+          option: "L1"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.marstek_m5_phase
+        data:
+          option: "L2"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.marstek_m6_phase
+        data:
+          option: "L3"
+      # PID preset 'Safe' (the same values the PID presets flow sets). Set directly as well, so the
+      # Self-consumption PID works on a fresh install even when Node-RED is not running yet.
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_control_pid_presets
+        data:
+          option: "Safe"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_control_kp
+        data:
+          value: 0.3
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_control_ki
+        data:
+          value: 0.3
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_control_kd
+        data:
+          value: 0.1
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_control_error_signal_dampening
+        data:
+          value: 20
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_control_pid_output_dampening
+        data:
+          value: 0
+
+  # ---- hbc_selftest ----
+  hbc_selftest_run:
+    alias: "HBC+: run the setup self-test"
+    description: "Checks the HBC+ setup and measures the phase of every battery."
+    icon: mdi:clipboard-check-outline
+    mode: single
+    max_exceeded: silent
+    fields:
+      phase_detection:
+        name: Phase detection
+        description: Also measure the phase of every battery (moves the batteries for 1-3 minutes each)
+        default: true
+        selector:
+          boolean:
+    sequence:
+      - variables:
+          run_id: "r{{ now().timestamp() | int }}"
+          n: "{{ [states('input_number.house_battery_count') | int(0), 6] | min }}"
+          detect: "{{ phase_detection | default(true) | bool(true) }}"
+      - event: hbc_selftest_progress
+        event_data:
+          run_id: "{{ run_id }}"
+          step: checks
+      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.3', group Flow check)
+      - event: hbc_selftest_flow_check
+        event_data:
+          run_id: "{{ run_id }}"
+      - wait_for_trigger:
+          - trigger: event
+            event_type: hbc_selftest_flow_result
+        timeout: "00:00:10"
+        continue_on_timeout: true
+      - variables:
+          flow: "{{ wait.trigger.event.data if wait.trigger else {} }}"
+          checks: >-
+            {%- set ns = namespace(c=[], miss=[], ph=[]) -%}
+            {%- set bad = ['unknown', 'unavailable'] -%}
+            {#- P1 total -#}
+            {%- if has_value('sensor.p1_meter_power') -%}
+              {%- set ns.c = ns.c + [{'id': 'p1', 'label': 'P1 grid power', 'result': 'ok',
+                   'info': states('sensor.p1_meter_power') ~ ' W'}] -%}
+            {%- else -%}
+              {%- set ns.c = ns.c + [{'id': 'p1', 'label': 'P1 grid power', 'result': 'error',
+                   'info': 'sensor.p1_meter_power has no value: set your grid power sensor in packages/hbc_config.yaml'}] -%}
+            {%- endif -%}
+            {#- P1 per phase -#}
+            {%- for i in range(1, 4) -%}
+              {%- if not has_value('sensor.p1_meter_power_phase_' ~ i) -%}{%- set ns.ph = ns.ph + ['sensor.p1_meter_power_phase_' ~ i] -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.ph | count == 0 -%}
+              {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'ok', 'info': 'L1, L2 and L3 available'}] -%}
+            {%- else -%}
+              {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'warning',
+                   'info': 'missing ' ~ ns.ph | join(', ') ~ ': the phase guard and phase detection need them (single-phase meter: ignore)'}] -%}
+            {%- endif -%}
+            {#- batteries -#}
+            {%- for i in range(1, n + 1) -%}
+              {%- for e in ['sensor.marstek_m' ~ i ~ '_battery_power', 'sensor.marstek_m' ~ i ~ '_battery_state_of_charge',
+                            'select.marstek_m' ~ i ~ '_rs485_control_mode', 'select.marstek_m' ~ i ~ '_forcible_charge_discharge',
+                            'input_select.marstek_m' ~ i ~ '_phase'] -%}
+                {%- if states(e) in bad -%}{%- set ns.miss = ns.miss + [e] -%}{%- endif -%}
+              {%- endfor -%}
+            {%- endfor -%}
+            {%- if n < 1 -%}
+              {%- set ns.c = ns.c + [{'id': 'batteries', 'label': 'Batteries', 'result': 'error',
+                   'info': 'input_number.house_battery_count is 0'}] -%}
+            {%- elif ns.miss | count == 0 -%}
+              {%- set ns.c = ns.c + [{'id': 'batteries', 'label': 'Batteries', 'result': 'ok', 'info': n ~ ' batteries, all entities available'}] -%}
+            {%- else -%}
+              {%- set ns.c = ns.c + [{'id': 'batteries', 'label': 'Batteries', 'result': 'error',
+                   'info': 'missing or unavailable: ' ~ ns.miss[:6] | join(', ') ~ (' (+' ~ (ns.miss | count - 6) ~ ' more)' if ns.miss | count > 6 else '')}] -%}
+            {%- endif -%}
+            {#- master mode -#}
+            {%- set mm = states('input_select.marstek_master_battery_mode') -%}
+            {%- set ns.c = ns.c + [{'id': 'master', 'label': 'Master battery mode', 'result': 'ok' if mm == 'Full control' else 'warning',
+                 'info': mm if mm == 'Full control' else mm ~ ': HBC+ only drives the batteries in Full control'}] -%}
+            {#- heartbeat and health -#}
+            {%- set hb = states('binary_sensor.hbc_heartbeat_stale') -%}
+            {%- set ns.c = ns.c + [{'id': 'heartbeat', 'label': 'Node-RED heartbeat', 'result': 'ok' if hb == 'off' else 'error',
+                 'info': 'fresh' if hb == 'off' else ('no heartbeat for 5 minutes: is Node-RED running with Master battery mode Full control?' if hb == 'on'
+                         else 'no heartbeat received: check MQTT and hbc_control.yaml')}] -%}
+            {%- set h = states('sensor.hbc_health') -%}
+            {%- set ns.c = ns.c + [{'id': 'health', 'label': 'HBC+ health', 'result': h if h in ['ok', 'warning', 'error'] else 'warning',
+                 'info': (h ~ (': ' ~ state_attr('sensor.hbc_health', 'last_error') if h == 'error' and state_attr('sensor.hbc_health', 'last_error') else '')
+                          ~ (' (errors stay counted for 10 minutes: right after an HA restart, run the test again later)' if h == 'error' else ''))
+                         if h in ['ok', 'warning', 'error'] else 'no hbc/health received over MQTT'}] -%}
+            {#- Node-RED flow check -#}
+            {%- if not flow -%}
+              {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
+                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.3' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
+                            if is_state('binary_sensor.hbc_heartbeat_stale', 'off')
+                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.3' imported?")}] -%}
+            {%- elif not flow.global_states -%}
+              {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
+                   'info': "no HA states in global context: turn on 'Expose to global context' on the HA server node"}] -%}
+            {%- else -%}
+              {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'ok' if flow.p1 else 'warning',
+                   'info': flow.entities ~ ' HA states in global context' ~ ('' if flow.p1 else ', but not sensor.p1_meter_power')}] -%}
+            {%- endif -%}
+            {#- price sensor pin (Dynamic) -#}
+            {%- set pin = states('input_text.house_battery_strategy_dynamic_price_sensor') | trim -%}
+            {%- if pin in bad or pin == '' -%}
+              {%- set ns.c = ns.c + [{'id': 'price', 'label': 'Price sensor', 'result': 'ok', 'info': 'not pinned: Price finds the price sensor itself'}] -%}
+            {%- elif has_value(pin) -%}
+              {%- set ns.c = ns.c + [{'id': 'price', 'label': 'Price sensor', 'result': 'ok', 'info': pin}] -%}
+            {%- else -%}
+              {%- set ns.c = ns.c + [{'id': 'price', 'label': 'Price sensor', 'result': 'error',
+                   'info': pin ~ ' (pinned in input_text.house_battery_strategy_dynamic_price_sensor) has no value'}] -%}
+            {%- endif -%}
+            {#- notify targets, the same rules as script.hbc_notify -#}
+            {%- set raw = states('input_text.house_battery_notify_targets') -%}
+            {%- set parts = ('' if raw in bad else raw).split(',') | map('trim') | map('lower') | reject('eq', '') | list -%}
+            {%- set valid = parts | select('match', '^notify\\.[a-z0-9_]+$') | list -%}
+            {%- set dropped = parts | reject('in', valid) | list -%}
+            {%- set ns.c = ns.c + [{'id': 'notify', 'label': 'Notification targets', 'result': 'warning' if dropped else 'ok',
+                 'info': ('skipped (not notify.<name>): ' ~ dropped | join(', ')
+                          ~ ((' - for a phone use notify.mobile_app_' ~ (dropped | select('match', '^device_tracker\\.') | first).split('.')[1])
+                             if dropped | select('match', '^device_tracker\\.') | list else ''))
+                         if dropped else ((valid | join(', ')) if valid else 'notify.notify')}] -%}
+            {#- Strategy arbiter package (hold/release scripts and saved state) -#}
+            {%- set arb_miss = ['input_text.hbc_strategy_arbiter', 'script.hbc_strategy_hold', 'script.hbc_strategy_release']
+                               | select('is_state', 'unknown') | list -%}
+            {%- set ns.c = ns.c + [{'id': 'arbiter', 'label': 'Strategy arbiter', 'result': 'ok' if not arb_miss else 'error',
+                 'info': 'hold and release scripts available' if not arb_miss
+                         else 'missing ' ~ arb_miss | join(', ') ~ ': copy packages/hbc_plus/hbc_control.yaml (v1.3 or newer) and restart HA'}] -%}
+            {#- strategy option Self-test (hbc_control.yaml v1.3) -#}
+            {%- set opts = state_attr('input_select.house_battery_strategy', 'options') or [] -%}
+            {%- set ns.c = ns.c + [{'id': 'option', 'label': 'Strategy option Self-test', 'result': 'ok' if 'Self-test' in opts else 'error',
+                 'info': 'present' if 'Self-test' in opts else 'missing in input_select.house_battery_strategy: copy hbc_control.yaml v1.3 and restart HA'}] -%}
+            {#- EV stop trigger -#}
+            {%- set ev = states('input_text.house_battery_strategy_ev_sensor_entity_id') | trim -%}
+            {%- set ev_on = ev not in bad and ev != '' and states(ev) in ['on', 'true', 'True', '1'] -%}
+            {%- set ns.c = ns.c + [{'id': 'ev', 'label': 'EV stop trigger', 'result': 'warning' if ev_on else 'ok',
+                 'info': 'active: it overrides every strategy, phase detection is skipped' if ev_on else ('not active' if ev not in bad and ev != '' else 'not set')}] -%}
+            {{ ns.c }}
+          errors: "{{ checks | selectattr('result', 'eq', 'error') | list | count }}"
+          warnings: "{{ checks | selectattr('result', 'eq', 'warning') | list | count }}"
+          blockers: >-
+            {{ checks | selectattr('id', 'in', ['p1_phases', 'batteries', 'master', 'heartbeat', 'flow', 'arbiter', 'option', 'ev'])
+                      | rejectattr('result', 'eq', 'ok') | map(attribute='label') | list }}
+      # --- phase detection
+      - if: "{{ detect }}"
+        then:
+          - if: "{{ blockers | count > 0 }}"
+            then:
+              - event: hbc_selftest_phase_result
+                event_data:
+                  run_id: "{{ run_id }}"
+                  status: skipped
+                  reason: "not possible, see: {{ blockers | join(', ') }}"
+                  batteries: []
+                  changes: 0
+                  finished: "{{ now().isoformat() }}"
+            else:
+              - event: hbc_selftest_progress
+                event_data:
+                  run_id: "{{ run_id }}"
+                  step: phase_detection
+                  checks: "{{ checks }}"
+              - action: script.hbc_strategy_hold
+                continue_on_error: true
+                response_variable: hold
+                data:
+                  requester: selftest
+                  strategy: Self-test
+                  reason: Setup self-test
+                  timeout_min: "{{ n * 4 + 5 }}"
+              - wait_template: "{{ is_state('input_select.house_battery_strategy', 'Self-test') }}"
+                timeout: "00:00:45"
+                continue_on_timeout: true
+              - if: "{{ not wait.completed }}"
+                then:
+                  - event: hbc_selftest_phase_result
+                    event_data:
+                      run_id: "{{ run_id }}"
+                      status: not_started
+                      reason: >-
+                        {%- set arb = states('input_text.hbc_strategy_arbiter') -%}
+                        {%- set st = arb | from_json(default={}) if arb not in ['unknown', 'unavailable', ''] else {} -%}
+                        {%- set h = (st.h | default({})).get('selftest') if st is mapping else none -%}
+                        the strategy stayed {{ states('input_select.house_battery_strategy') }}:
+                        {% if hold is not defined or hold is none or hold.result is not defined -%}
+                          script.hbc_strategy_hold gave no answer (is hbc_control.yaml v1.3 or newer loaded?)
+                        {%- elif not hold.ok -%}
+                          the Strategy arbiter answered '{{ hold.result }}'
+                        {%- elif h is mapping and not h.a | default(true) -%}
+                          the hold is overridden by a manual strategy choice; release it with script.hbc_strategy_release (requester selftest)
+                        {%- elif ((st.h | default({})).get('guard')) -%}
+                          the Oscillation Guard (priority 100) holds the strategy
+                        {%- else -%}
+                          the arbiter accepted the hold ('{{ hold.result }}') but did not switch; check the Strategy arbiter tab in Node-RED
+                        {%- endif %}
+                      batteries: []
+                      changes: 0
+                      finished: "{{ now().isoformat() }}"
+                else:
+                  - event: hbc_selftest_request
+                    event_data:
+                      run_id: "{{ run_id }}"
+                      action: start
+                      power: 800
+                  - wait_for_trigger:
+                      - trigger: event
+                        event_type: hbc_selftest_phase_result
+                        event_data:
+                          run_id: "{{ run_id }}"
+                    timeout: "{{ n * 240 + 60 }}"
+                    continue_on_timeout: true
+                  - if: "{{ not wait.trigger }}"
+                    then:
+                      - event: hbc_selftest_request
+                        event_data:
+                          run_id: "{{ run_id }}"
+                          action: abort
+                      - event: hbc_selftest_phase_result
+                        event_data:
+                          run_id: "{{ run_id }}"
+                          status: timeout
+                          reason: no result from Node-RED in time
+                          batteries: []
+                          changes: 0
+                          finished: "{{ now().isoformat() }}"
+              - action: script.hbc_strategy_release
+                continue_on_error: true
+                data:
+                  requester: selftest
+      # --- result
+      - delay: "00:00:02"
+      - variables:
+          phases: >-
+            {{ states('sensor.hbc_self_test_phases')
+               if state_attr('sensor.hbc_self_test_phases', 'run_id') == run_id else 'not run' }}
+          status: >-
+            {{ 'errors' if errors | int > 0 else
+               ('warnings' if warnings | int > 0 or phases in ['mismatch', 'uncertain', 'skipped', 'not_started', 'timeout', 'aborted', 'error']
+                else 'ok') }}
+      - event: hbc_selftest_done
+        event_data:
+          run_id: "{{ run_id }}"
+          status: "{{ status }}"
+          phases: "{{ phases }}"
+          checks: "{{ checks }}"
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC+ self-test: {{ status }}"
+          message: >-
+            {{ checks | selectattr('result', 'eq', 'ok') | list | count }} OK, {{ warnings }} warnings, {{ errors }} errors.
+            {% if phases == 'ok' %}Phase map confirmed.
+            {%- elif phases == 'mismatch' %}{{ states('sensor.hbc_self_test_phase_changes') }} battery(ies) measured on another phase than set: check and apply on the dashboard.
+            {%- elif phases == 'uncertain' %}Not every phase could be measured; run the test again when the house load is steady.
+            {%- elif phases == 'not run' %}Phase detection not run.
+            {%- else %}Phase detection: {{ phases }}.{% endif %}
+            Details: Advanced settings → Self-test.
+
+  hbc_selftest_abort:
+    alias: "HBC+: stop the self-test"
+    icon: mdi:stop-circle-outline
+    mode: single
+    sequence:
+      - variables:
+          run_id: "{{ state_attr('sensor.hbc_self_test_status', 'run_id') or '' }}"
+      - action: script.turn_off
+        target:
+          entity_id: script.hbc_selftest_run
+      - event: hbc_selftest_request
+        event_data:
+          run_id: "{{ run_id }}"
+          action: abort
+      - action: script.hbc_strategy_release
+        continue_on_error: true
+        data:
+          requester: selftest
+      - event: hbc_selftest_done
+        event_data:
+          run_id: "{{ run_id }}"
+          status: aborted
+          phases: "{{ states('sensor.hbc_self_test_phases') }}"
+          checks: "{{ state_attr('sensor.hbc_self_test_status', 'checks') or [] }}"
+
+  hbc_selftest_apply_phase_map:
+    alias: "HBC+: apply the measured phase map"
+    description: "Copies every phase the self-test measured with certainty into input_select.marstek_mN_phase (batteries on Own circuit are left alone)."
+    icon: mdi:sine-wave
+    mode: single
+    sequence:
+      - repeat:
+          for_each: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for b in state_attr('sensor.hbc_self_test_phases', 'batteries') or [] -%}
+              {%- set cur = states('input_select.marstek_' ~ (b.id | lower) ~ '_phase') -%}
+              {%- if b.certain and b.measured in ['L1', 'L2', 'L3'] and cur in ['L1', 'L2', 'L3'] and cur != b.measured -%}
+                {%- set ns.l = ns.l + [{'entity': 'input_select.marstek_' ~ (b.id | lower) ~ '_phase', 'phase': b.measured}] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          sequence:
+            - action: input_select.select_option
+              target:
+                entity_id: "{{ repeat.item.entity }}"
+              data:
+                option: "{{ repeat.item.phase }}"
+      - action: logbook.log
+        continue_on_error: true
+        data:
+          name: HBC+ self-test
+          message: phase map applied from the self-test
+          entity_id: sensor.hbc_self_test_phases
+
+  # ---- hbc_calibration ----
+  # Puts back the Charge Deadline settings and charge cutoffs saved at the start of a calibration.
+  hbc_calibration_restore:
+    alias: "HBC+ calibration: restore settings"
+    icon: mdi:backup-restore
+    mode: queued
+    sequence:
+      - variables:
+          raw: "{{ states('input_text.hbc_calibration_saved') }}"
+          sv: "{{ raw | from_json if raw.startswith('{') else {} }}"
+      - if: "{{ sv | count > 0 }}"
+        then:
+          - repeat:
+              for_each: "{{ sv.get('co', {}) | dictsort | list }}"
+              sequence:
+                - action: input_number.set_value
+                  continue_on_error: true
+                  target:
+                    entity_id: "input_number.marstek_m{{ repeat.item[0] }}_charging_cutoff_capacity"
+                  data:
+                    value: "{{ repeat.item[1] | float(100) }}"
+          - action: input_datetime.set_datetime
+            continue_on_error: true
+            target:
+              entity_id: input_datetime.house_battery_deadline_start
+            data:
+              time: "{{ sv.get('st', '00:00:00') }}"
+          - action: input_datetime.set_datetime
+            continue_on_error: true
+            target:
+              entity_id: input_datetime.house_battery_deadline_end
+            data:
+              time: "{{ sv.get('en', '07:00:00') }}"
+          - action: input_select.select_option
+            continue_on_error: true
+            target:
+              entity_id: input_select.house_battery_deadline_goal
+            data:
+              option: "{{ sv.get('g', 'batteries are full') }}"
+          - action: "input_boolean.turn_{{ 'on' if sv.get('h') == 'on' else 'off' }}"
+            continue_on_error: true
+            target:
+              entity_id: input_boolean.house_battery_deadline_hold_after_target
+          - action: "input_boolean.turn_{{ 'on' if sv.get('pv') == 'on' else 'off' }}"
+            continue_on_error: true
+            target:
+              entity_id: input_boolean.house_battery_deadline_reserve_pv
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.hbc_calibration_saved
+            data:
+              value: ""
+
+  # v1.3 2026-11-30: "Calibrate now" on the Batteries view. Plans a calibration block that starts now, so the
+  # usual automations take over: "calibration: start" saves the settings, sets the cutoff to 100 % and holds
+  # Charge Deadline for the block; "calibration: finish" ends it when full, after the block, on a manual strategy
+  # choice or a restart, and puts everything back. Charges from the grid at today's prices.
+  # Which batteries: the field 'batteries' (numbers, e.g. [2]); empty = every battery that is due, or else the
+  # battery that has gone longest without a full charge.
+  hbc_calibration_now:
+    alias: "HBC+ calibration: calibrate now"
+    icon: mdi:battery-sync
+    mode: single
+    fields:
+      batteries:
+        description: Battery numbers to calibrate, e.g. [2]. Empty = the ones that are due, or else the one longest without a full charge.
+        required: false
+        selector:
+          object:
+    sequence:
+      - variables:
+          raw: "{{ states('input_text.hbc_calibration_state') }}"
+          st: "{{ raw | from_json if raw.startswith('{') else {'p': 'idle', 't': 0} }}"
+          count: "{{ [states('input_number.house_battery_count') | int(0), 6] | min }}"
+          days: "{{ state_attr('sensor.hbc_calibration_due', 'days') or {} }}"
+          due: "{{ state_attr('sensor.hbc_calibration_due', 'batteries') or [] }}"
+          bats: >-
+            {%- set chosen = (batteries if batteries is defined and batteries else []) -%}
+            {%- set chosen = chosen if (chosen is iterable and chosen is not string) else [chosen] -%}
+            {%- set chosen = chosen | map('int', 0) | select('>', 0) | select('<=', count) | unique | list -%}
+            {%- if chosen -%}{{ chosen }}
+            {%- elif due -%}{{ due }}
+            {%- else -%}
+              {%- set ns = namespace(i=none, d=-1) -%}
+              {%- for i in range(1, count + 1) -%}
+                {%- set d = days.get('M' ~ i) -%}
+                {%- if d is not none and d > ns.d -%}{%- set ns.i = i -%}{%- set ns.d = d -%}{%- endif -%}
+              {%- endfor -%}
+              {{ [ns.i] if ns.i else ([1] if count > 0 else []) }}
+            {%- endif -%}
+          names: "{{ bats | map('string') | map('regex_replace', '^', 'M') | join(', ') }}"
+          needed_kwh: >-
+            {%- set ns = namespace(e=0) -%}
+            {%- for i in bats -%}
+              {%- set soc = states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge') | float(50) -%}
+              {%- set cap = states('sensor.marstek_m' ~ i ~ '_battery_total_energy') | float(5.12) -%}
+              {%- set ns.e = ns.e + (100 - soc) / 100 * cap -%}
+            {%- endfor -%}
+            {{ ns.e | round(2) }}
+          p_kw: >-
+            {%- set p = states('input_number.house_battery_total_max_charge_power') | float(0) / 1000 -%}
+            {{ p if p > 0 else 2.5 }}
+          need_min: "{{ [60, (needed_kwh / (0.6 * p_kw) * 60) | round(0, 'ceil')] | max | int }}"
+          # Charge Deadline keeps its window within the current day: the block ends at 23:50 at the latest.
+          start: "{{ now().strftime('%H:%M') }}"
+          end: >-
+            {%- set e = now() + timedelta(minutes=need_min) -%}
+            {{ e.strftime('%H:%M') if e.date() == now().date() and e < today_at('23:50') else '23:50' }}
+          room_min: "{{ ((as_timestamp(today_at('23:50')) - as_timestamp(now())) / 60) | int }}"
+          problem: >-
+            {%- if is_state('input_select.house_battery_calibration_mode', 'Off') -%}Battery calibration is Off. Set Mode to Auto or Notify first.
+            {%- elif st.get('p') == 'running' -%}A calibration is already running.
+            {%- elif not bats -%}No battery to calibrate (Number of batteries is 0).
+            {%- elif room_min < 30 -%}Too close to midnight: Charge Deadline cannot run past 23:50. Try again after midnight.
+            {%- elif not is_state('input_select.marstek_master_battery_mode', 'Full control') -%}HBC+ does not steer the batteries (Controller is not HBC+).
+            {%- endif -%}
+      - if: "{{ problem != '' }}"
+        then:
+          - action: script.hbc_notify
+            continue_on_error: true
+            data:
+              title: "HBC+: calibrate now not started"
+              message: "{{ problem }}"
+          - stop: "{{ problem }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hbc_calibration_state
+        data:
+          value: >-
+            {{ {'p': 'planned', 'b': bats, 'd': now().date() | string, 's': start, 'e': end,
+                't': st.get('t', 0) | int(0), 'now': true} | to_json }}
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC+: calibrate now"
+          message: >-
+            {{ names }}: charging to 100 % from now until {{ end }} (about {{ needed_kwh }} kWh, from the grid at
+            today's prices){{ '. This replaces the calibration planned for tonight' if st.get('p') == 'planned' }}.
+
+automation:
+  # ---- hbc_phase_guard ----
+# Safety settings changed (HBC+ 2026-11-15). Home Assistant has no per-entity permissions: every user, also a
+# non-admin, and every automation can change these helpers. This cannot block that, but it makes every change
+# visible: a persistent notification and a phone notification (script.hbc_notify), naming who made the change. A burst of changes (for
+# example the defaults script) gives one notification, 10 s after the last change.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+  - id: hbc_phase_guard_settings_changed
+    alias: "HBC+: notify when a phase guard safety setting changes"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_select.house_battery_phase_guard_mode
+          - input_select.house_battery_phase_sharing
+          - input_number.house_battery_phase_limit_w
+          - input_number.house_battery_phase_circuit_limit_w
+          - input_number.house_battery_phase_margin_w
+          - input_select.marstek_m1_phase
+          - input_select.marstek_m2_phase
+          - input_select.marstek_m3_phase
+          - input_select.marstek_m4_phase
+          - input_select.marstek_m5_phase
+          - input_select.marstek_m6_phase
+        not_from: ["unknown", "unavailable"]
+        not_to: ["unknown", "unavailable"]
+    actions:
+      - variables:
+          what: "{{ trigger.to_state.name }}: {{ trigger.from_state.state }} → {{ trigger.to_state.state }}"
+          uid: "{{ trigger.to_state.context.user_id or '' }}"
+          who: >-
+            {% set p = states.person | selectattr('attributes.user_id', 'eq', uid) | map(attribute='name') | list %}
+            {{ p | first if p | count > 0 else ('user ' ~ uid if uid else 'an automation or script') }}
+      # collect a burst of changes into one notification
+      - delay: "00:00:10"
+      - action: persistent_notification.create
+        data:
+          notification_id: hbc_phase_guard_settings
+          title: "HBC+: phase guard setting changed"
+          message: >-
+            Last change: {{ what }} (by {{ who }}).
+            Now: guard {{ states('input_select.house_battery_phase_guard_mode') }},
+            {{ states('input_select.house_battery_phase_sharing') }},
+            grid fuse {{ states('input_number.house_battery_phase_limit_w') | int(0) }} W,
+            battery circuit {{ states('input_number.house_battery_phase_circuit_limit_w') | int(0) }} W,
+            margin {{ states('input_number.house_battery_phase_margin_w') | int(0) }} W,
+            phases {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}M{{ i }} {{ states('input_select.marstek_m' ~ i ~ '_phase') }}{{ ', ' if not loop.last }}{% endfor %}.
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC+: phase guard setting changed"
+          message: >-
+            {{ what }} (by {{ who }}). Guard {{ states('input_select.house_battery_phase_guard_mode') }},
+            grid fuse {{ states('input_number.house_battery_phase_limit_w') | int(0) }} W,
+            circuit {{ states('input_number.house_battery_phase_circuit_limit_w') | int(0) }} W.
+
+  # Overload -> Full stop (HBC+ 2026-11-15). When a phase stays overloaded (the alarms below turn on after 10 s)
+  # and the batteries on that phase are part of the cause, Home Assistant sets the strategy to Full stop. The
+  # Strategy arbiter treats that as a manual choice, so HBC itself stops the batteries and HA does not fight
+  # Node-RED. If HBC is not running (heartbeat stale), HA also stops the batteries on that phase directly
+  # (RS485 enable + forcible stop). Restore your strategy by hand once the cause is clear.
+  # "Part of the cause": batteries above the battery circuit, or the phase above the grid fuse while the
+  # batteries push the same way (charging on import, discharging on export). A house load alone that
+  # overloads the grid fuse while the batteries discharge is not stopped: they are helping.
+  # Full stop only with the guard on Enforce. On Monitor (HBC+ 2026-11-24) it only reports what it would have done
+  # (logbook + notification) and changes nothing, so a limit set too low while commissioning does not stop the
+  # batteries. On Off it does nothing.
+  - id: hbc_phase_overload_full_stop
+    alias: "HBC+: Full stop when a phase stays overloaded by the batteries"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.hbc_phase_limit_exceeded
+          - binary_sensor.hbc_phase_circuit_limit_exceeded
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: input_select.marstek_master_battery_mode
+        state: "Full control"
+      - condition: state
+        entity_id: input_select.house_battery_phase_guard_mode
+        state: ["Monitor", "Enforce"]
+      - condition: template
+        value_template: "{{ bad_phases | count > 0 }}"
+    variables:
+      bad_phases: >-
+        {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+        {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+        {% set ns = namespace(bad=[]) %}
+        {% for n in [1, 2, 3] %}
+          {% set p1 = states('sensor.p1_meter_power_phase_' ~ n) | float(0) %}
+          {% set b = states('sensor.hbc_phase_l' ~ n ~ '_battery_power') | float(0) %}
+          {% if b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) %}
+            {% set ns.bad = ns.bad + ['L' ~ n] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.bad }}
+    actions:
+      - variables:
+          enforce: "{{ is_state('input_select.house_battery_phase_guard_mode', 'Enforce') }}"
+          before: "{{ states('input_select.house_battery_strategy') }}"
+          on_phase: >-
+            {% set ns = namespace(ids=[]) %}
+            {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
+              {% if states('input_select.marstek_m' ~ i ~ '_phase') in bad_phases %}
+                {% set ns.ids = ns.ids + ['marstek_m' ~ i] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.ids }}
+      - if:
+          - condition: template
+            value_template: "{{ enforce and before != 'Full stop' }}"
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.house_battery_strategy
+            data:
+              option: "Full stop"
+      # HBC not running (Enforce only): stop the batteries on that phase directly
+      - if:
+          - condition: template
+            value_template: "{{ enforce }}"
+          - condition: state
+            entity_id: binary_sensor.hbc_heartbeat_stale
+            state: "on"
+          - condition: template
+            value_template: "{{ on_phase | count > 0 }}"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: "{{ on_phase | map('regex_replace', '^(.*)$', 'select.\\1_rs485_control_mode') | list }}"
+            data:
+              option: enable
+            continue_on_error: true
+          - action: select.select_option
+            target:
+              entity_id: "{{ on_phase | map('regex_replace', '^(.*)$', 'select.\\1_forcible_charge_discharge') | list }}"
+            data:
+              option: stop
+            continue_on_error: true
+      - action: logbook.log
+        data:
+          name: HBC+ phase overload
+          message: >-
+            Phase {{ bad_phases | join(', ') }} overloaded for 10 s with the batteries part of the cause.
+            {{ 'Strategy ' ~ before ~ ' -> Full stop.' if enforce else 'Guard on Monitor: nothing changed (on Enforce: ' ~ before ~ ' -> Full stop).' }}
+      - action: persistent_notification.create
+        data:
+          notification_id: hbc_phase_overload
+          title: "{{ 'HBC+: phase overload - Full stop' if enforce else 'HBC+: phase overload (Monitor)' }}"
+          message: >-
+            Phase {{ bad_phases | join(', ') }} stayed above its limit for 10 s, with the batteries part of the
+            cause. {% if enforce %}HBC+ switched from {{ before }} to Full stop. Check the Phase guard view, then choose
+            your strategy again.{% else %}The phase guard is on Monitor, so HBC+ changed nothing; on Enforce it would have
+            switched from {{ before }} to Full stop. Check the grid fuse and battery circuit under Phase guard settings
+            (Settings view) before you switch to Enforce.{% endif %}
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "{{ 'HBC+: phase overload - Full stop' if enforce else 'HBC+: phase overload (Monitor)' }}"
+          message: >-
+            Phase {{ bad_phases | join(', ') }} overloaded by the batteries;
+            {{ 'strategy ' ~ before ~ ' -> Full stop.' if enforce else 'guard on Monitor, nothing changed (on Enforce: ' ~ before ~ ' -> Full stop).' }}
+
+# Recorder exclusions for this package are in hbc_control.yaml: Home Assistant allows `recorder: exclude:` in one
+# package only (a second one makes that package fail to load).
+
+  # ---- hbc_calibration ----
+  # Defaults on first install (helpers without 'initial' keep the user's choice after a restart).
+  - id: hbc_calibration_defaults
+    alias: "HBC+ calibration: defaults on first start"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: template
+        value_template: "{{ states('input_text.hbc_calibration_state') in ['', 'unknown', 'unavailable'] }}"
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_calibration_mode
+        data:
+          option: Auto
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_calibration_days
+        data:
+          value: 14
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.house_battery_calibration_deadline
+        data:
+          time: "07:00:00"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hbc_calibration_state
+        data:
+          value: '{"p":"idle","t":0}'
+
+  # 15:05: the prices of tomorrow are in. Notify, wait for the sun, or plan the cheapest block after midnight.
+  - id: hbc_calibration_plan
+    alias: "HBC+ calibration: plan"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "15:05:00"
+    variables:
+      mode: "{{ states('input_select.house_battery_calibration_mode') }}"
+      due: "{{ state_attr('sensor.hbc_calibration_due', 'batteries') or [] }}"
+      days: "{{ state_attr('sensor.hbc_calibration_due', 'days') or {} }}"
+      raw: "{{ states('input_text.hbc_calibration_state') }}"
+      st: "{{ raw | from_json if raw.startswith('{') else {'p': 'idle', 't': 0} }}"
+      tries: "{{ st.get('t', 0) | int(0) }}"
+      names: "{{ due | map('string') | map('regex_replace', '^', 'M') | join(', ') }}"
+      tomorrow: "{{ (now() + timedelta(days=1)).date() | string }}"
+      deadline: "{{ states('input_datetime.house_battery_calibration_deadline')[:5] if has_value('input_datetime.house_battery_calibration_deadline') else '07:00' }}"
+      needed_kwh: >-
+        {%- set ns = namespace(e=0) -%}
+        {%- for i in due -%}
+          {%- set soc = states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge') | float(50) -%}
+          {%- set cap = states('sensor.marstek_m' ~ i ~ '_battery_total_energy') | float(5.12) -%}
+          {%- set ns.e = ns.e + (100 - soc) / 100 * cap -%}
+        {%- endfor -%}
+        {{ ns.e | round(2) }}
+      pv_surplus: "{{ states('sensor.solar_forecast_surplus_tomorrow') | float(0) }}"
+      plan: >-
+        {%- set p_kw = (states('input_number.house_battery_total_max_charge_power') | float(0) / 1000) -%}
+        {%- set p_kw = p_kw if p_kw > 0 else 2.5 -%}
+        {%- set ws = as_timestamp(today_at('00:00') + timedelta(days=1)) -%}
+        {%- set we = as_timestamp(today_at(deadline) + timedelta(days=1)) -%}
+        {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+        {%- set ns = namespace(q=[]) -%}
+        {%- for m in marks -%}
+          {%- set a = as_timestamp(m.start, 0) -%}{%- set z = as_timestamp(m.end, 0) -%}
+          {%- if a >= ws and z <= we and m.price is number -%}
+            {%- set ns.q = ns.q + [{'a': a, 'z': z, 'p': m.price}] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- set q = ns.q | sort(attribute='a') -%}
+        {%- set slot = ((q[0].z - q[0].a) / 60) if q | count > 0 else 15 -%}
+        {%- set need_min = [60, (needed_kwh / (0.6 * p_kw) * 60) | round(0, 'ceil')] | max -%}
+        {%- set n = (need_min / slot) | round(0, 'ceil') | int -%}
+        {%- if q | count == 0 -%}
+          {%- set s = we - need_min * 60 -%}
+          {{ {'s': (s | timestamp_custom('%H:%M')), 'e': deadline, 'avg': none} }}
+        {%- else -%}
+          {%- set n = [n, q | count] | min -%}
+          {%- set best = namespace(i=0, v=none) -%}
+          {%- for i in range(0, q | count - n + 1) -%}
+            {%- set v = (q[i:i + n] | sum(attribute='p')) / n -%}
+            {%- if best.v is none or v < best.v -%}{%- set best.i = i -%}{%- set best.v = v -%}{%- endif -%}
+          {%- endfor -%}
+          {{ {'s': (q[best.i].a | timestamp_custom('%H:%M')), 'e': (q[best.i + n - 1].z | timestamp_custom('%H:%M')), 'avg': best.v | round(1)} }}
+        {%- endif -%}
+    conditions:
+      - condition: template
+        value_template: "{{ mode != 'Off' and due | count > 0 and st.get('p') != 'running' }}"
+    actions:
+      - choose:
+          - conditions: "{{ mode == 'Notify' }}"
+            sequence:
+              - action: script.hbc_notify
+                continue_on_error: true
+                data:
+                  title: "HBC+: battery calibration due"
+                  message: >-
+                    {{ names }} not full for {% for i in due %}{{ days.get('M' ~ i, '?') }}{{ ', ' if not loop.last }}{% endfor %} days.
+                    Set Battery calibration to Auto, or charge to 100 % once.
+          - conditions: "{{ tries >= 3 }}"
+            sequence:
+              - if: "{{ st.get('p') != 'gave_up' }}"
+                then:
+                  - action: input_text.set_value
+                    target:
+                      entity_id: input_text.hbc_calibration_state
+                    data:
+                      value: "{{ {'p': 'gave_up', 'b': due, 't': tries} | to_json }}"
+                  - action: script.hbc_notify
+                    continue_on_error: true
+                    data:
+                      title: "HBC+: battery calibration stopped"
+                      message: >-
+                        {{ names }} did not get full in 3 nights. Calibration stops until the battery has been full
+                        once. Check the charge cutoff, the battery's connection and the Charge Deadline settings.
+          - conditions: "{{ pv_surplus >= needed_kwh and needed_kwh > 0 }}"
+            sequence:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.hbc_calibration_state
+                data:
+                  value: "{{ {'p': 'waiting_pv', 'b': due, 'd': tomorrow, 't': tries} | to_json }}"
+              - action: script.hbc_notify
+                continue_on_error: true
+                data:
+                  title: "HBC+: battery calibration waits for the sun"
+                  message: >-
+                    {{ names }} need about {{ needed_kwh }} kWh; tomorrow's forecast surplus is {{ pv_surplus | round(1) }} kWh.
+                    No night charge planned.
+        default:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.hbc_calibration_state
+            data:
+              value: "{{ {'p': 'planned', 'b': due, 'd': tomorrow, 's': plan.s, 'e': plan.e, 't': tries} | to_json }}"
+          - action: script.hbc_notify
+            continue_on_error: true
+            data:
+              title: "HBC+: battery calibration planned"
+              message: >-
+                {{ names }} will be charged to 100 % tonight {{ plan.s }}-{{ plan.e }}
+                ({{ needed_kwh }} kWh{{ ', average ' ~ plan.avg ~ ' ct/kWh' if plan.avg is not none }}).
+
+  # Start of the planned block: save, cutoff to 100 %, window = block, then hold Charge Deadline.
+  - id: hbc_calibration_start
+    alias: "HBC+ calibration: start"
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >-
+          {%- set s = states('input_text.hbc_calibration_state') -%}
+          {%- set j = s | from_json if s.startswith('{') else {} -%}
+          {{ j.get('p') == 'planned' and now().date() | string == j.get('d')
+             and now() >= today_at(j.get('s', '23:59')) and now() < today_at(j.get('e', '00:00')) }}
+    variables:
+      raw: "{{ states('input_text.hbc_calibration_state') }}"
+      st: "{{ raw | from_json if raw.startswith('{') else {} }}"
+      bats: "{{ st.get('b', []) }}"
+      names: "{{ bats | map('string') | map('regex_replace', '^', 'M') | join(', ') }}"
+      minutes: "{{ ((as_timestamp(today_at(st.get('e', '07:00'))) - as_timestamp(now())) / 60) | round(0) | int }}"
+    conditions:
+      - condition: template
+        value_template: "{{ not is_state('input_select.house_battery_calibration_mode', 'Off') and bats | count > 0 }}"
+    actions:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hbc_calibration_saved
+        data:
+          value: >-
+            {%- set ns = namespace(co={}) -%}
+            {%- for i in bats -%}
+              {%- set ns.co = dict(ns.co, **{(i | string): states('input_number.marstek_m' ~ i ~ '_charging_cutoff_capacity') | float(100) | int}) -%}
+            {%- endfor -%}
+            {{ {'st': states('input_datetime.house_battery_deadline_start'),
+                'en': states('input_datetime.house_battery_deadline_end'),
+                'g': states('input_select.house_battery_deadline_goal'),
+                'h': states('input_boolean.house_battery_deadline_hold_after_target'),
+                'pv': states('input_boolean.house_battery_deadline_reserve_pv'),
+                'co': ns.co} | to_json }}
+      - repeat:
+          for_each: "{{ bats }}"
+          sequence:
+            - action: input_number.set_value
+              continue_on_error: true
+              target:
+                entity_id: "input_number.marstek_m{{ repeat.item }}_charging_cutoff_capacity"
+              data:
+                value: 100
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.house_battery_deadline_start
+        data:
+          time: "{{ st.s }}:00"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.house_battery_deadline_end
+        data:
+          time: "{{ st.e }}:00"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_deadline_goal
+        data:
+          option: batteries are full
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.house_battery_deadline_hold_after_target
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.house_battery_deadline_reserve_pv
+      - action: script.hbc_strategy_hold
+        continue_on_error: true
+        data:
+          requester: calibration
+          strategy: Charge Deadline
+          reason: "Battery calibration {{ names }}"
+          timeout_min: "{{ minutes + 30 }}"
+        response_variable: res
+      - if: "{{ res is defined and res.ok | default(false) }}"
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.hbc_calibration_state
+            data:
+              value: "{{ dict(st, p='running') | to_json }}"
+          - action: script.hbc_notify
+            continue_on_error: true
+            data:
+              title: "HBC+: battery calibration started"
+              message: "{{ names }}: charging to 100 % until {{ st.e }}."
+        else:
+          - action: script.hbc_calibration_restore
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.hbc_calibration_state
+            data:
+              value: "{{ {'p': 'idle', 't': st.get('t', 0) | int(0) + 1} | to_json }}"
+          - action: script.hbc_notify
+            continue_on_error: true
+            data:
+              title: "HBC+: battery calibration not started"
+              message: >-
+                The Strategy arbiter did not accept Charge Deadline: {{ res.result if res is defined and res.result is defined else 'HBC+ not running' }}.
+
+  # End of a calibration: full, past the block, a manual strategy choice, or an HA restart.
+  - id: hbc_calibration_finish
+    alias: "HBC+ calibration: finish"
+    mode: single
+    triggers:
+      - trigger: template
+        id: full
+        value_template: >-
+          {%- set s = states('input_text.hbc_calibration_state') -%}
+          {%- set j = s | from_json if s.startswith('{') else {} -%}
+          {%- set ns = namespace(ok=j.get('b', []) | count > 0) -%}
+          {%- for i in j.get('b', []) -%}
+            {%- if states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge') | float(0) < 99 -%}{%- set ns.ok = false -%}{%- endif -%}
+          {%- endfor -%}
+          {{ j.get('p') == 'running' and ns.ok }}
+        for: "00:05:00"
+      - trigger: template
+        id: late
+        value_template: >-
+          {%- set s = states('input_text.hbc_calibration_state') -%}
+          {%- set j = s | from_json if s.startswith('{') else {} -%}
+          {{ j.get('p') == 'running' and (now().date() | string > j.get('d', '')
+             or now() >= today_at(j.get('e', '07:00')) + timedelta(minutes=15)) }}
+      - trigger: template
+        id: override
+        value_template: >-
+          {%- set s = states('input_text.hbc_calibration_state') -%}
+          {%- set j = s | from_json if s.startswith('{') else {} -%}
+          {%- set a = states('input_text.hbc_strategy_arbiter') -%}
+          {%- set h = (a | from_json).get('h', {}) if a.startswith('{') else {} -%}
+          {{ j.get('p') == 'running' and 'calibration' in h and not h.calibration.a }}
+      - trigger: homeassistant
+        event: start
+        id: restart
+    variables:
+      raw: "{{ states('input_text.hbc_calibration_state') }}"
+      st: "{{ raw | from_json if raw.startswith('{') else {} }}"
+      bats: "{{ st.get('b', []) }}"
+      names: "{{ bats | map('string') | map('regex_replace', '^', 'M') | join(', ') }}"
+    conditions:
+      - condition: template
+        value_template: "{{ st.get('p') == 'running' }}"
+    actions:
+      - if: "{{ trigger.id == 'restart' }}"
+        then:
+          - delay: "00:05:00"
+      - action: script.hbc_strategy_release
+        continue_on_error: true
+        data:
+          requester: calibration
+          reason: "calibration {{ trigger.id }}"
+      - action: script.hbc_calibration_restore
+      - variables:
+          full: >-
+            {%- set ns = namespace(ok=bats | count > 0) -%}
+            {%- for i in bats -%}
+              {%- if states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge') | float(0) < 99 -%}{%- set ns.ok = false -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.ok }}
+          tries: "{{ 0 if full else st.get('t', 0) | int(0) + 1 }}"
+          why: "{{ {'full': 'full', 'late': 'block ended', 'override': 'you chose another strategy', 'restart': 'Home Assistant restarted'}[trigger.id] }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hbc_calibration_state
+        data:
+          value: "{{ {'p': 'idle', 't': tries} | to_json }}"
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC+: battery calibration {{ 'done' if full else 'not finished' }}"
+          message: >-
+            {{ names }}: {{ 'charged to 100 %' if full else 'not full (' ~ why ~ '), attempt ' ~ tries ~ ' of 3' }}.
+            Charge Deadline settings and charge cutoffs are back.
+
+  # A waiting-for-PV or given-up calibration ends once every battery has been full again.
+  - id: hbc_calibration_reset
+    alias: "HBC+ calibration: reset when no battery is due"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.hbc_calibration_due
+        to: "0"
+    variables:
+      raw: "{{ states('input_text.hbc_calibration_state') }}"
+      st: "{{ raw | from_json if raw.startswith('{') else {} }}"
+    conditions:
+      - condition: template
+        value_template: "{{ st.get('p') in ['gave_up', 'waiting_pv', 'planned'] or st.get('t', 0) | int(0) > 0 }}"
+    actions:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hbc_calibration_state
+        data:
+          value: '{"p":"idle","t":0}'
+
+# Recorder exclusions for this package are in hbc_control.yaml: Home Assistant allows `recorder: exclude:` in one
+# package only (a second one makes that package fail to load).
+
+input_datetime:
+  # ---- hbc_calibration ----
+  house_battery_calibration_deadline:
+    name: Calibration full by
+    icon: mdi:clock-end
+    has_date: false
+    has_time: true
+
+input_text:
+  # ---- hbc_calibration ----
+  # {"p": idle|planned|running|gave_up, "b": [batteries], "d": date, "s": "HH:MM", "e": "HH:MM", "t": tries}
+  # Written by the automations below - do not edit by hand (clear it to reset).
+  hbc_calibration_state:
+    name: HBC calibration state
+    icon: mdi:battery-sync-outline
+    max: 255
+  # The Charge Deadline settings and charge cutoffs saved at the start of a calibration, put back at the end.
+  hbc_calibration_saved:
+    name: HBC calibration saved settings
+    icon: mdi:content-save-outline
+    max: 255

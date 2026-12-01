@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
-*Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)).
+*Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
 ## [1.3.0] – planned 22 December 2026
 
@@ -11,16 +11,16 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Dutch dashboard** — `dashboards/hbc_plus.nl.yaml`: the same dashboard in Dutch (same views, entities and URL).
   `tools/set-version.py` and `tools/check-versions.py` keep its version numbers in step with `hbc_plus.yaml`.
 - **Savings** (F1) — new *Savings* view: what your energy cost with the batteries compared with without them, per day,
-  month and year, split into stored PV and charging from the grid. New package `hbc_savings.yaml`.
+  month and year, split into stored PV and charging from the grid. In `hbc_savings.yaml`.
 - **Measured round-trip efficiency** (F2) — `sensor.hbc_round_trip_efficiency` over 7 days and a suggested *Minimum
-  spread* you can take over with one button. Optionally Dynamic pairs on what a kWh really earns after losses
-  (*Dynamic uses measured efficiency*, off by default).
+  spread* you can take over with one button. Optionally Price pairs on what a kWh really earns after losses
+  (*Price uses measured efficiency*, off by default).
 - **One notification setting** (F3) — every HBC+ notification goes through `script.hbc_notify`. Set *Notify targets*
   once on the *Settings* view (comma-separated; empty = `notify.notify`), with a *Send a test notification*
-  button. New package `hbc_notify.yaml`, required.
+  button. In `hbc_control.yaml`.
 - **Battery calibration** (F4) — a battery that has not been full for 14 days is charged to 100 % once, in the
   cheapest block after midnight, with Charge Deadline; its charge cutoff goes to 100 % for that night and back
-  afterwards. On by default (*Auto*). New package `hbc_calibration.yaml`.
+  afterwards. On by default (*Auto*). In `hbc_battery.yaml`.
 - **Strategy requests from Home Assistant** (F5) — `script.hbc_strategy_hold` and `script.hbc_strategy_release` hold
   a strategy through the Strategy arbiter, with a time-out, without Node-RED; also via MQTT (`hbc/arbiter/request`).
   Active holds show on the Overview (`sensor.hbc_strategy_holds`).
@@ -44,14 +44,14 @@ Includes everything in 1.2.1 and 1.2.2.
   `sensor.hbc_health`), *Package files* with each file, and *Marketplace* with each item. A minor release replaces every part; a patch release only the parts it changed, and its
   notes say which. For maintainers: `tools/set-version.py`, `tools/check-versions.py` and a GitHub Action that
   checks a release tag.
-- **Marketplace items in the version check** — `sensor.hbc_marketplace` finds the four Marketplace items HBC+ needs
-  (Cheapest Energy Hours, card-mod, apexcharts-card, fold-entity-row) through their Marketplace update entities, by
+- **Marketplace items in the version check** — `sensor.hbc_marketplace` finds the five Marketplace items HBC+ needs
+  (Cheapest Energy Hours, card-mod, apexcharts-card, fold-entity-row, browser_mod) through their Marketplace update entities, by
   repository, so a renamed entity still counts. The *Versions* details on the Settings view list each with the
-  installed and the latest version (a newer one in orange, a missing one in red), and *Marketplace item not found*
+  installed and the latest version (a newer one in orange, a missing one in red), and the *Versions* status box
   warns when one is missing.
 - **Apps in the version check** — `sensor.hbc_apps` checks the apps and services HBC+ needs: MQTT set up and
   connected, Node-RED running (a report from *HBC+ health* within 11 minutes), and with the Supervisor the version of
-  the Mosquitto broker and Node-RED apps. They show under *Apps* in the *Versions* list; *Required app not working*
+  the Mosquitto broker and Node-RED apps. They show under *Apps* in the *Versions* list; the *Versions* status box
   warns when MQTT or Node-RED does not work. An external broker or a standalone Node-RED is not a problem.
 - **Update notice per part** — a release carries `versions.json` (every part and its version); Home Assistant reads
   it at the release tag (`sensor.hbc_release_manifest`), and the Overview lists each part older than the latest release
@@ -67,58 +67,171 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Setup self-test** (F8) — one button on the *Batteries* view checks the setup (P1, battery entities,
   master mode, heartbeat, health, the Node-RED flow, price sensor pin, notify targets, EV stop trigger) and
   measures per battery on which phase it is connected (800 W for about 35 s per battery, up to three attempts).
-  A phase that differs from the phase map is applied only with *Apply phase map*. New package `hbc_selftest.yaml`,
+  A phase that differs from the phase map is applied only with *Apply phase map*. In `hbc_battery.yaml`,
   new tab *HBC+ Self-test v1.3*, results in `sensor.hbc_self_test_status` and `sensor.hbc_self_test_phases`.
 - **Load forecast** (F9) — HBC+ learns the house use per quarter (working days and weekend days apart) and
-  forecasts the next 24 hours (`sensor.hbc_load_forecast`). Optionally (*Dynamic uses load forecast*, off by
-  default) Dynamic keeps only the cheap quarters the expensive quarters need, from the cheapest before each.
-  New package `hbc_load_forecast.yaml` (needs `hbc_savings.yaml`); chart and settings on the Savings view.
+  forecasts the next 24 hours (`sensor.hbc_load_forecast`). Optionally (*Price uses load forecast*, off by
+  default) Price keeps only the cheap quarters the expensive quarters need, from the cheapest before each.
+  In `hbc_savings.yaml`; chart and settings on the Savings view.
 - **Steered by Batterijplan** (F10) — when [Batterijplan](https://github.com/satscan1/hbc-batterijplan) (Live) steers
-  Dynamic, the dashboard shows it: the *Controller* badge says *Batterijplan* (tap it to open Batterijplan), the Overview
-  shows *Managed by Batterijplan (Live)* with Batterijplan's action this quarter, and the price chart under *Pricing* is
-  coloured by its plan (with a legend). The Dynamic modes stay editable; Batterijplan sets them every quarter. New
-  package `hbc_batterijplan.yaml` (`binary_sensor.hbc_managed_by_batterijplan`); display only, without Batterijplan
-  nothing changes.
+  Price, the dashboard shows it: the *Controller* badge says *Batterijplan* (tap it to open Batterijplan), and its
+  plan has its own chart under control mode *External*, below *Price marks Batterijplan uses* (with a legend); the
+  chart under *Pricing* shows it too in Dashboard mode while Batterijplan is on, HBC+'s own marks otherwise. The Price modes stay editable; Batterijplan sets them every quarter. In
+  `hbc_prices.yaml` (`binary_sensor.hbc_managed_by_batterijplan`, on while `switch.batterijplan_live`
+  is on and Batterijplan reports its plan as live); without Batterijplan nothing changes.
+- **Batterijplan on and off from HBC+** — control mode *External* (the tile was called *HELIOS*) now asks which
+  controller decides (`input_select.hbc_external_controller`): *HELIOS* (strategy Helios) or *Batterijplan*.
+  *Batterijplan* sets Price and switches `switch.batterijplan_live` on; any other choice switches it off first, so
+  Batterijplan puts your own Price modes back before the new strategy is written. Switching *Live* in Batterijplan
+  itself moves the choice along (on: *External* + *Batterijplan*, off: *External* with both buttons off); the *HELIOS*
+  and *Batterijplan* buttons are toggles, at most one on (both off: HBC+ runs Price on its own); Batterijplan's own *Charge*
+  for a charge block, and *Self-consumption* / *Charge* with a fixed contract, keep it there. Without Batterijplan,
+  *Batterijplan* runs Price as HBC+ alone and the dashboard says *Batterijplan is not steering* (the *Controller*
+  badge says *HBC+*). Under *External* + *Batterijplan* the Overview shows *Min. price difference* and the cheap and
+  expensive hours, which still mark the quarters. Both dashboards.
 - **Market price** — every entry of `marks` on `sensor.hbc_energy_prices_data` has `market` next to `price` (buy) and
   `sell`: the bare day-ahead price from the Grid Clock feed (its `spot`; no VAT, tax, supplier margin or grid costs),
   `null` with any other source. New `sensor.hbc_energy_market_price_now`; the shared price fetch returns
-  `data_all.market`. For flows such as HELIOS; Dynamic itself does not use it.
+  `data_all.market`. For flows such as HELIOS; Price itself does not use it.
 - **Managed by HELIOS** — with control mode *External* (strategy *Helios*) the *Controller* badge says *HELIOS*, or
-  *HELIOS offline* in red when no HELIOS plan is found, and the Overview shows *Managed by HELIOS Optimizer (Live)*,
-  like the Batterijplan line. Display only.
-- **HELIOS plan in the price chart** — with *External* chosen, the price chart under *Pricing* on the Overview is
-  labelled *HELIOS Optimizer strategy* and colours the future bars by the HBC+ sub-strategy HELIOS planned
+  *HBC+* when no HELIOS plan is found (the Overview then says *HELIOS has no plan*). Display only.
+- **HELIOS plan chart** — with *External* + *HELIOS* chosen, a chart below *Price marks HELIOS uses* colours the
+  future bars by the HBC+ sub-strategy HELIOS planned
   (`input_number.helios_optimizer_energy_plan`, attribute `plan`), with a legend and the planned strategy in the
-  tooltip; past bars are grey. Without a HELIOS plan the chart shows the normal price marks. Display only.
+  tooltip; past bars show the sub-strategy HELIOS really ran (Recorder history), other past bars are dark grey
+  (*Not steered*). The Batterijplan chart colours past bars from the history of `sensor.batterijplan` (attribute
+  `actie`; faded while not Live), and before there is any Batterijplan history from the mode HBC+ itself ran. Without a HELIOS plan the future bars show the normal price marks. Display
+  only.
+
+- **Follow month peak** — for a capacity tariff that bills the highest 15-minute import peak of the month: once
+  this month's peak (`sensor.p1_meter_peak_demand_current_month`, W or kW) is more than *Bandwidth before raising*
+  above the import limit, HBC+ raises `input_number.house_battery_control_power_limit_import` to that peak for the
+  rest of the month, so the batteries stop spending energy on a peak that is billed anyway; on the 1st the original
+  limit (saved in `…_power_limit_import_base`) comes back. Off by default
+  (`input_boolean.house_battery_control_power_limit_import_follow_peak`, bandwidth
+  `input_number.house_battery_control_power_limit_import_follow_band`, 0–2000 W). On the Phase guard view under the
+  import limit, with the month peak and *Raised to … W* while raised. A HomeWizard P1 named *P1 meter* has the month
+  peak; other meters: new option C in `hbc_config.yaml`. In `hbc_control.yaml`.
 
 ### Changed
+- **Dynamic is called Price** — every text you see (dashboard, helper names, notifications, self-test, Node-RED tab
+  *HBC+ Strategy Price* and its help texts, README and user guide) says *Price*, like the control mode. The strategy
+  value stays `Dynamic`, and so do entity ids, link-in names and the flow file name, so automations, Batterijplan and
+  HELIOS keep working.
+- **Savings view** — three figures (today, this month, this year) in green or red replace the tiles; each heading
+  (Savings, Round-trip efficiency, Saving per day, Charged per month) has a grey line under it that opens a short
+  explanation. One chart *Saving per day, last 30 days* (green saved, red cost more)
+  replaces the with/without chart. Round-trip efficiency gets a status box (snapshots collected with a bar, a warning,
+  or the efficiency with the suggested *Minimum spread*); *Use the suggested Minimum spread* only shows when there is
+  a suggestion and *Wear cost* moved into a folded *Settings* row. *Charged per month* shows this month as one bar
+  (stored PV and from the grid) above the 12-month chart.
+- **Load forecast chart** — quarters not learned yet are indigo instead of faint grey, so they stand apart from the
+  other quarters.
+- **Load forecast (Savings view)** — a status box shows how far learning is (working days of 7, weekend days of 4) or
+  what Price did with it; the chart starts at 0 W, shows expensive quarters in red and quarters not learned yet in indigo;
+  *Margin* and *Forget the learned profile* moved into a folded *Settings* row.
+- **Battery cards (Batteries view)** — each battery shows what it does now, a bar of its usable range with how full
+  it is (*84 % · 3.7 kWh left*), its max power out and in on a line of its own, and its settings in a folded *Settings* row.
+  Clearer names: *Stop discharging at*, *Stop charging at*, *Max discharge power*, *Max charge power*.
+- **Battery life** — the charging order is shown in one line (*Order now: M6 → M1 → M2 …*, with what the rotation
+  does and how the batteries discharge); battery buttons M1 … M6 replace the number stepper for *Charges first*;
+  *Stop after idle* and *Hysteresis* no longer show their value twice.
+- **Phase guard view** — one status box replaces the *Guard* and *Phase findings* tiles (*All phases within limits*,
+  *HBC+ is keeping a phase within its limits*, *N findings Enforce would correct*). Each phase is one card: what
+  happens on it, two bars with 0 W in the centre (*Grid vs fuse*, *Batteries vs circuit*) instead of the six gauges,
+  and the batteries with a small SoC bar. The details moved into a popup on the phase heading.
+- **Calibrate now** — a button under *Battery calibration* starts a calibration straight away (every battery that is
+  due, or else the one longest without a full charge), from the grid at today's prices; the usual start and finish
+  automations take over (`script.hbc_calibration_now`, field `batteries` for automations).
+- **Batteries view: calibration and phase test** — each starts with a status box that names the outcome (*No
+  calibration needed · Next: M1 in 6 days*, *M2 calibrates tonight*, *All checks passed*, *M2 on another phase*). Calibration
+  shows a coloured bar per battery with the days left, and its folded *Settings* row shows the current settings.
+- **External: missing controller** — with *External* + *Batterijplan* and Batterijplan not installed, or *External* +
+  *HELIOS* and no HELIOS strategy flow in Node-RED (only the placeholder tab), the chosen button gets a red border
+  and the Overview shows *Batterijplan is not installed* or *HELIOS flow is not installed*
+  (`binary_sensor.hbc_batterijplan_missing`, `binary_sensor.hbc_helios_flow_missing`). HBC+ then runs Price on its
+  own with your Price settings in both cases, and the *Controller* badge says *HBC+* (`sensor.hbc_steered_by`); the
+  same when Batterijplan is installed but *Live* is off, or HELIOS has no plan. The states *Batterijplan offline* and
+  *HELIOS offline* are gone. The *Control mode* badge then says *Price* (new `sensor.hbc_control_mode_shown`; your
+  choice stays *External*), and the *Strategy* badge shows the mode Price runs: the HELIOS placeholder no longer
+  shows *Helios (not installed)* there.
+- **HELIOS placeholder runs Price** — the tab *HBC+ Strategy Helios (placeholder)* (strategy *Helios* without a
+  HELIOS flow) now runs Price with your own Price settings instead of *Full stop*, as with Batterijplan not installed.
+- **Settings view** — *Notifications*, *EV stop trigger*, *Phase guard settings* and *Price guard settings* each start
+  with a status box that says how they stand (with the fuse in W and A, the next negative price, the notify targets,
+  whether the car charges), and warn about an invalid notify action, an EV sensor without a value, a phase margin of
+  0 W, or price guard *On* without Grid Clock. Shorter labels; rarely changed fields folded (*Limits*, *Battery
+  choice*, *Planners*, *Thresholds*); the explanations moved into info popups. The *Home Energy Control* card on the Phase guard
+  view is gone: its helper no longer exists (peak shaving while the car charges = EV stop trigger strategy *Standby
+  / peak shave*).
+- **Consistent dashboard design** — every heading that opens an explanation has the same ⓘ icon; status boxes give
+  one fact per line; grey explanation notes that a popup already covers are gone (the PID notes moved into its
+  popup; *Visit the Batteries tab* became *Settings per battery ›*); rows show short names (*Number of batteries*,
+  *Tariff source*, *Charge until*, *Then switch to*, *Import peak shaving*, …) without `[entity_id]`; sentence case
+  (*Manual control mode*, *EV stop trigger*, *EV is charging · Full stop*, *Price marks*). New status boxes: PID
+  Control (preset and values, amber above the safe range; replaces *High controller sensitivity*), the import and
+  export limits on the Phase guard view, and the solar forecast sensors (found, with today's and tomorrow's kWh).
+- **More status boxes and examples** — the Overview's control modes say what happens now and next: Price (*Now:
+  Regular quarter · Self-consumption*, the next cheap and expensive block), Schedule (the period now and the others),
+  Charge, Charge Deadline and Sell (goal, what is left, window and plan, what runs afterwards) and *Tariff data source*
+  (supplier, zone, until when prices are in, feed errors). New info popup *Using Charge Deadline*; one *Battery values*
+  popup replaces the six identical per-battery ones; popups for control mode, Price, cheap and expensive periods,
+  Schedule, the export limit, the phase guard limits and the load forecast got a real-number example and their
+  default. *No energy prices* and *No tariff source · Full stop* are one-line alerts that unfold (they were headings
+  that led nowhere). *Min. price difference* is *Minimum spread* everywhere, as on the Savings view. Shorter labels
+  (*Grid target*, *Battery circuit*, *Solar for batteries*, *Hold until deadline*, *Count on solar*); *(capacity
+  tariff)* instead of *(CAPTAR)*.
+- **Units** — prices are in `ct/kWh` and price differences in `ct` (were `cents/kWh` and `cents`) in the packages and
+  on the dashboard. Home Assistant starts new long-term statistics for the price sensors whose unit changed.
+- **Setup and Versions (Settings view)** — each starts with an info popup and a status box like the other sections:
+  *Setup is finished* lists the six setup steps; *Versions* says *HBC+ v1.3.0 · all parts in order* (dashboard,
+  flows, package files, Marketplace items, apps), or what to check, or that a new release is out. The four version
+  tiles are gone; *Show details* opens the full list.
+- **Strategy chart frame** — the price chart of whoever the *Controller* badge names (HBC+, or the Batterijplan or
+  HELIOS plan) has the same blue frame as the selected buttons.
+- **Price charts** — the sell price line is black.
+- **Six package files instead of sixteen** — the package files are merged by area and sit in their own folder,
+  `packages/hbc_plus/`: `hbc_control.yaml` (with the Strategy arbiter, heartbeat and notifications), `hbc_prices.yaml`
+  (Grid Clock feed, price guard, Batterijplan), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, self-test,
+  calibration), `hbc_savings.yaml` (with the load forecast) and `hbc_dashboard.yaml` (with the help). `hbc_config.yaml`
+  stays in `packages/` and stays yours. Entity ids did not change, so settings and history stay. *HBC+ health*
+  warns about an old package file that is still loaded; `tools/` follow the new folder.
 - **Problem alert** — the Overview alert *HBC+ keeps logging errors* shows how long ago the latest message
   was and a *Fix* line for known problems (new attribute `hint` on `sensor.hbc_health`, also in the
   notification). About 90 s after the last message it turns blue with the time it clears, instead of staying
   red for the full 10-minute window after the cause is fixed.
 - **Dashboard layout** — seven views (v1.2 had nine): Overview, Batteries, PID Control, Phase guard, Savings, Settings
   and Logging. The Overview takes over the *Prices*, *Charge & Sell* and *Timed & Dynamic* views. New package
-  `hbc_dashboard.yaml`, required for the dashboard:
+  `hbc_dashboard.yaml`, required for the dashboard (with the help pop-ups):
   - **Control mode and mode** — you choose in two steps: *Control mode* (`input_select.hbc_control_mode`: Manual,
-    Schedule = Timed, Price = Dynamic, External = Helios) and, with Manual, the mode (`input_select.hbc_manual_mode`:
+    Schedule = Timed, Price = Dynamic, External = Helios or Batterijplan) and, with Manual, the mode (`input_select.hbc_manual_mode`:
     Self-consumption, Solar only, Zero import, Standby, Charge, Charge by deadline, Sell, Stop). Both write
     `input_select.house_battery_strategy` as your choice through the Strategy arbiter, and follow it when the strategy
     changes elsewhere; Node-RED and the strategy names are unchanged. Holds, the EV stop trigger, the price guard and a
     phase overload do not change your choice: the Overview shows them as *Override*
     (`binary_sensor.hbc_override_active`).
-  - **Controller** — the master mode is the *Controller* row on the Overview: *HBC+* (Full control), *Marstek*
-    (Marstek control), *Marstek M.* (Manual control).
-  - **Badges on every view** — *Health*, *Controller* (`sensor.hbc_steered_by`: HBC+, Marstek, Batterijplan, HELIOS
-    or HELIOS offline), *Control mode*, *Strategy* (`sensor.hbc_control_state`: what runs now, in friendly words)
+  - **Controller** — the master mode is the *Controller* row on the Overview: *HBC+* (Full control), *Battery*
+    (Marstek control), *Manual* (Manual control). The *Controller* badge still says *Marstek* when the firmware decides.
+  - **Badges on every view** — *Health*, *Controller* (`sensor.hbc_steered_by`: HBC+, Marstek, Batterijplan or
+    HELIOS; *HBC+* whenever the chosen external controller is not installed, not Live or has no plan), *Control mode*, *Strategy* (`sensor.hbc_control_state`: what runs now, in friendly words)
     and *Time*.
-  - **Dashboard mode** — on after every restart: the Overview shows only Status & control, Now and Batteries. With
-    it off, *Now* is hidden and the badges *Show Batteries*, *Show Prices* and *Show Strategies* choose the fourth
-    column, one at a time;
+  - **Home power** — a *Home power* tile next to *Battery remaining energy*, *Battery power* and *Grid power* (four
+    equal tiles in two rows): new `sensor.hbc_home_power` = grid + batteries + solar. The solar power sensor (W) is
+    optional and set in *Setup*, step 3 on the Settings view (`input_text.hbc_pv_power_entity_id`), which says
+    whether the sensor is found, with its value, like the grid power step.
+  - **Dashboard mode** — on after every restart: the Overview shows only Status & control, Now and Batteries.
+    With
+    it off, *Now* is hidden and the badges *Batteries*, *Prices* and *Strategies* choose the fourth
+    column, one at a time (turning one on turns the other two off; checked again at Home Assistant start and after
+    reloading automations, keeping the one changed last; no *Strategies* column with HELIOS);
     changing a setting yourself brings back *Strategies* (Charge, Charge Deadline and Sell, as far as the control
     mode uses them).
   - **One-line alerts** — every alert, and the Batterijplan and HELIOS lines, is one line; tap it for the details.
   - **New requirement: fold-entity-row** (Marketplace, *Dashboard*) — folds the *Details* under *Tariff data source*
     (Grid Clock zone, supplier and grid operator). Listed in *Requirements* and *Before you start*.
+  - **New requirement: browser_mod** (Marketplace, *Integration*; restart and *Add integration* → *Browser Mod*) —
+    tapping a grey heading opens an info popup: what the card or setting is for, ending with *More in the user
+    guide*, a link to the matching section of the user guide (every popup has one).
   - **Moved** — the load forecast to the Savings view; the price guard settings to the Settings view; *Battery
     calibration* on the Batteries view, *Notifications* on the Settings view, and *Held by* on the Overview while a
     strategy hold is active.
@@ -130,7 +243,7 @@ Includes everything in 1.2.1 and 1.2.2.
   - **Phase guard view** — per phase one status line (*L1 · charging 1450 W · active M1*) with the room left in W, an
     orange line only when HBC+ would change something, and the batteries on the phase with what they do; *Show
     details* adds why this battery, since when and the setpoint.
-  - **Security** — *Marstek* and *Marstek M.* (handing the batteries to their firmware) ask for confirmation, and the
+  - **Security** — *Battery* and *Manual* (handing the batteries to their firmware) ask for confirmation, and the
     installation steps tell you to make the dashboard *Admin only*. The GitHub stars badge is a plain link: no image
     is loaded from a third party.
 - **Hardening** — `sensor.hbc_package_version` reads a fixed list of package files instead of looping over every
@@ -154,27 +267,37 @@ Includes everything in 1.2.1 and 1.2.2.
   cycle on a P1 update) instead of *Check that Node-RED runs*.
 - Dashboard: *Managed by Batterijplan (Live)* and *Managed by HELIOS Optimizer (Live)* are hidden while the
   heartbeat is stale: HBC+ is not steering then, so neither is Batterijplan or HELIOS.
-- Dashboard: the price chart under *Pricing* is labelled *HBC+*, *Batterijplan strategy* or *HELIOS Optimizer
-  strategy*, after whose plan it shows. The HBC+ chart has a legend like the Batterijplan and HELIOS charts: Cheap,
+- Dashboard: the chart under *Pricing* shows HBC+'s own marks (labelled *HBC+*), or, in Dashboard mode while *HELIOS*
+  or *Batterijplan* is on under control mode *External*, that controller's plan (also shown under *External*), and *Managed by Batterijplan (Live)* / *Managed by
+  HELIOS Optimizer (Live)* are not shown there (the chosen controller says it). The HBC+ chart has a legend like the
+  Batterijplan and HELIOS charts: Cheap,
   Regular, Expensive (the current mark in bold), the negative-price colours when they occur, the current quarter and,
   with separate sell prices, the sell-price line. A history graph on the Overview shows control mode and strategy
   over 12 hours.
 - Self-test: with the phase guard on *Enforce*, the *HBC+ phase planner* makes the battery under test the charger on its
   phase, also when the phase map puts another battery there (before, that battery could stay idle: *did not charge*).
   *Did not charge* now names the likely cause; the *Phase detection* card shows the phase guard mode.
-- Dynamic, *Determine dynamic strategy*: step 3b for the load forecast; with the switch off the marks are identical
+- Price, *Determine price strategy*: step 3b for the load forecast; with the switch off the marks are identical
   to before. `sensor.hbc_energy_prices_data` has a new attribute `load_forecast`.
 
 ### Fixed
+- **Phase guard view showed a handover that never came** — the Phase monitor picked its own battery after a phase
+  had been idle (the fullest one), while the control loop rightly kept the battery it had (SoC gap under *SoC delta*).
+  The monitor now shows the loop's choice (*HBC+ phase planner* shares it in `hbc_phase_plan`), with the matching
+  reason (*kept: SoC gap 2 % < 5 %*). Display only; nothing changes in what the batteries do.
+- Price with Batterijplan: when Batterijplan set the expensive mode to *Sell* for a feed-in quarter, Price valued
+  the expensive side at the sell price and found no pair any more, so all marks disappeared (and with them the price
+  classes Batterijplan steers by). While Batterijplan steers, the expensive side is now always valued at the buy price,
+  as Batterijplan does itself, and the load forecast step is skipped. Without Batterijplan nothing changes.
 - Dashboard: the history graph under *Now* asked for 3 minutes of history and failed (*Invalid start_time*) when the
   browser clock ran more than 3 minutes ahead; it now shows 6 minutes. The *Batteries view* notes linked to a page
   that does not exist, and three headings used an icon that only exists with Batterijplan installed.
-- **Package failed to load: duplicate key 'exclude'** — `hbc_calibration.yaml`, `hbc_load_forecast.yaml`,
-  `hbc_phase_guard.yaml` and `hbc_savings.yaml` each had their own `recorder: exclude:` next to `hbc_control.yaml`.
+- **Package failed to load: duplicate key 'exclude'** — four packages (calibration, load forecast, phase guard and
+  savings) each had their own `recorder: exclude:` next to `hbc_control.yaml`.
   Home Assistant allows that key in one package only, so it refused `hbc_control.yaml` (*Setup of package
   'hbc_control' failed: integration 'recorder' has duplicate key 'exclude'*). All HBC+ recorder exclusions are now in
-  `hbc_control.yaml`, together with `sensor.hbc_marketplace` and `sensor.hbc_apps`. Copy all five files again.
-- Dynamic: a tariff source named *Grid Clock feed*, *Grid Clock BE* or any other name that starts with *Grid Clock*
+  `hbc_control.yaml`, together with `sensor.hbc_marketplace` and `sensor.hbc_apps`.
+- Price: a tariff source named *Grid Clock feed*, *Grid Clock BE* or any other name that starts with *Grid Clock*
   gave no prices; it now reads the Grid Clock feed.
 - Lost connection to Home Assistant: every node that calls HA failed with `NoConnectionError` and was logged as an
   *Unhandled exception* error, usually first from *HBC+ Strategy Timed >> Render settings* (its 30-s settings refresh),
@@ -188,15 +311,22 @@ Includes everything in 1.2.1 and 1.2.2.
   (`hours_to_show: 0.1`).
 
 ### Documentation
+- Every info popup on the English dashboard ends with a link to the matching section of the user guide.
+- New: `docs/hbc-plus-for-dummies.en.md` and `docs/hbc-plus-voor-dummies.nl.md`, *HBC+ for dummies* / *HBC+ voor dummies*: what HBC+ does, what you need, installing in six steps, coming from HBC, daily use (controller, control modes, badges, box colours, views), troubleshooting, updating and a word list, in plain words. Linked from both READMEs and the English user guide.
+- Installation in the user guide (English) is split into routes: *New installation* (with the steps at a glance),
+  *Migrating from HBC* (with your files before and after) and *Updating HBC+*, and a new section *Where the files
+  go* shows the Home Assistant folder layout (`packages/hbc_config.yaml`, `packages/hbc_plus/`, `www/hbc-plus/`).
+  Step 2 now starts with the `packages:` line in `configuration.yaml`. The README's quick start shows the same layout.
 - README, user guide (English and Dutch) and `node-red/README.md` describe v1.3: the new dashboard layout, parts and alerts, the
   update and version-check entities in the configuration reference, troubleshooting for the update notice and test
   notifications, optional requirements (solar forecast, Workday). New release notes `docs/release-notes/v1.3.md`, also in Dutch
-  (`v1.3.nl.md`), and a Dutch README (`README.nl.md`, also in the release zip).
+  (`v1.3.nl.md`), a Dutch README (`README.nl.md`, also in the release zip) and this changelog in Dutch
+  (`CHANGELOG.nl.md`).
 
 ### Updating from 1.2
-Copy all packages except your own `hbc_config.yaml` (new: `hbc_notify.yaml`, required, `hbc_calibration.yaml`, `hbc_savings.yaml`, `hbc_selftest.yaml`,
-`hbc_load_forecast.yaml`, `hbc_batterijplan.yaml` and `hbc_dashboard.yaml`), delete the old
-HBC+ tabs and import `node-red/hbc-plus-all-flows.json`, install **fold-entity-row** from Marketplace and paste the
+Delete every HBC+ package file of 1.2 from your HA `packages/` folder except your own `hbc_config.yaml`, and copy the
+folder `packages/hbc_plus/` (six files) in its place; delete the old
+HBC+ tabs and import `node-red/hbc-plus-all-flows.json`, install **fold-entity-row** and **browser_mod** from Marketplace and paste the
 dashboard again (new layout; *Dashboard mode* is
 on after a restart, switch it off to see every setting). Had you set your own notify
 action? Put it in *Notify targets* and press *Send a test notification*. Full steps: *Updating from v1.2* in the user

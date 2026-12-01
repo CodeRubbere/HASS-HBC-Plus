@@ -14,7 +14,7 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 
 **Huidige versie: v1.2.2** (24 november 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.2](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v12)
 
-**Volgende: v1.3**, gepland voor 22 december 2026 · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.md) (Engels)
+**Volgende: v1.3**, gepland voor 22 december 2026 · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
 
 > 🇬🇧 English: [README.md](README.md) · [user guide](docs/user-guide.en.md)
 
@@ -54,7 +54,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Vermogens-setpoint voor Charge en Sell** — een flow zoals HELIOS kan Charge of Sell op een gepland vermogen laten draaien in plaats van op het maximum.
 - **Nieuw dashboard** — kies in twee stappen (*Control mode*: Manual, Schedule, Price of External; dan de modus), met badges op elke view voor wie beslist (*Controller*), de control mode en wat er nu draait (*Strategy*). Een rustige *Dashboard mode* na elke herstart, meldingen van één regel waarop je tikt voor details, en zeven views in plaats van negen.
 - **Markt-, inkoop- en terugleverprijs voor andere flows** — met Grid Clock heeft elk kwartier in `sensor.hbc_energy_prices_data` de kale marktprijs naast de inkoop- en terugleverprijs, voor flows zoals HELIOS.
-- **Batterijplan en HELIOS op het dashboard** — de badge *Controller*, een regel *Managed by* en de prijsgrafiek laten zien wie beslist en wat er gepland is.
+- **Batterijplan en HELIOS op het dashboard** — kies ze met control mode *External*; HBC+ zet *Live* van Batterijplan voor je aan en uit. De badge *Controller*, een regel *Managed by* en de prijsgrafiek laten zien wie beslist en wat er gepland is.
 - **Update- en versiecheck** — de Overview meldt wanneer er een nieuwere release is, en welk onderdeel van je installatie een andere versie heeft; de view Settings controleert ook de Marketplace-onderdelen die HBC+ nodig heeft, en of MQTT en Node-RED werken.
 - **Release-zip** — `hbc-plus-vX.Y.Z.zip` onder *Assets*, met alleen wat je installeert.
 
@@ -107,7 +107,7 @@ Details per vereiste: [Vereisten in de handleiding](docs/gebruikershandleiding.n
 8. Druk op **HBC+** onder *Controller* op de Overview om HBC+ te laten sturen, en kies een *Control mode*.
 9. Laat de fasebewaking een paar dagen op **Monitor** draaien en zet hem daarna op **Enforce**.
 
-Volledige instructies: **[docs/gebruikershandleiding.nl.md](docs/gebruikershandleiding.nl.md)**.
+Volledige instructies: **[docs/gebruikershandleiding.nl.md](docs/gebruikershandleiding.nl.md)**. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal.
 
 **Bijwerken?** Volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): nieuwe packages (waaronder het verplichte `hbc_notify.yaml`), en de oude HBC+-tabbladen worden vóór de import verwijderd. De algemene stappen voor elke release: [HBC+ bijwerken](docs/gebruikershandleiding.nl.md#hbc-bijwerken).
 
@@ -139,7 +139,7 @@ Elk onderdeel van HBC+ heeft een eigen versie; `tools/` houdt ze kloppend. Eén 
 1. **Zet de versie.** Minorrelease: `python3 tools/set-version.py X.Y.0` (elk onderdeel). Patchrelease:
    `python3 tools/set-version.py X.Y.Z <onderdeel> …` met alleen de onderdelen die veranderd zijn (`flows`,
    `dashboard`, of een packagebestand zoals `hbc_phase_guard`). Het schrijft ook `versions.json`.
-2. **Schrijf de documentatie.** Een regel `## [X.Y.Z]` in `CHANGELOG.md`, en dezelfde wijziging in beide
+2. **Schrijf de documentatie.** Een regel `## [X.Y.Z]` in `CHANGELOG.md` en `CHANGELOG.nl.md`, en dezelfde wijziging in beide
    handleidingen (Engels en Nederlands); `python3 tools/check-docs.py` controleert of ze gelijk lopen.
 3. **Controleer vóór je tagt.** `python3 tools/check-versions.py` en `python3 tools/release-files.py`: de tweede
    toont wat er sinds de laatste tag veranderd is en faalt als een gewijzigd onderdeel zijn versie hield.

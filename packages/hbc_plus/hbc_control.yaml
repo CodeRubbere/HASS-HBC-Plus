@@ -1,4 +1,14 @@
 # yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v1.3 - control loop, strategy arbiter, heartbeat and notifications
+#
+# One package file for: hbc_control.yaml, hbc_strategy_arbiter.yaml, hbc_heartbeat.yaml, hbc_notify.yaml,
+# hbc_import_limit_ratchet.yaml.
+# Merged in v1.3 (fewer files to copy). Each part keeps its own section below, marked "---- <part> ----";
+# entity ids did not change, so your settings and history stay.
+###########################################################################################################
+
+# ==== hbc_control =========================================================================================
 # This file contains the core entities of the House Battery Control.
 # It should be included in the main configuration.yaml file as a `package` via `!include_dir_named` https://www.home-assistant.io/docs/configuration/packages/.
 # Replace this file when updating `House Battery Control`.
@@ -6,7 +16,97 @@
 ###########################################################################################################
 # BOOLEAN
 ###########################################################################################################
+
+# ==== hbc_strategy_arbiter ================================================================================
+# Strategy arbiter state (2026-10-21)
+# Node-RED tab '05 Strategy arbiter' is the only writer of input_select.house_battery_strategy.
+# It mirrors its state here as compact JSON so it survives Node-RED and HA restarts:
+#   {"b": <your own strategy>, "h": {<requester>: {"s": <held strategy>, "a": <active?>, "x": <expires, ms>}}}
+# Written by Node-RED only - do not edit by hand (clear it to reset the arbiter).
+
+# ==== hbc_heartbeat =======================================================================================
+###########################################################################################################
+# HBC+ heartbeat fallback - phase-aware                                          (HBC+ v1.0, 2026-11-14)
+#
+# Node-RED tab "HBC+ Home Battery Start" publishes the time to MQTT hbc/heartbeat (retained) at most once
+# a minute, and only after a GOOD control cycle: the strategy returned without an error and at least one
+# battery was written without an error (HBC+ 2026-11-15; before, every P1 update counted, even when the
+# strategy or every write failed). When that heartbeat is older than 5 minutes while the master mode is
+# "Full control", Home Assistant hands the batteries back to their own firmware (forcible stop, anti-feed,
+# RS485 off), so they do not stay on their last setpoint while HBC is down or not working.
+#
+# Phase-aware (HBC+): with input_select.house_battery_phase_guard_mode = Enforce, only ONE battery per
+# shared phase (L1/L2/L3) goes back to firmware: the one with the lowest M-number, the same rule as the
+# Master Switch flow. Its partner stays under RS485 control with forcible 'stop', so two batteries in
+# firmware anti-feed can never overload that phase's fuse. Partners are stopped first (break-before-make).
+# Batteries on 'Own circuit', alone on their phase, and all batteries on Off / Monitor are handed back
+# as before.
+#
+# Every battery gets forcible 'stop' BEFORE RS485 goes off (HBC+ 2026-11-15). If RS485 is ever switched on
+# again while HBC is not running, the battery stays stopped instead of resuming HBC's last charge or
+# discharge command. The Master Switch flow no longer switches RS485 back on while this heartbeat is stale;
+# as soon as it is fresh again ('HBC heartbeat back'), it sets RS485 to 'enable' and HBC takes over again.
+#
+# HBC+ health (2026-11-15): the Start flow also publishes hbc/health (retained JSON) -> sensor.hbc_health:
+# ok / warning / error, with the counts of the last 10 minutes and the last error; since v1.3 also 'hint',
+# what to do about the latest problem for known messages. Warnings and errors from
+# every HBC+ flow are counted and written to the Node-RED log, also when Insight mode is off. The automation
+# hbc_health_alert below notifies when the status stays 'error' (3+ errors in 10 minutes) for 5 minutes.
+#
+# Replaces the earlier nodered_heartbeat.yaml (same sensor and automation ids). DELETE that file from your
+# HA packages folder: with both files present HA sees duplicate ids and drops the fallback.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+###########################################################################################################
+
+# ==== hbc_notify ==========================================================================================
+###########################################################################################################
+# HBC+ v1.3 - notifications
+#
+# Every HBC+ notification goes through script.hbc_notify: the automations in hbc_control.yaml,
+# hbc_control.yaml and hbc_battery.yaml, and the "Notify phone" node of the Battery Oscillation Guard.
+# Where they go is set in one place: input_text.house_battery_notify_targets (Settings view).
+#   - one or more notify actions, comma-separated, e.g. "notify.mobile_app_robs_iphone, notify.mobile_app_ipad"
+#   - empty = notify.notify
+#   - an entry that does not look like notify.<name> is skipped, with a warning in the HA log
+#   - a well-formed name that does not exist (a typo in the phone name) gives an error in the HA log and no
+#     notification: use the test button on the Settings view after changing the field
+# Required: without this file HBC+ sends no notifications at all.
+###########################################################################################################
+
+# ==== hbc_import_limit_ratchet ============================================================================
+# HBC — import limit follows the month peak (capaciteitstarief, BE)
+#
+# Once a quarter-hour import peak this month is above the peak-shaving limit
+# (input_number.house_battery_control_power_limit_import), the month peak is
+# already set: shaving below it no longer lowers the bill and only costs
+# battery energy. So the limit is raised to that peak for the rest of the month.
+# On the 1st of the next month the original limit is restored.
+#
+# Source: sensor.p1_meter_peak_demand_current_month - the highest 15-min average import this month, W or kW.
+# A HomeWizard P1 named "P1 meter" provides it under this name ("Peak demand current month"). Other meters:
+# map yours to this name in packages/hbc_config.yaml (option C). Without it nothing is raised.
+#
+# Helpers:
+#   input_boolean.house_battery_control_power_limit_import_follow_peak
+#       on = this package may raise the limit (dashboard: "Follow month peak")
+#   input_number.house_battery_control_power_limit_import_follow_band
+#       bandwidth: only raise when the month peak is MORE than this above the
+#       limit (0 = raise on any overshoot). Small overshoots are then ignored and
+#       the batteries keep shaving to the original limit.
+#   input_number.house_battery_control_power_limit_import_base
+#       the limit you set yourself, saved at the first raise of the month
+#   input_text.house_battery_control_power_limit_import_raised_month
+#       "YYYY-MM" while the limit is raised, empty otherwise
+#
+# Notes:
+# - Works whether or not import peak shaving is on, so the limit is right
+#   when you switch it on later in the month.
+# - Changing the limit by hand while it is raised: it is not saved as the new
+#   original. Change it after the 1st, or also set the _base helper.
+# - Nothing else writes the limit (HBC+ flows and Batterijplan only read it).
+
 input_boolean:
+  # ---- hbc_control ----
   # Analytics
   house_battery_control_has_node_red:
     name: Node Red Ready
@@ -63,10 +163,16 @@ input_boolean:
   house_battery_control_onboarding_finished:
     name: "Finish onboarding"
 
+  # ---- hbc_import_limit_ratchet ----
+  house_battery_control_power_limit_import_follow_peak:
+    name: Follow month peak
+    icon: mdi:chart-line-stacked
+
+input_datetime:
+  # ---- hbc_control ----
 ###########################################################################################################
 # DATETIME
 ###########################################################################################################
-input_datetime:
   house_battery_strategy_timed_period_a1:
     name: Period A start
     has_date: false
@@ -151,10 +257,11 @@ input_datetime:
     has_time: true
     icon: mdi:clock-end
 
+input_number:
+  # ---- hbc_control ----
 ###########################################################################################################
 # INPUT_NUMBER
 ###########################################################################################################
-input_number:
   # Core configuration
   house_battery_count:
     # Number of Marstek batteries
@@ -527,7 +634,7 @@ input_number:
     min: 0
     max: 20
     step: 1 # Cents
-    unit_of_measurement: "cents"
+    unit_of_measurement: "ct"
     mode: box
 
   # SoC limits
@@ -645,10 +752,30 @@ input_number:
     mode: box
     icon: mdi:battery-10
 
+  # ---- hbc_import_limit_ratchet ----
+  house_battery_control_power_limit_import_follow_band:
+    name: Bandwidth before raising
+    min: 0
+    max: 2000
+    step: 50
+    unit_of_measurement: "W"
+    mode: box
+    icon: mdi:arrow-expand-vertical
+
+  house_battery_control_power_limit_import_base:
+    name: Limit power from grid (original)
+    min: 500
+    max: 25000
+    step: 1
+    unit_of_measurement: "W"
+    mode: box
+    icon: mdi:home-import-outline
+
+input_text:
+  # ---- hbc_control ----
 ###########################################################################################################
 # INPUT_TEXT
 ###########################################################################################################
-input_text:
   house_battery_strategy_active_sub_strategy:
     name: "Active sub-strategy"
     icon: mdi:strategy
@@ -660,6 +787,12 @@ input_text:
   house_battery_strategy_solar_forecast_entity_id:
     name: "[entity_id] solar forecast sensor (kWh today)"
     icon: mdi:identifier
+
+  # HBC+ v1.3 (2026-11-29): optional - your solar power sensor (W, production positive), for sensor.hbc_home_power.
+  # Empty: home power is grid + batteries only, so power used straight from the panels is not counted.
+  hbc_pv_power_entity_id:
+    name: "[entity_id] solar power sensor (W, optional)"
+    icon: mdi:solar-power
 
   house_battery_strategy_solar_forecast_tomorrow_entity_id:
     name: "[entity_id] solar forecast sensor (kWh tomorrow)"
@@ -677,10 +810,29 @@ input_text:
     icon: mdi:identifier
     max: 255
 
+  # ---- hbc_strategy_arbiter ----
+  hbc_strategy_arbiter:
+    name: "HBC strategy arbiter state"
+    icon: mdi:scale-balance
+    max: 255
+
+  # ---- hbc_notify ----
+  house_battery_notify_targets:
+    name: HBC+ notify targets
+    icon: mdi:cellphone-message
+    max: 255
+
+  # ---- hbc_import_limit_ratchet ----
+  house_battery_control_power_limit_import_raised_month:
+    name: Import limit raised in month
+    max: 7
+    icon: mdi:calendar-arrow-right
+
+input_select:
+  # ---- hbc_control ----
 ###########################################################################################################
 # INPUT_SELECT
 ###########################################################################################################
-input_select:
   # Master control mode (which device controls your batteries)
   marstek_master_battery_mode:
     name: Master Battery Mode
@@ -791,8 +943,8 @@ input_select:
     # Default = the first option: a new install starts on "Grid Clock". No `initial:`
     # on purpose - HA restores the user's choice after a restart.
     options:
-      # HBC+ v1.2: "Grid Clock" reads the public Grid Clock feed (hbc_gridclock.yaml), no longer the Grid Clock integration.
-      - Grid Clock # HBC+ v1.2: buy and sell prices per supplier, see hbc_gridclock.yaml
+      # HBC+ v1.2: "Grid Clock" reads the public Grid Clock feed (hbc_prices.yaml), no longer the Grid Clock integration.
+      - Grid Clock # HBC+ v1.2: buy and sell prices per supplier, see hbc_prices.yaml
       - None
       - Zonneplan
       - Amber Electric
@@ -811,7 +963,7 @@ input_select:
 
   # Dynamic strategy | default strategy
   house_battery_strategy_dynamic_default:
-    name: Baseline dynamic strategy
+    name: Baseline price strategy
     options:
       - Charge PV # Charge when surplus PV is available, batteries will not discharge
       - Self-consumption # Target grid consumption = 0
@@ -883,10 +1035,11 @@ input_select:
       - Standby / peak shave # Standby, peak shave only. Requires power limits to be set!
     icon: mdi:checkerboard
 
+template:
+  # ---- hbc_control ----
 ###########################################################################################################
 # TEMPLATE SENSORS
 ###########################################################################################################
-template:
   # Version of this package file (HBC+ version check: 'HBC+ health' in Node-RED compares every
   # package with the flows; tools/set-version.py sets it on a release).
   - sensor:
@@ -907,7 +1060,7 @@ template:
         unique_id: hbc_package_version
         icon: mdi:tag-outline
         state: >
-          {%- set hbc_packages = ["hbc_batterijplan", "hbc_calibration", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_gridclock", "hbc_heartbeat", "hbc_help", "hbc_load_forecast", "hbc_notify", "hbc_phase_guard", "hbc_price_guard", "hbc_savings", "hbc_selftest", "hbc_strategy_arbiter"] -%}
+          {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_prices", "hbc_savings"] -%}
           {%- set ns = namespace(k=[]) -%}
           {%- set vals = hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list -%}
           {%- set fl = state_attr('sensor.hbc_health', 'flows_version') -%}
@@ -918,7 +1071,7 @@ template:
           {{ ns.k | join('.') if ns.k else 'unknown' }}
         attributes:
           files: >
-            {%- set hbc_packages = ["hbc_batterijplan", "hbc_calibration", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_gridclock", "hbc_heartbeat", "hbc_help", "hbc_load_forecast", "hbc_notify", "hbc_phase_guard", "hbc_price_guard", "hbc_savings", "hbc_selftest", "hbc_strategy_arbiter"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_prices", "hbc_savings"] -%}
             {%- set ns = namespace(d={}) -%}
             {%- for n in hbc_packages if states('sensor.hbc_version_' ~ n) not in ['unknown', 'unavailable'] -%}
               {%- set ns.d = dict(ns.d, **{n: states('sensor.hbc_version_' ~ n)}) -%}
@@ -926,7 +1079,7 @@ template:
             {{ ns.d }}
           flows: "{{ state_attr('sensor.hbc_health', 'flows_version') }}"
           mixed: >
-            {%- set hbc_packages = ["hbc_batterijplan", "hbc_calibration", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_gridclock", "hbc_heartbeat", "hbc_help", "hbc_load_forecast", "hbc_notify", "hbc_phase_guard", "hbc_price_guard", "hbc_savings", "hbc_selftest", "hbc_strategy_arbiter"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_prices", "hbc_savings"] -%}
             {%- set vals = (hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list)
                            + [state_attr('sensor.hbc_health', 'flows_version') | string] -%}
             {{ vals | select('match', '^\d+\.\d+') | map('regex_replace', '^(\d+\.\d+).*$', '\\1')
@@ -1052,7 +1205,8 @@ template:
                 ('Cheapest Energy Hours', 'thefes/cheapest-energy-hours', 'update.cheapest_energy_hours_update'),
                 ('card-mod', 'thomasloven/lovelace-card-mod', 'update.card_mod_update'),
                 ('apexcharts-card', 'romrider/apexcharts-card', 'update.apexcharts_card_update'),
-                ('fold-entity-row', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update')] -%}
+                ('fold-entity-row', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update'),
+                ('browser_mod', 'thomasloven/hass-browser_mod', 'update.browser_mod_update')] -%}
           {%- set ns = namespace(n=0) -%}
           {%- for name, repo, eid in req -%}
             {%- set m = namespace(found=false) -%}
@@ -1070,7 +1224,8 @@ template:
                   ('Cheapest Energy Hours', 'Template', 'thefes/cheapest-energy-hours', 'update.cheapest_energy_hours_update'),
                   ('card-mod', 'Dashboard', 'thomasloven/lovelace-card-mod', 'update.card_mod_update'),
                   ('apexcharts-card', 'Dashboard', 'romrider/apexcharts-card', 'update.apexcharts_card_update'),
-                  ('fold-entity-row', 'Dashboard', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update')] -%}
+                  ('fold-entity-row', 'Dashboard', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update'),
+                  ('browser_mod', 'Integration', 'thomasloven/hass-browser_mod', 'update.browser_mod_update')] -%}
             {%- set ns = namespace(out=[]) -%}
             {%- for name, kind, repo, eid in req -%}
               {%- set m = namespace(e=none) -%}
@@ -1198,6 +1353,49 @@ template:
           {% set total_power = available_powers | sum %}
           {# Marstek uses negative power when delivering power, positive when charging. This is inverse from what HA expects.#}
           {{ (total_power * -1) | round(2) }}
+
+      # HBC+ v1.3 (2026-11-29): what the house uses now = grid (import positive) + batteries (discharging positive)
+      # + solar (optional sensor in input_text.hbc_pv_power_entity_id, W). Never below 0.
+      - name: "HBC home power"
+        unique_id: hbc_home_power
+        icon: mdi:home-lightning-bolt
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: "{{ has_value('sensor.p1_meter_power') }}"
+        state: >-
+          {%- set bat = ['sensor.house_total_battery_power', 'sensor.house_total_battery_power_in_w']
+                        | select('has_value') | first | default('') -%}
+          {%- set pv_id = states('input_text.hbc_pv_power_entity_id') | trim -%}
+          {%- set pv = (states(pv_id) | float(0)) if (pv_id.startswith('sensor.') and has_value(pv_id)) else 0 -%}
+          {%- set w = states('sensor.p1_meter_power') | float(0) + ((states(bat) | float(0)) if bat else 0) + ([pv, 0] | max) -%}
+          {{ ([w, 0] | max) | round(0) | int }}
+        attributes:
+          solar_included: >-
+            {%- set pv_id = states('input_text.hbc_pv_power_entity_id') | trim -%}
+            {{ pv_id.startswith('sensor.') and has_value(pv_id) }}
+
+      # HBC+ v1.3 (2026-11-30): the solar power sensor set in Setup, step 1 (input_text.hbc_pv_power_entity_id),
+      # copied as-is (W) so the dashboard's PV power tile can show it. Unavailable when no sensor is set.
+      - name: "HBC PV power"
+        unique_id: hbc_pv_power
+        icon: mdi:solar-power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {%- set pv_id = states('input_text.hbc_pv_power_entity_id') | trim -%}
+          {{ pv_id.startswith('sensor.') and has_value(pv_id) }}
+        state: "{{ states(states('input_text.hbc_pv_power_entity_id') | trim) | float(0) | round(0) | int }}"
+
+      # Whether a solar power sensor is set: 'Not defined' when the Setup field is empty (or not a sensor.),
+      # otherwise its entity_id. The dashboard shows 'PV power: Not defined' on this state.
+      - name: "HBC PV power source"
+        unique_id: hbc_pv_power_source
+        icon: mdi:solar-power
+        state: >-
+          {%- set pv_id = states('input_text.hbc_pv_power_entity_id') | trim -%}
+          {{ pv_id if pv_id.startswith('sensor.') else 'Not defined' }}
 
       # Time Remaining
       - name: "Battery time remaining"
@@ -1445,7 +1643,7 @@ template:
       - name: "HBC energy prices data"
         unique_id: hbc_energy_strategy_data
         state: "{{ (trigger.event.data.average) | default(0) | round(2) }}"
-        unit_of_measurement: "cents/kWh"
+        unit_of_measurement: "ct/kWh"
         attributes:
           prices: "{{ trigger.event.data.list | default([]) }}"
           marks: "{{ trigger.event.data.list_marked | default([]) }}"
@@ -1458,7 +1656,7 @@ template:
           # no_data = no valid prices (Dynamic runs its baseline strategy).
           status: "{{ trigger.event.data.status | default('ok') }}"
           # HBC+ v1.3 (F9): what the load forecast did in the last Dynamic run (used, need_kwh, stored_kwh,
-          # per_low_kwh, low_kept, low_dropped, or reason when it was skipped). See hbc_load_forecast.yaml.
+          # per_low_kwh, low_kept, low_dropped, or reason when it was skipped). See hbc_savings.yaml.
           load_forecast: "{{ trigger.event.data.load_forecast | default({'used': false}) }}"
           # 2026-10-23: a fresh value on every update_energy_prices event, so HA always
           # writes a new state object. The 'Price intervals' apexcharts card (no
@@ -1480,13 +1678,67 @@ template:
           status: "{{ state_attr('sensor.hbc_energy_prices_data', 'status') or 'unknown' }}"
           data_source: "{{ states('input_select.house_battery_strategy_dynamic_data_source') }}"
 
+  # ---- hbc_strategy_arbiter ----
+
+  # Active and overridden holds of the Strategy arbiter, readable (from input_text.hbc_strategy_arbiter).
+  # State: number of ACTIVE holds. Attributes: base (your own choice) and holds [{requester, strategy,
+  # active, expires}]; expires is local time HH:MM (date when not today), or none for holds without time-out.
+  - sensor:
+      - name: "HBC strategy holds"
+        unique_id: hbc_strategy_holds
+        icon: mdi:hand-back-right
+        state: >-
+          {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+          {%- set j = s | from_json if s.startswith('{') else {} -%}
+          {{ (j.get('h') or {}).values() | selectattr('a') | list | count }}
+        attributes:
+          base: >-
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {{ j.get('b') }}
+          holds: >-
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for k, v in (j.get('h') or {}).items() -%}
+              {%- set x = v.get('x') -%}
+              {%- set exp = none if x is none else (x / 1000) | timestamp_custom('%H:%M' if (x / 1000) | timestamp_custom('%Y-%m-%d') == now().date() | string else '%d-%m %H:%M') -%}
+              {%- set ns.l = ns.l + [{'requester': k, 'strategy': v.get('s'), 'active': v.get('a', false), 'expires': exp}] -%}
+            {%- endfor -%}
+            {{ ns.l }}
+
+  # ---- hbc_heartbeat ----
+
+  - binary_sensor:
+      - name: "HBC heartbeat stale"
+        unique_id: hbc_heartbeat_stale
+        device_class: problem
+        icon: mdi:heart-broken
+        # re-evaluated every minute through now(); stale = HA RECEIVED no heartbeat for more than 5 minutes.
+        # HBC+ 2026-11-15: judged by HA's own clock (last_reported = when HA last got the message), not by
+        # the time inside the message. A message with a time in the future (spoofed, or a Node-RED clock that
+        # runs ahead) used to keep this off forever; a clock that runs behind made it stale for nothing.
+        # After an HA restart the retained heartbeat counts as just received; if no new one follows within
+        # 5 minutes, this turns on (and the start trigger of the fallback re-checks after 5 minutes).
+        # Also restrict who may publish on hbc/# in your MQTT broker: see the user guide, "Securing your setup".
+        state: >
+          {% set e = states.sensor.hbc_last_run %}
+          {{ e is none or e.state in ['unknown', 'unavailable', '']
+             or (now() - e.last_reported).total_seconds() > 300 }}
+
+  # ---- hbc_notify ----
+###########################################################################################################
+# VERSION
+###########################################################################################################
+
+rest:
+  # ---- hbc_control ----
 ###########################################################################################################
 # HBC+ v1.3 UPDATE CHECK
 # Latest HBC+ release on GitHub. Asked at Home Assistant start and every 6 hours (4 calls a day, far below
 # GitHub's limit of 60 an hour without a token); no account, token or personal data is sent.
 # Reads the latest published GitHub *release* (not a bare tag, not a pre-release).
 ###########################################################################################################
-rest:
   - resource: https://api.github.com/repos/CodeRubbere/HASS-HBC-Plus/releases/latest
     scan_interval: 21600
     timeout: 15
@@ -1521,13 +1773,14 @@ rest:
         json_attributes:
           - parts
 
+automation:
+  # ---- hbc_control ----
 ###########################################################################################################
 # AUTOMATIONS - PRICE DATA ALERT (HBC+ v1.0)
 ###########################################################################################################
-# Raised when the selected tariff source has delivered no valid prices for 30 minutes. Dynamic then runs its
+# Raised when the selected tariff source has delivered no valid prices for 30 minutes. Price then runs its
 # baseline strategy and Charge Deadline has no cheap windows. Cleared again as soon as prices are back.
-# Notifications go through script.hbc_notify (hbc_notify.yaml); set where they go on the Settings view.
-automation:
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
   # HBC+ v1.3: fetch the release manifest as soon as a new release is seen (its URL contains the release tag).
   - id: hbc_release_manifest_refresh
     alias: "HBC+: fetch the release manifest after a new release"
@@ -1567,7 +1820,7 @@ automation:
                   title: "HBC+: no energy prices"
                   message: >-
                     The tariff source '{{ states('input_select.house_battery_strategy_dynamic_data_source') }}'
-                    has delivered no valid prices for 30 minutes. Dynamic runs its baseline strategy
+                    has delivered no valid prices for 30 minutes. Price runs its baseline strategy
                     ({{ states('input_select.house_battery_strategy_dynamic_default') }}) until prices are back.
                     Check the price integration, or pin the sensor in input_text.house_battery_strategy_dynamic_price_sensor.
               - action: script.hbc_notify
@@ -1576,7 +1829,7 @@ automation:
                   title: "HBC+: no energy prices"
                   message: >-
                     No valid prices from '{{ states('input_select.house_battery_strategy_dynamic_data_source') }}' for 30 min;
-                    Dynamic runs {{ states('input_select.house_battery_strategy_dynamic_default') }}.
+                    Price runs {{ states('input_select.house_battery_strategy_dynamic_default') }}.
           - conditions:
               - condition: trigger
                 id: back
@@ -1585,6 +1838,320 @@ automation:
                 data:
                   notification_id: hbc_price_data
 
+  # ---- hbc_strategy_arbiter ----
+# MQTT entry (HBC+ v1.3): the same request as JSON on hbc/arbiter/request (not retained), e.g.
+#   {"requester": "hpvc", "action": "hold", "strategy": "Charge PV", "reason": "...", "timeout_min": 60}
+# Every answer of the arbiter to a request from HA or MQTT is published on hbc/arbiter/result.
+# Restrict who may publish on hbc/# in your MQTT broker (user guide, "Securing your setup").
+  - id: hbc_arbiter_mqtt_request
+    alias: "HBC+: strategy request via MQTT"
+    mode: queued
+    max: 20
+    triggers:
+      - trigger: mqtt
+        topic: hbc/arbiter/request
+    variables:
+      req: "{{ trigger.payload_json if trigger.payload_json is defined and trigger.payload_json is mapping else {} }}"
+    actions:
+      - if: "{{ req | count == 0 }}"
+        then:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: hbc.arbiter
+              message: "HBC+ MQTT request ignored: not a JSON object: {{ trigger.payload[:120] }}"
+          - action: mqtt.publish
+            data:
+              topic: hbc/arbiter/result
+              payload: '{"ok": false, "result": "rejected: payload is not a JSON object"}'
+          - stop: invalid payload
+      - event: hbc_arbiter_request
+        event_data:
+          requester: "{{ req.get('requester', '') }}"
+          action: "{{ req.get('action', '') }}"
+          strategy: "{{ req.get('strategy', '') }}"
+          reason: "{{ req.get('reason', 'MQTT') }}"
+          timeout_min: "{{ req.get('timeout_min', 120) }}"
+          # Set here, never taken from the payload: Node-RED refuses the internal requesters selftest and
+          # calibration, and the strategy Self-test, from MQTT.
+          source: mqtt
+
+  - id: hbc_arbiter_mqtt_result
+    alias: "HBC+: strategy request result to MQTT"
+    mode: queued
+    max: 20
+    triggers:
+      - trigger: event
+        event_type: hbc_arbiter_result
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: hbc/arbiter/result
+          payload: "{{ trigger.event.data | to_json }}"
+
+  # ---- hbc_heartbeat ----
+  - id: hbc_heartbeat_fallback
+    alias: "HBC+: hand batteries back to firmware when the HBC heartbeat is stale (phase-aware)"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.hbc_heartbeat_stale
+        from: "off"
+        to: "on"
+        id: stale
+      # after an HA restart the sensor may already be 'on' (no off -> on change); check again after 5 min
+      - trigger: homeassistant
+        event: start
+        id: start
+    conditions:
+      - condition: state
+        entity_id: input_select.marstek_master_battery_mode
+        state: "Full control"
+    actions:
+      - if:
+          - condition: trigger
+            id: start
+        then:
+          - delay: "00:05:00"
+      # (re)check: still stale and still under HBC control
+      - condition: state
+        entity_id: binary_sensor.hbc_heartbeat_stale
+        state: "on"
+      - condition: state
+        entity_id: input_select.marstek_master_battery_mode
+        state: "Full control"
+      - variables:
+          count: "{{ states('input_number.house_battery_count') | int(0) }}"
+          enforce: "{{ is_state('input_select.house_battery_phase_guard_mode', 'Enforce') }}"
+          # firmware = batteries handed back; hold = phase partners kept on RS485 + stop
+          plan: >
+            {% set ns = namespace(firmware=[], hold=[], seen=[]) %}
+            {% for i in range(1, count + 1) %}
+              {% set ph = states('input_select.marstek_m' ~ i ~ '_phase') %}
+              {% if enforce and ph in ['L1', 'L2', 'L3'] and ph in ns.seen %}
+                {% set ns.hold = ns.hold + ['marstek_m' ~ i] %}
+              {% else %}
+                {% set ns.firmware = ns.firmware + ['marstek_m' ~ i] %}
+                {% if ph in ['L1', 'L2', 'L3'] %}{% set ns.seen = ns.seen + [ph] %}{% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ {'firmware': ns.firmware, 'hold': ns.hold} }}
+      # 1. phase partners first: stay under RS485 control and stop (break-before-make)
+      - if:
+          - condition: template
+            value_template: "{{ plan.hold | count > 0 }}"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: "{{ plan.hold | map('regex_replace', '^(.*)$', 'select.\\1_rs485_control_mode') | list }}"
+            data:
+              option: enable
+            continue_on_error: true
+          - action: select.select_option
+            target:
+              entity_id: "{{ plan.hold | map('regex_replace', '^(.*)$', 'select.\\1_forcible_charge_discharge') | list }}"
+            data:
+              option: stop
+            continue_on_error: true
+          - delay: "00:00:05"
+      # 2. hand the others back to their firmware: forcible stop first (HBC+ 2026-11-15), then anti-feed,
+      #    RS485 off. The stop is written while RS485 is still on, so the battery stops at once, and if RS485
+      #    is ever switched on again without HBC running, it stays stopped instead of resuming HBC's last
+      #    charge / discharge command.
+      - if:
+          - condition: template
+            value_template: "{{ plan.firmware | count > 0 }}"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: "{{ plan.firmware | map('regex_replace', '^(.*)$', 'select.\\1_forcible_charge_discharge') | list }}"
+            data:
+              option: stop
+            continue_on_error: true
+          - action: select.select_option
+            target:
+              entity_id: "{{ plan.firmware | map('regex_replace', '^(.*)$', 'select.\\1_user_work_mode') | list }}"
+            data:
+              option: anti-feed
+            continue_on_error: true
+          - action: select.select_option
+            target:
+              entity_id: "{{ plan.firmware | map('regex_replace', '^(.*)$', 'select.\\1_rs485_control_mode') | list }}"
+            data:
+              option: disable
+            continue_on_error: true
+      - action: logbook.log
+        data:
+          name: HBC+ heartbeat fallback
+          message: >-
+            HBC heartbeat stale since {{ states('sensor.hbc_last_run') }}.
+            Firmware anti-feed (forcible stop, RS485 off): {{ plan.firmware | join(', ') | upper or 'none' }}.
+            Kept on RS485 + stop: {{ plan.hold | join(', ') | upper or 'none' }}.
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC stopped - batteries on firmware"
+          message: >-
+            No HBC heartbeat since {{ as_timestamp(states('sensor.hbc_last_run'), 0) | timestamp_custom('%d-%m %H:%M') }}.
+            Anti-feed: {{ plan.firmware | join(', ') | upper or 'none' }}.
+            Stopped (phase partner): {{ plan.hold | join(', ') | upper or 'none' }}.
+
+  # HBC+ health alert (2026-11-15): HBC keeps logging errors (sensor.hbc_health = error: 3 or more errors in
+  # the last 10 minutes) for 5 minutes. The details are in the Node-RED log. Dismissed when it is ok again.
+  - id: hbc_health_alert
+    alias: "HBC+: alert when the control loop keeps logging errors"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: sensor.hbc_health
+        to: "error"
+        for: "00:05:00"
+        id: error
+      - trigger: state
+        entity_id: sensor.hbc_health
+        to: "ok"
+        id: ok
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: error
+            sequence:
+              - action: persistent_notification.create
+                data:
+                  notification_id: hbc_health
+                  title: "HBC+: errors in the control loop"
+                  message: |-
+                    HBC+ logged {{ state_attr('sensor.hbc_health', 'errors_10m') }} errors in the last 10 minutes.
+
+                    **Last error ({{ as_timestamp(state_attr('sensor.hbc_health', 'last_error_at'), 0) | timestamp_custom('%H:%M') }}):**<br>
+                    {{ state_attr('sensor.hbc_health', 'last_error') }}
+                    {%- if state_attr('sensor.hbc_health', 'hint') %}
+
+                    **Fix:**<br>
+                    {{ state_attr('sensor.hbc_health', 'hint') }}
+                    {%- endif %}
+
+                    Details are in the Node-RED log. Fixed the cause? This clears by itself after 10 minutes without new errors.
+              - action: script.hbc_notify
+                continue_on_error: true
+                data:
+                  title: "HBC+: errors in the control loop"
+                  message: |-
+                    {{ state_attr('sensor.hbc_health', 'errors_10m') }} errors in 10 min. Last:
+                    {{ state_attr('sensor.hbc_health', 'last_error') }}
+                    {%- if state_attr('sensor.hbc_health', 'hint') %}
+                    Fix:
+                    {{ state_attr('sensor.hbc_health', 'hint') }}
+                    {%- endif %}
+          - conditions:
+              - condition: trigger
+                id: ok
+            sequence:
+              - action: persistent_notification.dismiss
+                data:
+                  notification_id: hbc_health
+
+  # ---- hbc_import_limit_ratchet ----
+  - id: hbc_import_limit_raise_to_month_peak
+    alias: "HBC import limit: raise to month peak"
+    mode: queued
+    triggers:
+      # A new month peak
+      - trigger: state
+        entity_id: sensor.p1_meter_peak_demand_current_month
+        not_from: [unknown, unavailable]
+        not_to: [unknown, unavailable]
+      # Also re-check when the settings change or HA starts, so a peak that was
+      # already above the limit before "Follow month peak" was switched on counts too.
+      - trigger: state
+        entity_id:
+          - input_boolean.house_battery_control_power_limit_import_follow_peak
+          - input_number.house_battery_control_power_limit_import_follow_band
+          - input_number.house_battery_control_power_limit_import
+      - trigger: homeassistant
+        event: start
+    variables:
+      unit: "{{ state_attr('sensor.p1_meter_peak_demand_current_month', 'unit_of_measurement') }}"
+      peak_w: >
+        {% set v = states('sensor.p1_meter_peak_demand_current_month') | float(0) %}
+        {{ (v * (1000 if unit == 'kW' else 1)) | round(0, 'ceil') | int }}
+      limit_w: "{{ states('input_number.house_battery_control_power_limit_import') | float(0) }}"
+      month: "{{ now().strftime('%Y-%m') }}"
+      raised_month: "{{ states('input_text.house_battery_control_power_limit_import_raised_month') }}"
+      band_w: "{{ states('input_number.house_battery_control_power_limit_import_follow_band') | float(0) }}"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.house_battery_control_power_limit_import_follow_peak
+        state: "on"
+      - "{{ limit_w > 0 and peak_w > limit_w + band_w }}"
+      - "{{ has_value('sensor.p1_meter_peak_demand_current_month') }}"
+      # Not in the first quarter of the month: the meter resets its month peak then
+      # and the sensor can still show last month's value.
+      - "{{ not (now().day == 1 and now().hour == 0 and now().minute < 16) }}"
+    actions:
+      - if: "{{ raised_month != month }}"
+        then:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.house_battery_control_power_limit_import_base
+            data:
+              value: "{{ limit_w }}"
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.house_battery_control_power_limit_import_raised_month
+            data:
+              value: "{{ month }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_control_power_limit_import
+        data:
+          value: "{{ [peak_w, 25000] | min }}"
+      - action: logbook.log
+        data:
+          name: HBC import limit
+          message: >
+            Month peak {{ peak_w }} W above limit {{ limit_w | int }} W
+            (+ bandwidth {{ band_w | int }} W): limit raised
+            to {{ [peak_w, 25000] | min }} W until the end of {{ month }}
+            (original {{ states('input_number.house_battery_control_power_limit_import_base') | int }} W).
+
+  - id: hbc_import_limit_restore_new_month
+    alias: "HBC import limit: restore at new month"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "00:00:10"
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        hours: "/1"
+        minutes: 5
+    conditions:
+      - >
+        {% set r = states('input_text.house_battery_control_power_limit_import_raised_month') %}
+        {{ r not in ['', 'unknown', 'unavailable'] and r != now().strftime('%Y-%m') }}
+      - "{{ states('input_number.house_battery_control_power_limit_import_base') | float(0) >= 500 }}"
+    actions:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_control_power_limit_import
+        data:
+          value: "{{ states('input_number.house_battery_control_power_limit_import_base') | float }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.house_battery_control_power_limit_import_raised_month
+        data:
+          value: ""
+      - action: logbook.log
+        data:
+          name: HBC import limit
+          message: >
+            New month: limit restored to
+            {{ states('input_number.house_battery_control_power_limit_import_base') | int }} W.
+
+recorder:
+  # ---- hbc_control ----
 ###########################################################################################################
 # RECORDER - LOGBOOK FILTERING
 ###########################################################################################################
@@ -1592,7 +2159,6 @@ automation:
 # The ONLY `recorder:` section of HBC+: Home Assistant allows `recorder: exclude:` in one package only, so every
 # HBC+ package keeps its exclusions here. Have your own `recorder: exclude:` in configuration.yaml? Then move
 # this list there (see the user guide, Troubleshooting).
-recorder:
   exclude:
     entities:
       # Debug sensors (updated frequently when debug mode is active)
@@ -1620,7 +2186,7 @@ recorder:
       - sensor.hbc_release_manifest
       - sensor.hbc_release_dashboard_number
       - sensor.hbc_outdated_parts
-      # --- Phase guard (hbc_phase_guard.yaml) ---
+      # --- Phase guard (hbc_battery.yaml) ---
       # The planner status is display-only (current attributes on the Phase guard view); keep it out of the database.
       # HBC+ 2026-11-15: the per-phase battery power and headroom sensors too. They follow the P1 phase sensors,
       # so with a meter that reports every second they wrote up to ~500,000 rows a day, while the Phase guard view
@@ -1644,7 +2210,7 @@ recorder:
       - sensor.hbc_phase_l1_circuit_load
       - sensor.hbc_phase_l2_circuit_load
       - sensor.hbc_phase_l3_circuit_load
-      # --- Battery calibration (hbc_calibration.yaml) ---
+      # --- Battery calibration (hbc_battery.yaml) ---
       # Display-only: keep the minute-by-minute status out of the database.
       - sensor.hbc_calibration_status
       # --- Savings (hbc_savings.yaml) ---
@@ -1654,7 +2220,7 @@ recorder:
       - sensor.hbc_grid_export_power
       - sensor.hbc_battery_charge_power
       - sensor.hbc_battery_discharge_power
-      # --- Load forecast (hbc_load_forecast.yaml) ---
+      # --- Load forecast (hbc_savings.yaml) ---
       # Large attributes (2 x 96 values), and the forecast re-renders every minute (now()).
       - sensor.hbc_load_profile
       - sensor.hbc_load_forecast
@@ -1684,3 +2250,180 @@ recorder:
       # sensors that carry state_class and therefore keep permanent statistics.
       # Recording both would just double the rows.
       - input_number.house_battery_deadline_*_power
+
+script:
+  # ---- hbc_strategy_arbiter ----
+###########################################################################################################
+# HBC+ v1.3 - strategy requests from Home Assistant
+#
+# Automations and other projects (a PV limiter, an EV charger, the battery calibration) can hold a strategy
+# for a while and release it again, without Node-RED:
+#   - action: script.hbc_strategy_hold
+#     data: {requester: hpvc, strategy: Charge PV, reason: "Negative export price", timeout_min: 60}
+#   - action: script.hbc_strategy_release
+#     data: {requester: hpvc}
+# The scripts fire the HA event hbc_arbiter_request; the Strategy arbiter tab answers with hbc_arbiter_result,
+# which the scripts return as their response ({requester, action, ok, result}).
+# Rules (checked in Node-RED): requester 1-32 characters a-z, 0-9 or _ ('guard' and 'manual' are reserved;
+# over MQTT also 'selftest' and 'calibration', and the strategy 'Self-test');
+# the strategy must be an option of input_select.house_battery_strategy; every hold expires after timeout_min
+# (default 120, max 1440) so a crashed automation never keeps a strategy forever. Priority 50 (calibration 40,
+# Oscillation Guard 100); a manual choice always wins and overrides the hold until it is released.
+###########################################################################################################
+  hbc_strategy_hold:
+    alias: "HBC+: hold a strategy"
+    icon: mdi:hand-back-right
+    mode: parallel
+    fields:
+      requester:
+        name: Requester
+        description: Who asks (1-32 characters a-z, 0-9 or _), e.g. hpvc
+        required: true
+        selector:
+          text:
+      strategy:
+        name: Strategy
+        required: true
+        selector:
+          text:
+      reason:
+        name: Reason
+        selector:
+          text:
+      timeout_min:
+        name: Time-out (minutes)
+        default: 120
+        selector:
+          number:
+            min: 1
+            max: 1440
+            unit_of_measurement: min
+    sequence:
+      - if: "{{ is_state('binary_sensor.hbc_heartbeat_stale', 'on') }}"
+        then:
+          - stop: "HBC+ is not running (no heartbeat for 5 minutes); the request was not sent"
+            error: true
+      - event: hbc_arbiter_request
+        event_data:
+          requester: "{{ requester }}"
+          action: hold
+          strategy: "{{ strategy }}"
+          reason: "{{ reason | default('') }}"
+          timeout_min: "{{ timeout_min | default(120) | int(120) }}"
+      - wait_for_trigger:
+          - trigger: event
+            event_type: hbc_arbiter_result
+            event_data:
+              requester: "{{ requester }}"
+        timeout: "00:00:20"
+        continue_on_timeout: true
+      - variables:
+          result: >-
+            {{ wait.trigger.event.data if wait.trigger
+               else {'requester': requester, 'action': 'hold', 'ok': false, 'result': 'no answer from Node-RED within 20 s'} }}
+      - if: "{{ not result.ok }}"
+        then:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: hbc.arbiter
+              message: "HBC+ hold {{ strategy }} for {{ requester }}: {{ result.result }}"
+      - stop: done
+        response_variable: result
+
+  hbc_strategy_release:
+    alias: "HBC+: release a strategy"
+    icon: mdi:hand-back-right-off
+    mode: parallel
+    fields:
+      requester:
+        name: Requester
+        required: true
+        selector:
+          text:
+      reason:
+        name: Reason
+        selector:
+          text:
+    sequence:
+      - if: "{{ is_state('binary_sensor.hbc_heartbeat_stale', 'on') }}"
+        then:
+          - stop: "HBC+ is not running (no heartbeat for 5 minutes); the release was not sent"
+            error: true
+      - event: hbc_arbiter_request
+        event_data:
+          requester: "{{ requester }}"
+          action: release
+          reason: "{{ reason | default('') }}"
+      - wait_for_trigger:
+          - trigger: event
+            event_type: hbc_arbiter_result
+            event_data:
+              requester: "{{ requester }}"
+        timeout: "00:00:20"
+        continue_on_timeout: true
+      - variables:
+          result: >-
+            {{ wait.trigger.event.data if wait.trigger
+               else {'requester': requester, 'action': 'release', 'ok': false, 'result': 'no answer from Node-RED within 20 s'} }}
+      - stop: done
+        response_variable: result
+
+  # ---- hbc_notify ----
+  hbc_notify:
+    alias: "HBC+: send a notification"
+    description: "Sends an HBC+ notification to every target in input_text.house_battery_notify_targets (empty = notify.notify)."
+    icon: mdi:message-alert-outline
+    mode: queued
+    max: 20
+    fields:
+      title:
+        name: Title
+        required: true
+        selector:
+          text:
+      message:
+        name: Message
+        required: true
+        selector:
+          text:
+            multiline: true
+    variables:
+      raw: "{{ states('input_text.house_battery_notify_targets') }}"
+      parts: >-
+        {{ ('' if raw in ['unknown', 'unavailable'] else raw).split(',')
+           | map('trim') | map('lower') | reject('eq', '') | list }}
+      valid: "{{ parts | select('match', '^notify\\.[a-z0-9_]+$') | list }}"
+      dropped: "{{ parts | reject('in', valid) | list }}"
+      targets: "{{ valid if valid else ['notify.notify'] }}"
+    sequence:
+      - if: "{{ dropped | count > 0 }}"
+        then:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: hbc.notify
+              message: "HBC+ notify: ignored invalid targets {{ dropped | join(', ') }}"
+      - repeat:
+          for_each: "{{ targets }}"
+          sequence:
+            - action: "{{ repeat.item }}"
+              continue_on_error: true
+              data:
+                title: "{{ title }}"
+                message: "{{ message }}"
+
+mqtt:
+  # ---- hbc_heartbeat ----
+  sensor:
+    - name: "HBC last run"
+      unique_id: hbc_last_run
+      state_topic: hbc/heartbeat
+      device_class: timestamp
+      icon: mdi:heart-pulse
+    - name: "HBC health"
+      unique_id: hbc_health
+      state_topic: hbc/health
+      value_template: "{{ value_json.status | default('unknown') }}"
+      json_attributes_topic: hbc/health
+      icon: mdi:stethoscope

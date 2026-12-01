@@ -1,8 +1,8 @@
 """Shared helpers for tools/check-versions.py and tools/set-version.py (HBC+ version check, v1.3).
 
 Where HBC+ keeps its version, per part:
-  packages   packages/hbc_<name>.yaml        sensor 'HBC version hbc_<name>'   state: "X.Y.Z"
-             (not hbc_config.yaml: that file is the user's own)
+  packages   packages/hbc_plus/hbc_<name>.yaml  sensor 'HBC version hbc_<name>'   state: "X.Y.Z"
+             (not packages/hbc_config.yaml: that file is the user's own)
   flows      node-red/*.json                 const VERSION = 'X.Y.Z' (every 'HBC+ version' node and
                                              'HBC+ health'), tab names '<tab> vX.Y', and the
                                              EXPECTED_PACKAGES list in 'HBC+ health'
@@ -49,8 +49,15 @@ def write(p, s):
         f.write(s)
 
 
+PKG_DIR = os.path.join('packages', 'hbc_plus')   # the HBC+ package files; packages/hbc_config.yaml is the user's own
+
+
+def package_path(root, name):
+    return os.path.join(root, PKG_DIR, name + '.yaml')
+
+
 def package_names(root):
-    d = os.path.join(root, 'packages')
+    d = os.path.join(root, PKG_DIR)
     return sorted(f[:-5] for f in os.listdir(d)
                   if f.startswith('hbc_') and f.endswith('.yaml') and f != 'hbc_config.yaml')
 
@@ -106,7 +113,7 @@ def collect(root):
     """Every version HBC+ carries, as {part: {place: version}}."""
     out = {'packages': {}, 'flows': {}, 'dashboard': {}}
     for name in package_names(root):
-        m = package_re(name).search(read(os.path.join(root, 'packages', name + '.yaml')))
+        m = package_re(name).search(read(package_path(root, name)))
         out['packages'][name] = m.group(2) if m else None
     for p in flow_files(root):
         data, _ = load_flows(p)
@@ -124,7 +131,7 @@ def collect(root):
             m = re.search(r' v(\d+\.\d+)$', lab)
             out['flows'][f'{f} tab "{lab}"'] = m.group(1) if m else None
     out['package_lists'] = [json.loads(m.group(2)) for m in PKG_LIST_RE.finditer(
-        read(os.path.join(root, 'packages', 'hbc_control.yaml')))]
+        read(package_path(root, 'hbc_control')))]
     for d in DASHBOARDS:
         dp = os.path.join(root, 'dashboards', d)
         if not os.path.exists(dp):
@@ -208,10 +215,13 @@ def check_flow_files(root):
 
 # Files a user copies from a release, and the part each belongs to (None = no version of its own)
 def part_of(path):
-    if path.startswith('packages/hbc_') and path.endswith('.yaml') and path != 'packages/hbc_config.yaml':
-        return path[len('packages/'):-5]
-    if path == 'packages/hbc_config.yaml':
+    if path in ('packages/hbc_config.yaml', 'packages/hbc_plus/hbc_config.yaml'):
         return 'hbc_config (yours: compare by hand)'
+    if path.startswith('packages/hbc_plus/hbc_') and path.endswith('.yaml'):
+        return path[len('packages/hbc_plus/'):-5]
+    # releases before the merge (v1.3) kept every package file directly in packages/
+    if path.startswith('packages/hbc_') and '/' not in path[len('packages/'):] and path.endswith('.yaml'):
+        return path[len('packages/'):-5]
     if path.startswith('node-red/') and path.endswith('.json') and '/examples/' not in path:
         return 'flows'
     if path in ('dashboards/hbc_plus.yaml', 'dashboards/hbc_plus.nl.yaml'):

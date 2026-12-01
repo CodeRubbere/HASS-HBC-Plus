@@ -10,7 +10,7 @@ Or import the files one by one.
 **Version check (v1.3).** Every tab has a node *HBC+ version* (no wires) that registers the tab's HBC+ version when the
 flow starts and removes it when the flow stops. *HBC+ health (hbc/health)* on the Start tab compares them with each other,
 with the list of expected tabs and with `sensor.hbc_package_version`, and warns *HBC+ version mismatch*. On a release,
-bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/hbc_control.yaml`.
+bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/hbc_plus/hbc_control.yaml`.
 
 ## Contents
 
@@ -21,9 +21,9 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 | `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.3 | **changed** - new *HBC+ phase planner* and *HBC+ phase guard* nodes; *Batteries (totals)* per phase (Enforce only); heartbeat only after a good cycle (link *HBC+ cycle result*); *Batteries (totals)* also hands held values to the strategies and marks a battery without data as not driven; *Set Batteries* validates every solution and skips batteries with RS485 off; *Custom logger* always logs warnings and errors; *HBC+ health* publishes `hbc/health`; *Totals to HA (on change)* replaces five *On change* nodes (with a 30-min refresh); Enforce fail-safe and a warning for batteries that ignore commands in *Set Batteries*; v1.3: *HBC+ health* runs the version check (*HBC+ version mismatch*, `version_ok`, `version_issues`) |
 | `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.3 | **changed** - *Max power solution* respects phase roles and fuse room (Enforce only); threshold checks fixed for unavailable helpers; v1.3: optional power setpoint (`msg.power_setpoint`, `for: "Charge"`) scales *Max power solution* down, within the import limit; *Import at max power / setpoint* (function, was a switch) sends a setpoint there; ignored while the price guard charges at negative prices |
 | `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.3 | logic unchanged (uses Self-consumption + totals); documentation updated for HBC+ v1.0; *Trace* in JavaScript |
-| `02 strategy-dynamic (HBC+).json` | HBC+ Strategy Dynamic v1.3 | **changed** - *API call to Data Source* is a link-call section: *Cache check* calls it with a link call and gets the prices back; any other flow can call it too (link call to *Dynamic Fetch from Data Source*, timeout >= 30 s; optional `msg.dynamic.data_source`, `msg.dynamic_use_cache`; reply in `msg.dynamic`); a failed fetch keeps the last valid prices of the same source, falls back to the baseline strategy when none are left, and raises `binary_sensor.hbc_price_data_missing`; an error inside the section is caught (*Catch fetch errors*) and handled the same way, so a caller always gets a reply; `input_text.house_battery_strategy_dynamic_price_sensor` pins the price sensor; test nodes removed (*Test*, *Fetch*, *Debug ON*); *User input* waits 3 s after the last change; *Trace* in JavaScript; v1.3: *Determine dynamic strategy* step 3b, optional load forecast: keeps only the cheap quarters the expensive quarters need (switch off: identical); v1.3: *Data source settings* reads every source name that starts with *Grid Clock* as the Grid Clock feed |
+| `02 strategy-dynamic (HBC+).json` | HBC+ Strategy Price v1.3 | **changed** - *API call to Data Source* is a link-call section: *Cache check* calls it with a link call and gets the prices back; any other flow can call it too (link call to *Dynamic Fetch from Data Source*, timeout >= 30 s; optional `msg.dynamic.data_source`, `msg.dynamic_use_cache`; reply in `msg.dynamic`); a failed fetch keeps the last valid prices of the same source, falls back to the baseline strategy when none are left, and raises `binary_sensor.hbc_price_data_missing`; an error inside the section is caught (*Catch fetch errors*) and handled the same way, so a caller always gets a reply; `input_text.house_battery_strategy_dynamic_price_sensor` pins the price sensor; test nodes removed (*Test*, *Fetch*, *Debug ON*); *User input* waits 3 s after the last change; *Trace* in JavaScript; v1.3: *Determine price strategy* step 3b, optional load forecast: keeps only the cheap quarters the expensive quarters need (switch off: identical); v1.3: *Data source settings* reads every source name that starts with *Grid Clock* as the Grid Clock feed |
 | `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.3 | *Trace* in JavaScript, logic unchanged |
-| `02 strategy-helios-placeholder (HBC+).json` | HBC+ Strategy Helios (placeholder) v1.3 | **new** - keeps the *Helios* strategy option safe until a HELIOS integration exists: runs *Full stop* and warns at most every 10 min; delete it before importing a real HELIOS flow (link in named *Helios*) |
+| `02 strategy-helios-placeholder (HBC+).json` | HBC+ Strategy Helios (placeholder) v1.3 | **new** - keeps the *Helios* strategy option safe until a HELIOS integration exists: runs Price (strategy `Dynamic`, with your own Price settings) and warns at most every 10 min (before v1.3: *Full stop*); delete it before importing a real HELIOS flow (link in named *Helios*) |
 | `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.3 | *Trace* in JavaScript, logic unchanged |
 | `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.3 | **changed** - *Load distribution*: standby soft stop, fuse room per phase (Enforce only); a limit or PID output that is not a number counts as 0 W; *PID step* warns once (not every tick) when the output failsafe is inactive; disabled *smooth* nodes removed |
 | `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.3 | **changed** - *Max power solution*, as Charge (Enforce only); threshold checks fixed for unavailable helpers; v1.3: optional power setpoint (`msg.power_setpoint`, `for: "Sell"`) scales *Max power solution* down, within the export limit; *Export at max power / setpoint* (function, was a switch) sends a setpoint there |
@@ -44,7 +44,7 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 - **Charge / Sell:** optional power setpoint `msg.power_setpoint = { for, w, by }` scales *Max power solution* down,
   within the phase rules and the import or export limit; *Import/Export at max power / setpoint* is now a function.
   Charge ignores the setpoint while the price guard charges at negative prices.
-- **Dynamic:** *Determine dynamic strategy* step 3b uses the load forecast (optional; switch off: identical marks);
+- **Price:** *Determine price strategy* step 3b uses the load forecast (optional; switch off: identical marks);
   *Data source settings* reads every source name that starts with *Grid Clock* as the Grid Clock feed.
 - **Timed:** new node *HA connected?*: the 30-s settings refresh is skipped without a connection.
 - **Strategy arbiter:** requests from Home Assistant (event `hbc_arbiter_request`, MQTT `hbc/arbiter/request`, group
@@ -100,13 +100,13 @@ All files carry the same copy of the *HA System* server node (`176d29a.6f648d6`)
    Then Import (menu > Import); if Node-RED reports that the *HA System* server node already exists, leave it unselected.
    Deploy (Modified flows) at a quiet moment.
    HBC+ rewrites battery mode and power once after a deploy; that is normal.
-4. Home Assistant needs `packages/hbc_phase_guard.yaml` (restart HA) and the HBC+ dashboard
+4. Home Assistant needs `packages/hbc_plus/hbc_battery.yaml` (restart HA) and the HBC+ dashboard
    (`dashboards/hbc_plus.yaml`). Run *HBC+ phase guard: apply defaults* once.
 5. Guard mode **Monitor** first: watch the node status of *HBC+ phase planner* / *HBC+ phase guard*
    (`would: ...`) and the Phase guard view. Switch to **Enforce** only when that looks right.
 
 ## Outside Node-RED
-- `packages/hbc_heartbeat.yaml` (HA fallback when HBC+ stops) is phase-aware: on Enforce only the lowest
+- `packages/hbc_plus/hbc_control.yaml` (HA fallback when HBC+ stops) is phase-aware: on Enforce only the lowest
   M-number per shared phase goes back to firmware anti-feed; its partner stays RS485 enable + forcible stop.
   Every battery handed back gets forcible stop first. The package also holds `sensor.hbc_health` and the alert
   *HBC+: alert when the control loop keeps logging errors*.

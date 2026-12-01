@@ -94,6 +94,25 @@
 #           {% endfor %}{{ ns.sum | round(0) if ns.ok else none }}
 # END option B
 
+# ---- Option C: month peak for "Follow month peak" (capacity tariff, BE) ---------------------------------
+# HBC+ reads the highest 15-min import average of this month as sensor.p1_meter_peak_demand_current_month
+# (W or kW). A HomeWizard P1 named "P1 meter" already has it. Other meters (DSMR "Maximum demand current
+# month", or a HomeWizard with another name): uncomment and point to your sensor. Can be combined with
+# option A or B: then put this sensor under the same "- sensor:" list instead of adding a second "template:".
+# BEGIN option C
+# template:
+#   - sensor:
+#       - name: "P1 meter peak demand current month"
+#         unique_id: hbc_p1_meter_peak_demand_current_month
+#         unit_of_measurement: "W"
+#         device_class: power
+#         state_class: measurement
+#         state: >-
+#           {% set src = 'sensor.your_month_peak' %}{# << YOUR month peak sensor (W or kW) #}
+#           {% set f = 1000 if state_attr(src, 'unit_of_measurement') == 'kW' else 1 %}
+#           {{ (states(src) | float * f) | round(0) if has_value(src) else none }}
+# END option C
+
 # ---------------------------------------------------------------------------------------------------------
 # Refresh HBC's price data when the data BEHIND the selected tariff source changes
 # ---------------------------------------------------------------------------------------------------------

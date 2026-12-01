@@ -318,7 +318,7 @@ template:
       # The dashboard row sets its own label ("Current price").
       - name: "HBC energy price now"
         unique_id: hbc_energy_price_now
-        unit_of_measurement: "cents/kWh"
+        unit_of_measurement: "ct/kWh"
         icon: mdi:transmission-tower-import
         availability: "{{ has_value('sensor.hbc_energy_prices_data') }}"
         state: >-

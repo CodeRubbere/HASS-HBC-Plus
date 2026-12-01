@@ -4,7 +4,7 @@
         "type": "tab",
         "label": "HBC+ Strategy Helios (placeholder) v1.3",
         "disabled": false,
-        "info": "Placeholder for a future HELIOS integration: runs Full stop. See the How this flow works comment.",
+        "info": "Placeholder for a future HELIOS integration: runs Price with your own Price settings. See the How this flow works comment.",
         "env": []
     },
     {
@@ -85,8 +85,8 @@
         "type": "function",
         "z": "hbcp0helios0tab01",
         "g": "hbcp0helios0g001",
-        "name": "Fall back to Full stop",
-        "func": "// Helios placeholder (HBC+ v1.0)\n// HBC+ keeps 'Helios' in the strategy list for a future HELIOS integration, but the HELIOS\n// flow itself is not part of HBC+. Without this tab, selecting 'Helios' would make\n// Home Battery Start fail on a link call with no target, and the batteries would keep their\n// last setpoint. This placeholder runs Full stop instead and warns (at most every 10 min).\n// Delete this tab before you import a real HELIOS flow: two 'Helios' link-in nodes make\n// the dynamic link call ambiguous.\nconst log = (global.get('logger') || (() => {}));\nconst now = Date.now();\nif (now - (context.get('lastWarn') || 0) > 600000) {\n    context.set('lastWarn', now);\n    if (log) log(this, \"**Helios** selected, but the HELIOS flow is not installed - running Full stop\", \"warn\");\n}\nnode.status({ fill: 'yellow', shape: 'ring', text: `HELIOS not installed: Full stop (${new Date().toLocaleTimeString()})` });\nmsg.target = \"Full stop\";\nRED.util.setMessageProperty(msg, \"strategy.display\", \"Helios (not installed)\", true);\nreturn msg;\n",
+        "name": "Fall back to Price",
+        "func": "// Helios placeholder (HBC+ v1.3)\n// HBC+ keeps 'Helios' in the strategy list for a future HELIOS integration, but the HELIOS\n// flow itself is not part of HBC+. Without this tab, selecting 'Helios' would make\n// Home Battery Start fail on a link call with no target, and the batteries would keep their\n// last setpoint. This placeholder runs Price instead (strategy 'Dynamic', with your own Price\n// settings, as with Batterijplan not installed) and warns (at most every 10 min).\n// v1.0-v1.2 ran Full stop here.\n// Delete this tab before you import a real HELIOS flow: two 'Helios' link-in nodes make\n// the dynamic link call ambiguous.\nconst log = (global.get('logger') || (() => {}));\nconst now = Date.now();\nif (now - (context.get('lastWarn') || 0) > 600000) {\n    context.set('lastWarn', now);\n    if (log) log(this, \"**Helios** selected, but the HELIOS flow is not installed - running Price\", \"warn\");\n}\nnode.status({ fill: 'yellow', shape: 'ring', text: `HELIOS not installed: Price (${new Date().toLocaleTimeString()})` });\nmsg.target = \"Dynamic\";\n// Show what Price runs, as in control mode Price: drop this tab from the trace (Home Battery Start\n// shows the 2nd trace entry, which is then Price's sub-strategy) and set no display text.\n// binary_sensor.hbc_helios_flow_missing finds this tab by its name in sensor.hbc_health (flow_versions).\nconst tr = RED.util.getMessageProperty(msg, 'strategy.trace');\nif (Array.isArray(tr) && tr.length && tr[tr.length - 1].flow === 'Helios') tr.pop();\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -106,7 +106,7 @@
         "type": "link call",
         "z": "hbcp0helios0tab01",
         "g": "hbcp0helios0g001",
-        "name": "Run Full stop",
+        "name": "Run Price",
         "links": [],
         "linkType": "dynamic",
         "timeout": "1",
@@ -205,7 +205,7 @@
         "type": "comment",
         "z": "hbcp0helios0tab01",
         "name": "📖 How this flow works - HBC+ v1.3 (open the Info sidebar)",
-        "info": "# Strategy Helios (placeholder) - HBC+ v1.3\n\n**What it is.** HBC+ keeps *Helios* in `input_select.house_battery_strategy` so a HELIOS integration can be added later. The HELIOS flow itself is not part of HBC+; this tab only makes the option safe to select.\n\n**How it runs.**\n1. **Helios** (link in) is called by *Home Battery Start* when the strategy is *Helios*.\n2. **Trace** adds this flow to `msg.strategy.trace`.\n3. **Fall back to Full stop** sets `msg.target = \"Full stop\"`, shows *Helios (not installed)* on the strategy display, and logs a warning at most every 10 minutes.\n4. **Run Full stop** (dynamic link call) runs *Full stop*: every battery on stop, 0 W.\n5. **Return** hands the message back to *Home Battery Start*.\n\nErrors are caught by the tab's catch node and returned to the caller, as in the other strategy tabs.\n\n**Installing a real HELIOS flow.** Delete this tab first. The real flow needs a link-in node named exactly *Helios* with a return at the end; two link-in nodes with that name make the dynamic link call from *Home Battery Start* fail.\n",
+        "info": "# Strategy Helios (placeholder) - HBC+ v1.3\n\n**What it is.** HBC+ keeps *Helios* in `input_select.house_battery_strategy` so a HELIOS integration can be added later. The HELIOS flow itself is not part of HBC+; this tab only makes the option safe to select.\n\n**How it runs.**\n1. **Helios** (link in) is called by *Home Battery Start* when the strategy is *Helios*.\n2. **Trace** adds this flow to `msg.strategy.trace`.\n3. **Fall back to Price** sets `msg.target = \"Dynamic\"`, takes this tab out of `msg.strategy.trace` (so the dashboard shows the mode Price runs, as with control mode Price), and logs a warning at most every 10 minutes. The dashboard finds this tab by its name, in `sensor.hbc_health` (attribute `flow_versions`).\n4. **Run Price** (dynamic link call) runs *HBC+ Strategy Price* with your own Price settings (regular, cheap and expensive modes), as HBC+ does when Batterijplan is chosen but not installed. Before v1.3 this tab ran *Full stop*.\n5. **Return** hands the message back to *Home Battery Start*.\n\nErrors are caught by the tab's catch node and returned to the caller, as in the other strategy tabs.\n\n**Installing a real HELIOS flow.** Delete this tab first. The real flow needs a link-in node named exactly *Helios* with a return at the end; two link-in nodes with that name make the dynamic link call from *Home Battery Start* fail.\n",
         "x": 240,
         "y": 320,
         "wires": []

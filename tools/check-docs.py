@@ -78,6 +78,9 @@ def check(root):
     rel = manifest(root)['release']
     if rel and not re.search(r'^## \[' + re.escape(rel) + r'\]', read(os.path.join(root, 'CHANGELOG.md')), re.M):
         errors.append(f'CHANGELOG.md has no entry "## [{rel}]"')
+    nl_log = os.path.join(root, 'CHANGELOG.nl.md')
+    if rel and os.path.exists(nl_log) and not re.search(r'^## \[' + re.escape(rel) + r'\]', read(nl_log), re.M):
+        errors.append(f'CHANGELOG.nl.md has no entry "## [{rel}]"')
     return errors
 
 
