@@ -1162,13 +1162,13 @@ Tot v1.3 waren dit zestien bestanden direct in `packages/`; elk onderdeel heeft 
 | `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.3 | De regellus: leest de batterijen, telt de totalen, draait phase planner, strategie en phase guard, schrijft de setpoints, en publiceert de heartbeat |
 | `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.3 | Laadt van het net tot een doel (vol, SoC, energie of zonneverwachting) |
 | `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.3 | Laadt tot een doel vóór een deadline, in de goedkoopste kwartieren |
-| `02 strategy-dynamic (HBC+).json` | HBC+ Strategy Price v1.3 | Kiest een strategie per prijsperiode (goedkoop, duur, normaal); bevat de gedeelde prijsophaling |
 | `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.3 | Zet alle batterijen op stop |
 | `02 strategy-helios-placeholder (HBC+).json` | HBC+ Strategy Helios (placeholder) v1.3 | Draait Price (met jouw eigen Price-instellingen) als *Helios* gekozen is; verwijder het vóór je een echte HELIOS-flow importeert |
 | `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.3 | Charge PV, Zero import en Standby / peak shave |
+| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.3 | Kiest een strategie per prijsperiode (goedkoop, duur, normaal); bevat de gedeelde prijsophaling |
+| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.3 | Draait een strategie per tijdvak (A t/m E) |
 | `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.3 | PID-regelaar die het netvermogen op het doel houdt; verdeelt het vermogen over de batterijen |
 | `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.3 | Ontlaadt naar het net tot een doel |
-| `02 strategy-timed (HBC+).json` | HBC+ Strategy Schedule v1.3 | Draait een strategie per tijdvak (A t/m E) |
 | `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.3 | Herkent laad/ontlaad-golven en houdt via de arbiter Full stop vast |
 | `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.3 | Alleen-lezen: publiceert de fasestatus via MQTT voor het dashboard |
 | `03 self-test (HBC+).json` | HBC+ Self-test v1.3 | Zelftest bij installatie (v1.3): beantwoordt de flowcontrole, meet de fase van elke batterij, voert de strategie *Self-test* uit |

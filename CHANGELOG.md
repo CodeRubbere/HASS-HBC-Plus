@@ -159,11 +159,13 @@ Includes everything in 1.2.1 and 1.2.2.
   new attribute `reason`).
 - **Dynamic is called Price** — every text you see (dashboard, helper names, notifications, self-test, Node-RED tab
   *HBC+ Strategy Price* and its help texts, README and user guide) says *Price*, like the control mode. The strategy
-  value stays `Dynamic`, and so do entity ids, link-in names and the flow file name, so automations, Batterijplan and
-  HELIOS keep working.
+  value stays `Dynamic`, and so do entity ids and link-in names, so automations, Batterijplan and HELIOS keep
+  working. The flow file is now `02 strategy-price (HBC+).json` (was `02 strategy-dynamic (HBC+).json`).
 - **Timed is called Schedule** — the Node-RED tab is now *HBC+ Strategy Schedule*, like the control mode, and the
   *Flow trace* on the Logging view shows *Price* and *Schedule* (strategy and flow) instead of `Dynamic` and `Timed`.
-  The strategy value stays `Timed`, and so do entity ids, link-in names and the flow file name.
+  The strategy value stays `Timed`, and so do entity ids and link-in names. The flow file is now
+  `02 strategy-schedule (HBC+).json` (was `02 strategy-timed (HBC+).json`). Importing
+  `hbc-plus-all-flows.json` is unchanged; if you import tab files one by one, use the new names.
 - **Savings view** — three figures (today, this month, this year) in green or red replace the tiles; each heading
   (Savings, Round-trip efficiency, Saving per day, Charged per month) has a grey line under it that opens a short
   explanation. One chart *Saving per day, last 30 days* (green saved, red cost more)

@@ -1162,13 +1162,13 @@ Until v1.3 these were sixteen files directly in `packages/`; each part now has a
 | `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.3 | The control loop: reads the batteries, sums the totals, runs phase planner, strategy and phase guard, writes the setpoints and publishes the heartbeat |
 | `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.3 | Charges from the grid up to a target (full, SoC, energy or solar forecast) |
 | `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.3 | Charges to a target before a deadline, in the cheapest quarter-hours |
-| `02 strategy-dynamic (HBC+).json` | HBC+ Strategy Price v1.3 | Picks a strategy per price period (cheap, expensive, normal); contains the shared price fetch |
 | `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.3 | Sets all batteries to stop |
 | `02 strategy-helios-placeholder (HBC+).json` | HBC+ Strategy Helios (placeholder) v1.3 | Runs Price (with your own Price settings) when *Helios* is selected; delete it before importing a real HELIOS flow |
 | `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.3 | Charge PV, Zero import and Standby / peak shave |
+| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.3 | Picks a strategy per price period (cheap, expensive, normal); contains the shared price fetch |
+| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.3 | Runs a strategy per time slot (A to E) |
 | `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.3 | PID controller that keeps grid power at the target; spreads the power over the batteries |
 | `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.3 | Discharges to the grid down to a target |
-| `02 strategy-timed (HBC+).json` | HBC+ Strategy Schedule v1.3 | Runs a strategy per time slot (A to E) |
 | `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.3 | Detects charge/discharge waves and holds Full stop through the arbiter |
 | `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.3 | Read-only: publishes the phase status over MQTT for the dashboard |
 | `03 self-test (HBC+).json` | HBC+ Self-test v1.3 | Setup self-test (v1.3): answers the flow check, measures the phase of every battery, runs the strategy *Self-test* |

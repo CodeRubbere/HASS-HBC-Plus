@@ -167,12 +167,14 @@ Bevat alles uit 1.2.1 en 1.2.2.
   *HBC+ version* (`binary_sensor.hbc_helios_flow_missing`, nieuw attribuut `reason`).
 - **Dynamic heet Price** — elke tekst die je ziet (dashboard, helpernamen, meldingen, zelftest, het Node-RED-tabblad
   *HBC+ Strategy Price* en zijn uitlegteksten, README en gebruikershandleiding) zegt *Price*, net als de control mode.
-  De waarde van de strategie blijft `Dynamic`, net als de entiteit-id's, de namen van de link-in-nodes en de
-  bestandsnaam van de flow, zodat automatiseringen, Batterijplan en HELIOS blijven werken.
+  De waarde van de strategie blijft `Dynamic`, net als de entiteit-id's en de namen van de link-in-nodes, zodat
+  automatiseringen, Batterijplan en HELIOS blijven werken. Het flowbestand heet nu `02 strategy-price (HBC+).json`
+  (was `02 strategy-dynamic (HBC+).json`).
 - **Timed heet Schedule** — het Node-RED-tabblad heet nu *HBC+ Strategy Schedule*, net als de control mode, en de
   *Flow trace* op de view Logging toont *Price* en *Schedule* (strategie en flow) in plaats van `Dynamic` en `Timed`.
-  De waarde van de strategie blijft `Timed`, net als de entiteit-id's, de namen van de link-in-nodes en de
-  bestandsnaam van de flow.
+  De waarde van de strategie blijft `Timed`, net als de entiteit-id's en de namen van de link-in-nodes. Het
+  flowbestand heet nu `02 strategy-schedule (HBC+).json` (was `02 strategy-timed (HBC+).json`). Importeren van
+  `hbc-plus-all-flows.json` blijft hetzelfde; importeer je tabbladbestanden los, gebruik dan de nieuwe namen.
 - **View Besparing** — drie getallen (vandaag, deze maand, dit jaar) in groen of rood vervangen de tegels; elke kop
   (Besparing, Rondgangsrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
   uitleg opent. Eén grafiek *Besparing per dag, laatste 30 dagen* (groen bespaard, rood meer gekost) vervangt de
