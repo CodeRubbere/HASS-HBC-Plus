@@ -186,7 +186,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 | Zero import | Alleen ontladen, zodat je niets van het net koopt |
 | Standby | Rusten (en toch helpen als je boven een netgrens komt) |
 | Charge | Van het net laden tot een doel: vol, een %, een reserve in kWh, of ruimte laten voor de zon van vandaag |
-| Charge by deadline | Tot een doel laden vóór een vast tijdstip, in de goedkoopste kwartieren |
+| Charge by deadline | Tot een doel laden vóór een vast tijdstip, in de goedkoopste kwartieren. Gekozen voor de goedkope periodes van Price of voor een Schedule-tijdvak, dan vult het tijdvenster zich vanzelf (ook over middernacht) |
 | Sell | Ontladen naar het net tot een doel |
 | Stop | Alles uit, 0 W |
 
@@ -195,7 +195,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 **De badges bovenaan** staan op elk tabblad:
 
 - **Gezondheid** — groene rand: alles goed; rood: HBC+ heeft een probleem gelogd (tik op de melding op het Overzicht).
-- **Controller** — wie nu beslist: *HBC+*, *Marstek*, *HELIOS* of *Batterijplan*.
+- **Controller** — wie nu beslist: *HBC+*, *Battery*, *Manual*, *HELIOS* of *Batterijplan*. Het icoon is hetzelfde als op de knop.
 - **Control mode** — Manual, Schedule, Price of External.
 - **Strategie** — wat de batterijen nu echt doen, bijvoorbeeld *Self-consumption*.
 
@@ -210,7 +210,9 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 
 **De grijze regels met ⓘ** openen een korte uitleg met een voorbeeld. **Regels met ⌄** klappen instellingen uit die je zelden wijzigt. Wat je openklapt, klapt na 5 minuten vanzelf weer dicht.
 
-**Dashboard mode** (staat na elke herstart aan) houdt het Overzicht rustig: alleen wat je moet zien. Druk op de badge *Control mode* om alle instellingen te zien; met de badges *Batterijen*, *Prijzen* en *Strategieën* zie je een extra kolom.
+**Dashboard mode** (staat na elke herstart aan) houdt het Overzicht rustig: alleen wat je moet zien. De badges staan in twee rijen: bovenaan wat HBC+ doet, eronder de schakelaars. Druk op *Configure* om alle instellingen te zien en op *Dashboard* om terug te gaan; met de badges *Batterijen*, *Prijzen* en *Strategieën* zie je een extra kolom (amber zolang hij open is).
+
+**Blauw kader = wat er nu draait.** De kaart met een blauw kader is wat HBC+ nu doet: het actieve tijdvak (*Schedule*), de prijsklasse van dit kwartier (*Price*) en de strategie in de kolom *Strategieën*. In Dashboard mode toont die kolom alleen de strategie die draait.
 
 ### De tabbladen
 
@@ -259,7 +261,7 @@ Kom je er niet uit? Open het tabblad **Logging** en druk op *Live* om te zien wa
 3. Verwijder in Node-RED elk tabblad waarvan de naam begint met *HBC+*, importeer `hbc-plus-all-flows.json` opnieuw en druk op Deploy.
 4. Plak de nieuwe `dashboards/hbc_plus.nl.yaml` in de ruwe configuratie-editor.
 
-Je instellingen blijven bewaard. In de release notes staat wat er nieuw is en of er iets extra's nodig is. Komt er een nieuwe versie uit, dan meldt het Overzicht dat.
+Je instellingen blijven bewaard. In de release notes staat wat er nieuw is en of er iets extra's nodig is. Komt er een nieuwe versie uit, dan meldt het Overzicht dat. Een blauwe regel onder *Status & bediening* meldt ook wanneer een Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft; werk die bij onder *Instellingen → Updates* of in de Marketplace.
 
 Alle details: [HBC+ bijwerken](gebruikershandleiding.nl.md#hbc-bijwerken).
 
@@ -275,7 +277,7 @@ Alle details: [HBC+ bijwerken](gebruikershandleiding.nl.md#hbc-bijwerken).
 | **Strategie** | Wat de batterijen doen: Self-consumption, Charge, Sell, … |
 | **Goedkoop / duur kwartier** | Een blok van 15 minuten dat HBC+ als goedkoop of duur heeft gemarkeerd |
 | **Minimum spread** | Hoeveel goedkoper de goedkope prijs moet zijn dan de dure, voordat inkopen en later gebruiken loont |
-| **SoC** | State of charge: hoe vol een batterij is, in % |
+| **SoC** | State of charge: hoe vol een batterij is, in %. HBC+ bedoelt altijd het *bruikbare* deel: 0 % als de batterij bij de reserve komt die hij houdt (zijn ontlaadgrens, bijvoorbeeld 11 %), 100 % bij zijn laadgrens. Onder de ontlaadgrens zie je een negatief %. Dat bedoelen *Charge until SoC* en *Sell until SoC* ook |
 | **PID** | De rekenmethode die soepel naar 0 W regelt; laat hem op *Safe* |
 | **P1-meter** | De datapoort van je slimme meter; de sensor die HBC+ leest |
 | **Node-RED-tabblad** | Eén flow in Node-RED; HBC+ heeft er 16 |

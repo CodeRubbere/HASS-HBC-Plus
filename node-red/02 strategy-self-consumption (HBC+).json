@@ -1786,6 +1786,27 @@
         "y": 1451,
         "wires": [
             [
+                "pid_cfg_gate"
+            ]
+        ]
+    },
+    {
+        "id": "pid_cfg_gate",
+        "type": "function",
+        "z": "9a1b453354df0b0c",
+        "g": "63467e1506a6e2bf",
+        "name": "HA connected?",
+        "func": "// HBC+ (v1.3): skip the settings refresh while Node-RED has no connection to Home Assistant.\n// 'Read PID settings' would fail with NoConnectionError on every tick; the last cached settings stay in\n// use and the refresh runs again on the next tick once the connection is back.\nconst ha = global.get('homeassistant');\nconst servers = (ha && typeof ha === 'object') ? Object.values(ha).filter(s => s && typeof s === 'object' && 'isConnected' in s) : [];\nif (servers.length && !servers.some(s => s.isConnected)) {\n    node.status({ fill: 'yellow', shape: 'ring', text: `no HA connection, skipped ${new Date().toLocaleTimeString()}` });\n    return null;\n}\nnode.status({});\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 1451,
+        "wires": [
+            [
                 "016d6a7ea010f1b0"
             ]
         ]

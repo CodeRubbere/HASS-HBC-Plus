@@ -57,6 +57,10 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Batterijplan and HELIOS on the dashboard** — choose either with control mode *External*; HBC+ switches Batterijplan *Live* on and off for you. The *Controller* badge, a *Managed by* line and the price chart show who decides and what they plan.
 - **Update and version check** — the Overview says when a newer release is out, and which part of your installation is of another version; the Settings view also checks the Marketplace items HBC+ needs, and whether MQTT and Node-RED work.
 - **Follow month peak** — for a capacity tariff: once this month's 15-minute import peak is billed anyway, the import limit follows it for the rest of the month, so the batteries keep their energy; your own limit comes back on the 1st. Off by default.
+- **Newer versions of what HBC+ uses** — a blue line under *Status & control* says when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version.
+- **Charge Deadline follows Price and Schedule** — the window is the cheap hours or the Schedule period, also past midnight (23:00–03:00); *Window from* and *Ready by* fill themselves and are hidden.
+- **Usable SoC** — every SoC you see or set is the usable part: 0 % at a battery's discharge cutoff, 100 % at its charge cutoff, for the battery cards, *Battery remaining energy* and the Charge, Sell and Charge Deadline targets.
+- **What runs now, in blue** — the active period, the price class of this quarter and the running strategy have a blue frame; in Dashboard mode the *Strategies* column shows only the strategy that runs.
 - **Release zip** — `hbc-plus-vX.Y.Z.zip` under *Assets*, with only what you install.
 
 ## Works with Batterijplan
@@ -121,7 +125,7 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 
 Full instructions: **[New installation](docs/user-guide.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for dummies](docs/hbc-plus-for-dummies.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md).
 
-**Updating?** Follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the sixteen old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. The general steps for every release: [Updating HBC+](docs/user-guide.en.md#updating-hbc).
+**Updating?** Follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the sixteen old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/user-guide.en.md#updating-hbc).
 
 Questions or bugs: open an issue at [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 

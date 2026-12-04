@@ -8,6 +8,15 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
 Includes everything in 1.2.1 and 1.2.2.
 
 ### Added
+- **Newer versions of what HBC+ uses** — a blue line under *Status & control* when a Marketplace item, the
+  Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version; tap it for the list (new
+  `sensor.hbc_component_updates`, `input_boolean.hbc_show_update_info`).
+- **Quarter budget (CAPTAR)** — *Limit type* *Quarter budget* turns the import limit into an energy budget per
+  15-minute quarter, the way the Flemish capacity tariff bills: a new *CAPTAR quarter budget* node in the Start flow
+  sets the import limit every strategy reads to what the quarter may still import. Short peaks pass when the quarter
+  can absorb them; Charge and Charge Deadline use what is left. Uses the meter's quarter average
+  (`sensor.p1_meter_average_demand`) when available. On by default for Fluvius (Flanders), otherwise *Instant* (as
+  before). Settings, sensors and the default in `hbc_control.yaml`; badge *Quarter* on every view.
 - **Dutch dashboard** — `dashboards/hbc_plus.nl.yaml`: the same dashboard in Dutch (same views, entities and URL).
   `tools/set-version.py` and `tools/check-versions.py` keep its version numbers in step with `hbc_plus.yaml`.
 - **Savings** (F1) — new *Savings* view: what your energy cost with the batteries compared with without them, per day,
@@ -114,10 +123,47 @@ Includes everything in 1.2.1 and 1.2.2.
   peak; other meters: new option C in `hbc_config.yaml`. In `hbc_control.yaml`.
 
 ### Changed
+- **Charge Deadline under Price and Schedule** — under Schedule, *Window from* and *Ready by* take *From* and *To* of
+  the period set to Charge by deadline and are hidden too, and a period past midnight (23:00–06:00) is one slot until
+  the next morning instead of being cut at 23:59:59 (`sensor.deadline_pacing`, attribute `slots`). Under Price: when Price runs Charge Deadline in its cheap periods, *Window from* and *Ready by*
+  follow the cheap hours by themselves (first cheap block of the day to the end of the last; tomorrow's once today's
+  are over) and the dashboard hides them. New automation in `hbc_deadline_charge.yaml`. A cheap block that runs past
+  midnight is now one block (23:00–03:00): `sensor.deadline_cheap_blocks` keeps a run that starts today going into
+  the next morning (times after midnight read from 24:00:00 up, for example 27:00:00 = 03:00), so the plan paces over
+  the whole night instead of trying to finish by 23:59.
+- **SoC is usable SoC** — the SoC fields of Charge, Sell and Charge Deadline, the battery cards and the
+  *Charge* / *Sell* cards now use usable SoC: 0 % at the discharging cutoff, 100 % at the charging cutoff
+  (new `sensor.hbc_battery_fleet_usable_soc` and `sensor.hbc_m1_usable_soc` … `_m6_`). *Sell until SoC* now runs
+  0–99 %, *Charge until SoC* and *Deadline target SoC* 1–100 %. **Check your values when updating.** Below the
+  discharging cutoff the battery cards and *Battery remaining energy* show a negative percentage; *Battery remaining
+  energy* shows the usable SoC after the kWh (*02:10 hours (2.25 kWh · 50%)*).
+- **What runs now has a blue frame** — on the Overview: the price class of the current quarter (Price), the active
+  period (Schedule; periods A–E and *Rest of the day* now each have a card) and, in the *Strategies* column, the
+  strategy that runs (Price, Schedule, External). In Dashboard mode the *Strategies* column shows only that strategy;
+  Self-consumption, Solar only, Zero import, Standby and Stop show as one blue card. The *Strategies* column now also
+  shows with External. The Schedule status box has bold period labels and grey modes.
+- **Controller badge** — says *Battery* or *Manual* when the firmware decides (was *Marstek*;
+  `sensor.hbc_steered_by`), with the icon of its button; the *HBC+* button has the steering wheel, Batterijplan the
+  battery with a clock. The grey *Batteries*, *Prices* and *Strategies* badges keep a grey icon.
+- **Badges and status boxes** — the badges sit in two rows: what HBC+ does on top (*Health*, *Controller*,
+  *Control mode*, *Strategy*, *Quarter*, *Time*, all blue), the switches below: *Dashboard* / *Configure* (before
+  *Dashboard mode* / *Control mode*), *Batteries*, *Prices* and *Strategies*, with a grey border, amber while open.
+  The *Strategy* badge always names the sub-strategy with Schedule and Price, also before Node-RED reports it, in
+  friendly words (*Charge only*, *Discharge only* and *Peak shave* included; `sensor.hbc_control_state`). In the
+  status boxes a label such as *Next cheap:* or *Grid fuse:* is bold with its value in grey. The import peak shaving
+  card folds its numbers under *Limits* and *Month peak*, and with *Quarter budget* its status box ends with a
+  *Settings* line. The *Versions* list says *Marketplace*.
+- **HELIOS flow check** — *No active HELIOS flow in Node-RED* (before: *HELIOS flow is not installed*) now also shows
+  when Node-RED has neither the placeholder nor a HELIOS tab: with strategy *Helios* the batteries would keep their
+  last setpoint. A HELIOS tab is seen through its *HBC+ version* node (`binary_sensor.hbc_helios_flow_missing`,
+  new attribute `reason`).
 - **Dynamic is called Price** — every text you see (dashboard, helper names, notifications, self-test, Node-RED tab
   *HBC+ Strategy Price* and its help texts, README and user guide) says *Price*, like the control mode. The strategy
   value stays `Dynamic`, and so do entity ids, link-in names and the flow file name, so automations, Batterijplan and
   HELIOS keep working.
+- **Timed is called Schedule** — the Node-RED tab is now *HBC+ Strategy Schedule*, like the control mode, and the
+  *Flow trace* on the Logging view shows *Price* and *Schedule* (strategy and flow) instead of `Dynamic` and `Timed`.
+  The strategy value stays `Timed`, and so do entity ids, link-in names and the flow file name.
 - **Savings view** — three figures (today, this month, this year) in green or red replace the tiles; each heading
   (Savings, Round-trip efficiency, Saving per day, Charged per month) has a grey line under it that opens a short
   explanation. One chart *Saving per day, last 30 days* (green saved, red cost more)
@@ -211,8 +257,8 @@ Includes everything in 1.2.1 and 1.2.2.
     phase overload do not change your choice: the Overview shows them as *Override*
     (`binary_sensor.hbc_override_active`).
   - **Controller** — the master mode is the *Controller* row on the Overview: *HBC+* (Full control), *Battery*
-    (Marstek control), *Manual* (Manual control). The *Controller* badge still says *Marstek* when the firmware decides.
-  - **Badges on every view** — *Health*, *Controller* (`sensor.hbc_steered_by`: HBC+, Marstek, Batterijplan or
+    (Marstek control), *Manual* (Manual control). When the firmware decides, the *Controller* badge says *Battery* or *Manual*, like the button.
+  - **Badges on every view** — *Health*, *Controller* (`sensor.hbc_steered_by`: HBC+, Battery, Manual, Batterijplan or
     HELIOS; *HBC+* whenever the chosen external controller is not installed, not Live or has no plan), *Control mode*, *Strategy* (`sensor.hbc_control_state`: what runs now, in friendly words)
     and *Time*.
   - **Home power** — a *Home power* tile next to *Battery remaining energy*, *Battery power* and *Grid power* (four
@@ -281,6 +327,20 @@ Includes everything in 1.2.1 and 1.2.2.
   to before. `sensor.hbc_energy_prices_data` has a new attribute `load_forecast`.
 
 ### Fixed
+- **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
+  feed still starts at yesterday 00:00, and the *Today and tomorrow per interval* list read the price list by
+  position: *Today* showed yesterday and *Tomorrow* showed today (also the current-quarter highlight, Range and
+  Spread). The Grid Clock feed parse now starts the price list at today's midnight. In the Price flow.
+- **Heartbeat fallback could not hand the batteries back** — the automations that give the batteries back to the
+  Marstek firmware (heartbeat fallback, also per phase) built the entity names with `\1`, which a Home Assistant
+  template turns into a control character (`select.\x01_forcible_charge_discharge`), so the call failed. The names
+  are now built without it. In `hbc_control.yaml` and `hbc_battery.yaml`.
+- **Battery calibration state** — the calibration automations failed with *'Wrapper object' has no attribute
+  'startswith'* once a calibration had a state: Home Assistant had already turned the saved state into a
+  dictionary. Both forms are handled now (`hbc_battery.yaml`).
+- **Smaller log errors at start** — the release check no longer logs *value_json is undefined* while GitHub answers
+  without JSON; `sensor.hbc_round_trip_efficiency` is *unknown* instead of the text "unknown" until it has 7 days
+  of data; *HBC CAPTAR: default per region* no longer stops when the notification script is not ready yet.
 - **Phase guard view showed a handover that never came** — the Phase monitor picked its own battery after a phase
   had been idle (the fullest one), while the control loop rightly kept the battery it had (SoC gap under *SoC delta*).
   The monitor now shows the loop's choice (*HBC+ phase planner* shares it in `hbc_phase_plan`), with the matching
@@ -305,6 +365,10 @@ Includes everything in 1.2.1 and 1.2.2.
   repeated every 5 minutes while it lasts, with a *Fix* hint; *Once per (re)connect* (Start tab) clears it when HA
   runs again. Timed skips its settings refresh while there is no connection (new node *HA connected?*) and keeps
   using the last settings.
+- Short drops of the connection to Home Assistant (HA busy for a moment, a websocket reconnect) no longer give a
+  warning: *HBC+ health* warns only when the connection has been down for 3 minutes, then every 5 minutes, and names
+  the node that saw it first. Charge by deadline (*Render settings*, every 30 s) and the PID settings (*Read PID
+  settings*, every 60 s) now also skip their refresh while there is no connection (new nodes *HA connected?*).
 - Dashboard, PID Control: the *PID analysis* graph could show *Unable to load history: Invalid start_time*. It asked
   for only 90 s of history (`hours_to_show: 0.025`), and Home Assistant refuses a start time later than its own clock,
   so a browser clock more than 90 s ahead of the HA server broke the graph. It now shows 6 minutes

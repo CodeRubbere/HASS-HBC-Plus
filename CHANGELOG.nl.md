@@ -9,6 +9,15 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 Bevat alles uit 1.2.1 en 1.2.2.
 
 ### Toegevoegd
+- **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* als een
+  Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft;
+  tik erop voor de lijst (nieuw `sensor.hbc_component_updates`, `input_boolean.hbc_show_update_info`).
+- **Kwartierbudget (CAPTAR)** — *Soort grens* *Quarter budget* maakt van de afnamegrens een energiebudget per
+  kwartier, zoals het Vlaamse capaciteitstarief rekent: een nieuwe node *CAPTAR quarter budget* in de Start-flow zet
+  de afnamegrens die elke strategie leest op wat het kwartier nog mag afnemen. Korte pieken mogen door als het
+  kwartier ze kan opvangen; Charge en Charge Deadline gebruiken wat er over is. Gebruikt het kwartiergemiddelde van
+  de meter (`sensor.p1_meter_average_demand`) als dat er is. Standaard aan bij Fluvius (Vlaanderen), anders *Instant*
+  (zoals voorheen). Instellingen, sensoren en de standaard in `hbc_control.yaml`; badge *Kwartier* op elke view.
 - **Nederlands dashboard** — `dashboards/hbc_plus.nl.yaml`: hetzelfde dashboard in het Nederlands (dezelfde views,
   entiteiten en URL). `tools/set-version.py` en `tools/check-versions.py` houden de versienummers gelijk met
   `hbc_plus.yaml`.
@@ -120,10 +129,50 @@ Bevat alles uit 1.2.1 en 1.2.2.
   heeft de maandpiek; andere meters: nieuwe optie C in `hbc_config.yaml`. In `hbc_control.yaml`.
 
 ### Gewijzigd
+- **Charge Deadline bij Price en Schedule** — bij Schedule nemen *Venster vanaf* en *Klaar om* *Van* en *Tot* over van
+  het tijdvak dat op Charge by deadline staat, en zijn ze ook verborgen, en een tijdvak over middernacht (23:00–06:00)
+  is één slot tot de volgende ochtend in plaats van afgekapt op 23:59:59 (`sensor.deadline_pacing`, attribuut `slots`).
+  Bij Price: draait Price Charge Deadline in zijn goedkope periodes, dan volgen *Venster vanaf*
+  en *Klaar om* vanzelf de goedkope uren (eerste goedkope blok van de dag tot het eind van het laatste; die van morgen
+  als die van vandaag voorbij zijn) en verbergt het dashboard ze. Nieuwe automatisering in `hbc_deadline_charge.yaml`.
+  Een goedkoop blok dat over middernacht loopt, is nu één blok (23:00–03:00): `sensor.deadline_cheap_blocks` laat een
+  blok dat vandaag begint doorlopen tot de volgende ochtend (tijden na middernacht vanaf 24:00:00, bijvoorbeeld
+  27:00:00 = 03:00), zodat het plan over de hele nacht doseert in plaats van vóór 23:59 klaar te willen zijn.
+- **SoC is bruikbare SoC** — de SoC-velden van Charge, Sell en Charge Deadline, de batterijkaarten en de statusvakken
+  van *Charge* en *Sell* gebruiken nu bruikbare SoC: 0 % bij de ontlaadgrens, 100 % bij de laadgrens (nieuw
+  `sensor.hbc_battery_fleet_usable_soc` en `sensor.hbc_m1_usable_soc` … `_m6_`). *Sell until SoC* loopt nu van 0 tot
+  99 %, *Charge until SoC* en *Deadline target SoC* van 1 tot 100 %. **Controleer je waarden bij het bijwerken.**
+  Onder de ontlaadgrens tonen de batterijkaarten en *Resterende batterij-energie* een negatief percentage;
+  *Resterende batterij-energie* toont de bruikbare SoC na de kWh (*02:10 hours (2.25 kWh · 50%)*).
+- **Wat nu draait, heeft een blauw kader** — op de Overview: de prijsklasse van het huidige kwartier (Price), het
+  actieve tijdvak (Schedule; tijdvakken A–E en *Rest van de dag* hebben nu elk een kaart) en, in de kolom
+  *Strategieën*, de strategie die draait (Price, Schedule, External). In Dashboard mode toont de kolom *Strategieën*
+  alleen die strategie; Self-consumption, Solar only, Zero import, Standby en Stop verschijnen als één blauwe kaart.
+  De kolom *Strategieën* verschijnt nu ook bij External. Het statusvak van Schedule heeft vette tijdvaknamen en grijze
+  standen.
+- **Badge Controller** — zegt *Battery* of *Manual* als de firmware beslist (was *Marstek*; `sensor.hbc_steered_by`),
+  met het icoon van zijn knop; de knop *HBC+* heeft het stuur, Batterijplan de batterij met klok. De grijze badges
+  *Batterijen*, *Prijzen* en *Strategieën* houden een grijs icoon.
+- **Badges en statusvakken** — de badges staan in twee rijen: bovenaan wat HBC+ doet (*Gezondheid*, *Controller*,
+  *Control mode*, *Strategie*, *Kwartier*, *Tijd*, allemaal blauw), eronder de schakelaars: *Dashboard* /
+  *Configure* (voorheen *Dashboard mode* / *Control mode*), *Batterijen*, *Prijzen* en *Strategieën*, met een grijze
+  rand, amber zolang open. De badge *Strategie* noemt bij Schedule en Price altijd de substrategie, ook voordat
+  Node-RED die meldt, in gewone woorden (ook *Charge only*, *Discharge only* en *Peak shave*;
+  `sensor.hbc_control_state`). In de statusvakken staat een label zoals *Volgende goedkope:* of *Hoofdzekering:* vet
+  met de waarde in grijs. De kaart peak shaving bij afname klapt haar getallen in onder *Grenzen* en *Maandpiek*, en
+  met *Quarter budget* eindigt het statusvak met een regel *Instellingen*. De lijst *Versions* zegt *Marketplace*.
+- **Controle op de HELIOS-flow** — *Geen actieve HELIOS-flow in Node-RED* (voorheen: *HELIOS-flow is niet
+  geïnstalleerd*) verschijnt nu ook als Node-RED de placeholder niet heeft en ook geen HELIOS-tabblad: met strategie
+  *Helios* zouden de batterijen hun laatste instelpunt houden. Een HELIOS-tabblad wordt gezien via zijn node
+  *HBC+ version* (`binary_sensor.hbc_helios_flow_missing`, nieuw attribuut `reason`).
 - **Dynamic heet Price** — elke tekst die je ziet (dashboard, helpernamen, meldingen, zelftest, het Node-RED-tabblad
   *HBC+ Strategy Price* en zijn uitlegteksten, README en gebruikershandleiding) zegt *Price*, net als de control mode.
   De waarde van de strategie blijft `Dynamic`, net als de entiteit-id's, de namen van de link-in-nodes en de
   bestandsnaam van de flow, zodat automatiseringen, Batterijplan en HELIOS blijven werken.
+- **Timed heet Schedule** — het Node-RED-tabblad heet nu *HBC+ Strategy Schedule*, net als de control mode, en de
+  *Flow trace* op de view Logging toont *Price* en *Schedule* (strategie en flow) in plaats van `Dynamic` en `Timed`.
+  De waarde van de strategie blijft `Timed`, net als de entiteit-id's, de namen van de link-in-nodes en de
+  bestandsnaam van de flow.
 - **View Besparing** — drie getallen (vandaag, deze maand, dit jaar) in groen of rood vervangen de tegels; elke kop
   (Besparing, Rondgangsrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
   uitleg opent. Eén grafiek *Besparing per dag, laatste 30 dagen* (groen bespaard, rood meer gekost) vervangt de
@@ -226,9 +275,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
     EV-stoptrigger, de prijsbewaking en een fase-overbelasting veranderen je keuze niet: de Overview toont ze als
     *Override* (`binary_sensor.hbc_override_active`).
   - **Controller** — de mastermodus is de rij *Controller* op de Overview: *HBC+* (Full control), *Batterij*
-    (Marstek control), *Handmatig* (Manual control). De badge *Controller* zegt nog steeds *Marstek* als de firmware
-    beslist.
-  - **Badges op elke view** — *Gezondheid*, *Controller* (`sensor.hbc_steered_by`: HBC+, Marstek, Batterijplan of
+    (Marstek control), *Handmatig* (Manual control). Als de firmware beslist, zegt de badge *Controller* *Battery* of
+    *Manual*, net als de knop.
+  - **Badges op elke view** — *Gezondheid*, *Controller* (`sensor.hbc_steered_by`: HBC+, Battery, Manual, Batterijplan of
     HELIOS; *HBC+* zodra de gekozen externe controller niet geïnstalleerd is, niet Live is of geen plan heeft),
     *Control mode*, *Strategie* (`sensor.hbc_control_state`: wat er nu draait, in gewone woorden) en *Tijd*.
   - **Thuisverbruik** — een tegel *Thuisverbruik* naast *Resterende batterij-energie*, *Batterijvermogen* en
@@ -301,6 +350,16 @@ Bevat alles uit 1.2.1 en 1.2.2.
   markeringen gelijk aan voorheen. `sensor.hbc_energy_prices_data` heeft een nieuw attribuut `load_forecast`.
 
 ### Opgelost
+- **Heartbeat-fallback kon de batterijen niet teruggeven** — de automatiseringen die de batterijen teruggeven aan de
+  Marstek-firmware (heartbeat-fallback, ook per fase) maakten de entiteitnamen met `\1`, wat een Home
+  Assistant-template omzet in een stuurteken (`select.\x01_forcible_charge_discharge`), waardoor de aanroep faalde.
+  De namen worden nu zonder dat gemaakt. In `hbc_control.yaml` en `hbc_battery.yaml`.
+- **Status van de batterijkalibratie** — de kalibratie-automatiseringen faalden met *'Wrapper object' has no
+  attribute 'startswith'* zodra een kalibratie een status had: Home Assistant had de opgeslagen status al omgezet in
+  een dictionary. Beide vormen worden nu afgehandeld (`hbc_battery.yaml`).
+- **Kleinere logfouten bij het starten** — de release-check logt geen *value_json is undefined* meer als GitHub
+  zonder JSON antwoordt; `sensor.hbc_round_trip_efficiency` is *unknown* in plaats van de tekst "unknown" tot er 7
+  dagen gegevens zijn; *HBC CAPTAR: default per region* stopt niet meer als het meldingsscript nog niet klaar is.
 - **View Fasebewaking toonde een overdracht die nooit kwam** — de Phase monitor koos na een stille fase zelf een
   batterij (de volste), terwijl de regellus terecht de batterij hield die hij had (SoC-verschil onder *SoC delta*). De
   monitor toont nu de keuze van de regellus (de *HBC+ phase planner* deelt die in `hbc_phase_plan`), met de passende
@@ -327,6 +386,11 @@ Bevat alles uit 1.2.1 en 1.2.2.
   Home Assistant since HH:MM*, elke 5 minuten herhaald zolang het duurt, met een *Fix*-tip; *Once per (re)connect*
   (tabblad Start) ruimt hem op zodra HA weer draait. Timed slaat het verversen van zijn instellingen over zolang er geen
   verbinding is (nieuwe node *HA connected?*) en blijft de laatste instellingen gebruiken.
+- Korte onderbrekingen van de verbinding met Home Assistant (HA even te druk, een websocket die opnieuw verbindt)
+  geven geen waarschuwing meer: *HBC+ health* waarschuwt pas als de verbinding 3 minuten weg is, daarna elke
+  5 minuten, en noemt de node die het als eerste zag. Charge by deadline (*Render settings*, elke 30 s) en de
+  PID-instellingen (*Read PID settings*, elke 60 s) slaan hun verversing nu ook over zolang er geen verbinding is
+  (nieuwe nodes *HA connected?*).
 - Dashboard, PID-regeling: de grafiek *PID-analyse* kon *Unable to load history: Invalid start_time* tonen. Hij vroeg
   maar 90 s historie op (`hours_to_show: 0.025`), en Home Assistant weigert een starttijd die later ligt dan zijn eigen
   klok, dus een browserklok die meer dan 90 s voorliep op de HA-server brak de grafiek. Hij toont nu 6 minuten

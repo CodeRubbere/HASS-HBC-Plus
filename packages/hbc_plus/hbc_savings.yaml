@@ -291,7 +291,7 @@ template:
         icon: mdi:battery-sync
         unit_of_measurement: "%"
         state_class: measurement
-        state: "{{ calc.eta if calc.eta is not none else 'unknown' }}"
+        state: "{{ calc.eta if calc.eta is not none else none }}"
         attributes:
           charged_kwh: "{{ calc.get('ch') }}"
           discharged_kwh: "{{ calc.get('dis') }}"

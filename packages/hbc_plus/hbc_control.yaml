@@ -568,10 +568,10 @@ input_number:
     mode: box
     icon: mdi:battery-charging
 
-  # Strategy charge | charge till battery SoC
+  # Strategy charge | charge till battery SoC (v1.3: usable SoC, 0 % = discharging cutoff, 100 % = charging cutoff)
   house_battery_strategy_charge_target_soc:
     name: Charge until SoC
-    min: 15
+    min: 1
     max: 100
     initial: 100
     unit_of_measurement: "%"
@@ -598,11 +598,12 @@ input_number:
     mode: box
     icon: mdi:battery-charging
 
-  # Strategy sell | sell till battery SoC
+  # Strategy sell | sell till battery SoC (v1.3: usable SoC, 0 % = discharging cutoff, 100 % = charging cutoff;
+  # the discharging cutoff per battery keeps the manufacturer's minimum)
   house_battery_strategy_sell_target_soc:
     name: Sell until SoC
-    min: 11 # minimum advised by manufacturer
-    max: 80
+    min: 0
+    max: 99
     unit_of_measurement: "%"
     mode: box
     icon: mdi:battery-10
@@ -771,6 +772,27 @@ input_number:
     mode: box
     icon: mdi:home-import-outline
 
+  # ---- hbc_captar (v1.3, 2026-12-01) ----
+  # CAPTAR quarter budget: the import limit as an energy budget per 15-minute quarter (Phase guard view).
+  # No `initial:` on purpose: HA restores the user's value. The first start of v1.3 sets the defaults
+  # (2500 W, 5 %) once, see automation hbc_captar_default.
+  hbc_captar_minimum_peak:
+    name: Minimum billed peak
+    min: 0
+    max: 5000
+    step: 100
+    unit_of_measurement: "W"
+    mode: box
+    icon: mdi:arrow-collapse-down
+  hbc_captar_margin:
+    name: Safety margin
+    min: 0
+    max: 20
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:shield-half-full
+
 input_text:
   # ---- hbc_control ----
 ###########################################################################################################
@@ -828,7 +850,26 @@ input_text:
     max: 7
     icon: mdi:calendar-arrow-right
 
+  # ---- hbc_captar ----
+  # The region the CAPTAR default was last applied for (flanders / wallonia / brussels / other). Written by
+  # automation hbc_captar_default; empty = not applied yet (first start of v1.3). Do not edit.
+  house_battery_captar_default_for:
+    name: CAPTAR default applied for
+    icon: mdi:identifier
+    max: 20
+
 input_select:
+  # ---- hbc_captar (v1.3) ----
+  # Instant = the v1.3 import limit as before (instant power). Quarter budget = the limit as an energy budget
+  # per 15-minute quarter (CAPTAR). Default once at the first start of v1.3: Quarter budget when the Grid Clock
+  # grid operator is Fluvius (Flanders), Instant otherwise. HA restores the choice after a restart.
+  hbc_captar_limit_type:
+    name: Limit type
+    icon: mdi:timer-sand
+    options:
+      - Instant
+      - Quarter budget
+
   # ---- hbc_control ----
 ###########################################################################################################
 # INPUT_SELECT
@@ -1304,6 +1345,63 @@ template:
                             ('standalone' if a.no is none else ('update' if a.no.state == 'on' else 'ok')))}
                ] }}
 
+  # HBC+ v1.3 (2026-12-03): newer versions of what HBC+ uses, for the info line under Status & control on the
+  # Overview. Marketplace items (sensor.hbc_marketplace), apps (Mosquitto broker, Node-RED; sensor.hbc_apps) and the
+  # external controllers (Batterijplan, HELIOS) with a Marketplace update entity that says a newer version is out.
+  # State: how many. Attribute items: name, type, installed and latest version per item. Read only: HBC+ never
+  # installs an update; you do that under Settings → Updates or in the Marketplace.
+  - sensor:
+      - name: "HBC component updates"
+        unique_id: hbc_component_updates
+        icon: mdi:update
+        state: >
+            {%- set ns = namespace(out=[]) -%}
+            {%- for i in (state_attr('sensor.hbc_marketplace', 'items') or []) if i.status == 'update' -%}
+              {%- set ns.out = ns.out + [{'name': i.name, 'type': 'Marketplace', 'installed': i.installed, 'latest': i.latest}] -%}
+            {%- endfor -%}
+            {%- for i in (state_attr('sensor.hbc_apps', 'items') or []) if i.status == 'update' -%}
+              {%- set ns.out = ns.out + [{'name': i.name, 'type': 'App', 'installed': i.installed, 'latest': i.latest}] -%}
+            {%- endfor -%}
+            {%- for name, key in [('Batterijplan', 'batterijplan'), ('HELIOS', 'helios')] -%}
+              {%- set m = namespace(e=none) -%}
+              {%- for s in states.update if m.e is none and s.state == 'on'
+                    and (key in (s.attributes.get('release_url') or '') | lower
+                         or key in (s.attributes.get('title') or '') | lower
+                         or key in s.entity_id) -%}
+                {%- set m.e = s -%}
+              {%- endfor -%}
+              {%- if m.e is not none -%}
+                {%- set ns.out = ns.out + [{'name': name, 'type': 'External controller',
+                                            'installed': m.e.attributes.get('installed_version'),
+                                            'latest': m.e.attributes.get('latest_version')}] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.out | count }}
+        attributes:
+          items: >
+            {%- set ns = namespace(out=[]) -%}
+            {%- for i in (state_attr('sensor.hbc_marketplace', 'items') or []) if i.status == 'update' -%}
+              {%- set ns.out = ns.out + [{'name': i.name, 'type': 'Marketplace', 'installed': i.installed, 'latest': i.latest}] -%}
+            {%- endfor -%}
+            {%- for i in (state_attr('sensor.hbc_apps', 'items') or []) if i.status == 'update' -%}
+              {%- set ns.out = ns.out + [{'name': i.name, 'type': 'App', 'installed': i.installed, 'latest': i.latest}] -%}
+            {%- endfor -%}
+            {%- for name, key in [('Batterijplan', 'batterijplan'), ('HELIOS', 'helios')] -%}
+              {%- set m = namespace(e=none) -%}
+              {%- for s in states.update if m.e is none and s.state == 'on'
+                    and (key in (s.attributes.get('release_url') or '') | lower
+                         or key in (s.attributes.get('title') or '') | lower
+                         or key in s.entity_id) -%}
+                {%- set m.e = s -%}
+              {%- endfor -%}
+              {%- if m.e is not none -%}
+                {%- set ns.out = ns.out + [{'name': name, 'type': 'External controller',
+                                            'installed': m.e.attributes.get('installed_version'),
+                                            'latest': m.e.attributes.get('latest_version')}] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.out }}
+
   # HBC+ v1.0: local time for the dashboard badges (re-rendered every minute through now()),
   # so the dashboard needs no extra integration.
   - sensor:
@@ -1412,14 +1510,20 @@ template:
           {% set power = max(0, states(bat_ent) | float(0)) %}
           {# this input_number is calculated in the Node-RED flows #}
           {% set capacity_kwh = states('input_number.house_battery_total_available_energy') | float(0) %}
+          {# HBC+ v1.3: usable charge left, as a share of the usable range: 0 % at the discharge cutoff
+             (minimum SoC), 100 % at the charging cutoff. Negative below the discharge cutoff, like the kWh. Both kWh values come from Node-RED; left out
+             while the maximum is unknown. #}
+          {% set max_kwh = states('input_number.house_battery_total_max_available_energy') | float(0) %}
+          {% set pct = (' · ' ~ ([100, (capacity_kwh / max_kwh * 100)] | min | round(0) | int) ~ '%')
+                       if max_kwh > 0 else '' %}
           {# display #}
           {% if power > 0 and capacity_kwh > 0 %}
             {% set time_hrs = (capacity_kwh * 1000) / power %}
             {% set hrs = time_hrs | int %}
             {% set minutes = ((time_hrs - hrs) * 60) | int %}
-            {{ '{:02}:{:02}'.format(hrs, minutes) }} hours ({{capacity_kwh | round(2)}} kWh)
+            {{ '{:02}:{:02}'.format(hrs, minutes) }} hours ({{capacity_kwh | round(2)}} kWh{{ pct }})
           {% else %}
-            Charging ({{capacity_kwh | round(2)}} kWh)
+            Charging ({{capacity_kwh | round(2)}} kWh{{ pct }})
           {% endif %}
 
       # EV stop trigger
@@ -1749,7 +1853,7 @@ rest:
       - name: "HBC latest version"
         unique_id: hbc_latest_version
         icon: mdi:github
-        value_template: "{{ value_json.tag_name | default('unknown') }}"
+        value_template: "{{ value_json.tag_name | default('unknown') if value_json is defined else 'unknown' }}"
         json_attributes:
           - name
           - html_url
@@ -1769,7 +1873,8 @@ rest:
       - name: "HBC release manifest"
         unique_id: hbc_release_manifest
         icon: mdi:format-list-checks
-        value_template: "{{ value_json.release | default('unknown') }}"
+        # value_json is missing when GitHub answers with plain text (no release known yet, or no versions.json)
+        value_template: "{{ value_json.release | default('unknown') if value_json is defined else 'unknown' }}"
         json_attributes:
           - parts
 
@@ -1943,13 +2048,13 @@ automation:
         then:
           - action: select.select_option
             target:
-              entity_id: "{{ plan.hold | map('regex_replace', '^(.*)$', 'select.\\1_rs485_control_mode') | list }}"
+              entity_id: "{{ plan.hold | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_rs485_control_mode') | list }}"
             data:
               option: enable
             continue_on_error: true
           - action: select.select_option
             target:
-              entity_id: "{{ plan.hold | map('regex_replace', '^(.*)$', 'select.\\1_forcible_charge_discharge') | list }}"
+              entity_id: "{{ plan.hold | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_forcible_charge_discharge') | list }}"
             data:
               option: stop
             continue_on_error: true
@@ -1964,19 +2069,19 @@ automation:
         then:
           - action: select.select_option
             target:
-              entity_id: "{{ plan.firmware | map('regex_replace', '^(.*)$', 'select.\\1_forcible_charge_discharge') | list }}"
+              entity_id: "{{ plan.firmware | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_forcible_charge_discharge') | list }}"
             data:
               option: stop
             continue_on_error: true
           - action: select.select_option
             target:
-              entity_id: "{{ plan.firmware | map('regex_replace', '^(.*)$', 'select.\\1_user_work_mode') | list }}"
+              entity_id: "{{ plan.firmware | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_user_work_mode') | list }}"
             data:
               option: anti-feed
             continue_on_error: true
           - action: select.select_option
             target:
-              entity_id: "{{ plan.firmware | map('regex_replace', '^(.*)$', 'select.\\1_rs485_control_mode') | list }}"
+              entity_id: "{{ plan.firmware | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_rs485_control_mode') | list }}"
             data:
               option: disable
             continue_on_error: true
@@ -2051,6 +2156,82 @@ automation:
               - action: persistent_notification.dismiss
                 data:
                   notification_id: hbc_health
+
+  # ---- hbc_captar (v1.3, 2026-12-01) ----
+  # Default for the CAPTAR quarter budget, applied ONCE per region: at the first start of v1.3, and again only
+  # when the Grid Clock grid operator moves to another region. After that the user's choice always wins.
+  #   Flanders (Fluvius): Quarter budget on, with import peak shaving on (the budget works through that limit)
+  #   Wallonia (ORES, RESA, AIEG, AIESH, REW), Brussels (Sibelga), NL, another tariff source: Instant
+  # The first time also sets Minimum billed peak 2500 W and Safety margin 5 %.
+  - id: hbc_captar_default
+    alias: "HBC CAPTAR: default per region"
+    mode: queued
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id:
+          - input_text.house_battery_gridclock_grid_operator_name
+          - input_select.house_battery_strategy_dynamic_data_source
+        not_to: [unknown, unavailable]
+        for: "00:01:00"
+    variables:
+      src: "{{ states('input_select.house_battery_strategy_dynamic_data_source') }}"
+      op: "{{ states('input_text.house_battery_gridclock_grid_operator_name') | lower }}"
+      region: >-
+        {% if not src.startswith('Grid Clock') or op in ['', 'unknown', 'unavailable'] %}other
+        {% elif 'fluvius' in op %}flanders
+        {% elif 'sibelga' in op %}brussels
+        {% elif op is search('ores|resa|aieg|aiesh|rew') %}wallonia
+        {% else %}other{% endif %}
+      applied: "{{ states('input_text.house_battery_captar_default_for') }}"
+      first: "{{ applied in ['', 'unknown', 'unavailable'] }}"
+    conditions:
+      - "{{ region != applied }}"
+      # a missing grid operator right after a restart is not a region change
+      - "{{ first or region != 'other' }}"
+    actions:
+      - if: "{{ first }}"
+        then:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.hbc_captar_minimum_peak
+            data:
+              value: 2500
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.hbc_captar_margin
+            data:
+              value: 5
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.hbc_captar_limit_type
+        data:
+          option: "{{ 'Quarter budget' if region == 'flanders' else 'Instant' }}"
+      - if: "{{ region == 'flanders' }}"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.house_battery_control_has_power_limit_import
+          - continue_on_error: true
+            action: script.hbc_notify
+            data:
+              title: "HBC+: quarter budget on"
+              message: >-
+                Your grid operator is Fluvius, so HBC+ now keeps the import of every 15-minute quarter within
+                {{ states('input_number.house_battery_control_power_limit_import') | int(0) }} W on average
+                (capacity tariff). Short peaks pass when the quarter can absorb them. Switch back on the
+                Phase guard view: Limit type, Instant.
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.house_battery_captar_default_for
+        data:
+          value: "{{ region }}"
+      - action: logbook.log
+        data:
+          name: HBC CAPTAR
+          message: >-
+            Default for {{ region }}: Limit type {{ 'Quarter budget' if region == 'flanders' else 'Instant' }}
 
   # ---- hbc_import_limit_ratchet ----
   - id: hbc_import_limit_raise_to_month_peak
@@ -2228,6 +2409,12 @@ recorder:
       # --- Version check (hbc_control.yaml): display-only; sensor.hbc_apps changes every minute (report age) ---
       - sensor.hbc_marketplace
       - sensor.hbc_apps
+      # CAPTAR quarter budget (hbc_control.yaml): changes every 10 s, only 'last quarter' is kept in history
+      - sensor.hbc_captar_allowed_power
+      - sensor.hbc_captar_quarter_used
+      # External controller versions (hbc_dashboard.yaml): display-only
+      - sensor.hbc_external_version_helios
+      - sensor.hbc_external_version_batterijplan
     entity_globs:
       # HBC+ version sensors: fixed per release, history adds nothing
       - sensor.hbc_version_*
@@ -2427,3 +2614,34 @@ mqtt:
       value_template: "{{ value_json.status | default('unknown') }}"
       json_attributes_topic: hbc/health
       icon: mdi:stethoscope
+    # ---- hbc_captar (v1.3, 2026-12-01) ----
+    # From the 'CAPTAR quarter budget' node in the Start flow: hbc/captar, retained JSON, at most every 10 s
+    # and at every quarter end. All figures as attributes of the first sensor.
+    - name: "HBC CAPTAR allowed power"
+      unique_id: hbc_captar_allowed_power
+      state_topic: hbc/captar
+      value_template: "{{ value_json.allowed_w }}"
+      json_attributes_topic: hbc/captar
+      unit_of_measurement: "W"
+      device_class: power
+      icon: mdi:timer-sand
+    - name: "HBC CAPTAR quarter used"
+      unique_id: hbc_captar_quarter_used
+      state_topic: hbc/captar
+      value_template: "{{ value_json.used_pct }}"
+      unit_of_measurement: "%"
+      icon: mdi:progress-clock
+    - name: "HBC CAPTAR target"
+      unique_id: hbc_captar_target
+      state_topic: hbc/captar
+      value_template: "{{ value_json.target_w }}"
+      unit_of_measurement: "W"
+      device_class: power
+      icon: mdi:target
+    - name: "HBC CAPTAR last quarter"
+      unique_id: hbc_captar_last_quarter
+      state_topic: hbc/captar/last_quarter
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      icon: mdi:chart-bar

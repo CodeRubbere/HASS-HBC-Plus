@@ -58,6 +58,11 @@ input_boolean:
     icon: mdi:alert-outline
     initial: false   # collapsed by default: off after every HA restart, and again each time a problem starts or clears
     # on: the dashboard shows the full text of warnings and errors under their one-line heading
+  hbc_show_update_info:
+    name: "HBC+ show update info"
+    icon: mdi:update
+    initial: false   # collapsed by default: off after every HA restart
+    # on: the Overview shows which Marketplace items, apps or external controllers have a newer version
   hbc_show_steering_info:
     name: "HBC+ show steering info"
     icon: mdi:information-outline
@@ -84,7 +89,7 @@ input_boolean:
   hbc_show_strategy:
     name: "HBC+ show strategy"
     icon: mdi:strategy
-    # the dashboard's "Strategies" badge toggles the Charge / Charge Deadline / Sell column
+    # the "Strategies" badge toggles the Strategies column (3rd column); off after an HA restart and on entering Dashboard mode
 
 input_select:
   # ---- hbc_dashboard ----
@@ -182,10 +187,30 @@ template:
           {%- set names = {'Self-consumption': 'Self-consumption', 'Charge PV': 'Solar only',
                            'Zero import': 'Zero import', 'Standby / peak shave': 'Standby', 'Charge': 'Charge',
                            'Charge Deadline': 'Charge by deadline', 'Sell': 'Sell', 'Full stop': 'Stop',
-                           'Timed': 'Schedule', 'Dynamic': 'Price', 'Helios': 'HELIOS', 'Self-test': 'Self-test'} -%}
+                           'Timed': 'Schedule', 'Dynamic': 'Price', 'Helios': 'HELIOS', 'Self-test': 'Self-test',
+                           'Self-consumption (charge only)': 'Charge only',
+                           'Self-consumption (no charging)': 'Discharge only',
+                           'Peak shaving': 'Peak shave', 'Helios (not installed)': 'HELIOS (not installed)'} -%}
           {%- set eff = states('input_select.house_battery_strategy') -%}
           {%- set sub = states('input_text.house_battery_strategy_active_sub_strategy') -%}
           {%- set run = sub if sub not in ['', 'unknown', 'unavailable'] else eff -%}
+          {#- v1.3 2026-12-02: always a sub-strategy. Until Node-RED reports the one it runs (right after a switch or a
+              restart), Schedule and Price show the one your settings pick for now: the strategy of the active
+              period (baseline outside the periods), or the one for this price class (regular without prices). -#}
+          {%- if run == 'Timed' -%}
+            {%- set per = states('input_text.house_battery_strategy_timed_period_selected') | lower -%}
+            {%- set run = states('input_select.house_battery_strategy_timed_strat_' ~ (per if per in ['a', 'b', 'c', 'd', 'e'] else '0')) -%}
+          {%- elif run == 'Dynamic' -%}
+            {%- set ts = as_timestamp(now()) -%}
+            {%- set ns = namespace(m=none) -%}
+            {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+              {%- if iv.start is defined and iv.end is defined
+                     and as_timestamp(iv.start, 0) <= ts < as_timestamp(iv.end, 0) -%}
+                {%- set ns.m = iv.get('mark') -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set run = states('input_select.house_battery_strategy_dynamic_' ~ {'low': 'cheapest', 'high': 'expensive'}.get(ns.m, 'default')) -%}
+          {%- endif -%}
           {{ names.get(run, run) }}
         attributes:
           control_mode: "{{ states('input_select.hbc_control_mode') }}"
@@ -259,7 +284,8 @@ template:
         unique_id: hbc_steered_by
         icon: mdi:steering
         state: >-
-          {%- if not is_state('input_select.marstek_master_battery_mode', 'Full control') -%} Marstek
+          {%- if is_state('input_select.marstek_master_battery_mode', 'Manual control') -%} Manual
+          {%- elif not is_state('input_select.marstek_master_battery_mode', 'Full control') -%} Battery
           {%- elif is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') -%} Batterijplan
           {%- elif is_state('input_select.hbc_control_mode', 'External')
                    and is_state('input_select.hbc_external_controller', 'HELIOS')
@@ -306,14 +332,98 @@ template:
   # 'HBC+ Strategy Helios (placeholder)' is loaded (it registers with HBC+ health), or the placeholder is running
   # (strategy display 'Helios (not installed)'). A real HELIOS flow replaces that tab. The dashboard then shows a
   # warning and a red border on the HELIOS button.
+  # v1.3 2026-12-02: also on when Node-RED reports its tabs (sensor.hbc_health) but none of them is a HELIOS tab
+  # (external_versions has no 'HELIOS': a HELIOS tab is seen through its 'HBC+ version' node) and the placeholder
+  # is not there either. Home Battery Start then has no Helios flow to call. Attribute 'reason': placeholder,
+  # no_flow or none.
   - binary_sensor:
       - name: HBC HELIOS flow missing
         unique_id: hbc_helios_flow_missing
         icon: mdi:robot-off-outline
         state: >-
           {%- set fv = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {%- set ext = state_attr('sensor.hbc_health', 'external_versions') or {} -%}
           {{ 'Helios (placeholder)' in (fv | join('|'))
-             or is_state('input_text.house_battery_strategy_active_sub_strategy', 'Helios (not installed)') }}
+             or is_state('input_text.house_battery_strategy_active_sub_strategy', 'Helios (not installed)')
+             or (fv | count > 0 and 'HELIOS' not in ext) }}
+        attributes:
+          reason: >-
+            {%- set fv = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+            {%- set ext = state_attr('sensor.hbc_health', 'external_versions') or {} -%}
+            {%- if 'Helios (placeholder)' in (fv | join('|'))
+                   or is_state('input_text.house_battery_strategy_active_sub_strategy', 'Helios (not installed)') -%} placeholder
+            {%- elif fv | count > 0 and 'HELIOS' not in ext -%} no_flow
+            {%- else -%} none
+            {%- endif -%}
+
+  # v1.3 2026-12-01: the version of the external controllers, shown under the HELIOS and Batterijplan buttons
+  # (Overview, control mode External) and in the Versions list. State: 'v<version>', 'Installed' when it does
+  # not report a version, or 'Not installed'.
+  # HELIOS: the version of the HELIOS Optimizer (pyscript): input_text.helios_optimizer_version, else the attribute
+  #   'version' of input_number.helios_optimizer_energy_plan, else the HBC+ version marker in the HELIOS tab
+  #   (sensor.hbc_health, attribute external_versions). 'Not installed' first: the input_text keeps its value after
+  #   HELIOS is removed. Batterijplan (custom integration 'batterijplan', v1.1.0+): the software version
+  #   of its device (sw_version), else the attribute 'versie' of sensor.batterijplan, else its HACS update entity
+  #   (installed_version, found by its GitHub repo satscan1/hbc-batterijplan). Attribute 'source' says where the
+  #   version came from.
+  - sensor:
+      - name: HBC external version HELIOS
+        unique_id: hbc_external_version_helios
+        icon: mdi:robot-outline
+        state: >-
+          {%- set bad = ['', 'unknown', 'unavailable', 'None'] -%}
+          {%- set t = states('input_text.helios_optimizer_version') -%}
+          {%- set v = (t if t not in bad else none)
+                      or state_attr('input_number.helios_optimizer_energy_plan', 'version')
+                      or (state_attr('sensor.hbc_health', 'external_versions') or {}).get('HELIOS') -%}
+          {%- set r = state_attr('binary_sensor.hbc_helios_flow_missing', 'reason') -%}
+          {%- if r == 'placeholder' or (r == 'no_flow' and not v) -%} Not installed
+          {%- elif v -%} {{ v if (v | string).startswith('v') else 'v' ~ v }}
+          {%- else -%} Installed
+          {%- endif -%}
+        attributes:
+          # Dutch text of the state, for hbc_plus.nl.yaml (versions stay as they are)
+          state_nl: >-
+            {%- set s = states(this.entity_id) -%}
+            {{ {'Installed': 'Geïnstalleerd', 'Not installed': 'Niet geïnstalleerd'}.get(s, s) }}
+          source: >-
+            {%- set bad = ['', 'unknown', 'unavailable', 'None'] -%}
+            {%- if states('input_text.helios_optimizer_version') not in bad -%} optimizer
+            {%- elif state_attr('input_number.helios_optimizer_energy_plan', 'version') -%} energy plan
+            {%- elif (state_attr('sensor.hbc_health', 'external_versions') or {}).get('HELIOS') -%} version marker
+            {%- else -%} none
+            {%- endif -%}
+      - name: HBC external version Batterijplan
+        unique_id: hbc_external_version_batterijplan
+        icon: mdi:battery-clock
+        state: >-
+          {%- set m = namespace(v=none) -%}
+          {%- for s in states.update if m.v is none and 'satscan1/hbc-batterijplan' in (s.attributes.get('release_url') or '') | lower -%}
+            {%- set m.v = s.attributes.get('installed_version') -%}
+          {%- endfor -%}
+          {%- set dev = device_id('switch.batterijplan_live') -%}
+          {%- set v = (device_attr(dev, 'sw_version') if dev else none)
+                      or state_attr('sensor.batterijplan', 'versie') or m.v -%}
+          {%- if is_state('binary_sensor.hbc_batterijplan_missing', 'on') -%} Not installed
+          {%- elif v -%} {{ v if (v | string).startswith('v') else 'v' ~ v }}
+          {%- else -%} Installed
+          {%- endif -%}
+        attributes:
+          # Dutch text of the state, for hbc_plus.nl.yaml (versions stay as they are)
+          state_nl: >-
+            {%- set s = states(this.entity_id) -%}
+            {{ {'Installed': 'Geïnstalleerd', 'Not installed': 'Niet geïnstalleerd'}.get(s, s) }}
+          source: >-
+            {%- set m = namespace(v=none) -%}
+            {%- for s in states.update if m.v is none and 'satscan1/hbc-batterijplan' in (s.attributes.get('release_url') or '') | lower -%}
+              {%- set m.v = s.attributes.get('installed_version') -%}
+            {%- endfor -%}
+            {%- set dev = device_id('switch.batterijplan_live') -%}
+            {%- if dev and device_attr(dev, 'sw_version') -%} device
+            {%- elif state_attr('sensor.batterijplan', 'versie') -%} sensor attribute
+            {%- elif m.v -%} update entity
+            {%- else -%} none
+            {%- endif -%}
 
   # ---- hbc_help ----
 ###########################################################################################################
@@ -579,8 +689,8 @@ automation:
             data:
               option: "{{ control_mode }}"
 
-  # Batteries, Prices and Strategy share the 4th column: at most one is on, so at most one badge says "Hide ...".
-  # Turning one on turns the other two off. At HA start and after reloading automations it also checks: when more
+  # Batteries, Prices and Strategies share the 3rd column: at most one is on, so at most one of their badges has the
+  # amber border. Turning one on turns the other two off. At HA start and after reloading automations it also checks: when more
   # than one is on (restored state, an old package, a change made while this automation was off), the one changed
   # last stays on and the others go off.
   - id: hbc_batteries_prices_exclusive
@@ -649,6 +759,7 @@ automation:
         entity_id:
           - input_boolean.hbc_show_alert_info
           - input_boolean.hbc_show_steering_info
+          - input_boolean.hbc_show_update_info
           - input_boolean.hbc_show_selftest_details
         to: "on"
         for: "00:05:00"
@@ -660,7 +771,7 @@ automation:
   # Columns (2026-11-30): Status & control is always shown. Dashboard mode on: 2nd column Now; Dashboard mode off
   # ("Control mode" badge): 2nd column the Manual / Schedule / Price / External settings. The 3rd column is whatever
   # the Batteries / Prices / Strategies badge has on (one at a time, see the exclusive rule above), in both
-  # modes. Switching Dashboard mode on (the "Dashboard mode" badge, any control mode) or an HA restart empties the
+  # modes. Switching Dashboard mode on (the "Dashboard" badge, any control mode) or an HA restart empties the
   # 3rd column; switching to the control mode view keeps what was open.
   - id: hbc_dashboard_columns_reset_on_start
     alias: "HBC+ dashboard: 3rd column empty in Dashboard mode"

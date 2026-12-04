@@ -94,7 +94,7 @@
 #           {% endfor %}{{ ns.sum | round(0) if ns.ok else none }}
 # END option B
 
-# ---- Option C: month peak for "Follow month peak" (capacity tariff, BE) ---------------------------------
+# ---- Option C: month peak and quarter average (capacity tariff, BE) --------------------------------------
 # HBC+ reads the highest 15-min import average of this month as sensor.p1_meter_peak_demand_current_month
 # (W or kW). A HomeWizard P1 named "P1 meter" already has it. Other meters (DSMR "Maximum demand current
 # month", or a HomeWizard with another name): uncomment and point to your sensor. Can be combined with
@@ -109,6 +109,18 @@
 #         state_class: measurement
 #         state: >-
 #           {% set src = 'sensor.your_month_peak' %}{# << YOUR month peak sensor (W or kW) #}
+#           {% set f = 1000 if state_attr(src, 'unit_of_measurement') == 'kW' else 1 %}
+#           {{ (states(src) | float * f) | round(0) if has_value(src) else none }}
+#       # v1.3 CAPTAR quarter budget (optional): the meter's average import of the CURRENT quarter so far.
+#       # A HomeWizard P1 named "P1 meter" has it as sensor.p1_meter_average_demand. Without it HBC+ sums
+#       # sensor.p1_meter_power itself (dashboard: source Calculated).
+#       - name: "P1 meter average demand"
+#         unique_id: hbc_p1_meter_average_demand
+#         unit_of_measurement: "W"
+#         device_class: power
+#         state_class: measurement
+#         state: >-
+#           {% set src = 'sensor.your_quarter_average' %}{# << YOUR current quarter average (W or kW) #}
 #           {% set f = 1000 if state_attr(src, 'unit_of_measurement') == 'kW' else 1 %}
 #           {{ (states(src) | float * f) | round(0) if has_value(src) else none }}
 # END option C

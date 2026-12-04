@@ -186,7 +186,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 | Zero import | Only discharge, so you buy nothing from the grid |
 | Standby | Rest (and still help when you go over a grid limit) |
 | Charge | Charge from the grid until a goal: full, a %, a kWh reserve, or leaving room for today's sun |
-| Charge by deadline | Charge to a goal before a set time, in the cheapest quarters |
+| Charge by deadline | Charge to a goal before a set time, in the cheapest quarters. Chosen for the cheap periods of Price or for a Schedule period, the time window fills itself (also past midnight) |
 | Sell | Discharge to the grid until a goal |
 | Stop | Everything off, 0 W |
 
@@ -195,7 +195,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 **The badges at the top** are on every view:
 
 - **Health** — green border: all well; red: HBC+ logged a problem (tap the alert on the Overview).
-- **Controller** — who decides right now: *HBC+*, *Marstek*, *HELIOS* or *Batterijplan*.
+- **Controller** — who decides right now: *HBC+*, *Battery*, *Manual*, *HELIOS* or *Batterijplan*. The icon is the same as on the button.
 - **Control mode** — Manual, Schedule, Price or External.
 - **Strategy** — what the batteries actually do right now, for example *Self-consumption*.
 
@@ -210,7 +210,9 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 
 **The grey lines with ⓘ** open a short explanation with an example. **Rows with ⌄** fold out settings you rarely change. Anything you fold open folds back by itself after 5 minutes.
 
-**Dashboard mode** (on after every restart) keeps the Overview calm: only what you need to see. Press the *Control mode* badge to see all settings; the *Batteries*, *Prices* and *Strategies* badges show an extra column.
+**Dashboard mode** (on after every restart) keeps the Overview calm: only what you need to see. The badges sit in two rows: what HBC+ does on top, switches below. Press *Configure* to see all settings and *Dashboard* to go back; the *Batteries*, *Prices* and *Strategies* badges show an extra column (amber while open).
+
+**Blue frame = what runs now.** The card with a blue frame is what HBC+ does right now: the active period (*Schedule*), the price class of this quarter (*Price*) and the strategy in the *Strategies* column. In Dashboard mode that column shows only the strategy that runs.
 
 ### The views
 
@@ -259,7 +261,7 @@ Still stuck? Open the **Logging** view and press *Live* to see what HBC+ decides
 3. In Node-RED, delete every tab whose name starts with *HBC+*, then import `hbc-plus-all-flows.json` again and deploy.
 4. Paste the new `dashboards/hbc_plus.yaml` in the raw configuration editor.
 
-Your settings stay. The release notes say what is new and whether anything extra is needed. When a new version is out, the Overview tells you.
+Your settings stay. The release notes say what is new and whether anything extra is needed. When a new version is out, the Overview tells you. A blue line under *Status & control* also tells you when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version; update those under *Settings → Updates* or in the Marketplace.
 
 Full details: [Updating HBC+](user-guide.en.md#updating-hbc).
 
@@ -275,7 +277,7 @@ Full details: [Updating HBC+](user-guide.en.md#updating-hbc).
 | **Strategy** | What the batteries do: Self-consumption, Charge, Sell, … |
 | **Cheap / expensive quarter** | A 15-minute block that HBC+ marked as cheap or expensive |
 | **Minimum spread** | How much cheaper the cheap price must be than the expensive one before buying and selling back pays |
-| **SoC** | State of charge: how full a battery is, in % |
+| **SoC** | State of charge: how full a battery is, in %. HBC+ always means the *usable* part: 0 % when the battery reaches the reserve it keeps (its discharge cutoff, for example 11 %), 100 % at its charge limit. Below the cutoff it shows a negative %. This is also what *Charge until SoC* and *Sell until SoC* mean |
 | **PID** | The math that steers smoothly to 0 W; leave it on *Safe* |
 | **P1 meter** | Your smart meter's data port; the sensor HBC+ reads |
 | **Node-RED tab** | One flow in Node-RED; HBC+ has 16 |

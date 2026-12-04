@@ -724,6 +724,107 @@ template:
           {%- elif p == 'waiting_pv' -%}{{ b }}: waiting for the sun
           {%- else -%}idle{%- endif -%}
 
+  # v1.3 2026-12-03: usable state of charge per battery, shown on the Overview battery cards.
+  # 0 % at the discharging cutoff (the reserve the battery keeps), 100 % at the charging cutoff;
+  # below the discharging cutoff it goes negative (e.g. -2 % at 9 % SoC with an 11 % cutoff), never above 100 %;
+  # the same scale as the percentage in sensor.battery_time_remaining. The SoC fields of Charge, Sell and
+  # Charge Deadline use this scale too (v1.3 2026-12-03).
+  - sensor:
+      - name: "HBC battery fleet usable SoC"
+        unique_id: hbc_battery_fleet_usable_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ states('input_number.house_battery_total_max_available_energy') | float(0) > 0 }}"
+        state: >-
+          {%- set e = states('input_number.house_battery_total_available_energy') | float(0) -%}
+          {%- set m = states('input_number.house_battery_total_max_available_energy') | float(0) -%}
+          {{ [0, [100, e / m * 100] | min] | max | round(0) | int }}
+      - name: "HBC M1 usable SoC"
+        unique_id: hbc_m1_usable_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ has_value('sensor.marstek_m1_battery_state_of_charge') }}"
+        state: >-
+          {%- set soc = states('sensor.marstek_m1_battery_state_of_charge') | float(0) -%}
+          {%- set lo = states('input_number.marstek_m1_discharging_cutoff_capacity') | float(11) -%}
+          {%- set hi = states('input_number.marstek_m1_charging_cutoff_capacity') | float(100) -%}
+          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+        attributes:
+          soc: "{{ states('sensor.marstek_m1_battery_state_of_charge') }}"
+          cutoff: "{{ states('input_number.marstek_m1_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m1_charging_cutoff_capacity') | int(100) }} %"
+      - name: "HBC M2 usable SoC"
+        unique_id: hbc_m2_usable_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ has_value('sensor.marstek_m2_battery_state_of_charge') }}"
+        state: >-
+          {%- set soc = states('sensor.marstek_m2_battery_state_of_charge') | float(0) -%}
+          {%- set lo = states('input_number.marstek_m2_discharging_cutoff_capacity') | float(11) -%}
+          {%- set hi = states('input_number.marstek_m2_charging_cutoff_capacity') | float(100) -%}
+          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+        attributes:
+          soc: "{{ states('sensor.marstek_m2_battery_state_of_charge') }}"
+          cutoff: "{{ states('input_number.marstek_m2_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m2_charging_cutoff_capacity') | int(100) }} %"
+      - name: "HBC M3 usable SoC"
+        unique_id: hbc_m3_usable_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ has_value('sensor.marstek_m3_battery_state_of_charge') }}"
+        state: >-
+          {%- set soc = states('sensor.marstek_m3_battery_state_of_charge') | float(0) -%}
+          {%- set lo = states('input_number.marstek_m3_discharging_cutoff_capacity') | float(11) -%}
+          {%- set hi = states('input_number.marstek_m3_charging_cutoff_capacity') | float(100) -%}
+          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+        attributes:
+          soc: "{{ states('sensor.marstek_m3_battery_state_of_charge') }}"
+          cutoff: "{{ states('input_number.marstek_m3_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m3_charging_cutoff_capacity') | int(100) }} %"
+      - name: "HBC M4 usable SoC"
+        unique_id: hbc_m4_usable_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ has_value('sensor.marstek_m4_battery_state_of_charge') }}"
+        state: >-
+          {%- set soc = states('sensor.marstek_m4_battery_state_of_charge') | float(0) -%}
+          {%- set lo = states('input_number.marstek_m4_discharging_cutoff_capacity') | float(11) -%}
+          {%- set hi = states('input_number.marstek_m4_charging_cutoff_capacity') | float(100) -%}
+          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+        attributes:
+          soc: "{{ states('sensor.marstek_m4_battery_state_of_charge') }}"
+          cutoff: "{{ states('input_number.marstek_m4_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m4_charging_cutoff_capacity') | int(100) }} %"
+      - name: "HBC M5 usable SoC"
+        unique_id: hbc_m5_usable_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ has_value('sensor.marstek_m5_battery_state_of_charge') }}"
+        state: >-
+          {%- set soc = states('sensor.marstek_m5_battery_state_of_charge') | float(0) -%}
+          {%- set lo = states('input_number.marstek_m5_discharging_cutoff_capacity') | float(11) -%}
+          {%- set hi = states('input_number.marstek_m5_charging_cutoff_capacity') | float(100) -%}
+          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+        attributes:
+          soc: "{{ states('sensor.marstek_m5_battery_state_of_charge') }}"
+          cutoff: "{{ states('input_number.marstek_m5_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m5_charging_cutoff_capacity') | int(100) }} %"
+      - name: "HBC M6 usable SoC"
+        unique_id: hbc_m6_usable_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        availability: "{{ has_value('sensor.marstek_m6_battery_state_of_charge') }}"
+        state: >-
+          {%- set soc = states('sensor.marstek_m6_battery_state_of_charge') | float(0) -%}
+          {%- set lo = states('input_number.marstek_m6_discharging_cutoff_capacity') | float(11) -%}
+          {%- set hi = states('input_number.marstek_m6_charging_cutoff_capacity') | float(100) -%}
+          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+        attributes:
+          soc: "{{ states('sensor.marstek_m6_battery_state_of_charge') }}"
+          cutoff: "{{ states('input_number.marstek_m6_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m6_charging_cutoff_capacity') | int(100) }} %"
+
 script:
   # ---- hbc_phase_guard ----
   hbc_phase_guard_defaults:
@@ -1153,7 +1254,7 @@ script:
     sequence:
       - variables:
           raw: "{{ states('input_text.hbc_calibration_saved') }}"
-          sv: "{{ raw | from_json if raw.startswith('{') else {} }}"
+          sv: "{{ raw if raw is mapping else (raw | from_json if (raw | string).startswith('{') else {}) }}"
       - if: "{{ sv | count > 0 }}"
         then:
           - repeat:
@@ -1216,7 +1317,7 @@ script:
     sequence:
       - variables:
           raw: "{{ states('input_text.hbc_calibration_state') }}"
-          st: "{{ raw | from_json if raw.startswith('{') else {'p': 'idle', 't': 0} }}"
+          st: "{{ raw if raw is mapping else (raw | from_json if (raw | string).startswith('{') else {'p': 'idle', 't': 0}) }}"
           count: "{{ [states('input_number.house_battery_count') | int(0), 6] | min }}"
           days: "{{ state_attr('sensor.hbc_calibration_due', 'days') or {} }}"
           due: "{{ state_attr('sensor.hbc_calibration_due', 'batteries') or [] }}"
@@ -1414,13 +1515,13 @@ automation:
         then:
           - action: select.select_option
             target:
-              entity_id: "{{ on_phase | map('regex_replace', '^(.*)$', 'select.\\1_rs485_control_mode') | list }}"
+              entity_id: "{{ on_phase | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_rs485_control_mode') | list }}"
             data:
               option: enable
             continue_on_error: true
           - action: select.select_option
             target:
-              entity_id: "{{ on_phase | map('regex_replace', '^(.*)$', 'select.\\1_forcible_charge_discharge') | list }}"
+              entity_id: "{{ on_phase | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_forcible_charge_discharge') | list }}"
             data:
               option: stop
             continue_on_error: true
@@ -1496,7 +1597,7 @@ automation:
       due: "{{ state_attr('sensor.hbc_calibration_due', 'batteries') or [] }}"
       days: "{{ state_attr('sensor.hbc_calibration_due', 'days') or {} }}"
       raw: "{{ states('input_text.hbc_calibration_state') }}"
-      st: "{{ raw | from_json if raw.startswith('{') else {'p': 'idle', 't': 0} }}"
+      st: "{{ raw if raw is mapping else (raw | from_json if (raw | string).startswith('{') else {'p': 'idle', 't': 0}) }}"
       tries: "{{ st.get('t', 0) | int(0) }}"
       names: "{{ due | map('string') | map('regex_replace', '^', 'M') | join(', ') }}"
       tomorrow: "{{ (now() + timedelta(days=1)).date() | string }}"
@@ -1610,7 +1711,7 @@ automation:
              and now() >= today_at(j.get('s', '23:59')) and now() < today_at(j.get('e', '00:00')) }}
     variables:
       raw: "{{ states('input_text.hbc_calibration_state') }}"
-      st: "{{ raw | from_json if raw.startswith('{') else {} }}"
+      st: "{{ raw if raw is mapping else (raw | from_json if (raw | string).startswith('{') else {}) }}"
       bats: "{{ st.get('b', []) }}"
       names: "{{ bats | map('string') | map('regex_replace', '^', 'M') | join(', ') }}"
       minutes: "{{ ((as_timestamp(today_at(st.get('e', '07:00'))) - as_timestamp(now())) / 60) | round(0) | int }}"
@@ -1733,7 +1834,7 @@ automation:
         id: restart
     variables:
       raw: "{{ states('input_text.hbc_calibration_state') }}"
-      st: "{{ raw | from_json if raw.startswith('{') else {} }}"
+      st: "{{ raw if raw is mapping else (raw | from_json if (raw | string).startswith('{') else {}) }}"
       bats: "{{ st.get('b', []) }}"
       names: "{{ bats | map('string') | map('regex_replace', '^', 'M') | join(', ') }}"
     conditions:
@@ -1781,7 +1882,7 @@ automation:
         to: "0"
     variables:
       raw: "{{ states('input_text.hbc_calibration_state') }}"
-      st: "{{ raw | from_json if raw.startswith('{') else {} }}"
+      st: "{{ raw if raw is mapping else (raw | from_json if (raw | string).startswith('{') else {}) }}"
     conditions:
       - condition: template
         value_template: "{{ st.get('p') in ['gave_up', 'waiting_pv', 'planned'] or st.get('t', 0) | int(0) > 0 }}"
