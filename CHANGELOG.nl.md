@@ -129,6 +129,10 @@ Bevat alles uit 1.2.1 en 1.2.2.
   heeft de maandpiek; andere meters: nieuwe optie C in `hbc_config.yaml`. In `hbc_control.yaml`.
 
 ### Gewijzigd
+- **Prijslijst scrolt in zijn eigen kolom** — op bredere schermen (vanaf 870 px) is de prijslijst op de Overview
+  (*Prijsmarkeringen*) nooit hoger dan het scherm: de lijst scrolt binnen zijn kolom terwijl de rest van de pagina
+  blijft staan, en de tabelkop blijft zichtbaar. Op telefoons is de lijst ongewijzigd. Alleen dashboard (card-mod),
+  in `hbc_plus.yaml` en `hbc_plus.nl.yaml`.
 - **Charge Deadline bij Price en Schedule** — bij Schedule nemen *Venster vanaf* en *Klaar om* *Van* en *Tot* over van
   het tijdvak dat op Charge by deadline staat, en zijn ze ook verborgen, en een tijdvak over middernacht (23:00–06:00)
   is één slot tot de volgende ochtend in plaats van afgekapt op 23:59:59 (`sensor.deadline_pacing`, attribuut `slots`).

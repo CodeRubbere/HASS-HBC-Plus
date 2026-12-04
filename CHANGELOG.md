@@ -123,6 +123,10 @@ Includes everything in 1.2.1 and 1.2.2.
   peak; other meters: new option C in `hbc_config.yaml`. In `hbc_control.yaml`.
 
 ### Changed
+- **Price list scrolls in its own column** — on wider screens (870 px and up) the Overview price list (*Price marks*)
+  is never taller than the screen: the list scrolls inside its column while the rest of the page stays put, and the
+  table header stays visible. On phones the list is unchanged. Dashboard only (card-mod), in `hbc_plus.yaml` and
+  `hbc_plus.nl.yaml`.
 - **Charge Deadline under Price and Schedule** — under Schedule, *Window from* and *Ready by* take *From* and *To* of
   the period set to Charge by deadline and are hidden too, and a period past midnight (23:00–06:00) is one slot until
   the next morning instead of being cut at 23:59:59 (`sensor.deadline_pacing`, attribute `slots`). Under Price: when Price runs Charge Deadline in its cheap periods, *Window from* and *Ready by*

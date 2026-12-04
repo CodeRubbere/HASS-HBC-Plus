@@ -59,6 +59,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Follow month peak** — for a capacity tariff: once this month's 15-minute import peak is billed anyway, the import limit follows it for the rest of the month, so the batteries keep their energy; your own limit comes back on the 1st. Off by default.
 - **Newer versions of what HBC+ uses** — a blue line under *Status & control* says when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version.
 - **Charge Deadline follows Price and Schedule** — the window is the cheap hours or the Schedule period, also past midnight (23:00–03:00); *Window from* and *Ready by* fill themselves and are hidden.
+- **Price and Schedule** — *Dynamic* is now called *Price* and *Timed* *Schedule*, also in the Node-RED tabs and flow files (`02 strategy-price`, `02 strategy-schedule`); strategy values and entity ids stay, so automations keep working.
 - **Usable SoC** — every SoC you see or set is the usable part: 0 % at a battery's discharge cutoff, 100 % at its charge cutoff, for the battery cards, *Battery remaining energy* and the Charge, Sell and Charge Deadline targets.
 - **What runs now, in blue** — the active period, the price class of this quarter and the running strategy have a blue frame; in Dashboard mode the *Strategies* column shows only the strategy that runs.
 - **Release zip** — `hbc-plus-vX.Y.Z.zip` under *Assets*, with only what you install.

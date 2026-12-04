@@ -54,7 +54,7 @@ flowchart LR
   end
   subgraph NR["Node-RED"]
     R["Read HA states (fast)"] --> B["Batteries (totals)"] --> PL["HBC+ phase planner"]:::new --> S["Strategy selection"] --> G["HBC+ phase guard"]:::new --> W["Set Batteries (Modbus)"]
-    S --> ST["Strategy tabs<br/>Self-consumption · Charge · Sell · Timed · Price"]
+    S --> ST["Strategy tabs<br/>Self-consumption · Charge · Sell · Schedule · Price"]
     PM["Phase monitor<br/>read-only · 5 s"]:::new
   end
   M -- reads --> R
@@ -127,7 +127,7 @@ Typical gain: 2500 + 1000 W charging on a phase with no house load. The fallback
 | Charge, Sell | *Max power solution* runs only the active battery per phase, at min(its max, fuse room); the partner idles at 1 W |
 | Master Switch | On hand-back to firmware only the lowest M-number on a shared phase gets RS485 *disable*; the partner stays RS485 *enable* + forcible *stop* |
 | Charge Deadline | Logic unchanged; it plans with the per-phase max power from *Batteries (totals)* |
-| Partials, Timed, Price (price fetch: see below), Full stop, PID presets, Oscillation Guard, Strategy arbiter | No change; whatever they run goes through Self-consumption or Max power, which apply the rules |
+| Partials, Schedule, Price (price fetch: see below), Full stop, PID presets, Oscillation Guard, Strategy arbiter | No change; whatever they run goes through Self-consumption or Max power, which apply the rules |
 | Phase monitor | **New**, read-only: publishes `hbc/phase/*` for the dashboard every 5 s (republished on change, at most every 30 s otherwise) |
 
 ### Shared price fetch

@@ -5573,7 +5573,8 @@ views:
             card_mod:
               style: |
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
                 }
           - type: heading
             icon: mdi:power-plug-battery
@@ -5609,7 +5610,8 @@ views:
             card_mod:
               style: |
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
                 }
           - type: heading
             icon: mdi:power-plug-battery
@@ -5645,7 +5647,8 @@ views:
             card_mod:
               style: |
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
                 }
           - type: heading
             icon: mdi:power-plug-battery
@@ -5684,7 +5687,8 @@ views:
             card_mod:
               style: |
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
                 }
           - type: heading
             icon: mdi:power-plug-battery
@@ -5723,7 +5727,8 @@ views:
             card_mod:
               style: |
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
                 }
           - type: heading
             icon: mdi:power-plug-battery
@@ -5762,7 +5767,8 @@ views:
             card_mod:
               style: |
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
                 }
           - type: heading
             heading: Info en handleidingen
@@ -5904,10 +5910,29 @@ views:
 
               </small></small>
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-primary-color), 0.15) !important;
+                    border: 2px solid var(--primary-color) !important;
+                  }
+                  @media (min-width: 870px) {
+                    ha-card {
+                      max-height: calc(100vh - var(--header-height, 56px) - 140px);
+                      max-height: calc(100dvh - var(--header-height, 56px) - 140px);
+                      overflow-y: auto;
+                      overscroll-behavior: contain;
+                    }
+                  }
+                ha-markdown$: |
+                  @media (min-width: 870px) {
+                    thead th {
+                      position: sticky;
+                      top: 0;
+                      z-index: 1;
+                      background: linear-gradient(rgba(var(--rgb-primary-color), 0.15), rgba(var(--rgb-primary-color), 0.15)), var(--card-background-color, #fff);
+                    }
+                  }
         visibility:
           - condition: state
             entity: input_boolean.house_battery_control_show_price_list

@@ -54,7 +54,7 @@ flowchart LR
   end
   subgraph NR["Node-RED"]
     R["Read HA states (fast)"] --> B["Batteries (totals)"] --> PL["HBC+ phase planner"]:::new --> S["Strategy selection"] --> G["HBC+ phase guard"]:::new --> W["Set Batteries (Modbus)"]
-    S --> ST["Strategieën<br/>Self-consumption · Charge · Sell · Timed · Price"]
+    S --> ST["Strategieën<br/>Self-consumption · Charge · Sell · Schedule · Price"]
     PM["Phase monitor<br/>alleen-lezen · 5 s"]:::new
   end
   M -- leest --> R
@@ -127,7 +127,7 @@ Typische winst: 2500 + 1000 W laden op een fase zonder huislast. De fallback als
 | Charge, Sell | *Max power solution* laat alleen de actieve batterij per fase draaien, op min(eigen max, zekeringruimte); de partner staat idle op 1 W |
 | Master Switch | Bij teruggave aan de firmware krijgt alleen het laagste M-nummer op een gedeelde fase RS485 *disable*; de partner blijft RS485 *enable* + forcible *stop* |
 | Charge Deadline | Logica ongewijzigd; plant met het max vermogen per fase uit *Batteries (totals)* |
-| Partials, Timed, Price (prijsophaling: zie hieronder), Full stop, PID presets, Oscillation Guard, Strategy arbiter | Geen wijziging; wat ze uitvoeren gaat via Self-consumption of Max power, die de regels toepassen |
+| Partials, Schedule, Price (prijsophaling: zie hieronder), Full stop, PID presets, Oscillation Guard, Strategy arbiter | Geen wijziging; wat ze uitvoeren gaat via Self-consumption of Max power, die de regels toepassen |
 | Phase monitor | **Nieuw**, alleen-lezen: publiceert `hbc/phase/*` voor het dashboard elke 5 s (opnieuw bij wijziging, anders hooguit elke 30 s) |
 
 ### Gedeelde prijsophaling
