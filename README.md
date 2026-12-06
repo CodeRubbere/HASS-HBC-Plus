@@ -47,7 +47,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 
 **Coming in v2.0** (in development, planned for January 2027; a major release with renamed helpers and a migration script):
 
-- **Batteries of more than one brand** — each slot B1–B6 gets a type: *Marstek Venus (Modbus)*, *Generic* (any battery Home Assistant can steer, through a small script) or *Measure only* (counted, never steered). Zendure and Anker SOLIX drivers follow in v2.1.
+- **Batteries of more than one brand** — each slot B1–B6 gets a type: *Marstek Venus E*, *Generic* (any battery Home Assistant can steer, through a small script) or *Measure only* (counted, never steered). Zendure and Anker SOLIX drivers follow in v2.1.
 - **Fleet sensors** for HELIOS, Batterijplan and your own automations, with max powers that respect the phase guard.
 - **Safer** — a watchdog stops a battery when the control loop stalls, and stale Marstek readings count as unavailable.
 - **Per battery** — energy counters, wear cost, and a self-test with checks per type.
@@ -63,19 +63,19 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Power setpoint for Charge and Sell** — a flow such as HELIOS can run Charge or Sell at a planned power instead of the maximum.
 - **New dashboard** — choose in two steps (*Control mode*: Manual, Schedule, Price or External; then the mode), with badges on every view for who decides (*Controller*), the control mode and what runs now (*Strategy*). A calm *Dashboard mode* after every restart, one-line alerts you tap for details, info popups behind the grey headings with a link to the matching section of the user guide, and seven views instead of nine.
 - **Market, buy and sell price for other flows** — with Grid Clock, every quarter in `sensor.hbc_energy_prices_data` carries the bare market price next to the buy and sell price, for flows such as HELIOS.
-- **Batterijplan and HELIOS on the dashboard** — choose either with control mode *External*; HBC+ switches Batterijplan *Live* on and off for you. The *Controller* badge, a *Managed by* line and the price chart show who decides and what they plan.
+- **Batterijplan and HELIOS on the dashboard** — choose either with control mode *External*; HBC+ switches Batterijplan *Live* on and off for you. The *Control mode* badge, a *Managed by* line and the price chart show who decides and what they plan.
 - **Update and version check** — the Overview says when a newer release is out, and which part of your installation is of another version; the Settings view also checks the Marketplace items HBC+ needs, and whether MQTT and Node-RED work.
 - **Follow month peak** — for a capacity tariff: once this month's 15-minute import peak is billed anyway, the import limit follows it for the rest of the month, so the batteries keep their energy; your own limit comes back on the 1st. Off by default.
 - **Newer versions of what HBC+ uses** — a blue line under *Status & control* says when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version.
 - **Charge Deadline follows Price and Schedule** — the window is the cheap hours or the Schedule period, also past midnight (23:00–03:00); *Window from* and *Ready by* fill themselves and are hidden.
 - **Price and Schedule** — *Dynamic* is now called *Price* and *Timed* *Schedule*, also in the Node-RED tabs and flow files (`02 strategy-price`, `02 strategy-schedule`); strategy values and entity ids stay, so automations keep working.
-- **Usable SoC** — every SoC you see or set is the usable part: 0 % at a battery's discharge cutoff, 100 % at its charge cutoff, for the battery cards, *Battery remaining energy* and the Charge, Sell and Charge Deadline targets.
+- **Usable SoC** — every SoC you see or set is the usable part: 0 % at a battery's discharge cutoff, 100 % at its charge cutoff, for *Battery remaining energy* and the Charge, Sell and Charge Deadline targets; the battery cards show the battery's own SoC by default and switch to usable SoC with one tap.
 - **What runs now, in blue** — the active period, the price class of this quarter and the running strategy have a blue frame; in Dashboard mode the *Strategies* column shows only the strategy that runs.
 - **Release zip** — `hbc-plus-vX.Y.Z.zip` under *Assets*, with only what you install.
 
 ## Works with Batterijplan
 
-[Batterijplan](https://github.com/satscan1/hbc-batterijplan) is a Home Assistant integration that can steer HBC+. With HBC+ on **Price** and Batterijplan's **Live** switch on, Batterijplan sets the Price modes every quarter. From v1.3 the dashboard shows this: the *Controller* badge says *Batterijplan*, the Overview shows *Managed by Batterijplan (Live)* with its current action, and the price chart is coloured by its plan (`packages/hbc_plus/hbc_prices.yaml`). Without Batterijplan nothing changes. Details: [Steered by Batterijplan](docs/user-guide.en.md#steered-by-batterijplan) · 🇳🇱 [Aangestuurd door Batterijplan](docs/gebruikershandleiding.nl.md#aangestuurd-door-batterijplan).
+[Batterijplan](https://github.com/satscan1/hbc-batterijplan) is a Home Assistant integration that can steer HBC+. With HBC+ on **Price** and Batterijplan's **Live** switch on, Batterijplan sets the Price modes every quarter. From v1.3 you switch it in HBC+ with control mode *External* + *Batterijplan*, and the dashboard shows it: the *Control mode* badge says *Batterijplan*, the Overview shows *Managed by Batterijplan (Live)* with its current action, and the price chart is coloured by its plan (`packages/hbc_plus/hbc_prices.yaml`). Without Batterijplan nothing changes. Details: [Steered by Batterijplan](docs/user-guide.en.md#steered-by-batterijplan) · 🇳🇱 [Aangestuurd door Batterijplan](docs/gebruikershandleiding.nl.md#aangestuurd-door-batterijplan).
 
 ## Repository layout
 
@@ -166,9 +166,13 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
    `python3 tools/set-version.py X.Y.Z <part> …` with only the parts that changed (`flows`, `dashboard`, or a
    package file such as `hbc_battery`). It also writes `versions.json`.
 2. **Write the docs.** A `## [X.Y.Z]` entry in `CHANGELOG.md` and `CHANGELOG.nl.md`, and the same change in both guides
-   (English and Dutch); `python3 tools/check-docs.py` checks that they are in step.
-3. **Check before you tag.** `python3 tools/check-versions.py` and `python3 tools/release-files.py`: the
-   second lists what changed since the last tag and fails when a changed part kept its version.
+   (English and Dutch); `python3 tools/check-docs.py` checks that they are in step (also the CHANGELOG entry, the
+   release notes, the READMEs and the *for dummies* guides).
+3. **Check before you tag.** On release day `python3 tools/set-version.py --released YYYY-MM-DD` turns every
+   *planned* / *in development* line (READMEs, CHANGELOGs, guides, Node-RED README) into the release date. Then
+   `python3 tools/check-versions.py --tag vX.Y.Z` (refuses while a *planned* line is left) and
+   `python3 tools/release-files.py`: the last lists what changed since the last tag and fails when a changed part
+   kept its version.
 4. **Merge through a pull request** into `main`; the *check* job must pass (ruleset on `main`).
 5. **Tag** `vX.Y.Z` on `main` and push the tag. The Action checks again and makes a **draft** release with
    `hbc-plus-vX.Y.Z.zip`, `versions.json` and notes (the CHANGELOG entry plus the files to copy).

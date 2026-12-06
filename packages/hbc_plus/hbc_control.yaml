@@ -1055,7 +1055,7 @@ input_select:
       - Zero import # Use battery to prevent grid import, surplus PV exports to grid
       - Standby / peak shave # Standby, peak shave only. Requires power limits to be set!
       - Self-test # HBC+ v1.3: used only by the setup self-test (script.hbc_selftest_run); chosen by hand it stops every battery
-      - Helios # Reserved for a future HELIOS integration (not part of HBC+)
+      - Helios # HBC+ Strategy Helios flow: runs the HELIOS Optimizer plan (Full stop without a plan)
     icon: mdi:home-battery
 
   # EV stop trigger strategy
@@ -2305,6 +2305,48 @@ automation:
                 data:
                   notification_id: hbc_health
 
+  # HBC+ v1.3 (2026-12-05): say WHY sensor.hbc_health changed, in the logbook. Its state comes in over MQTT (hbc/health
+  # from the Start flow), and an MQTT message carries no Home Assistant context, so the activity details of the badge
+  # always say 'No cause was recorded for this activity'. This entry sits right next to the change in the Activity
+  # list: the counts, the last warning or error with its time, a version problem, and the fix hint.
+  - id: hbc_health_logbook
+    alias: "HBC+: explain health changes in the logbook"
+    mode: queued
+    max: 10
+    triggers:
+      - trigger: state
+        entity_id: sensor.hbc_health
+        to: ~   # state changes only, not every attribute update
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.state in ['ok', 'warning', 'error'] }}"
+    actions:
+      - variables:
+          a: "{{ trigger.to_state.attributes }}"
+          was: "{{ trigger.from_state.state if trigger.from_state else 'unknown' }}"
+      - action: logbook.log
+        data:
+          name: HBC health
+          entity_id: sensor.hbc_health
+          domain: sensor
+          message: >-
+            {%- set s = trigger.to_state.state -%}
+            {%- set e = a.get('errors_10m', 0) | int(0) -%}
+            {%- set w = a.get('warnings_10m', 0) | int(0) -%}
+            {%- set te = as_timestamp(a.get('last_error_at'), 0) -%}
+            {%- set tw = as_timestamp(a.get('last_warning_at'), 0) -%}
+            {%- if s == 'ok' -%}
+              ok{{ ' again' if was in ['warning', 'error'] }} · no errors or warnings in the last 10 minutes
+            {%- else -%}
+              {{ s }} · {{ e }} error{{ 's' if e != 1 }}, {{ w }} warning{{ 's' if w != 1 }} in the last 10 minutes
+              {%- if e > 0 and a.get('last_error') %} · Last error{{ ' (' ~ te | timestamp_custom('%H:%M') ~ ')' if te }}: {{ a.get('last_error') | string | truncate(200) }}
+              {%- elif a.get('last_warning') %} · Last warning{{ ' (' ~ tw | timestamp_custom('%H:%M') ~ ')' if tw }}: {{ a.get('last_warning') | string | truncate(200) }}
+              {%- endif %}
+              {%- if a.get('version_ok') == false and a.get('version_issues') %} · Version: {{ (a.get('version_issues') if a.get('version_issues') is string else a.get('version_issues') | join('; ')) | truncate(150) }}
+              {%- endif %}
+              {%- if a.get('hint') %} · Fix: {{ a.get('hint') | string | truncate(250) }}{%- endif %}
+            {%- endif -%}
+
   # ---- hbc_captar (v1.3, 2026-12-01) ----
   # Default for the CAPTAR quarter budget, applied ONCE per region: at the first start of v1.3, and again only
   # when the Grid Clock grid operator moves to another region. After that the user's choice always wins.
@@ -2798,7 +2840,7 @@ script:
   #   apply: true            = copy the values and mark the migration done (input_boolean.hbc_v2_migrated)
   # What it copies: Master Battery Mode -> input_select.hbc_master_mode (Marstek control -> Firmware control),
   # Marstek MN cutoffs -> input_number.hbc_bN_charging_cutoff / _discharging_cutoff, Marstek MN phase ->
-  # input_select.hbc_bN_phase, and battery type Marstek Venus (Modbus) for B1 up to your battery count.
+  # input_select.hbc_bN_phase, and battery type Marstek Venus E for B1 up to your battery count.
   # The Marstek integration's own entities (marstek_mN_*) keep their names, so their history stays.
   hbc_migrate_v2:
     alias: "HBC+ v2.0 migration (dry run first)"
@@ -2824,7 +2866,7 @@ script:
               {%- set dis = states('input_number.marstek_m' ~ i ~ '_discharging_cutoff_capacity') -%}
               {%- set ph = states('input_select.marstek_m' ~ i ~ '_phase') -%}
               {%- set ns.l = ns.l + [{'n': i,
-                   'type': 'Marstek Venus (Modbus)' if i <= count else 'Not used',
+                   'type': 'Marstek Venus E' if i <= count else 'Not used',
                    'ch': ch | float if is_number(ch) else none,
                    'dis': dis | float if is_number(dis) else none,
                    'ph': ph if ph in ['L1', 'L2', 'L3', 'Own circuit'] else none}] -%}

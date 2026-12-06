@@ -110,7 +110,7 @@ You now have 16 tabs whose names start with *HBC+*.
 
 Open the dashboard and go to the **Settings** view (cog icon). Work through the **Setup** checklist from top to bottom:
 
-1. **Battery types** — for each battery slot, B1 to B6, choose what is there: *Marstek Venus (Modbus)*, *Generic* (another brand), *Measure only* (HBC+ counts it but never steers it) or *Not used*. Press **Apply**; it only works while the strategy is *Full stop*. HBC+ counts the batteries itself.
+1. **Battery types** — for each battery slot, B1 to B6, choose what is there: *Marstek Venus E*, *Generic* (another brand), *Measure only* (HBC+ counts it but never steers it) or *Not used*. Press **Apply**; it only works while the strategy is *Full stop*. HBC+ counts the batteries itself.
 2. **Grid power sensor** — should say *Configured*. If not, go back to step 3 and check `hbc_config.yaml`.
 3. **Solar power sensor** — optional: the sensor of your solar panels in W, so *Home power* is right.
 4. **Node-RED** — should say *Configured and script deployed*.
@@ -175,7 +175,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 | **Manual** | You pick one thing the batteries do, all day | *Self-consumption*: use your own solar and battery, keep the grid at 0 W |
 | **Schedule** | A different mode per time of day | 23:00–07:00 *Charge*, 17:00–21:00 *Sell*, the rest *Self-consumption* |
 | **Price** | A mode per price: cheap, normal or expensive | Charge in the cheapest night hours, use the battery in the evening peak |
-| **External** | Another program decides (HELIOS or Batterijplan) | Only if you installed one of them |
+| **External** | Another program decides (HELIOS or Batterijplan) | Only if you installed one of them; if it cannot steer, the batteries stop |
 
 **The modes under Manual**
 
@@ -195,8 +195,8 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 **The badges at the top** are on every view:
 
 - **Health** — green border: all well; red: HBC+ logged a problem (tap the alert on the Overview).
-- **Controller** — who decides right now: *HBC+*, *Battery*, *Manual*, *HELIOS* or *Batterijplan*. The icon is the same as on the button.
-- **Control mode** — Manual, Schedule, Price or External.
+- **Controller** — who steers the batteries: *HBC+*, *Battery* or *Manual*. The icon is the same as on the button.
+- **Control mode** — Manual, Schedule, Price, or with *External* the program you chose: *Helios* or *Batterijplan*.
 - **Strategy** — what the batteries actually do right now, for example *Self-consumption*.
 
 **The coloured boxes** at the top of each section tell you, in words, how it stands:
@@ -282,7 +282,7 @@ Full details: [Updating HBC+](user-guide.en.md#updating-hbc).
 | **Strategy** | What the batteries do: Self-consumption, Charge, Sell, … |
 | **Cheap / expensive quarter** | A 15-minute block that HBC+ marked as cheap or expensive |
 | **Minimum spread** | How much cheaper the cheap price must be than the expensive one before buying and selling back pays |
-| **SoC** | State of charge: how full a battery is, in %. HBC+ always means the *usable* part: 0 % when the battery reaches the reserve it keeps (its discharge cutoff, for example 11 %), 100 % at its charge limit. Below the cutoff it shows a negative %. This is also what *Charge until SoC* and *Sell until SoC* mean |
+| **SoC** | State of charge: how full a battery is, in %. For its settings HBC+ means the *usable* part: 0 % when the battery reaches the reserve it keeps (its discharge cutoff, for example 11 %), 100 % at its charge limit. Below the cutoff it shows a negative %. This is what *Charge until SoC* and *Sell until SoC* mean. The battery cards on the Overview show the battery's own SoC; tap the *Battery SoC* badge next to *Battery values* to see the usable SoC |
 | **PID** | The math that steers smoothly to 0 W; leave it on *Safe* |
 | **P1 meter** | Your smart meter's data port; the sensor HBC+ reads |
 | **Node-RED tab** | One flow in Node-RED; HBC+ has 16 |

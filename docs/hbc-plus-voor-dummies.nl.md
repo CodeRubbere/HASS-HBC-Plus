@@ -110,7 +110,7 @@ Je hebt nu 16 tabbladen waarvan de naam begint met *HBC+*.
 
 Open het dashboard en ga naar het tabblad **Instellingen** (tandwiel). Loop de checklist **Installatie** van boven naar beneden door:
 
-1. **Batterijtypes** — kies per batterijslot, B1 tot B6, wat er zit: *Marstek Venus (Modbus)*, *Generic* (een ander merk), *Measure only* (HBC+ telt hem mee maar stuurt hem nooit) of *Not used*. Druk op **Toepassen**; dat werkt alleen als de strategie op *Full stop* staat. HBC+ telt de batterijen zelf.
+1. **Batterijtypes** — kies per batterijslot, B1 tot B6, wat er zit: *Marstek Venus E*, *Generic* (een ander merk), *Measure only* (HBC+ telt hem mee maar stuurt hem nooit) of *Not used*. Druk op **Toepassen**; dat werkt alleen als de strategie op *Full stop* staat. HBC+ telt de batterijen zelf.
 2. **Netvermogenssensor** — hoort *Ingesteld* te tonen. Zo niet, ga terug naar stap 3 en kijk naar `hbc_config.yaml`.
 3. **Zonnepanelensensor** — optioneel: de sensor van je zonnepanelen in W, zodat het thuisverbruik klopt.
 4. **Node-RED** — hoort *Ingesteld en script gedeployed* te tonen.
@@ -175,7 +175,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 | **Manual** | Je kiest één ding dat de batterijen de hele dag doen | *Self-consumption*: je eigen zonnestroom en batterij gebruiken, het net op 0 W houden |
 | **Schedule** | Per tijdstip een andere stand | 23:00–07:00 *Charge*, 17:00–21:00 *Sell*, de rest *Self-consumption* |
 | **Price** | Per prijs een stand: goedkoop, normaal of duur | Laden in de goedkoopste nachturen, de batterij gebruiken in de avondpiek |
-| **External** | Een ander programma beslist (HELIOS of Batterijplan) | Alleen als je een van die twee hebt geïnstalleerd |
+| **External** | Een ander programma beslist (HELIOS of Batterijplan) | Alleen als je een van die twee hebt geïnstalleerd; kan het niet sturen, dan stoppen de batterijen |
 
 **De standen onder Manual**
 
@@ -195,8 +195,8 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 **De badges bovenaan** staan op elk tabblad:
 
 - **Gezondheid** — groene rand: alles goed; rood: HBC+ heeft een probleem gelogd (tik op de melding op het Overzicht).
-- **Controller** — wie nu beslist: *HBC+*, *Battery*, *Manual*, *HELIOS* of *Batterijplan*. Het icoon is hetzelfde als op de knop.
-- **Control mode** — Manual, Schedule, Price of External.
+- **Controller** — wie de batterijen aanstuurt: *HBC+*, *Battery* of *Manual*. Het icoon is hetzelfde als op de knop.
+- **Control mode** — Manual, Schedule, Price, of bij *External* het programma dat je koos: *Helios* of *Batterijplan*.
 - **Strategie** — wat de batterijen nu echt doen, bijvoorbeeld *Self-consumption*.
 
 **De gekleurde vakken** bovenaan elk onderdeel vertellen in woorden hoe het ervoor staat:
@@ -282,7 +282,7 @@ Alle details: [HBC+ bijwerken](gebruikershandleiding.nl.md#hbc-bijwerken).
 | **Strategie** | Wat de batterijen doen: Self-consumption, Charge, Sell, … |
 | **Goedkoop / duur kwartier** | Een blok van 15 minuten dat HBC+ als goedkoop of duur heeft gemarkeerd |
 | **Minimum spread** | Hoeveel goedkoper de goedkope prijs moet zijn dan de dure, voordat inkopen en later gebruiken loont |
-| **SoC** | State of charge: hoe vol een batterij is, in %. HBC+ bedoelt altijd het *bruikbare* deel: 0 % als de batterij bij de reserve komt die hij houdt (zijn ontlaadgrens, bijvoorbeeld 11 %), 100 % bij zijn laadgrens. Onder de ontlaadgrens zie je een negatief %. Dat bedoelen *Charge until SoC* en *Sell until SoC* ook |
+| **SoC** | State of charge: hoe vol een batterij is, in %. Bij zijn instellingen bedoelt HBC+ de *netto SoC*, het bruikbare deel (zoals netto loon: na aftrek van de reserve): 0 % als de batterij bij de reserve komt die hij houdt (zijn ontlaadgrens, bijvoorbeeld 11 %), 100 % bij zijn laadgrens. Onder de ontlaadgrens zie je een negatief %. Dat bedoelen *Charge until SoC* en *Sell until SoC*. De batterijkaarten op de Overview tonen de *bruto SoC*, zoals de batterij hem zelf meldt; tik op de badge *Bruto SoC* naast *Batterijwaarden* voor de netto SoC |
 | **PID** | De rekenmethode die soepel naar 0 W regelt; laat hem op *Safe* |
 | **P1-meter** | De datapoort van je slimme meter; de sensor die HBC+ leest |
 | **Node-RED-tabblad** | Eén flow in Node-RED; HBC+ heeft er 16 |

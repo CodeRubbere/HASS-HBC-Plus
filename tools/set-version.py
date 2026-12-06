@@ -4,6 +4,7 @@
   python3 tools/set-version.py 1.4.0                               minor release: every part
   python3 tools/set-version.py 1.3.1 hbc_phase_guard dashboard     patch release: only these parts
   python3 tools/set-version.py 1.3.1 flows                         patch release: only the flows
+  python3 tools/set-version.py --released 2026-12-22              release day: 'planned' -> released
 
 Parts: 'flows' (all Node-RED files together), 'dashboard', or a package file name
 (hbc_phase_guard or hbc_phase_guard.yaml); 'all' = every part. A new major or minor version
@@ -20,6 +21,11 @@ What it changes:
              the visibility conditions of the version card and the update card (incl. the
              'exactly this release' range above: N-1 / below: N+1)
   manifest   versions.json, written from all of the above
+
+--released YYYY-MM-DD (release day, for the release in versions.json): the README 'Current version' line
+(EN/NL) becomes that release and the 'Next:' line goes, 'Coming in vX.Y (in development, ...)' becomes
+'New in vX.Y', the CHANGELOG headings (EN/NL), the 'In development' line under What's new in both guides and
+the node-red/README.md title lose 'planned', and the Overview heading loses a suffix such as ' - RC3'. tools/check-versions.py --tag refuses the tag until this ran.
 """
 import json
 import os
@@ -27,14 +33,47 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hbc_versions import (CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
+from hbc_versions import (planned_leftovers, release_rules, manifest, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
                           dump_flows, flow_files, full_num, load_flows, manifest_text, mm, num, package_names,
                           package_path, package_re, package_rel, read, strings, tab_labels, write)
+
+
+def released(root, date):
+    """Rewrite the 'planned' wording of the release in versions.json to 'released on date'."""
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date or ''):
+        sys.exit('--released needs a date: YYYY-MM-DD')
+    rel = manifest(root)['release']
+    changed = []
+    for f, rx, rep in release_rules(rel, date):
+        p = os.path.join(root, f)
+        if not os.path.exists(p):
+            continue
+        s0 = read(p)
+        s1 = re.sub(rx, (lambda m, rep=rep: m.expand(rep)) if '\\1' in rep else (lambda m, rep=rep: rep), s0,
+                    count=1, flags=re.M)
+        if s1 != s0:
+            write(p, s1)
+            changed.append(f)
+    for d in DASHBOARDS:   # drop a development suffix such as ' - RC3' from the Overview heading
+        p = os.path.join(root, 'dashboards', d)
+        if os.path.exists(p):
+            s0 = read(p)
+            s1 = HEADING_RE.sub(lambda m: m.group(1) + m.group(2) + ')\n', s0)
+            if s1 != s0:
+                write(p, s1)
+                changed.append('dashboards/' + d)
+    print(f'v{rel} released {date}:\n  ' + '\n  '.join(sorted(set(changed)) or ['nothing to change']))
+    left = planned_leftovers(root, rel)
+    if left:
+        print('Still to do by hand:\n  ' + '\n  '.join(left))
+        sys.exit(1)
 
 
 def main():
     args = sys.argv[1:]
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if args[:1] == ['--released']:
+        return released(root, args[1] if len(args) > 1 else None)
     if not args or not re.fullmatch(r'\d+\.\d+\.\d+', args[0]):
         sys.exit(__doc__)
     new, parts = args[0], [p[:-5] if p.endswith('.yaml') else p for p in args[1:]] or ['all']

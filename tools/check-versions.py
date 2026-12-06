@@ -5,13 +5,15 @@
 
 Rules:
   - Within a part every place agrees: all VERSION constants and tab names of the flows, all
-    numbers of the dashboard. Tab names and the dashboard header carry major.minor only.
+    numbers of the dashboard. The Overview heading reads 'Status & control (vX.Y.Z)'; a development
+    suffix ('(vX.Y.Z - RC3)') is fine until --tag, which refuses it. Tab names and the dashboard header carry major.minor only.
   - Across parts major.minor is the same. A patch release only bumps the parts it changed, so
     patch numbers may differ between parts.
   - EXPECTED_PACKAGES in 'HBC+ health' lists exactly the package files in packages/hbc_plus/.
   - Every tab is identical in node-red/hbc-plus-all-flows.json and in its own file.
   - versions.json (the release manifest) matches the files.
-  - With --tag: the newest version in the repository equals the tag (v prefix optional).
+  - With --tag: the newest version in the repository equals the tag (v prefix optional), and no doc still
+    calls that release 'planned' or 'in development' (tools/set-version.py --released fixes that).
 Exit code 0 = consistent, 1 = not (every problem is listed).
 """
 import argparse
@@ -19,7 +21,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hbc_versions import (check_flow_files, collect, full_num, key, manifest_text, mm, num,  # noqa: E402
+from hbc_versions import (planned_leftovers, check_flow_files, collect, full_num, key, manifest_text, mm, num,  # noqa: E402
                           package_names, package_rel, read)
 
 
@@ -61,6 +63,10 @@ def check(root, tag=None):
             errors.append(f'packages/hbc_plus/hbc_control.yaml: hbc_packages = {x}, packages/hbc_plus/ has {package_names(root)}')
     # dashboard: one part
     d = v['dashboard']
+    for h in v.get('bad_headings') or []:
+        errors.append(f'{h}: the Overview heading must read "(vX.Y.Z)" or "(vX.Y.Z - RCn)"')
+    if not any(k.startswith('dash heading') for k in d):
+        errors.append('dashboard: no "Status & control (vX.Y.Z)" heading found')
     dash = sorted({x for k, x in d.items() if k.startswith('dash')})
     if len(dash) != 1:
         errors.append(f'dashboard: dash constants {dash or "missing"} (need one value)')
@@ -94,6 +100,8 @@ def check(root, tag=None):
     newest = max(parts.values(), key=key) if parts else None
     if tag and newest and tag.lstrip('vV') != newest:
         errors.append(f'tag {tag} does not match the newest version in the repository ({newest})')
+    if tag and newest:
+        errors += [f'{x} (run tools/set-version.py --released YYYY-MM-DD)' for x in planned_leftovers(root, newest)]
     return parts, newest, errors
 
 
@@ -112,6 +120,8 @@ def main():
         for e in errors:
             print('  - ' + e)
         sys.exit(1)
+    for s in (collect(a.root).get('heading_suffixes') or []):
+        print(f'  note: {s} - fine while in development; set-version.py --released removes it')
     print('\nConsistent.')
 
 

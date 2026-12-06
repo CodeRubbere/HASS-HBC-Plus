@@ -58,6 +58,8 @@
 #                                               steers: HBC+ on Dynamic, or its own Charge for a charge block, or
 #                                               a Fixed contract). v1.3 2026-11-29: no longer also requires
 #                                               Dynamic, so a charge block does not switch it off.
+#   binary_sensor.hbc_batterijplan_issue        v1.3 2026-12-05: External + Batterijplan chosen, but Batterijplan
+#                                               not installed or Live off (for 1 minute): HBC+ runs Full stop.
 #       attribute action_now       Batterijplan's action for this quarter: L charge from the grid, O discharge,
 #                                  H hold, V feed in, Z solar only
 #       attribute solar_override   true while Batterijplan replaces the solar forecast with a charge target
@@ -361,6 +363,28 @@ template:
         unique_id: hbc_batterijplan_missing
         icon: mdi:battery-alert-variant-outline
         state: "{{ states('switch.batterijplan_live') in ['unknown', 'unavailable'] }}"
+      # v1.3 2026-12-05: on when control mode External + Batterijplan is chosen but Batterijplan cannot steer:
+      # not installed (switch.batterijplan_live missing or unavailable) or Live off. After 1 minute, so HBC+ has time
+      # to switch Live on after you choose Batterijplan. HBC+ then runs Full stop (automation
+      # hbc_batterijplan_issue_stop in hbc_dashboard.yaml); the Batterijplan button gets a red border.
+      # Live on but Batterijplan not steering (a hold or override runs) is not an issue: that ends by itself.
+      # Attribute 'reason': not_installed, live_off or none.
+      - name: HBC Batterijplan issue
+        unique_id: hbc_batterijplan_issue
+        icon: mdi:battery-alert-variant-outline
+        delay_on: "00:01:00"
+        state: >-
+          {{ is_state('input_select.hbc_control_mode', 'External')
+             and is_state('input_select.hbc_external_controller', 'Batterijplan')
+             and not is_state('switch.batterijplan_live', 'on') }}
+        attributes:
+          reason: >-
+            {%- if not (is_state('input_select.hbc_control_mode', 'External')
+                        and is_state('input_select.hbc_external_controller', 'Batterijplan')) -%} none
+            {%- elif states('switch.batterijplan_live') in ['unknown', 'unavailable'] -%} not_installed
+            {%- elif is_state('switch.batterijplan_live', 'off') -%} live_off
+            {%- else -%} none
+            {%- endif -%}
 
 input_number:
   # ---- hbc_price_guard ----

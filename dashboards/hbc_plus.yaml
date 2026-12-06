@@ -21,17 +21,17 @@ views:
                 border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:steering
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: HBC+
         card_mod:
           style:
@@ -47,17 +47,17 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:battery-sync
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Battery
         card_mod:
           style:
@@ -73,74 +73,18 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:hand-pointing-right
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Manual
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:battery-clock
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /batterijplan
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: Batterijplan
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:robot-outline
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /helios-dashboard/helios-controls
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: HELIOS
         card_mod:
           style:
             .: |
@@ -513,7 +457,7 @@ views:
         cards:
           - type: heading
             heading: Status & control (v2.0.0)
-            heading_style: subtitle
+            heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: tile
             entity: sensor.hbc_component_updates
@@ -555,12 +499,24 @@ views:
                 above: 0
           - type: markdown
             text_only: true
-            content: |-
-              {#- v1.3 2026-12-03: newer versions of what HBC+ uses (sensor.hbc_component_updates) -#}
-              {%- set items = state_attr('sensor.hbc_component_updates', 'items') or [] -%}
+            content: >-
+              {#- v1.3 2026-12-03: newer versions of what HBC+ uses
+              (sensor.hbc_component_updates) -#}
+
+              {%- set items = state_attr('sensor.hbc_component_updates',
+              'items') or [] -%}
+
               {%- set n = items | count -%}
-              {%- set k = {'Marketplace': 'Marketplace', 'App': 'App', 'External controller': 'External controller'} -%}
-              <ha-alert alert-type="info" title="{{ n }} newer version{{ 's' if n != 1 else '' }} available"><br>{% for i in items %}<b>{{ i.name }}</b> <font color="grey">({{ k.get(i.type, i.type) }}): {{ i.installed or '?' }} → {{ i.latest or '?' }}</font><br>{% endfor %}Update them under <b>Settings → Updates</b> (apps) or in the <b>Marketplace</b>. HBC+ itself needs no change.</ha-alert>
+
+              {%- set k = {'Marketplace': 'Marketplace', 'App': 'App', 'External
+              controller': 'External controller'} -%}
+
+              <ha-alert alert-type="info" title="{{ n }} newer version{{ 's' if
+              n != 1 else '' }} available"><br>{% for i in items %}<b>{{ i.name
+              }}</b> <font color="grey">({{ k.get(i.type, i.type) }}): {{
+              i.installed or '?' }} → {{ i.latest or '?' }}</font><br>{% endfor
+              %}Update them under <b>Settings → Updates</b> (apps) or in the
+              <b>Marketplace</b>. HBC+ itself needs no change.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_update_info
@@ -682,11 +638,12 @@ views:
                       its manual mode. HBC+ does not steer.
 
 
-                      The **Controller** badge at the top shows who decides
-                      right now: *HBC+*, *Battery*, *Manual*, *Batterijplan* or
-                      *HELIOS*. When HELIOS or Batterijplan is chosen but not
-                      installed, not Live or without a plan, it says *HBC+*:
-                      HBC+ then steers with your own Price settings.
+                      The **Controller** badge at the top shows who steers the
+                      batteries: *HBC+*, *Battery* or *Manual*. With control
+                      mode *External* it stays *HBC+*; the **Control mode**
+                      badge then says *Helios* or *Batterijplan*. When that
+                      controller is not installed, not Live or without a plan,
+                      the batteries stop (Full stop).
 
 
                       [More in the user
@@ -734,11 +691,12 @@ views:
                       its manual mode. HBC+ does not steer.
 
 
-                      The **Controller** badge at the top shows who decides
-                      right now: *HBC+*, *Battery*, *Manual*, *Batterijplan* or
-                      *HELIOS*. When HELIOS or Batterijplan is chosen but not
-                      installed, not Live or without a plan, it says *HBC+*:
-                      HBC+ then steers with your own Price settings.
+                      The **Controller** badge at the top shows who steers the
+                      batteries: *HBC+*, *Battery* or *Manual*. With control
+                      mode *External* it stays *HBC+*; the **Control mode**
+                      badge then says *Helios* or *Batterijplan*. When that
+                      controller is not installed, not Live or without a plan,
+                      the batteries stop (Full stop).
 
 
                       [More in the user
@@ -786,11 +744,12 @@ views:
                       its manual mode. HBC+ does not steer.
 
 
-                      The **Controller** badge at the top shows who decides
-                      right now: *HBC+*, *Battery*, *Manual*, *Batterijplan* or
-                      *HELIOS*. When HELIOS or Batterijplan is chosen but not
-                      installed, not Live or without a plan, it says *HBC+*:
-                      HBC+ then steers with your own Price settings.
+                      The **Controller** badge at the top shows who steers the
+                      batteries: *HBC+*, *Battery* or *Manual*. With control
+                      mode *External* it stays *HBC+*; the **Control mode**
+                      badge then says *Helios* or *Batterijplan*. When that
+                      controller is not installed, not Live or without a plan,
+                      the batteries stop (Full stop).
 
 
                       [More in the user
@@ -838,11 +797,12 @@ views:
                       its manual mode. HBC+ does not steer.
 
 
-                      The **Controller** badge at the top shows who decides
-                      right now: *HBC+*, *Battery*, *Manual*, *Batterijplan* or
-                      *HELIOS*. When HELIOS or Batterijplan is chosen but not
-                      installed, not Live or without a plan, it says *HBC+*:
-                      HBC+ then steers with your own Price settings.
+                      The **Controller** badge at the top shows who steers the
+                      batteries: *HBC+*, *Battery* or *Manual*. With control
+                      mode *External* it stays *HBC+*; the **Control mode**
+                      badge then says *Helios* or *Batterijplan*. When that
+                      controller is not installed, not Live or without a plan,
+                      the batteries stop (Full stop).
 
 
                       [More in the user
@@ -890,11 +850,12 @@ views:
                       its manual mode. HBC+ does not steer.
 
 
-                      The **Controller** badge at the top shows who decides
-                      right now: *HBC+*, *Battery*, *Manual*, *Batterijplan* or
-                      *HELIOS*. When HELIOS or Batterijplan is chosen but not
-                      installed, not Live or without a plan, it says *HBC+*:
-                      HBC+ then steers with your own Price settings.
+                      The **Controller** badge at the top shows who steers the
+                      batteries: *HBC+*, *Battery* or *Manual*. With control
+                      mode *External* it stays *HBC+*; the **Control mode**
+                      badge then says *Helios* or *Batterijplan*. When that
+                      controller is not installed, not Live or without a plan,
+                      the batteries stop (Full stop).
 
 
                       [More in the user
@@ -942,11 +903,12 @@ views:
                       its manual mode. HBC+ does not steer.
 
 
-                      The **Controller** badge at the top shows who decides
-                      right now: *HBC+*, *Battery*, *Manual*, *Batterijplan* or
-                      *HELIOS*. When HELIOS or Batterijplan is chosen but not
-                      installed, not Live or without a plan, it says *HBC+*:
-                      HBC+ then steers with your own Price settings.
+                      The **Controller** badge at the top shows who steers the
+                      batteries: *HBC+*, *Battery* or *Manual*. With control
+                      mode *External* it stays *HBC+*; the **Control mode**
+                      badge then says *Helios* or *Batterijplan*. When that
+                      controller is not installed, not Live or without a plan,
+                      the batteries stop (Full stop).
 
 
                       [More in the user
@@ -1110,8 +1072,8 @@ views:
                       expensive.
 
                       - **External**: an outside controller decides, *HELIOS* or
-                      *Batterijplan*. With neither chosen, HBC+ runs Price on
-                      its own.
+                      *Batterijplan*; the Control mode badge then names it. With
+                      neither chosen, HBC+ runs Price on its own.
 
 
                       Tapping a button leaves Dashboard mode, so the settings
@@ -2148,8 +2110,8 @@ views:
               selected.</br>
 
               The HELIOS flow decides when the batteries charge, discharge or
-              hold, not HBC+. If no HELIOS flow is installed, HBC+ runs Full
-              stop instead. Choose another strategy to hand control back to
+              hold, not HBC+. Without a HELIOS plan the batteries stop (Full
+              stop). Choose another strategy to hand control back to
               HBC+.</ha-alert>
             visibility:
               - condition: state
@@ -3524,16 +3486,28 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
+                    content: >-
                       **A mode per time period.**
 
-                      Period A is always on; switch on B to E as you need them. Each period has a start, an end and a mode.
 
-                      The first switched-on period that holds the current time wins. A period whose end is before its start runs past midnight. Outside all periods, *Rest of the day* runs. The period that runs now has a blue frame, and the blue box above names it with the other periods.
+                      Period A is always on; switch on B to E as you need them.
+                      Each period has a start, an end and a mode.
 
-                      Example: period A 23:00–07:00 *Charge*, period B 17:00–21:00 *Sell*, rest of the day *Self-consumption*. At 03:00 A runs; at 12:00 the rest of the day.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#timed)
+                      The first switched-on period that holds the current time
+                      wins. A period whose end is before its start runs past
+                      midnight. Outside all periods, *Rest of the day* runs. The
+                      period that runs now has a blue frame, and the blue box
+                      above names it with the other periods.
+
+
+                      Example: period A 23:00–07:00 *Charge*, period B
+                      17:00–21:00 *Sell*, rest of the day *Self-consumption*. At
+                      03:00 A runs; at 12:00 the rest of the day.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#timed)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -3979,16 +3953,32 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
+                    content: >-
                       **A mode per price class.**
 
-                      Each day HBC+ pairs the cheapest and the most expensive quarters of today and tomorrow, working inward from the extremes. A pair only counts when the price difference is at least *Minimum spread* (in ct/kWh): set it to cover your battery losses.
 
-                      The quarter you are in then decides the mode: see *Regular period*, *Cheap periods* and *Expensive periods* below. The class of the current quarter has a blue frame. Prices come from the *Tariff data source* under Status & control.
+                      Each day HBC+ pairs the cheapest and the most expensive
+                      quarters of today and tomorrow, working inward from the
+                      extremes. A pair only counts when the price difference is
+                      at least *Minimum spread* (in ct/kWh): set it to cover
+                      your battery losses.
 
-                      Example: *Minimum spread* 5 ct. A 22 ct and a 30 ct quarter pair up (8 ct apart); 22 and 25 ct do not (3 ct). It starts at 0 ct (no minimum); with about 85 % efficiency, use at least 15 % of the expensive price, or take the suggestion on the Savings view.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
+                      The quarter you are in then decides the mode: see *Regular
+                      period*, *Cheap periods* and *Expensive periods* below.
+                      The class of the current quarter has a blue frame. Prices
+                      come from the *Tariff data source* under Status & control.
+
+
+                      Example: *Minimum spread* 5 ct. A 22 ct and a 30 ct
+                      quarter pair up (8 ct apart); 22 and 25 ct do not (3 ct).
+                      It starts at 0 ct (no minimum); with about 85 %
+                      efficiency, use at least 15 % of the expensive price, or
+                      take the suggestion on the Savings view.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -4369,6 +4359,15 @@ views:
                       back when you choose another control mode.
 
 
+                      The **Control mode** badge says *Helios* or
+                      *Batterijplan*; the **Controller** badge stays *HBC+*,
+                      because HBC+ still steers the batteries. When the chosen
+                      controller cannot steer (not installed, Batterijplan
+                      *Live* off, or no HELIOS plan), the batteries stop (Full
+                      stop) until it can, and a warning here says why; the
+                      Batterijplan button gets a red border.
+
+
                       Under each name: its version, *Installed* when it does not
                       report one, or *Not installed*.
 
@@ -4483,7 +4482,7 @@ views:
               style: |
                 ha-card {
                   background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  {% if is_state('binary_sensor.hbc_batterijplan_missing', 'on') %}
+                  {% if is_state('binary_sensor.hbc_batterijplan_issue', 'on') or is_state('binary_sensor.hbc_batterijplan_missing', 'on') %}
                   border: 2px solid var(--error-color) !important;
                   {% else %}
                   border: 2px solid var(--primary-color) !important;
@@ -4579,21 +4578,12 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {% if is_state_attr('binary_sensor.hbc_helios_flow_missing',
-              'reason', 'no_flow') %}<ha-alert alert-type="warning">Node-RED
-              reports no active HELIOS flow, and no placeholder either. With
-              strategy <i>Helios</i>, <i>Home Battery Start</i> has no flow to
-              call, so the batteries keep their last setpoint. Import the HELIOS
-              flow into Node-RED (its tab needs the <i>HBC+ version</i> node, so
-              HBC+ can see it), import the tab <i>HBC+ Strategy Helios
-              (placeholder)</i> again, or choose another control
-              mode.</ha-alert>{% else %}<ha-alert alert-type="warning">Node-RED
-              has no HELIOS strategy flow. The tab <i>HBC+ Strategy Helios
-              (placeholder)</i> runs Price instead, with your own Price
-              settings, and the Controller badge says HBC+. Import the HELIOS
-              flow into Node-RED and delete the placeholder tab first (two
-              <i>Helios</i> link-in nodes conflict), or choose another control
-              mode.</ha-alert>{% endif %}
+              <ha-alert alert-type="warning">Node-RED has no active tab <i>HBC+
+              Strategy Helios</i>. With strategy <i>Helios</i>, <i>Home Battery
+              Start</i> has no flow to call, so the batteries keep their last
+              setpoint. Import <i>node-red/hbc-plus-all-flows.json</i> again
+              (delete every HBC+ tab first), or choose another control
+              mode.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -4609,7 +4599,7 @@ views:
                 state: 'on'
           - type: tile
             entity: input_select.hbc_control_mode
-            name: HELIOS has no plan · HBC+ steers
+            name: HELIOS has no plan · batteries stop
             icon: mdi:alert-outline
             hide_state: true
             vertical: false
@@ -4648,20 +4638,20 @@ views:
                 entity: input_select.hbc_external_controller
                 state: HELIOS
               - condition: state
-                entity: input_number.helios_optimizer_energy_plan
-                state:
-                  - unknown
-                  - unavailable
+                entity: binary_sensor.hbc_helios_plan_ok
+                state: 'off'
               - condition: state
                 entity: binary_sensor.hbc_helios_flow_missing
                 state: 'off'
           - type: markdown
             text_only: true
             content: >-
-              <ha-alert alert-type="warning">HELIOS has no plan right now, so
-              HBC+ steers with your own Price settings and the Controller badge
-              says HBC+. HELIOS takes over again as soon as it has a plan; check
-              it on the HELIOS dashboard.</ha-alert>
+              <ha-alert alert-type="warning">HELIOS has no plan right now (no
+              sub-strategy, an unknown one, or nothing written for more than 45
+              minutes), so the HELIOS flow stops the batteries (Full stop) and
+              the Controller badge says HBC+. HELIOS takes over again as soon as
+              it writes a new plan; check it on the HELIOS dashboard, or choose
+              another control mode.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -4676,16 +4666,14 @@ views:
                 entity: binary_sensor.hbc_helios_flow_missing
                 state: 'off'
               - condition: state
-                entity: input_number.helios_optimizer_energy_plan
-                state:
-                  - unknown
-                  - unavailable
+                entity: binary_sensor.hbc_helios_plan_ok
+                state: 'off'
           - type: markdown
             text_only: true
             content: >-
               **HELIOS** plans the mode and power per quarter. Open the [HELIOS
-              dashboard](/helios-dashboard/helios-controls) for its plan. Your
-              own Price settings take over whenever HELIOS has no plan.
+              dashboard](/helios-dashboard/helios-controls) for its plan.
+              Without a HELIOS plan the batteries stop (Full stop).
             visibility:
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -4697,10 +4685,8 @@ views:
                 entity: binary_sensor.hbc_helios_flow_missing
                 state: 'off'
               - condition: state
-                entity: input_number.helios_optimizer_energy_plan
-                state_not:
-                  - unknown
-                  - unavailable
+                entity: binary_sensor.hbc_helios_plan_ok
+                state: 'on'
           - type: tile
             entity: binary_sensor.hbc_batterijplan_missing
             name: Batterijplan is not installed
@@ -4747,10 +4733,9 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              <ha-alert alert-type="warning">Batterijplan is not installed.
-              Until it is, HBC+ runs Price on its own with your Price settings.
-              Install Batterijplan through HACS, or choose another control
-              mode.</ha-alert>
+              <ha-alert alert-type="warning">Batterijplan is not installed, so
+              the batteries stop (Full stop). Install Batterijplan through HACS,
+              or choose another control mode.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -4815,13 +4800,15 @@ views:
             content: >-
               {%- if states('switch.batterijplan_live') in ['unknown',
               'unavailable'] -%} <ha-alert alert-type="warning">Batterijplan is
-              not installed. Until it is, HBC+ runs Price on its own with your
-              Price settings. Install Batterijplan through HACS, or choose
-              another control mode.</ha-alert> {%- elif
-              is_state('switch.batterijplan_live', 'off') -%} <ha-alert
-              alert-type="warning">Batterijplan Live is off. HBC+ switches it on
-              when you choose Batterijplan; if it stays off, choose Batterijplan
-              again.</ha-alert> {%- else -%} <ha-alert
+              not installed, so the batteries stop (Full stop). Install
+              Batterijplan through HACS, or choose another control
+              mode.</ha-alert> {%- elif is_state('switch.batterijplan_live',
+              'off') -%} <ha-alert alert-type="warning">Batterijplan Live is
+              off. HBC+ switches it on when you choose Batterijplan; when it
+              stays off for a minute, the batteries stop (Full stop) until Live
+              is on again. Turn Live on in Batterijplan, tap <b>Batterijplan</b>
+              twice (off and on) to let HBC+ try again, or choose another
+              control mode.</ha-alert> {%- else -%} <ha-alert
               alert-type="warning">Batterijplan Live is on, but Batterijplan is
               not steering: HBC+ is not on Price right now (a hold or override
               is running). It takes over again when that ends.</ha-alert> {%-
@@ -5326,16 +5313,30 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
+                    content: >-
                       **What happens right now.**
 
-                      - **Battery remaining energy**: how long the batteries last at the current discharge power (or *Charging*), the usable energy in them and the usable SoC: 0 % at the discharge cutoff, 100 % at the charging cutoff, negative below the cutoff. Example: *02:10 hours (2.25 kWh · 50%)*.
-                      - **Battery power**: all batteries together; negative is charging.
-                      - **PV power**: your solar power sensor from *Settings → Setup*, or *Not defined*.
-                      - **Grid power**: from the P1 meter; positive is import.
-                      - **Home power**: what the house uses now: grid + batteries + solar.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
+                      - **Battery remaining energy**: how long the batteries
+                      last at the current discharge power (or *Charging*), the
+                      usable energy in them and the usable SoC: 0 % at the
+                      discharge cutoff, 100 % at the charging cutoff, negative
+                      below the cutoff. Example: *02:10 hours (2.25 kWh · 50%)*.
+
+                      - **Battery power**: all batteries together; negative is
+                      charging.
+
+                      - **PV power**: your solar power sensor from *Settings →
+                      Setup*, or *Not defined*.
+
+                      - **Grid power**: from the P1 meter; positive is import.
+
+                      - **Home power**: what the house uses now: grid +
+                      batteries + solar.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -5433,7 +5434,7 @@ views:
                 entity: input_select.hbc_master_mode
                 state: Full control
             entities:
-              - entity: input_select.hbc_control_mode
+              - entity: sensor.hbc_control_mode_shown
                 name: Control mode
               - entity: sensor.hbc_control_state
                 name: Strategy
@@ -5644,6 +5645,18 @@ views:
             icon: mdi:information
             heading: Battery values
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_battery_soc_shown
+                show_state: true
+                show_icon: true
+                state_content: state
+                color: primary
+                tap_action:
+                  action: perform-action
+                  perform_action: input_boolean.toggle
+                  target:
+                    entity_id: input_boolean.hbc_show_usable_soc
             tap_action:
               action: fire-dom-event
               browser_mod:
@@ -5655,35 +5668,95 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
-                      **Each battery at a glance.** Usable state of charge (0 % at the discharge cutoff, 100 % at the charging cutoff, negative below the cutoff), power now (negative is charging), and the max charge and discharge power HBC+ uses for it.
+                    content: >-
+                      **Each battery at a glance.** The battery's own state of
+                      charge as the battery reports it (default), or the usable
+                      SoC (0 % at the discharge cutoff, 100 % at the charging
+                      cutoff, negative below the cutoff): tap the **Battery
+                      SoC** / **Usable SoC** badge next to the heading to
+                      switch. Power now (positive is charging), and the max
+                      charge and discharge power HBC+ uses for it.
 
-                      Example: B1 · 84 % · −1200 W · 2500/2500 W: B1 charges at 1.2 kW and may go up to 2.5 kW either way.
 
-                      Phase, cutoff capacities and max power are set per battery on the **Batteries** view. Only the batteries counted in *Number of batteries* are shown.
+                      Example: B1 · 84 % · 1200 W · 2500/2500 W: B1 charges at
+                      1.2 kW and may go up to 2.5 kW either way.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#advanced-settings)
+
+                      Phase, cutoff capacities and max power are set per battery
+                      on the **Batteries** view. Only the batteries in use (battery type not *Not used*) are shown.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#advanced-settings)
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B1
+            heading: "B1 - Marstek Venus E"
             heading_style: subtitle
             visibility:
               - condition: state
                 entity: input_select.hbc_b1_type
-                state_not: Not used
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B1 - Generic"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b1_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B1 - Measure only"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b1_type
+                state: "Measure only"
           - type: glance
             entities:
               - entity: sensor.hbc_b1_usable_soc
-                name: B1 SoC
+                name: SoC
               - entity: sensor.hbc_b1_power
-                name: B1 Power
+                name: Power
               - entity: sensor.hbc_b1_max_charge_power
+                name: Charge
               - entity: sensor.hbc_b1_max_discharge_power
+                name: Discharge
               - entity: input_select.hbc_b1_phase
+                name: Phase
             visibility:
               - condition: state
                 entity: input_select.hbc_b1_type
                 state_not: Not used
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+          - type: glance
+            entities:
+              - entity: sensor.hbc_b1_soc
+                name: SoC
+                icon: mdi:power-plug-battery
+              - entity: sensor.hbc_b1_power
+                name: Power
+              - entity: sensor.hbc_b1_max_charge_power
+                name: Charge
+              - entity: sensor.hbc_b1_max_discharge_power
+                name: Discharge
+              - entity: input_select.hbc_b1_phase
+                name: Phase
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b1_type
+                state_not: Not used
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'off'
             card_mod:
               style: |
                 ha-card {
@@ -5692,26 +5765,40 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B2
+            heading: "B2 - Marstek Venus E"
             heading_style: subtitle
             visibility:
-              - condition: and
-                conditions:
-                  - condition: state
-                    entity: input_select.hbc_b2_type
-                    state_not: Not used
-                  - condition: numeric_state
-                    entity: input_number.house_battery_count
-                    above: 1
+              - condition: state
+                entity: input_select.hbc_b2_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B2 - Generic"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b2_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B2 - Measure only"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b2_type
+                state: "Measure only"
           - type: glance
             entities:
               - entity: sensor.hbc_b2_usable_soc
-                name: B2 SoC
+                name: SoC
               - entity: sensor.hbc_b2_power
-                name: B2 Power
+                name: Power
               - entity: sensor.hbc_b2_max_charge_power
+                name: Charge
               - entity: sensor.hbc_b2_max_discharge_power
+                name: Discharge
               - entity: input_select.hbc_b2_phase
+                name: Phase
             visibility:
               - condition: and
                 conditions:
@@ -5721,6 +5808,40 @@ views:
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 1
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+          - type: glance
+            entities:
+              - entity: sensor.hbc_b2_soc
+                name: SoC
+                icon: mdi:power-plug-battery
+              - entity: sensor.hbc_b2_power
+                name: Power
+              - entity: sensor.hbc_b2_max_charge_power
+                name: Charge
+              - entity: sensor.hbc_b2_max_discharge_power
+                name: Discharge
+              - entity: input_select.hbc_b2_phase
+                name: Phase
+            visibility:
+              - condition: and
+                conditions:
+                  - condition: state
+                    entity: input_select.hbc_b2_type
+                    state_not: Not used
+                  - condition: numeric_state
+                    entity: input_number.house_battery_count
+                    above: 1
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'off'
             card_mod:
               style: |
                 ha-card {
@@ -5729,26 +5850,40 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B3
+            heading: "B3 - Marstek Venus E"
             heading_style: subtitle
             visibility:
-              - condition: and
-                conditions:
-                  - condition: state
-                    entity: input_select.hbc_b3_type
-                    state_not: Not used
-                  - condition: numeric_state
-                    entity: input_number.house_battery_count
-                    above: 2
+              - condition: state
+                entity: input_select.hbc_b3_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B3 - Generic"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b3_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B3 - Measure only"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b3_type
+                state: "Measure only"
           - type: glance
             entities:
               - entity: sensor.hbc_b3_usable_soc
-                name: B3 SoC
+                name: SoC
               - entity: sensor.hbc_b3_power
-                name: B3 Power
+                name: Power
               - entity: sensor.hbc_b3_max_charge_power
+                name: Charge
               - entity: sensor.hbc_b3_max_discharge_power
+                name: Discharge
               - entity: input_select.hbc_b3_phase
+                name: Phase
             visibility:
               - condition: and
                 conditions:
@@ -5758,6 +5893,40 @@ views:
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 2
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+          - type: glance
+            entities:
+              - entity: sensor.hbc_b3_soc
+                name: SoC
+                icon: mdi:power-plug-battery
+              - entity: sensor.hbc_b3_power
+                name: Power
+              - entity: sensor.hbc_b3_max_charge_power
+                name: Charge
+              - entity: sensor.hbc_b3_max_discharge_power
+                name: Discharge
+              - entity: input_select.hbc_b3_phase
+                name: Phase
+            visibility:
+              - condition: and
+                conditions:
+                  - condition: state
+                    entity: input_select.hbc_b3_type
+                    state_not: Not used
+                  - condition: numeric_state
+                    entity: input_number.house_battery_count
+                    above: 2
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'off'
             card_mod:
               style: |
                 ha-card {
@@ -5766,27 +5935,38 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B4
+            heading: "B4 - Marstek Venus E"
             heading_style: subtitle
             visibility:
-              - condition: and
-                conditions:
-                  - condition: state
-                    entity: input_select.hbc_b4_type
-                    state_not: Not used
-                  - condition: numeric_state
-                    entity: input_number.house_battery_count
-                    above: 3
+              - condition: state
+                entity: input_select.hbc_b4_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B4 - Generic"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b4_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B4 - Measure only"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b4_type
+                state: "Measure only"
           - type: glance
             entities:
               - entity: sensor.hbc_b4_usable_soc
-                name: B4 SoC
+                name: SoC
               - entity: sensor.hbc_b4_power
-                name: B4 Power
+                name: Power
               - entity: sensor.hbc_b4_max_charge_power
-                name: Max Charge
+                name: Charge
               - entity: sensor.hbc_b4_max_discharge_power
-                name: Max Discharge
+                name: Discharge
               - entity: input_select.hbc_b4_phase
                 name: Phase
             visibility:
@@ -5798,6 +5978,40 @@ views:
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 3
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+          - type: glance
+            entities:
+              - entity: sensor.hbc_b4_soc
+                name: SoC
+                icon: mdi:power-plug-battery
+              - entity: sensor.hbc_b4_power
+                name: Power
+              - entity: sensor.hbc_b4_max_charge_power
+                name: Charge
+              - entity: sensor.hbc_b4_max_discharge_power
+                name: Discharge
+              - entity: input_select.hbc_b4_phase
+                name: Phase
+            visibility:
+              - condition: and
+                conditions:
+                  - condition: state
+                    entity: input_select.hbc_b4_type
+                    state_not: Not used
+                  - condition: numeric_state
+                    entity: input_number.house_battery_count
+                    above: 3
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'off'
             card_mod:
               style: |
                 ha-card {
@@ -5806,27 +6020,38 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B5
+            heading: "B5 - Marstek Venus E"
             heading_style: subtitle
             visibility:
-              - condition: and
-                conditions:
-                  - condition: state
-                    entity: input_select.hbc_b5_type
-                    state_not: Not used
-                  - condition: numeric_state
-                    entity: input_number.house_battery_count
-                    above: 4
+              - condition: state
+                entity: input_select.hbc_b5_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B5 - Generic"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b5_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B5 - Measure only"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b5_type
+                state: "Measure only"
           - type: glance
             entities:
               - entity: sensor.hbc_b5_usable_soc
-                name: B5 SoC
+                name: SoC
               - entity: sensor.hbc_b5_power
-                name: B5 Power
+                name: Power
               - entity: sensor.hbc_b5_max_charge_power
-                name: Max Charge
+                name: Charge
               - entity: sensor.hbc_b5_max_discharge_power
-                name: Max Discharge
+                name: Discharge
               - entity: input_select.hbc_b5_phase
                 name: Phase
             visibility:
@@ -5838,6 +6063,40 @@ views:
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 4
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+          - type: glance
+            entities:
+              - entity: sensor.hbc_b5_soc
+                name: SoC
+                icon: mdi:power-plug-battery
+              - entity: sensor.hbc_b5_power
+                name: Power
+              - entity: sensor.hbc_b5_max_charge_power
+                name: Charge
+              - entity: sensor.hbc_b5_max_discharge_power
+                name: Discharge
+              - entity: input_select.hbc_b5_phase
+                name: Phase
+            visibility:
+              - condition: and
+                conditions:
+                  - condition: state
+                    entity: input_select.hbc_b5_type
+                    state_not: Not used
+                  - condition: numeric_state
+                    entity: input_number.house_battery_count
+                    above: 4
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'off'
             card_mod:
               style: |
                 ha-card {
@@ -5846,27 +6105,38 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B6
+            heading: "B6 - Marstek Venus E"
             heading_style: subtitle
             visibility:
-              - condition: and
-                conditions:
-                  - condition: state
-                    entity: input_select.hbc_b6_type
-                    state_not: Not used
-                  - condition: numeric_state
-                    entity: input_number.house_battery_count
-                    above: 5
+              - condition: state
+                entity: input_select.hbc_b6_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B6 - Generic"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b6_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B6 - Measure only"
+            heading_style: subtitle
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b6_type
+                state: "Measure only"
           - type: glance
             entities:
               - entity: sensor.hbc_b6_usable_soc
-                name: B6 SoC
+                name: SoC
               - entity: sensor.hbc_b6_power
-                name: B6 Power
+                name: Power
               - entity: sensor.hbc_b6_max_charge_power
-                name: Max Charge
+                name: Charge
               - entity: sensor.hbc_b6_max_discharge_power
-                name: Max Discharge
+                name: Discharge
               - entity: input_select.hbc_b6_phase
                 name: Phase
             visibility:
@@ -5878,6 +6148,40 @@ views:
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 5
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+          - type: glance
+            entities:
+              - entity: sensor.hbc_b6_soc
+                name: SoC
+                icon: mdi:power-plug-battery
+              - entity: sensor.hbc_b6_power
+                name: Power
+              - entity: sensor.hbc_b6_max_charge_power
+                name: Charge
+              - entity: sensor.hbc_b6_max_discharge_power
+                name: Discharge
+              - entity: input_select.hbc_b6_phase
+                name: Phase
+            visibility:
+              - condition: and
+                conditions:
+                  - condition: state
+                    entity: input_select.hbc_b6_type
+                    state_not: Not used
+                  - condition: numeric_state
+                    entity: input_number.house_battery_count
+                    above: 5
+              - condition: state
+                entity: input_boolean.hbc_show_usable_soc
+                state: 'off'
             card_mod:
               style: |
                 ha-card {
@@ -6100,22 +6404,44 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
-                      **Goals and follow-up for Charge, Charge by deadline and Sell.**
+                    content: >-
+                      **Goals and follow-up for Charge, Charge by deadline and
+                      Sell.**
 
-                      These settings count whenever that mode runs: chosen under Manual, or used by a period (Schedule) or a price class (Price).
 
-                      - **Charge**: charges from the grid until its goal: batteries full, a state of charge, an energy reserve, or the solar forecast.
-                      - **Charge by deadline**: charges to a target before a set time, preferring the cheapest quarters.
-                      - **Sell**: discharges to the grid until the batteries are empty, a state of charge or an energy reserve.
+                      These settings count whenever that mode runs: chosen under
+                      Manual, or used by a period (Schedule) or a price class
+                      (Price).
 
-                      **SoC** here is usable SoC: 0 % at the discharge cutoff, 100 % at the charging cutoff. Example: with cutoffs 11–100 %, *Sell until SoC* 20 % stops at about 29 % battery SoC.
 
-                      When the goal is reached, the strategy under *switch to strategy* runs.
+                      - **Charge**: charges from the grid until its goal:
+                      batteries full, a state of charge, an energy reserve, or
+                      the solar forecast.
 
-                      The strategy that runs now has a blue frame. In Dashboard mode only that one shows; Self-consumption, Solar only, Zero import, Standby and Stop have no settings here and show as one blue card.
+                      - **Charge by deadline**: charges to a target before a set
+                      time, preferring the cheapest quarters.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-and-sell)
+                      - **Sell**: discharges to the grid until the batteries are
+                      empty, a state of charge or an energy reserve.
+
+
+                      **SoC** here is usable SoC: 0 % at the discharge cutoff,
+                      100 % at the charging cutoff. Example: with cutoffs 11–100
+                      %, *Sell until SoC* 20 % stops at about 29 % battery SoC.
+
+
+                      When the goal is reached, the strategy under *switch to
+                      strategy* runs.
+
+
+                      The strategy that runs now has a blue frame. In Dashboard
+                      mode only that one shows; Self-consumption, Solar only,
+                      Zero import, Standby and Stop have no settings here and
+                      show as one blue card.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-and-sell)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -6223,8 +6549,8 @@ views:
               {%- set goal =
               states('input_select.house_battery_strategy_charge_goal') -%}
 
-              {%- set soc = states('sensor.hbc_battery_fleet_usable_soc') | float(0) |
-              round(0) | int -%}
+              {%- set soc = states('sensor.hbc_battery_fleet_usable_soc') |
+              float(0) | round(0) | int -%}
 
               {%- set kwh =
               states('input_number.house_battery_total_available_energy') |
@@ -7130,19 +7456,45 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
-                      **Charges to a target before a set time, in the cheapest quarters.**
+                    content: >-
+                      **Charges to a target before a set time, in the cheapest
+                      quarters.**
 
-                      - **Window from / Ready by**: the period it may charge in, for example 00:00–07:00. When Price or Schedule runs Charge Deadline, these follow by themselves and are hidden: Price's cheap hours (from the first cheap block of the day to the end of the last), or *From* and *To* of the Schedule period set to Charge by deadline. A block or period past midnight (23:00–03:00) stays one, so it charges over the whole night. The box above shows the window.
-                      - **Charge until**: batteries full, a state of charge (usable SoC: 0 % at the discharge cutoff, 100 % at the charging cutoff) or an energy reserve in kWh.
-                      - **Count on solar** (default off): subtracts the solar still forecast for today from what it buys from the grid.
-                      - **Hold until deadline**: once the target is reached, keep it until *Ready by* instead of switching early.
-                      - **Price pacing** (1–5): how much harder the cheapest quarter charges than the priciest one in the window; 3 = three times as hard.
+
+                      - **Window from / Ready by**: the period it may charge in,
+                      for example 00:00–07:00. When Price or Schedule runs
+                      Charge Deadline, these follow by themselves and are
+                      hidden: Price's cheap hours (from the first cheap block of
+                      the day to the end of the last), or *From* and *To* of the
+                      Schedule period set to Charge by deadline. A block or
+                      period past midnight (23:00–03:00) stays one, so it
+                      charges over the whole night. The box above shows the
+                      window.
+
+                      - **Charge until**: batteries full, a state of charge
+                      (usable SoC: 0 % at the discharge cutoff, 100 % at the
+                      charging cutoff) or an energy reserve in kWh.
+
+                      - **Count on solar** (default off): subtracts the solar
+                      still forecast for today from what it buys from the grid.
+
+                      - **Hold until deadline**: once the target is reached,
+                      keep it until *Ready by* instead of switching early.
+
+                      - **Price pacing** (1–5): how much harder the cheapest
+                      quarter charges than the priciest one in the window; 3 =
+                      three times as hard.
+
                       - **Afterwards**: the mode that runs after *Ready by*.
 
-                      Example: 6 kWh to charge, window 00:00–07:00, cheapest quarters 02:00–04:30 → it charges at about 2.4 kW in those quarters and is ready by 04:30.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-deadline)
+                      Example: 6 kWh to charge, window 00:00–07:00, cheapest
+                      quarters 02:00–04:30 → it charges at about 2.4 kW in those
+                      quarters and is ready by 04:30.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-deadline)
           - type: markdown
             text_only: true
             content: >-
@@ -7357,8 +7709,8 @@ views:
               {%- set goal =
               states('input_select.house_battery_strategy_sell_goal') -%}
 
-              {%- set soc = states('sensor.hbc_battery_fleet_usable_soc') | float(0) |
-              round(0) | int -%}
+              {%- set soc = states('sensor.hbc_battery_fleet_usable_soc') |
+              float(0) | round(0) | int -%}
 
               {%- set kwh =
               states('input_number.house_battery_total_available_energy') |
@@ -7814,17 +8166,17 @@ views:
                 border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:steering
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: HBC+
         card_mod:
           style:
@@ -7840,17 +8192,17 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:battery-sync
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Battery
         card_mod:
           style:
@@ -7866,74 +8218,18 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:hand-pointing-right
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Manual
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:battery-clock
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /batterijplan
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: Batterijplan
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:robot-outline
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /helios-dashboard/helios-controls
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: HELIOS
         card_mod:
           style:
             .: |
@@ -8096,17 +8392,17 @@ views:
                 border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:steering
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: HBC+
         card_mod:
           style:
@@ -8122,17 +8418,17 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:battery-sync
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Battery
         card_mod:
           style:
@@ -8148,74 +8444,18 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:hand-pointing-right
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Manual
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:battery-clock
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /batterijplan
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: Batterijplan
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:robot-outline
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /helios-dashboard/helios-controls
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: HELIOS
         card_mod:
           style:
             .: |
@@ -9337,8 +9577,36 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B1
+            heading: "B1 - Marstek Venus E"
             heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b1_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B1 - Generic"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b1_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B1 - Measure only"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b1_type
+                state: "Measure only"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B1 - Not used"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b1_type
+                state: "Not used"
           - type: markdown
             content: >-
               {%- set m = 'hbc_b1' -%}
@@ -9435,7 +9703,7 @@ views:
                   - type: conditional
                     conditions:
                       - entity: input_select.hbc_b1_type
-                        state: Marstek Venus (Modbus)
+                        state: Marstek Venus E
                     row:
                       entity: input_text.hbc_b1_device
                       name: Marstek device (empty = marstek_m1)
@@ -9466,8 +9734,36 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B2
+            heading: "B2 - Marstek Venus E"
             heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b2_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B2 - Generic"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b2_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B2 - Measure only"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b2_type
+                state: "Measure only"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B2 - Not used"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b2_type
+                state: "Not used"
           - type: markdown
             content: >-
               {%- set m = 'hbc_b2' -%}
@@ -9564,7 +9860,7 @@ views:
                   - type: conditional
                     conditions:
                       - entity: input_select.hbc_b2_type
-                        state: Marstek Venus (Modbus)
+                        state: Marstek Venus E
                     row:
                       entity: input_text.hbc_b2_device
                       name: Marstek device (empty = marstek_m2)
@@ -9599,8 +9895,36 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B3
+            heading: "B3 - Marstek Venus E"
             heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b3_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B3 - Generic"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b3_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B3 - Measure only"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b3_type
+                state: "Measure only"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B3 - Not used"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b3_type
+                state: "Not used"
           - type: markdown
             content: >-
               {%- set m = 'hbc_b3' -%}
@@ -9697,7 +10021,7 @@ views:
                   - type: conditional
                     conditions:
                       - entity: input_select.hbc_b3_type
-                        state: Marstek Venus (Modbus)
+                        state: Marstek Venus E
                     row:
                       entity: input_text.hbc_b3_device
                       name: Marstek device (empty = marstek_m3)
@@ -9732,8 +10056,36 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B4
+            heading: "B4 - Marstek Venus E"
             heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b4_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B4 - Generic"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b4_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B4 - Measure only"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b4_type
+                state: "Measure only"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B4 - Not used"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b4_type
+                state: "Not used"
           - type: markdown
             content: >-
               {%- set m = 'hbc_b4' -%}
@@ -9830,7 +10182,7 @@ views:
                   - type: conditional
                     conditions:
                       - entity: input_select.hbc_b4_type
-                        state: Marstek Venus (Modbus)
+                        state: Marstek Venus E
                     row:
                       entity: input_text.hbc_b4_device
                       name: Marstek device (empty = marstek_m4)
@@ -9865,8 +10217,36 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B5
+            heading: "B5 - Marstek Venus E"
             heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b5_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B5 - Generic"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b5_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B5 - Measure only"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b5_type
+                state: "Measure only"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B5 - Not used"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b5_type
+                state: "Not used"
           - type: markdown
             content: >-
               {%- set m = 'hbc_b5' -%}
@@ -9963,7 +10343,7 @@ views:
                   - type: conditional
                     conditions:
                       - entity: input_select.hbc_b5_type
-                        state: Marstek Venus (Modbus)
+                        state: Marstek Venus E
                     row:
                       entity: input_text.hbc_b5_device
                       name: Marstek device (empty = marstek_m5)
@@ -9998,8 +10378,36 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: B6
+            heading: "B6 - Marstek Venus E"
             heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b6_type
+                state: "Marstek Venus E"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B6 - Generic"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b6_type
+                state: "Generic"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B6 - Measure only"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b6_type
+                state: "Measure only"
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: "B6 - Not used"
+            heading_style: title
+            visibility:
+              - condition: state
+                entity: input_select.hbc_b6_type
+                state: "Not used"
           - type: markdown
             content: >-
               {%- set m = 'hbc_b6' -%}
@@ -10096,7 +10504,7 @@ views:
                   - type: conditional
                     conditions:
                       - entity: input_select.hbc_b6_type
-                        state: Marstek Venus (Modbus)
+                        state: Marstek Venus E
                     row:
                       entity: input_text.hbc_b6_device
                       name: Marstek device (empty = marstek_m6)
@@ -10153,17 +10561,17 @@ views:
                 border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:steering
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: HBC+
         card_mod:
           style:
@@ -10179,17 +10587,17 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:battery-sync
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Battery
         card_mod:
           style:
@@ -10205,74 +10613,18 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:hand-pointing-right
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Manual
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:battery-clock
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /batterijplan
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: Batterijplan
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:robot-outline
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /helios-dashboard/helios-controls
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: HELIOS
         card_mod:
           style:
             .: |
@@ -12504,17 +12856,17 @@ views:
                 border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:steering
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: HBC+
         card_mod:
           style:
@@ -12530,17 +12882,17 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:battery-sync
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Battery
         card_mod:
           style:
@@ -12556,74 +12908,18 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:hand-pointing-right
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Manual
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:battery-clock
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /batterijplan
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: Batterijplan
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:robot-outline
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /helios-dashboard/helios-controls
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: HELIOS
         card_mod:
           style:
             .: |
@@ -12789,17 +13085,17 @@ views:
                 border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:steering
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: HBC+
         card_mod:
           style:
@@ -12815,17 +13111,17 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:battery-sync
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Battery
         card_mod:
           style:
@@ -12841,74 +13137,18 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:hand-pointing-right
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Manual
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:battery-clock
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /batterijplan
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: Batterijplan
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:robot-outline
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /helios-dashboard/helios-controls
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: HELIOS
         card_mod:
           style:
             .: |
@@ -13207,7 +13447,6 @@ views:
             text_only: true
             content: '### Step 5'
           - type: markdown
-            text_only: true
             content: >-
               {% set s =
               states('input_select.house_battery_strategy_dynamic_data_source')
@@ -13217,6 +13456,11 @@ views:
               Clock your supplier.</ha-alert>{% else %}<ha-alert
               alert-type="success" title="Tariff data source"><br>{{ s
               }}</ha-alert>{% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: heading
             heading: Open Tariff data source
             heading_style: subtitle
@@ -13284,7 +13528,6 @@ views:
             text_only: true
             content: '### Step 7'
           - type: markdown
-            text_only: true
             content: >-
               {% set t = states('input_text.house_battery_notify_targets') %}{%
               if t in ['', 'unknown', 'unavailable'] %}<ha-alert
@@ -13292,6 +13535,11 @@ views:
               to <code>notify.notify</code>. Set your notify targets below and
               send a test.</ha-alert>{% else %}<ha-alert alert-type="success"
               title="Notifications"><br>Sent to {{ t }}</ha-alert>{% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: markdown
             content: '### Step 8'
             text_only: true
@@ -13312,7 +13560,6 @@ views:
             text_only: true
             content: '### Step 9'
           - type: markdown
-            text_only: true
             content: >-
               {% set s = states('sensor.hbc_self_test_status') %}{% if s in
               ['ok', 'warning'] %}<ha-alert alert-type="success"
@@ -13323,6 +13570,11 @@ views:
               self-test on the Batteries view (Battery phase test): it checks
               the setup and measures the phase of every battery.</ha-alert>{%
               endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: heading
             heading: Open Batteries
             heading_style: subtitle
@@ -13542,14 +13794,28 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
-                      **Every part of HBC+ should be of the same release.** That is the dashboard, every Node-RED tab and every package file.
+                    content: >-
+                      **Every part of HBC+ should be of the same release.** That
+                      is the dashboard, every Node-RED tab and every package
+                      file.
 
-                      A minor release (1.3 → 1.4) replaces every part. A patch release (1.3.0 → 1.3.1) only the parts it changed, so patch numbers may differ: 1.3.0 next to 1.3.1 is fine, 1.2.2 next to 1.3.0 is not.
 
-                      In *Show details*, an entry in red is of another release or missing; a Marketplace item or app in orange has a newer version. Home Assistant checks GitHub for a new HBC+ release at start and every 6 hours. A newer Marketplace item, app or external controller also shows as a blue line under *Status & control* on the Overview.
+                      A minor release (1.3 → 1.4) replaces every part. A patch
+                      release (1.3.0 → 1.3.1) only the parts it changed, so
+                      patch numbers may differ: 1.3.0 next to 1.3.1 is fine,
+                      1.2.2 next to 1.3.0 is not.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#updating-hbc)
+
+                      In *Show details*, an entry in red is of another release
+                      or missing; a Marketplace item or app in orange has a
+                      newer version. Home Assistant checks GitHub for a new HBC+
+                      release at start and every 6 hours. A newer Marketplace
+                      item, app or external controller also shows as a blue line
+                      under *Status & control* on the Overview.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#updating-hbc)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -14361,7 +14627,8 @@ views:
                 }
           - type: markdown
             content: >-
-              **Strategy:** {{ {'Dynamic': 'Price', 'Timed': 'Schedule'}.get(states('input_select.house_battery_strategy'),
+              **Strategy:** {{ {'Dynamic': 'Price', 'Timed':
+              'Schedule'}.get(states('input_select.house_battery_strategy'),
               states('input_select.house_battery_strategy')) }}
 
               ***
@@ -14524,17 +14791,17 @@ views:
           action: toggle
         name: Live
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:steering
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: HBC+
         card_mod:
           style:
@@ -14550,17 +14817,17 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:battery-sync
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Battery
         card_mod:
           style:
@@ -14576,74 +14843,18 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
       - type: entity
-        entity: sensor.hbc_steered_by
+        entity: sensor.hbc_controller_shown
         name: Controller
         icon: mdi:hand-pointing-right
         show_name: true
         show_state: true
         show_icon: true
         tap_action:
-          action: none
+          action: more-info
         visibility:
           - condition: state
-            entity: sensor.hbc_steered_by
+            entity: sensor.hbc_controller_shown
             state: Manual
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:battery-clock
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /batterijplan
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: Batterijplan
-        card_mod:
-          style:
-            .: |
-              ha-badge {
-                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                --ha-card-border-color: var(--primary-color);
-                --ha-card-border-width: 2px;
-              }
-            ha-badge$: |
-              .badge {
-                background: rgba(var(--rgb-primary-color), 0.15) !important;
-                border: 2px solid var(--primary-color) !important;
-              }
-      - type: entity
-        entity: sensor.hbc_steered_by
-        name: Controller
-        icon: mdi:robot-outline
-        show_name: true
-        show_state: true
-        show_icon: true
-        color: amber
-        tap_action:
-          action: navigate
-          navigation_path: /helios-dashboard/helios-controls
-        visibility:
-          - condition: state
-            entity: sensor.hbc_steered_by
-            state: HELIOS
         card_mod:
           style:
             .: |
