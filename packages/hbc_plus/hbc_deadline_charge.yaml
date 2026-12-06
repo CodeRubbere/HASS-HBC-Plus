@@ -240,7 +240,7 @@ template:
       - name: "HBC version hbc_deadline_charge"
         unique_id: hbc_version_hbc_deadline_charge
         icon: mdi:tag-outline
-        state: "1.3.0"
+        state: "2.0.0"
 
   - sensor:
       # ---------------------------------------------------------------------------------------------
@@ -267,8 +267,8 @@ template:
         state: >-
           {%- set ns = namespace(cap=0, weighted=0, count=0, plain=0) -%}
           {%- for i in range(1, 7) -%}
-            {%- set soc = states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge') -%}
-            {%- set cap = states('sensor.marstek_m' ~ i ~ '_battery_total_energy') -%}
+            {%- set soc = states('sensor.hbc_b' ~ i ~ '_soc') -%}
+            {%- set cap = states('sensor.hbc_b' ~ i ~ '_capacity') -%}
             {%- if is_number(soc) -%}
               {%- set c = cap | float(0) if is_number(cap) else 0 -%}
               {%- set ns.count = ns.count + 1 -%}
@@ -289,7 +289,7 @@ template:
           packs_reporting: >-
             {%- set ns = namespace(n=0) -%}
             {%- for i in range(1, 7) -%}
-              {%- if is_number(states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge')) -%}
+              {%- if is_number(states('sensor.hbc_b' ~ i ~ '_soc')) -%}
                 {%- set ns.n = ns.n + 1 -%}
               {%- endif -%}
             {%- endfor -%}
@@ -1558,11 +1558,11 @@ template:
                                else states('input_number.house_battery_deadline_target_soc') | float(0) -%}
             {%- set ns = namespace(r=0) -%}
             {%- for i in range(1, 7) -%}
-              {%- set soc_i = states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge') -%}
-              {%- set cap_i = states('sensor.marstek_m' ~ i ~ '_battery_total_energy') -%}
+              {%- set soc_i = states('sensor.hbc_b' ~ i ~ '_soc') -%}
+              {%- set cap_i = states('sensor.hbc_b' ~ i ~ '_capacity') -%}
               {%- if is_number(soc_i) and is_number(cap_i) -%}
-                {%- set cut_i = states('input_number.marstek_m' ~ i ~ '_charging_cutoff_capacity') | float(100) -%}
-                {%- set low_i = states('input_number.marstek_m' ~ i ~ '_discharging_cutoff_capacity') | float(11) -%}
+                {%- set cut_i = states('input_number.hbc_b' ~ i ~ '_charging_cutoff') | float(100) -%}
+                {%- set low_i = states('input_number.hbc_b' ~ i ~ '_discharging_cutoff') | float(11) -%}
                 {#- v1.3: the target is usable SoC; per pack that is low + target x (cut - low) -#}
                 {%- set raw_i = low_i + ([tgt_goal, 100] | min) / 100 * ([cut_i - low_i, 0] | max) -%}
                 {%- set ns.r = ns.r + [raw_i - (soc_i | float(0)), 0] | max / 100 * (cap_i | float(0)) -%}
@@ -1605,11 +1605,11 @@ template:
                                else states('input_number.house_battery_deadline_target_soc') | float(0) -%}
             {%- set ns = namespace(r=0) -%}
             {%- for i in range(1, 7) -%}
-              {%- set soc_i = states('sensor.marstek_m' ~ i ~ '_battery_state_of_charge') -%}
-              {%- set cap_i = states('sensor.marstek_m' ~ i ~ '_battery_total_energy') -%}
+              {%- set soc_i = states('sensor.hbc_b' ~ i ~ '_soc') -%}
+              {%- set cap_i = states('sensor.hbc_b' ~ i ~ '_capacity') -%}
               {%- if is_number(soc_i) and is_number(cap_i) -%}
-                {%- set cut_i = states('input_number.marstek_m' ~ i ~ '_charging_cutoff_capacity') | float(100) -%}
-                {%- set low_i = states('input_number.marstek_m' ~ i ~ '_discharging_cutoff_capacity') | float(11) -%}
+                {%- set cut_i = states('input_number.hbc_b' ~ i ~ '_charging_cutoff') | float(100) -%}
+                {%- set low_i = states('input_number.hbc_b' ~ i ~ '_discharging_cutoff') | float(11) -%}
                 {#- v1.3: the target is usable SoC; per pack that is low + target x (cut - low) -#}
                 {%- set raw_i = low_i + ([tgt_goal, 100] | min) / 100 * ([cut_i - low_i, 0] | max) -%}
                 {%- set ns.r = ns.r + [raw_i - (soc_i | float(0)), 0] | max / 100 * (cap_i | float(0)) -%}

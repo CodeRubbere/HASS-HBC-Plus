@@ -1,6 +1,6 @@
 # HBC+ for dummies
 
-*HBC+ v1.3 — installing, setting up and using Home Battery Control Plus, in plain words.*
+*HBC+ v2.0 — installing, setting up and using Home Battery Control Plus, in plain words.*
 
 This is the short, friendly version. Every chapter ends with a link to the full [user guide](user-guide.en.md) for when you want the details.
 
@@ -12,7 +12,7 @@ HBC+ builds on HBC (House Battery Control) by CodeBob — all credit for the fou
 
 ## 1. What HBC+ does
 
-You have one or more home batteries (Marstek Venus E, up to six) and a smart meter. HBC+ decides, every few seconds, whether each battery charges, discharges or rests, so that:
+You have one or more home batteries (up to six: Marstek Venus E, or another brand Home Assistant can steer) and a smart meter. HBC+ decides, every few seconds, whether each battery charges, discharges or rests, so that:
 
 - the power you take from the grid stays close to 0 W (use your own solar and battery first);
 - the batteries charge when electricity is cheap and are used when it is expensive, if you want that;
@@ -34,7 +34,7 @@ Tick these off before you start.
 | ☐ | **Home Assistant** | Where HBC+ lives |
 | ☐ | **Node-RED** (the Home Assistant app/add-on is fine) | Does the steering |
 | ☐ | **MQTT** (for example the Mosquitto app) | HBC+ uses it to report that it is alive |
-| ☐ | **Marstek Venus E** batteries in Home Assistant, named `marstek_m1_…`, `marstek_m2_…` | The batteries HBC+ steers |
+| ☐ | **Batteries** in Home Assistant: Marstek Venus E (named `marstek_m1_…`, `marstek_m2_…`), or another brand you can steer from Home Assistant | The batteries HBC+ steers |
 | ☐ | **A P1 smart meter** in Home Assistant with total power and power per phase (a HomeWizard P1 works as is) | HBC+ measures what your house does |
 | ☐ | **Five items from the Marketplace** (see step 1 below) | For prices and the dashboard |
 | ☐ | **About an hour** | Installing plus a first check |
@@ -110,7 +110,7 @@ You now have 16 tabs whose names start with *HBC+*.
 
 Open the dashboard and go to the **Settings** view (cog icon). Work through the **Setup** checklist from top to bottom:
 
-1. **Number of batteries** — how many you have (1–6).
+1. **Battery types** — for each battery slot, B1 to B6, choose what is there: *Marstek Venus (Modbus)*, *Generic* (another brand), *Measure only* (HBC+ counts it but never steers it) or *Not used*. Press **Apply**; it only works while the strategy is *Full stop*. HBC+ counts the batteries itself.
 2. **Grid power sensor** — should say *Configured*. If not, go back to step 3 and check `hbc_config.yaml`.
 3. **Solar power sensor** — optional: the sensor of your solar panels in W, so *Home power* is right.
 4. **Node-RED** — should say *Configured and script deployed*.
@@ -165,8 +165,8 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 | Button | Means |
 | --- | --- |
 | **HBC+** | HBC+ steers the batteries |
-| **Battery** | The batteries steer themselves (Marstek firmware, as set in the Marstek app) |
-| **Manual** | The Marstek firmware in its manual mode |
+| **Battery** | The batteries steer themselves (their own firmware; for a Marstek, as set in the Marstek app) |
+| **Manual** | The battery's own firmware in its manual mode |
 
 **Control mode — how does HBC+ decide?** (only with Controller *HBC+*)
 
@@ -236,6 +236,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 - **Electric car.** Set the *EV stop trigger* on the Settings view, so the batteries do not empty themselves into your car.
 - **Capacity tariff (Belgium).** On the *Phase guard* view you can cap what you take from the grid, and let the cap *follow the month peak* once that peak is already on your bill.
 - **Savings.** The *Savings* view compares your energy bill with and without the batteries. Fixed costs are left out, because they are the same either way.
+- **Other brands.** A battery that is not a Marstek can join as *Generic*: you give HBC+ five sensors (power, charge level, capacity, max charge and max discharge power) and one script that sets the battery. `hbc_config.yaml` has a ready example (option D). A battery HBC+ may not steer can join as *Measure only*. See [What's new in HBC+ v2.0](user-guide.en.md#whats-new-in-hbc-v20).
 
 ---
 
@@ -263,6 +264,8 @@ Still stuck? Open the **Logging** view and press *Live* to see what HBC+ decides
 
 Your settings stay. The release notes say what is new and whether anything extra is needed. When a new version is out, the Overview tells you. A blue line under *Status & control* also tells you when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version; update those under *Settings → Updates* or in the Marketplace.
 
+**Coming from v1.3?** v2.0 is a big step: helpers got new names and the batteries are now called B1–B6 (were M1–M6). Put HBC+ on *Full stop* first. After the restart HBC+ shows a *migration dry run* as a notification: check it, then run *HBC+ v2.0 migration* with *apply* on, and only then replace the flows and the dashboard. Step by step: [Updating from v1.3](user-guide.en.md#updating-from-v13).
+
 Full details: [Updating HBC+](user-guide.en.md#updating-hbc).
 
 ---
@@ -273,6 +276,8 @@ Full details: [Updating HBC+](user-guide.en.md#updating-hbc).
 | --- | --- |
 | **Phase (L1, L2, L3)** | Most houses have three "lines" of power, each with its own fuse |
 | **Phase guard** | The part of HBC+ that keeps each phase under its fuse |
+| **B1 … B6** | The six battery slots. Each has a *battery type*: Marstek, Generic, Measure only or Not used |
+| **Firmware control** | The battery steers itself (was called *Marstek control*); *Full control* means HBC+ steers |
 | **Monitor / Enforce** | The phase guard only watches / really acts |
 | **Strategy** | What the batteries do: Self-consumption, Charge, Sell, … |
 | **Cheap / expensive quarter** | A 15-minute block that HBC+ marked as cheap or expensive |

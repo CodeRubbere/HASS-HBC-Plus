@@ -29,7 +29,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hbc_versions import (CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
                           dump_flows, flow_files, full_num, load_flows, manifest_text, mm, num, package_names,
-                          package_path, package_re, read, strings, tab_labels, write)
+                          package_path, package_re, package_rel, read, strings, tab_labels, write)
 
 
 def main():
@@ -61,7 +61,7 @@ def main():
             if n != 1:
                 sys.exit(f'{p}: no (or more than one) sensor hbc_version_{name}')
             write(p, s)
-            changed.append(f'packages/hbc_plus/{name}.yaml')
+            changed.append(package_rel(root, name))
     # the package list in sensor.hbc_package_version follows packages/hbc_plus/ on every run
     p = package_path(root, 'hbc_control')
     s0 = read(p)

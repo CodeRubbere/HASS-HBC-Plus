@@ -32,7 +32,7 @@
 # taken out, so the suggestion becomes just the wear cost (no double counting). Off, or efficiency unknown:
 # Dynamic pairs exactly as in v1.2.
 #
-# Signs as everywhere in HBC+: sensor.p1_meter_power positive on import, sensor.marstek_mN_battery_power
+# Signs as everywhere in HBC+: sensor.p1_meter_power positive on import, sensor.hbc_bN_power
 # positive while charging.
 ###########################################################################################################
 
@@ -108,7 +108,7 @@ template:
       - name: "HBC version hbc_savings"
         unique_id: hbc_version_hbc_savings
         icon: mdi:tag-outline
-        state: "1.3.0"
+        state: "2.0.0"
 
   # --- Power, split by sign (W) ----------------------------------------------------------------------------
   - sensor:
@@ -136,7 +136,7 @@ template:
           {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
           {%- set ns = namespace(w=0) -%}
           {%- for i in range(1, n + 1) -%}
-            {%- set ns.w = ns.w + [states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0), 0] | max -%}
+            {%- set ns.w = ns.w + [states('sensor.hbc_b' ~ i ~ '_power') | float(0), 0] | max -%}
           {%- endfor -%}
           {{ ns.w | round(0) }}
       - name: "HBC battery discharge power"
@@ -148,7 +148,7 @@ template:
           {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
           {%- set ns = namespace(w=0) -%}
           {%- for i in range(1, n + 1) -%}
-            {%- set ns.w = ns.w + [-(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0)), 0] | max -%}
+            {%- set ns.w = ns.w + [-(states('sensor.hbc_b' ~ i ~ '_power') | float(0)), 0] | max -%}
           {%- endfor -%}
           {{ ns.w | round(0) }}
 
@@ -318,7 +318,8 @@ template:
             {%- set high = allp[:[(allp | count / 4) | round(0, 'ceil') | int, 1] | max] -%}
           {%- endif -%}
           {%- set p_high = (high | sum / high | count) if high | count > 0 else 0 -%}
-          {%- set wear = states('input_number.house_battery_wear_cost') | float(0) -%}
+          {#- v2.0: capacity-weighted wear cost of the controllable batteries (falls back to the default) -#}
+          {%- set wear = states('sensor.hbc_battery_fleet_wear_cost') | float(states('input_number.house_battery_wear_cost') | float(0)) -%}
           {%- set loss = 0 if is_state('input_boolean.house_battery_dynamic_use_efficiency', 'on') else (1 - eta) * p_high -%}
           {{ [[(loss + wear) | round(0, 'ceil') | int, 0] | max, 20] | min }}
         attributes:
@@ -332,7 +333,7 @@ template:
             {%- endif -%}
             {{ ((high | sum / high | count) | round(1)) if high | count > 0 else none }}
           efficiency: "{{ states('sensor.hbc_round_trip_efficiency') }}"
-          wear_cost: "{{ states('input_number.house_battery_wear_cost') | float(0) }}"
+          wear_cost: "{{ states('sensor.hbc_battery_fleet_wear_cost') | float(states('input_number.house_battery_wear_cost') | float(0)) }}"
           # loss_in_spread: the loss is part of the suggestion; wear_only: Dynamic already takes the loss out
           basis: "{{ 'wear_only' if is_state('input_boolean.house_battery_dynamic_use_efficiency', 'on') else 'loss_in_spread' }}"
 

@@ -125,6 +125,73 @@
 #           {{ (states(src) | float * f) | round(0) if has_value(src) else none }}
 # END option C
 
+# ---- Option D: a battery of another brand (battery type Generic or Measure only, HBC+ v2.0) ------------
+# Set the type of the slot (B1..B6) to Generic or Measure only on the Batteries view, then give HBC+ that
+# battery's values under fixed names: sensor.hbc_bN_src_* (N = the slot). The example is for slot B2; for another
+# slot copy the block and replace every b2. Power in W, + = charging, - = discharging (AC side); SoC in %;
+# capacity in kWh. Measure only needs only power, SoC and capacity: HBC+ counts it but never steers it.
+# Generic also needs the max powers and script.hbc_b2_set, which HBC+ calls with mode (stop, charge, discharge,
+# firmware) and power_w (W, >= 0). A battery that cannot hand over to its own control treats firmware as stop.
+# Optional: binary_sensor.hbc_b2_src_controlled, off when the battery does not accept commands (app control on).
+# BEGIN option D
+# template:
+#   - sensor:
+#       - name: "HBC B2 src power"
+#         unique_id: hbc_b2_src_power
+#         unit_of_measurement: "W"
+#         device_class: power
+#         state_class: measurement
+#         state: "{{ states('sensor.your_battery_power') | float(none) }}"  # << YOUR battery power (W, + = charging)
+#       - name: "HBC B2 src SoC"
+#         unique_id: hbc_b2_src_soc
+#         unit_of_measurement: "%"
+#         device_class: battery
+#         state: "{{ states('sensor.your_battery_soc') | float(none) }}"  # << YOUR state of charge (%)
+#       - name: "HBC B2 src capacity"
+#         unique_id: hbc_b2_src_capacity
+#         unit_of_measurement: "kWh"
+#         state: "5.12"  # << YOUR capacity (kWh), a number or a sensor
+#       - name: "HBC B2 src max charge power"
+#         unique_id: hbc_b2_src_max_charge_power
+#         unit_of_measurement: "W"
+#         state: "2500"  # << YOUR max charge power (W)
+#       - name: "HBC B2 src max discharge power"
+#         unique_id: hbc_b2_src_max_discharge_power
+#         unit_of_measurement: "W"
+#         state: "2500"  # << YOUR max discharge power (W)
+# script:
+#   hbc_b2_set:
+#     alias: "HBC+ B2 set (Generic driver)"
+#     mode: queued
+#     fields:
+#       mode:
+#         example: charge
+#       power_w:
+#         example: 800
+#     sequence:
+#       - choose:
+#           - conditions: "{{ mode == 'charge' }}"
+#             sequence:
+#               - action: number.set_value  # << YOUR charge command
+#                 target:
+#                   entity_id: number.your_battery_charge_power
+#                 data:
+#                   value: "{{ power_w }}"
+#           - conditions: "{{ mode == 'discharge' }}"
+#             sequence:
+#               - action: number.set_value  # << YOUR discharge command
+#                 target:
+#                   entity_id: number.your_battery_discharge_power
+#                 data:
+#                   value: "{{ power_w }}"
+#         default:  # stop, and firmware when your battery has no own control to hand back to
+#           - action: number.set_value  # << YOUR stop command
+#             target:
+#               entity_id: number.your_battery_charge_power
+#             data:
+#               value: 0
+# END option D
+
 # ---------------------------------------------------------------------------------------------------------
 # Refresh HBC's price data when the data BEHIND the selected tariff source changes
 # ---------------------------------------------------------------------------------------------------------

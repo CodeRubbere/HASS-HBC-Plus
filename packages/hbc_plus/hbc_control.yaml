@@ -36,7 +36,7 @@
 # RS485 off), so they do not stay on their last setpoint while HBC is down or not working.
 #
 # Phase-aware (HBC+): with input_select.house_battery_phase_guard_mode = Enforce, only ONE battery per
-# shared phase (L1/L2/L3) goes back to firmware: the one with the lowest M-number, the same rule as the
+# shared phase (L1/L2/L3) goes back to firmware: the one with the lowest B-number, the same rule as the
 # Master Switch flow. Its partner stays under RS485 control with forcible 'stop', so two batteries in
 # firmware anti-feed can never overload that phase's fuse. Partners are stopped first (break-before-make).
 # Batteries on 'Own circuit', alone on their phase, and all batteries on Off / Monitor are handed back
@@ -167,6 +167,11 @@ input_boolean:
   house_battery_control_power_limit_import_follow_peak:
     name: Follow month peak
     icon: mdi:chart-line-stacked
+
+  # ---- hbc_migrate_v2 ----
+  hbc_v2_migrated:
+    name: HBC+ v2.0 migration done
+    icon: mdi:database-arrow-right
 
 input_datetime:
   # ---- hbc_control ----
@@ -639,8 +644,8 @@ input_number:
     mode: box
 
   # SoC limits
-  marstek_m1_charging_cutoff_capacity:
-    name: "Marstek M1 Charging Cutoff Capacity"
+  hbc_b1_charging_cutoff:
+    name: "B1 charging cutoff"
     min: 80
     max: 100
     initial: 100
@@ -649,8 +654,8 @@ input_number:
     mode: box
     icon: mdi:battery-90
 
-  marstek_m1_discharging_cutoff_capacity:
-    name: "Marstek M1 Discharging Cutoff Capacity"
+  hbc_b1_discharging_cutoff:
+    name: "B1 discharging cutoff"
     min: 11
     max: 80
     step: 1
@@ -658,8 +663,8 @@ input_number:
     mode: box
     icon: mdi:battery-10
 
-  marstek_m2_charging_cutoff_capacity:
-    name: "Marstek M2 Charging Cutoff Capacity"
+  hbc_b2_charging_cutoff:
+    name: "B2 charging cutoff"
     min: 80
     max: 100
     initial: 100
@@ -668,8 +673,8 @@ input_number:
     mode: box
     icon: mdi:battery-90
 
-  marstek_m2_discharging_cutoff_capacity:
-    name: "Marstek M2 Discharging Cutoff Capacity"
+  hbc_b2_discharging_cutoff:
+    name: "B2 discharging cutoff"
     min: 11
     max: 80
     step: 1
@@ -677,8 +682,8 @@ input_number:
     mode: box
     icon: mdi:battery-10
 
-  marstek_m3_charging_cutoff_capacity:
-    name: "Marstek M3 Charging Cutoff Capacity"
+  hbc_b3_charging_cutoff:
+    name: "B3 charging cutoff"
     min: 80
     max: 100
     initial: 100
@@ -687,8 +692,8 @@ input_number:
     mode: box
     icon: mdi:battery-90
 
-  marstek_m3_discharging_cutoff_capacity:
-    name: "Marstek M3 Discharging Cutoff Capacity"
+  hbc_b3_discharging_cutoff:
+    name: "B3 discharging cutoff"
     min: 11
     max: 80
     step: 1
@@ -696,8 +701,8 @@ input_number:
     mode: box
     icon: mdi:battery-10
 
-  marstek_m4_charging_cutoff_capacity:
-    name: "Marstek M4 Charging Cutoff Capacity"
+  hbc_b4_charging_cutoff:
+    name: "B4 charging cutoff"
     min: 80
     max: 100
     initial: 100
@@ -706,8 +711,8 @@ input_number:
     mode: box
     icon: mdi:battery-90
 
-  marstek_m4_discharging_cutoff_capacity:
-    name: "Marstek M4 Discharging Cutoff Capacity"
+  hbc_b4_discharging_cutoff:
+    name: "B4 discharging cutoff"
     min: 11
     max: 80
     step: 1
@@ -715,8 +720,8 @@ input_number:
     mode: box
     icon: mdi:battery-10
 
-  marstek_m5_charging_cutoff_capacity:
-    name: "Marstek M5 Charging Cutoff Capacity"
+  hbc_b5_charging_cutoff:
+    name: "B5 charging cutoff"
     min: 80
     max: 100
     initial: 100
@@ -725,8 +730,8 @@ input_number:
     mode: box
     icon: mdi:battery-90
 
-  marstek_m5_discharging_cutoff_capacity:
-    name: "Marstek M5 Discharging Cutoff Capacity"
+  hbc_b5_discharging_cutoff:
+    name: "B5 discharging cutoff"
     min: 12
     max: 80
     step: 1
@@ -734,8 +739,8 @@ input_number:
     mode: box
     icon: mdi:battery-10
 
-  marstek_m6_charging_cutoff_capacity:
-    name: "Marstek M6 Charging Cutoff Capacity"
+  hbc_b6_charging_cutoff:
+    name: "B6 charging cutoff"
     min: 80
     max: 100
     initial: 100
@@ -744,14 +749,65 @@ input_number:
     mode: box
     icon: mdi:battery-90
 
-  marstek_m6_discharging_cutoff_capacity:
-    name: "Marstek M6 Discharging Cutoff Capacity"
+  hbc_b6_discharging_cutoff:
+    name: "B6 discharging cutoff"
     min: 12
     max: 80
     step: 1
     unit_of_measurement: "%"
     mode: box
     icon: mdi:battery-10
+
+  # v2.0: wear cost per battery (ct/kWh discharged). 0 = use input_number.house_battery_wear_cost (the default
+  # for every battery). No 'initial': your value is kept across restarts.
+  hbc_b1_wear_cost:
+    name: "B1 wear cost"
+    min: 0
+    max: 20
+    step: 0.5
+    unit_of_measurement: "ct/kWh"
+    mode: box
+    icon: mdi:battery-heart-variant
+  hbc_b2_wear_cost:
+    name: "B2 wear cost"
+    min: 0
+    max: 20
+    step: 0.5
+    unit_of_measurement: "ct/kWh"
+    mode: box
+    icon: mdi:battery-heart-variant
+  hbc_b3_wear_cost:
+    name: "B3 wear cost"
+    min: 0
+    max: 20
+    step: 0.5
+    unit_of_measurement: "ct/kWh"
+    mode: box
+    icon: mdi:battery-heart-variant
+  hbc_b4_wear_cost:
+    name: "B4 wear cost"
+    min: 0
+    max: 20
+    step: 0.5
+    unit_of_measurement: "ct/kWh"
+    mode: box
+    icon: mdi:battery-heart-variant
+  hbc_b5_wear_cost:
+    name: "B5 wear cost"
+    min: 0
+    max: 20
+    step: 0.5
+    unit_of_measurement: "ct/kWh"
+    mode: box
+    icon: mdi:battery-heart-variant
+  hbc_b6_wear_cost:
+    name: "B6 wear cost"
+    min: 0
+    max: 20
+    step: 0.5
+    unit_of_measurement: "ct/kWh"
+    mode: box
+    icon: mdi:battery-heart-variant
 
   # ---- hbc_import_limit_ratchet ----
   house_battery_control_power_limit_import_follow_band:
@@ -792,6 +848,106 @@ input_number:
     unit_of_measurement: "%"
     mode: box
     icon: mdi:shield-half-full
+
+  # ---- hbc_migrate_v2 ----
+  # v1.x helpers, kept in v2.0 only so script.hbc_migrate_v2 can read your old values. Nothing else uses them.
+  # Removed in v2.1.
+  marstek_m1_charging_cutoff_capacity:
+    name: "(v1.x) Marstek M1 Charging Cutoff Capacity"
+    min: 80
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m1_discharging_cutoff_capacity:
+    name: "(v1.x) Marstek M1 Discharging Cutoff Capacity"
+    min: 11
+    max: 80
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m2_charging_cutoff_capacity:
+    name: "(v1.x) Marstek M2 Charging Cutoff Capacity"
+    min: 80
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m2_discharging_cutoff_capacity:
+    name: "(v1.x) Marstek M2 Discharging Cutoff Capacity"
+    min: 11
+    max: 80
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m3_charging_cutoff_capacity:
+    name: "(v1.x) Marstek M3 Charging Cutoff Capacity"
+    min: 80
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m3_discharging_cutoff_capacity:
+    name: "(v1.x) Marstek M3 Discharging Cutoff Capacity"
+    min: 11
+    max: 80
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m4_charging_cutoff_capacity:
+    name: "(v1.x) Marstek M4 Charging Cutoff Capacity"
+    min: 80
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m4_discharging_cutoff_capacity:
+    name: "(v1.x) Marstek M4 Discharging Cutoff Capacity"
+    min: 11
+    max: 80
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m5_charging_cutoff_capacity:
+    name: "(v1.x) Marstek M5 Charging Cutoff Capacity"
+    min: 80
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m5_discharging_cutoff_capacity:
+    name: "(v1.x) Marstek M5 Discharging Cutoff Capacity"
+    min: 11
+    max: 80
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m6_charging_cutoff_capacity:
+    name: "(v1.x) Marstek M6 Charging Cutoff Capacity"
+    min: 80
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
+  marstek_m6_discharging_cutoff_capacity:
+    name: "(v1.x) Marstek M6 Discharging Cutoff Capacity"
+    min: 11
+    max: 80
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:archive-outline
 
 input_text:
   # ---- hbc_control ----
@@ -874,13 +1030,14 @@ input_select:
 ###########################################################################################################
 # INPUT_SELECT
 ###########################################################################################################
-  # Master control mode (which device controls your batteries)
-  marstek_master_battery_mode:
-    name: Master Battery Mode
+  # Master control mode (who controls your batteries). HBC+ v2.0: was input_select.marstek_master_battery_mode,
+  # option 'Marstek control' is now 'Firmware control' (script.hbc_migrate_v2 copies your choice).
+  hbc_master_mode:
+    name: Master mode
     options:
-      - Manual control # Forces Marstek into Manual Work mode. Follows the schedule configured in the Marstek App
-      - Marstek control # Lets Marstek's own control algorithm take over. Remember to set the work mode: manual, anti-feed or ai.
-      - Full control # Full control over the battery, no Marstek control
+      - Manual control # Batteries in their manual work mode (Marstek: follows the schedule in the Marstek app)
+      - Firmware control # The battery's own control takes over (Marstek: anti-feed, manual or ai work mode)
+      - Full control # HBC+ controls the batteries
     icon: mdi:battery-heart
 
   # Master strategy
@@ -1076,6 +1233,16 @@ input_select:
       - Standby / peak shave # Standby, peak shave only. Requires power limits to be set!
     icon: mdi:checkerboard
 
+  # ---- hbc_migrate_v2 ----
+  # v1.x helper, kept in v2.0 only so script.hbc_migrate_v2 can read your old choice. Removed in v2.1.
+  marstek_master_battery_mode:
+    name: "(v1.x) Master Battery Mode"
+    options:
+      - Manual control
+      - Marstek control
+      - Full control
+    icon: mdi:archive-outline
+
 template:
   # ---- hbc_control ----
 ###########################################################################################################
@@ -1087,7 +1254,7 @@ template:
       - name: "HBC version hbc_control"
         unique_id: hbc_version_hbc_control
         icon: mdi:tag-outline
-        state: "1.3.0"
+        state: "2.0.0"
 
   # Summary: the NEWEST HBC+ version found in the packages (sensor.hbc_version_*) and the flows
   # (sensor.hbc_health, attribute flows_version). A minor release replaces every part; a patch release only
@@ -1101,7 +1268,7 @@ template:
         unique_id: hbc_package_version
         icon: mdi:tag-outline
         state: >
-          {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_prices", "hbc_savings"] -%}
+          {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_prices", "hbc_savings"] -%}
           {%- set ns = namespace(k=[]) -%}
           {%- set vals = hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list -%}
           {%- set fl = state_attr('sensor.hbc_health', 'flows_version') -%}
@@ -1112,7 +1279,7 @@ template:
           {{ ns.k | join('.') if ns.k else 'unknown' }}
         attributes:
           files: >
-            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_prices", "hbc_savings"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_prices", "hbc_savings"] -%}
             {%- set ns = namespace(d={}) -%}
             {%- for n in hbc_packages if states('sensor.hbc_version_' ~ n) not in ['unknown', 'unavailable'] -%}
               {%- set ns.d = dict(ns.d, **{n: states('sensor.hbc_version_' ~ n)}) -%}
@@ -1120,7 +1287,7 @@ template:
             {{ ns.d }}
           flows: "{{ state_attr('sensor.hbc_health', 'flows_version') }}"
           mixed: >
-            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_prices", "hbc_savings"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_prices", "hbc_savings"] -%}
             {%- set vals = (hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list)
                            + [state_attr('sensor.hbc_health', 'flows_version') | string] -%}
             {{ vals | select('match', '^\d+\.\d+') | map('regex_replace', '^(\d+\.\d+).*$', '\\1')
@@ -1420,23 +1587,23 @@ template:
         unit_of_measurement: "W"
         availability: >
           {% set bat_entities = [
-            'sensor.marstek_m1_battery_power', 
-            'sensor.marstek_m2_battery_power',
-            'sensor.marstek_m3_battery_power', 
-            'sensor.marstek_m4_battery_power',
-            'sensor.marstek_m5_battery_power',
-            'sensor.marstek_m6_battery_power',
+            'sensor.hbc_b1_power', 
+            'sensor.hbc_b2_power',
+            'sensor.hbc_b3_power', 
+            'sensor.hbc_b4_power',
+            'sensor.hbc_b5_power',
+            'sensor.hbc_b6_power',
           ] %}
           {{ expand(bat_entities) | selectattr('state', 'is_number') | list | length > 0 }}
         state: >
           {# Configuration #}
           {% set bat_entities = [
-            'sensor.marstek_m1_battery_power', 
-            'sensor.marstek_m2_battery_power',
-            'sensor.marstek_m3_battery_power', 
-            'sensor.marstek_m4_battery_power',
-            'sensor.marstek_m5_battery_power',
-            'sensor.marstek_m6_battery_power',
+            'sensor.hbc_b1_power', 
+            'sensor.hbc_b2_power',
+            'sensor.hbc_b3_power', 
+            'sensor.hbc_b4_power',
+            'sensor.hbc_b5_power',
+            'sensor.hbc_b6_power',
           ] %}
 
           {# Filter entities on valid values and retrieve power #}
@@ -2010,7 +2177,7 @@ automation:
         id: start
     conditions:
       - condition: state
-        entity_id: input_select.marstek_master_battery_mode
+        entity_id: input_select.hbc_master_mode
         state: "Full control"
     actions:
       - if:
@@ -2023,7 +2190,7 @@ automation:
         entity_id: binary_sensor.hbc_heartbeat_stale
         state: "on"
       - condition: state
-        entity_id: input_select.marstek_master_battery_mode
+        entity_id: input_select.hbc_master_mode
         state: "Full control"
       - variables:
           count: "{{ states('input_number.house_battery_count') | int(0) }}"
@@ -2032,11 +2199,11 @@ automation:
           plan: >
             {% set ns = namespace(firmware=[], hold=[], seen=[]) %}
             {% for i in range(1, count + 1) %}
-              {% set ph = states('input_select.marstek_m' ~ i ~ '_phase') %}
+              {% set ph = states('input_select.hbc_b' ~ i ~ '_phase') %}
               {% if enforce and ph in ['L1', 'L2', 'L3'] and ph in ns.seen %}
-                {% set ns.hold = ns.hold + ['marstek_m' ~ i] %}
+                {% set ns.hold = ns.hold + [i] %}
               {% else %}
-                {% set ns.firmware = ns.firmware + ['marstek_m' ~ i] %}
+                {% set ns.firmware = ns.firmware + [i] %}
                 {% if ph in ['L1', 'L2', 'L3'] %}{% set ns.seen = ns.seen + [ph] %}{% endif %}
               {% endif %}
             {% endfor %}
@@ -2046,18 +2213,11 @@ automation:
           - condition: template
             value_template: "{{ plan.hold | count > 0 }}"
         then:
-          - action: select.select_option
-            target:
-              entity_id: "{{ plan.hold | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_rs485_control_mode') | list }}"
-            data:
-              option: enable
+          - action: script.hbc_battery_command
             continue_on_error: true
-          - action: select.select_option
-            target:
-              entity_id: "{{ plan.hold | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_forcible_charge_discharge') | list }}"
             data:
-              option: stop
-            continue_on_error: true
+              slots: "{{ plan.hold }}"
+              mode: stop
           - delay: "00:00:05"
       # 2. hand the others back to their firmware: forcible stop first (HBC+ 2026-11-15), then anti-feed,
       #    RS485 off. The stop is written while RS485 is still on, so the battery stops at once, and if RS485
@@ -2067,39 +2227,27 @@ automation:
           - condition: template
             value_template: "{{ plan.firmware | count > 0 }}"
         then:
-          - action: select.select_option
-            target:
-              entity_id: "{{ plan.firmware | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_forcible_charge_discharge') | list }}"
-            data:
-              option: stop
+          - action: script.hbc_battery_command
             continue_on_error: true
-          - action: select.select_option
-            target:
-              entity_id: "{{ plan.firmware | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_user_work_mode') | list }}"
             data:
-              option: anti-feed
-            continue_on_error: true
-          - action: select.select_option
-            target:
-              entity_id: "{{ plan.firmware | map('regex_replace', '^', 'select.') | map('regex_replace', '$', '_rs485_control_mode') | list }}"
-            data:
-              option: disable
-            continue_on_error: true
+              slots: "{{ plan.firmware }}"
+              mode: firmware
+              work_mode: anti-feed
       - action: logbook.log
         data:
           name: HBC+ heartbeat fallback
           message: >-
             HBC heartbeat stale since {{ states('sensor.hbc_last_run') }}.
-            Firmware anti-feed (forcible stop, RS485 off): {{ plan.firmware | join(', ') | upper or 'none' }}.
-            Kept on RS485 + stop: {{ plan.hold | join(', ') | upper or 'none' }}.
+            Firmware anti-feed (forcible stop, RS485 off): {{ plan.firmware | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
+            Kept under HBC+ control + stop: {{ plan.hold | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
       - action: script.hbc_notify
         continue_on_error: true
         data:
           title: "HBC stopped - batteries on firmware"
           message: >-
             No HBC heartbeat since {{ as_timestamp(states('sensor.hbc_last_run'), 0) | timestamp_custom('%d-%m %H:%M') }}.
-            Anti-feed: {{ plan.firmware | join(', ') | upper or 'none' }}.
-            Stopped (phase partner): {{ plan.hold | join(', ') | upper or 'none' }}.
+            Anti-feed: {{ plan.firmware | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
+            Stopped (phase partner): {{ plan.hold | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
 
   # HBC+ health alert (2026-11-15): HBC keeps logging errors (sensor.hbc_health = error: 3 or more errors in
   # the last 10 minutes) for 5 minutes. The details are in the Node-RED log. Dismissed when it is ok again.
@@ -2331,6 +2479,47 @@ automation:
             New month: limit restored to
             {{ states('input_number.house_battery_control_power_limit_import_base') | int }} W.
 
+  # ---- hbc_migrate_v2 ----
+  # After the upgrade to v2.0: show the migration dry run once at start, until the migration is done.
+  - id: hbc_migrate_v2_reminder
+    alias: "HBC+: show the v2.0 migration dry run until it is done"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hbc_v2_migrated
+        state: "off"
+    actions:
+      - delay: "00:01:00"
+      # A fresh v2.0 install has nothing to migrate: its "(v1.x)" helpers sit at their first option / minimum
+      # (Manual control, charging cutoffs 80 %, discharging cutoffs 11 %), which a v1.x install never has
+      # (v1.x started its charging cutoffs at 100 %). Then mark the migration done, without a notification.
+      # script.hbc_migrate_v2 can still be run by hand.
+      - if: >-
+          {%- set ns = namespace(fresh=is_state('input_select.marstek_master_battery_mode', 'Manual control')) -%}
+          {%- for i in range(1, 7) -%}
+            {%- if states('input_number.marstek_m' ~ i ~ '_charging_cutoff_capacity') | float(80) != 80
+                  or states('input_number.marstek_m' ~ i ~ '_discharging_cutoff_capacity') | float(11) != 11 -%}
+              {%- set ns.fresh = false -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.fresh }}
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.hbc_v2_migrated
+          - action: logbook.log
+            data:
+              name: HBC+
+              message: "v2.0 migration skipped: fresh install, no v1.x settings found"
+              entity_id: input_boolean.hbc_v2_migrated
+        else:
+          - action: script.hbc_migrate_v2
+            data:
+              apply: false
+
 recorder:
   # ---- hbc_control ----
 ###########################################################################################################
@@ -2418,6 +2607,9 @@ recorder:
     entity_globs:
       # HBC+ version sensors: fixed per release, history adds nothing
       - sensor.hbc_version_*
+      # v2.0 Marstek driver (hbc_driver_marstek.yaml): copies of the Marstek entities, HBC+ records sensor.hbc_bN_*
+      - sensor.hbc_b*_marstek_*
+      - binary_sensor.hbc_b*_marstek_*
       # PID control signals (updated every 2-40 seconds during operation)
       # HBC+ 2026-11-15: the P, I and D terms are recorded again: the 'PID analysis' graph on the
       # PID Control view draws them, and Node-RED writes them at most once per 10 s (on change).
@@ -2599,6 +2791,117 @@ script:
               data:
                 title: "{{ title }}"
                 message: "{{ message }}"
+
+  # ---- hbc_migrate_v2 ----
+  # HBC+ v2.0 migration from v1.x. Run it once after the upgrade:
+  #   apply: false (default) = dry run: a notification lists what would change, nothing is written
+  #   apply: true            = copy the values and mark the migration done (input_boolean.hbc_v2_migrated)
+  # What it copies: Master Battery Mode -> input_select.hbc_master_mode (Marstek control -> Firmware control),
+  # Marstek MN cutoffs -> input_number.hbc_bN_charging_cutoff / _discharging_cutoff, Marstek MN phase ->
+  # input_select.hbc_bN_phase, and battery type Marstek Venus (Modbus) for B1 up to your battery count.
+  # The Marstek integration's own entities (marstek_mN_*) keep their names, so their history stays.
+  hbc_migrate_v2:
+    alias: "HBC+ v2.0 migration (dry run first)"
+    mode: single
+    fields:
+      apply:
+        description: "false = dry run (report only), true = migrate"
+        example: false
+        selector:
+          boolean:
+    sequence:
+      - variables:
+          go: "{{ apply | default(false) | bool }}"
+          count: "{{ [states('input_number.house_battery_count') | int(1), 6] | min }}"
+          master_old: "{{ states('input_select.marstek_master_battery_mode') }}"
+          master_new: >-
+            {{ {'Manual control': 'Manual control', 'Marstek control': 'Firmware control',
+                'Full control': 'Full control'}.get(master_old, '') }}
+          slots: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, 7) -%}
+              {%- set ch = states('input_number.marstek_m' ~ i ~ '_charging_cutoff_capacity') -%}
+              {%- set dis = states('input_number.marstek_m' ~ i ~ '_discharging_cutoff_capacity') -%}
+              {%- set ph = states('input_select.marstek_m' ~ i ~ '_phase') -%}
+              {%- set ns.l = ns.l + [{'n': i,
+                   'type': 'Marstek Venus (Modbus)' if i <= count else 'Not used',
+                   'ch': ch | float if is_number(ch) else none,
+                   'dis': dis | float if is_number(dis) else none,
+                   'ph': ph if ph in ['L1', 'L2', 'L3', 'Own circuit'] else none}] -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          report: >-
+            {{ 'Migrating' if go else 'Dry run - nothing written yet. Would migrate' }} from HBC+ v1.x:
+
+            - Master mode: {{ master_old }} -> {{ master_new or 'unchanged (no v1.x value)' }}
+            {% for s in slots %}
+            - B{{ s.n }}: type {{ s.type }}{% if s.type != 'Not used' %} (device marstek_m{{ s.n }}){% endif %},
+              charge cutoff {{ s.ch | int if s.ch is not none else 'unchanged' }} %,
+              discharge cutoff {{ s.dis | int if s.dis is not none else 'unchanged' }} %,
+              phase {{ s.ph or 'unchanged' }}
+            {% endfor %}
+
+            {{ '' if go else 'Run script.hbc_migrate_v2 with apply: true to migrate.' }}
+      - if:
+          - condition: template
+            value_template: "{{ go }}"
+        then:
+          - if:
+              - condition: template
+                value_template: "{{ master_new != '' }}"
+            then:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.hbc_master_mode
+                data:
+                  option: "{{ master_new }}"
+          - repeat:
+              for_each: "{{ slots }}"
+              sequence:
+                - action: input_select.select_option
+                  target:
+                    entity_id: "input_select.hbc_b{{ repeat.item.n }}_type"
+                  data:
+                    option: "{{ repeat.item.type }}"
+                - if:
+                    - condition: template
+                      value_template: "{{ repeat.item.ch is not none }}"
+                  then:
+                    - action: input_number.set_value
+                      target:
+                        entity_id: "input_number.hbc_b{{ repeat.item.n }}_charging_cutoff"
+                      data:
+                        value: "{{ repeat.item.ch }}"
+                - if:
+                    - condition: template
+                      value_template: "{{ repeat.item.dis is not none }}"
+                  then:
+                    - action: input_number.set_value
+                      target:
+                        entity_id: "input_number.hbc_b{{ repeat.item.n }}_discharging_cutoff"
+                      data:
+                        value: "{{ repeat.item.dis }}"
+                - if:
+                    - condition: template
+                      value_template: "{{ repeat.item.ph is not none }}"
+                  then:
+                    - action: input_select.select_option
+                      target:
+                        entity_id: "input_select.hbc_b{{ repeat.item.n }}_phase"
+                      data:
+                        option: "{{ repeat.item.ph }}"
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.hbc_v2_migrated
+          - action: logbook.log
+            data:
+              name: HBC+ v2.0 migration
+              message: "{{ report | replace('\n', ' ') }}"
+      - action: persistent_notification.create
+        data:
+          notification_id: hbc_migrate_v2
+          title: "{{ 'HBC+ v2.0 migration done' if go else 'HBC+ v2.0 migration - dry run' }}"
+          message: "{{ report }}"
 
 mqtt:
   # ---- hbc_heartbeat ----

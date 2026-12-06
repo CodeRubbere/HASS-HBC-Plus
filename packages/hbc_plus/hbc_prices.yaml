@@ -119,7 +119,7 @@ template:
       - name: "HBC version hbc_prices"
         unique_id: hbc_version_hbc_prices
         icon: mdi:tag-outline
-        state: "1.3.0"
+        state: "2.0.0"
 
   # Status of the last feed fetch, from the event Node-RED fires after every fetch.
   # Entity id: sensor.hbc_grid_clock_feed (HA derives it from the name below; keep the name).
@@ -323,7 +323,7 @@ template:
           {%- set n = states('input_number.house_battery_count') | int(1) -%}
           {%- set ns = namespace(phases=[]) -%}
           {%- for i in range(1, n + 1) -%}
-            {%- set p = states('input_select.marstek_m' ~ i ~ '_phase') -%}
+            {%- set p = states('input_select.hbc_b' ~ i ~ '_phase') -%}
             {%- if p in ['L1', 'L2', 'L3'] -%}{%- set ns.phases = ns.phases + [p] -%}{%- endif -%}
           {%- endfor -%}
           {{ ns.phases | length != ns.phases | unique | list | length }}

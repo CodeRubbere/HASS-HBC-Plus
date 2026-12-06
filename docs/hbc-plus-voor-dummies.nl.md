@@ -1,6 +1,6 @@
 # HBC+ voor dummies
 
-*HBC+ v1.3 — Home Battery Control Plus installeren, instellen en gebruiken, in gewone taal.*
+*HBC+ v2.0 — Home Battery Control Plus installeren, instellen en gebruiken, in gewone taal.*
 
 Dit is de korte, vriendelijke versie. Elk hoofdstuk eindigt met een link naar de volledige [gebruikershandleiding](gebruikershandleiding.nl.md), voor als je de details wilt.
 
@@ -12,7 +12,7 @@ HBC+ bouwt voort op HBC (House Battery Control) van CodeBob — alle eer voor de
 
 ## 1. Wat HBC+ doet
 
-Je hebt een of meer thuisbatterijen (Marstek Venus E, tot zes) en een slimme meter. HBC+ bepaalt elke paar seconden of elke batterij laadt, ontlaadt of rust, zodat:
+Je hebt een of meer thuisbatterijen (tot zes: Marstek Venus E, of een ander merk dat Home Assistant kan aansturen) en een slimme meter. HBC+ bepaalt elke paar seconden of elke batterij laadt, ontlaadt of rust, zodat:
 
 - wat je van het net haalt dicht bij 0 W blijft (eerst je eigen zonnestroom en batterij gebruiken);
 - de batterijen laden als stroom goedkoop is en ontladen als hij duur is, als je dat wilt;
@@ -34,7 +34,7 @@ Vink dit af voor je begint.
 | ☐ | **Home Assistant** | Daar woont HBC+ |
 | ☐ | **Node-RED** (de Home Assistant-app/add-on is prima) | Doet het aansturen |
 | ☐ | **MQTT** (bijvoorbeeld de Mosquitto-app) | HBC+ meldt daarmee dat het werkt |
-| ☐ | **Marstek Venus E**-batterijen in Home Assistant, met namen als `marstek_m1_…`, `marstek_m2_…` | De batterijen die HBC+ aanstuurt |
+| ☐ | **Batterijen** in Home Assistant: Marstek Venus E (met namen als `marstek_m1_…`, `marstek_m2_…`), of een ander merk dat je vanuit Home Assistant kunt aansturen | De batterijen die HBC+ aanstuurt |
 | ☐ | **Een P1-meter** in Home Assistant met het totale vermogen en het vermogen per fase (een HomeWizard P1 werkt zo) | HBC+ meet wat je huis doet |
 | ☐ | **Vijf onderdelen uit de Marketplace** (zie stap 1 hieronder) | Voor prijzen en het dashboard |
 | ☐ | **Ongeveer een uur** | Installeren plus een eerste controle |
@@ -110,7 +110,7 @@ Je hebt nu 16 tabbladen waarvan de naam begint met *HBC+*.
 
 Open het dashboard en ga naar het tabblad **Instellingen** (tandwiel). Loop de checklist **Installatie** van boven naar beneden door:
 
-1. **Aantal batterijen** — hoeveel je er hebt (1–6).
+1. **Batterijtypes** — kies per batterijslot, B1 tot B6, wat er zit: *Marstek Venus (Modbus)*, *Generic* (een ander merk), *Measure only* (HBC+ telt hem mee maar stuurt hem nooit) of *Not used*. Druk op **Toepassen**; dat werkt alleen als de strategie op *Full stop* staat. HBC+ telt de batterijen zelf.
 2. **Netvermogenssensor** — hoort *Ingesteld* te tonen. Zo niet, ga terug naar stap 3 en kijk naar `hbc_config.yaml`.
 3. **Zonnepanelensensor** — optioneel: de sensor van je zonnepanelen in W, zodat het thuisverbruik klopt.
 4. **Node-RED** — hoort *Ingesteld en script gedeployed* te tonen.
@@ -165,8 +165,8 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 | Knop | Betekent |
 | --- | --- |
 | **HBC+** | HBC+ stuurt de batterijen aan |
-| **Batterij** | De batterijen sturen zichzelf (Marstek-firmware, zoals ingesteld in de Marstek-app) |
-| **Handmatig** | De Marstek-firmware in zijn handmatige stand |
+| **Batterij** | De batterijen sturen zichzelf (hun eigen firmware; bij een Marstek zoals ingesteld in de Marstek-app) |
+| **Handmatig** | De eigen firmware van de batterij in zijn handmatige stand |
 
 **Control mode — hoe beslist HBC+?** (alleen met Controller *HBC+*)
 
@@ -236,6 +236,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 - **Elektrische auto.** Stel op het tabblad Instellingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
 - **Capaciteitstarief (België).** Op het tabblad *Fasebewaking* kun je begrenzen wat je van het net haalt, en die grens de *maandpiek laten volgen* zodra die piek toch al op je factuur staat.
 - **Besparing.** Het tabblad *Besparing* vergelijkt je energierekening met en zonder batterijen. Vaste kosten tellen niet mee, want die zijn in beide gevallen gelijk.
+- **Andere merken.** Een batterij die geen Marstek is, kan meedoen als *Generic*: je geeft HBC+ vijf sensors (vermogen, laadniveau, capaciteit, max. laad- en ontlaadvermogen) en één script dat de batterij instelt. In `hbc_config.yaml` staat een kant-en-klaar voorbeeld (optie D). Een batterij die HBC+ niet mag sturen, kan meedoen als *Measure only*. Zie [Nieuw in HBC+ v2.0](gebruikershandleiding.nl.md#nieuw-in-hbc-v20).
 
 ---
 
@@ -263,6 +264,8 @@ Kom je er niet uit? Open het tabblad **Logging** en druk op *Live* om te zien wa
 
 Je instellingen blijven bewaard. In de release notes staat wat er nieuw is en of er iets extra's nodig is. Komt er een nieuwe versie uit, dan meldt het Overzicht dat. Een blauwe regel onder *Status & bediening* meldt ook wanneer een Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft; werk die bij onder *Instellingen → Updates* of in de Marketplace.
 
+**Kom je van v1.3?** v2.0 is een grote stap: helpers kregen nieuwe namen en de batterijen heten nu B1–B6 (was M1–M6). Zet HBC+ eerst op *Full stop*. Na de herstart toont HBC+ een *proefrun van de migratie* als melding: controleer die, draai dan *HBC+ v2.0 migration* met *apply* aan, en vervang pas daarna de flows en het dashboard. Stap voor stap: [Bijwerken vanaf v1.3](gebruikershandleiding.nl.md#bijwerken-vanaf-v13).
+
 Alle details: [HBC+ bijwerken](gebruikershandleiding.nl.md#hbc-bijwerken).
 
 ---
@@ -273,6 +276,8 @@ Alle details: [HBC+ bijwerken](gebruikershandleiding.nl.md#hbc-bijwerken).
 | --- | --- |
 | **Fase (L1, L2, L3)** | De meeste huizen hebben drie "lijnen" stroom, elk met een eigen zekering |
 | **Fasebewaking** | Het deel van HBC+ dat elke fase onder zijn zekering houdt |
+| **B1 … B6** | De zes batterijslots. Elk heeft een *batterijtype*: Marstek, Generic, Measure only of Not used |
+| **Firmware control** | De batterij stuurt zichzelf (heette *Marstek control*); *Full control* betekent dat HBC+ stuurt |
 | **Monitor / Enforce** | De fasebewaking kijkt alleen / grijpt echt in |
 | **Strategie** | Wat de batterijen doen: Self-consumption, Charge, Sell, … |
 | **Goedkoop / duur kwartier** | Een blok van 15 minuten dat HBC+ als goedkoop of duur heeft gemarkeerd |

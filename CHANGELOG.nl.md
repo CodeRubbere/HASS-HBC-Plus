@@ -4,6 +4,47 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [2.0.0] – gepland januari 2027
+
+Een major release: helpers krijgen nieuwe namen en HBC+ is niet langer alleen voor Marstek. Volg *Bijwerken vanaf
+v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over.
+
+### Toegevoegd
+- **Batterijtype per slot** — B1–B6 krijgen elk een type: *Marstek Venus (Modbus)*, *Generic*, *Measure only* of
+  *Not used* (`input_select.hbc_bN_type`), te kiezen op de view Batterijen of bij Installatie en toegepast in
+  strategie *Full stop* (`script.hbc_battery_type_apply`).
+- **Driverlaag (Driver-API v1)** — een neutraal model per slot (`sensor.hbc_bN_power`, `_soc`, `_capacity`,
+  `_max_charge_power`, `_max_discharge_power`, `_energy`, `_status`, `binary_sensor.hbc_bN_available`,
+  `binary_sensor.hbc_bN_controlled`) en een Node-RED-node *Battery driver* na *Set Batteries*;
+  `script.hbc_battery_command` voor stoppen, sturen en teruggeven aan de firmware.
+- **Marstek-driverbestand** — `packages/hbc_plus/modbus/hbc_driver_marstek.yaml`: de Marstek-koppeling (`sensor.hbc_bN_marstek_*`),
+  `input_text.hbc_bN_device` en `script.hbc_marstek_command`. Een zevende packagebestand; de versiecheck kent het.
+- **Generic-driver** — `sensor.hbc_bN_src_*` plus `script.hbc_bN_set` (optie D in `hbc_config.yaml`); deadband
+  50 W, hooguit elke 2 s, keepalive 60 s.
+- **Measure only** — telt mee in de vlootsensors, wordt nooit gestuurd, de fasedetectie slaat hem over.
+- **Vlootsensors** — `sensor.hbc_battery_fleet_*` (beschikbare en max. energie, bestuurbare bruikbare SoC, max.
+  laad- en ontlaadvermogen binnen de ruimte van de phase guard) en `sensor.hbc_battery_count`.
+- **Energietellers** — `sensor.hbc_bN_energy_charged` / `_discharged`.
+- **Watchdog** — stopt een ladende of ontladende batterij na 120 s zonder nieuw commando (alleen Full control).
+- **Verouderde metingen** — een Marstek-batterij waarvan het vermogen 30 s niet is gemeld, is niet beschikbaar en
+  krijgt 0 W.
+- **Slijtagekosten per batterij** — `input_number.hbc_bN_wear_cost` (0 = de standaard) en
+  `sensor.hbc_battery_fleet_wear_cost`, gebruikt door de voorgestelde minimale spread.
+- **Zelftest per type** — één regel per batterij, typesuggesties voor lege slots.
+- **Migratie** — `script.hbc_migrate_v2` (eerst proefrun, dan toepassen) en `input_boolean.hbc_v2_migrated`.
+
+### Gewijzigd
+- Batterij-ids zijn overal B1–B6 (was M1–M6).
+- Helpernamen: `input_select.hbc_master_mode` (optie *Firmware control*, was *Marstek control*),
+  `input_number.hbc_bN_charging_cutoff` / `_discharging_cutoff`, `input_select.hbc_bN_phase`. De v1.x-helpers
+  blijven één release als "(v1.x)" voor de migratie.
+- Het aantal batterijen volgt uit de types; `input_number.house_battery_count` volgt het.
+- Teruggeven aan de firmware schrijft eerst een forcible stop, ook vanuit de Master Switch.
+- De HELIOS-strategieflow (*HBC+ Strategy Helios*) hoort bij HBC+; het placeholdertabblad is weg.
+
+### Verschoven naar v2.1
+- Drivers voor Zendure en Anker SOLIX.
+
 ## [1.3.0] – gepland 22 december 2026
 
 Bevat alles uit 1.2.1 en 1.2.2.

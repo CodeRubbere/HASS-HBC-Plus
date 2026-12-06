@@ -52,14 +52,33 @@ def write(p, s):
 PKG_DIR = os.path.join('packages', 'hbc_plus')   # the HBC+ package files; packages/hbc_config.yaml is the user's own
 
 
+def _package_files(root):
+    """name -> path of every HBC+ package file under packages/hbc_plus/, subfolders included (v2.0: drivers
+    may sit in a folder of their own, e.g. modbus/hbc_driver_marstek.yaml). Home Assistant's
+    !include_dir_named also reads subfolders and names a package by its file name, so names stay unique."""
+    d = os.path.join(root, PKG_DIR)
+    out = {}
+    for base, dirs, files in os.walk(d):
+        dirs[:] = sorted(x for x in dirs if not x.startswith(('.', '__')))
+        for f in files:
+            if f.startswith('hbc_') and f.endswith('.yaml') and f != 'hbc_config.yaml':
+                if f[:-5] in out:
+                    raise SystemExit(f'two package files named {f}: {out[f[:-5]]} and {os.path.join(base, f)}')
+                out[f[:-5]] = os.path.join(base, f)
+    return out
+
+
 def package_path(root, name):
-    return os.path.join(root, PKG_DIR, name + '.yaml')
+    return _package_files(root).get(name, os.path.join(root, PKG_DIR, name + '.yaml'))
+
+
+def package_rel(root, name):
+    """'packages/hbc_plus/modbus/hbc_driver_marstek.yaml' style path, for messages and release notes."""
+    return os.path.relpath(package_path(root, name), root).replace(os.sep, '/')
 
 
 def package_names(root):
-    d = os.path.join(root, PKG_DIR)
-    return sorted(f[:-5] for f in os.listdir(d)
-                  if f.startswith('hbc_') and f.endswith('.yaml') and f != 'hbc_config.yaml')
+    return sorted(_package_files(root))
 
 
 def package_re(name):
@@ -217,8 +236,8 @@ def check_flow_files(root):
 def part_of(path):
     if path in ('packages/hbc_config.yaml', 'packages/hbc_plus/hbc_config.yaml'):
         return 'hbc_config (yours: compare by hand)'
-    if path.startswith('packages/hbc_plus/hbc_') and path.endswith('.yaml'):
-        return path[len('packages/hbc_plus/'):-5]
+    if path.startswith('packages/hbc_plus/') and path.endswith('.yaml') and path.rsplit('/', 1)[1].startswith('hbc_'):
+        return path.rsplit('/', 1)[1][:-5]   # v2.0: also files in a subfolder (drivers)
     # releases before the merge (v1.3) kept every package file directly in packages/
     if path.startswith('packages/hbc_') and '/' not in path[len('packages/'):] and path.endswith('.yaml'):
         return path[len('packages/'):-5]

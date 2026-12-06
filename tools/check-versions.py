@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hbc_versions import (check_flow_files, collect, full_num, key, manifest_text, mm, num,  # noqa: E402
-                          package_names, read)
+                          package_names, package_rel, read)
 
 
 def check(root, tag=None):
@@ -29,7 +29,7 @@ def check(root, tag=None):
     # packages: every file has its own version
     for name, ver in v['packages'].items():
         if ver is None:
-            errors.append(f'packages/hbc_plus/{name}.yaml: no sensor hbc_version_{name}')
+            errors.append(f'{package_rel(root, name)}: no sensor hbc_version_{name}')
         else:
             parts[f'{name}.yaml'] = ver
     # flows: one part, every place the same

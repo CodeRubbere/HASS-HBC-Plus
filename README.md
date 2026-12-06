@@ -16,6 +16,8 @@ This project is designed for hobbyists who want full control over their home bat
 
 **Next: v1.3**, planned for 22 December 2026 · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
 
+**Then: v2.0**, planned for January 2027 · [What's new in v2.0](docs/user-guide.en.md#whats-new-in-hbc-v20) · [Release notes](docs/release-notes/v2.0.md) · [Updating from v1.3](docs/user-guide.en.md#updating-from-v13)
+
 > 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.3](docs/release-notes/v1.3.nl.md) · [changelog](CHANGELOG.nl.md)
 
 ## Credits
@@ -42,6 +44,13 @@ Battery packages contributed by the community:
 - **Safety, performance and stability** improvements (a fail-safe phase guard on *Enforce*, a *Full stop* when the batteries keep a phase overloaded, a heartbeat fallback that only counts working control cycles, battery values that never turn into NaN, warnings and errors that always reach the Node-RED log and `sensor.hbc_health`, fewer Modbus writes, one fast read node, bug fixes).
 
 With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without phase rules. Only *Enforce* applies them.
+
+**Coming in v2.0** (in development, planned for January 2027; a major release with renamed helpers and a migration script):
+
+- **Batteries of more than one brand** — each slot B1–B6 gets a type: *Marstek Venus (Modbus)*, *Generic* (any battery Home Assistant can steer, through a small script) or *Measure only* (counted, never steered). Zendure and Anker SOLIX drivers follow in v2.1.
+- **Fleet sensors** for HELIOS, Batterijplan and your own automations, with max powers that respect the phase guard.
+- **Safer** — a watchdog stops a battery when the control loop stalls, and stale Marstek readings count as unavailable.
+- **Per battery** — energy counters, wear cost, and a self-test with checks per type.
 
 **Coming in v1.3** (in development, planned for 22 December 2026):
 
@@ -91,7 +100,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Node-RED** (add-on or standalone) with `node-red-contrib-home-assistant-websocket` 0.80 or newer.
 - **Node-RED palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: the MQTT integration in HA with a broker.
-- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP).
+- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP). From v2.0 also other brands as *Generic* or *Measure only*, and the Marstek device name per slot is free.
 - **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import.
 - **Dashboard URL**: `home-battery-control-plus`, so the buttons that open other views work. The name does not matter; the URL cannot be changed later.
 - **Dashboard**: `apexcharts-card`, `card-mod`, `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).

@@ -16,6 +16,8 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 
 **Volgende: v1.3**, gepland voor 22 december 2026 · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
 
+**Daarna: v2.0**, gepland voor januari 2027 · [Nieuw in v2.0](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v20) · [Release notes](docs/release-notes/v2.0.nl.md) · [Bijwerken vanaf v1.3](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v13)
+
 > 🇬🇧 English: [README.md](README.md) · [user guide](docs/user-guide.en.md) · [release notes v1.3](docs/release-notes/v1.3.md) · [changelog](CHANGELOG.md)
 
 ## Credits
@@ -42,6 +44,13 @@ Batterijpackages bijgedragen door de community:
 - **Verbeteringen in veiligheid, performance en stabiliteit** (een fail-safe fasebewaking op *Enforce*, een *Full stop* als de batterijen een fase overbelast houden, een heartbeat-fallback die alleen werkende regelcycli telt, batterijwaarden die nooit NaN worden, waarschuwingen en fouten die altijd in het Node-RED-log en `sensor.hbc_health` komen, minder Modbus-schrijfacties, één snelle leesnode, bugfixes).
 
 Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faseregels. Alleen *Enforce* past ze toe.
+
+**Komt in v2.0** (in ontwikkeling, gepland voor januari 2027; een major release met nieuwe helpernamen en een migratiescript):
+
+- **Batterijen van meer dan één merk** — elk slot B1–B6 krijgt een type: *Marstek Venus (Modbus)*, *Generic* (elke batterij die Home Assistant kan sturen, via een klein script) of *Measure only* (telt mee, wordt nooit gestuurd). Drivers voor Zendure en Anker SOLIX volgen in v2.1.
+- **Vlootsensors** voor HELIOS, Batterijplan en je eigen automatiseringen, met max.-vermogens die de phase guard respecteren.
+- **Veiliger** — een watchdog stopt een batterij als de regellus vastloopt, en verouderde Marstek-metingen tellen als niet beschikbaar.
+- **Per batterij** — energietellers, slijtagekosten en een zelftest met checks per type.
 
 **Komt in v1.3** (in ontwikkeling, gepland voor 22 december 2026):
 
@@ -91,7 +100,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Node-RED** (add-on of los) met `node-red-contrib-home-assistant-websocket` 0.80 of nieuwer.
 - **Node-RED-palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: de MQTT-integratie in HA met een broker.
-- **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP).
+- **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP). Vanaf v2.0 ook andere merken als *Generic* of *Measure only*, en de Marstek-apparaatnaam per slot is vrij.
 - **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname.
 - **Dashboard-URL**: `home-battery-control-plus`, zodat de knoppen die andere views openen werken. De naam maakt niet uit; de URL kun je later niet meer wijzigen.
 - **Dashboard**: `apexcharts-card`, `card-mod`, `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).

@@ -456,7 +456,7 @@ views:
             entity: input_boolean.hbc_show_strategy
             state: 'off'
           - condition: state
-            entity: input_select.marstek_master_battery_mode
+            entity: input_select.hbc_master_mode
             state: Full control
           - condition: state
             entity: sensor.hbc_steered_by
@@ -489,7 +489,7 @@ views:
             entity: input_boolean.hbc_show_strategy
             state: 'on'
           - condition: state
-            entity: input_select.marstek_master_battery_mode
+            entity: input_select.hbc_master_mode
             state: Full control
           - condition: state
             entity: sensor.hbc_steered_by
@@ -512,7 +512,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & control (v1.3.0 - RC2)
+            heading: Status & control (v2.0.0)
             heading_style: subtitle
             icon: mdi:gamepad-variant-outline
           - type: tile
@@ -674,7 +674,7 @@ views:
                       - **HBC+** (*Full control*): HBC+ steers the batteries,
                       following the control mode below.
 
-                      - **Battery** (*Marstek control*): the Marstek firmware
+                      - **Battery** (*Firmware control*): the battery firmware
                       runs the batteries in the work mode set in the Marstek
                       app. HBC+ does not steer.
 
@@ -726,7 +726,7 @@ views:
                       - **HBC+** (*Full control*): HBC+ steers the batteries,
                       following the control mode below.
 
-                      - **Battery** (*Marstek control*): the Marstek firmware
+                      - **Battery** (*Firmware control*): the battery firmware
                       runs the batteries in the work mode set in the Marstek
                       app. HBC+ does not steer.
 
@@ -778,7 +778,7 @@ views:
                       - **HBC+** (*Full control*): HBC+ steers the batteries,
                       following the control mode below.
 
-                      - **Battery** (*Marstek control*): the Marstek firmware
+                      - **Battery** (*Firmware control*): the battery firmware
                       runs the batteries in the work mode set in the Marstek
                       app. HBC+ does not steer.
 
@@ -830,7 +830,7 @@ views:
                       - **HBC+** (*Full control*): HBC+ steers the batteries,
                       following the control mode below.
 
-                      - **Battery** (*Marstek control*): the Marstek firmware
+                      - **Battery** (*Firmware control*): the battery firmware
                       runs the batteries in the work mode set in the Marstek
                       app. HBC+ does not steer.
 
@@ -882,7 +882,7 @@ views:
                       - **HBC+** (*Full control*): HBC+ steers the batteries,
                       following the control mode below.
 
-                      - **Battery** (*Marstek control*): the Marstek firmware
+                      - **Battery** (*Firmware control*): the battery firmware
                       runs the batteries in the work mode set in the Marstek
                       app. HBC+ does not steer.
 
@@ -934,7 +934,7 @@ views:
                       - **HBC+** (*Full control*): HBC+ steers the batteries,
                       following the control mode below.
 
-                      - **Battery** (*Marstek control*): the Marstek firmware
+                      - **Battery** (*Firmware control*): the battery firmware
                       runs the batteries in the work mode set in the Marstek
                       app. HBC+ does not steer.
 
@@ -976,7 +976,7 @@ views:
               rows: auto
             cards:
               - type: tile
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 name: HBC+
                 icon: mdi:steering
                 hide_state: true
@@ -985,19 +985,19 @@ views:
                   action: perform-action
                   perform_action: script.hbc_dashboard_select
                   data:
-                    entity_id: input_select.marstek_master_battery_mode
+                    entity_id: input_select.hbc_master_mode
                     option: Full control
                 icon_tap_action:
                   action: perform-action
                   perform_action: script.hbc_dashboard_select
                   data:
-                    entity_id: input_select.marstek_master_battery_mode
+                    entity_id: input_select.hbc_master_mode
                     option: Full control
                 features_position: bottom
                 card_mod:
                   style: |
                     ha-card {
-                      {% if is_state('input_select.marstek_master_battery_mode', 'Full control') %}
+                      {% if is_state('input_select.hbc_master_mode', 'Full control') %}
                       background: rgba(var(--rgb-primary-color), 0.15) !important;
                       border: 2px solid var(--primary-color) !important;
                       --tile-color: var(--amber-color) !important;
@@ -1006,7 +1006,7 @@ views:
                       {% endif %}
                     }
               - type: tile
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 name: Battery
                 icon: mdi:battery-sync
                 hide_state: true
@@ -1015,27 +1015,27 @@ views:
                   action: perform-action
                   perform_action: script.hbc_dashboard_select
                   data:
-                    entity_id: input_select.marstek_master_battery_mode
-                    option: Marstek control
+                    entity_id: input_select.hbc_master_mode
+                    option: Firmware control
                   confirmation:
                     text: >-
-                      Hand the batteries back to the Marstek firmware (Marstek
+                      Hand the batteries back to the Marstek firmware (Firmware
                       control)? HBC+ stops steering them.
                 icon_tap_action:
                   action: perform-action
                   perform_action: script.hbc_dashboard_select
                   data:
-                    entity_id: input_select.marstek_master_battery_mode
-                    option: Marstek control
+                    entity_id: input_select.hbc_master_mode
+                    option: Firmware control
                   confirmation:
                     text: >-
-                      Hand the batteries back to the Marstek firmware (Marstek
+                      Hand the batteries back to the Marstek firmware (Firmware
                       control)? HBC+ stops steering them.
                 features_position: bottom
                 card_mod:
                   style: |
                     ha-card {
-                      {% if is_state('input_select.marstek_master_battery_mode', 'Marstek control') %}
+                      {% if is_state('input_select.hbc_master_mode', 'Firmware control') %}
                       background: rgba(var(--rgb-primary-color), 0.15) !important;
                       border: 2px solid var(--primary-color) !important;
                       --tile-color: var(--amber-color) !important;
@@ -1044,7 +1044,7 @@ views:
                       {% endif %}
                     }
               - type: tile
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 name: Manual
                 icon: mdi:hand-pointing-right
                 hide_state: true
@@ -1053,7 +1053,7 @@ views:
                   action: perform-action
                   perform_action: script.hbc_dashboard_select
                   data:
-                    entity_id: input_select.marstek_master_battery_mode
+                    entity_id: input_select.hbc_master_mode
                     option: Manual control
                   confirmation:
                     text: >-
@@ -1063,7 +1063,7 @@ views:
                   action: perform-action
                   perform_action: script.hbc_dashboard_select
                   data:
-                    entity_id: input_select.marstek_master_battery_mode
+                    entity_id: input_select.hbc_master_mode
                     option: Manual control
                   confirmation:
                     text: >-
@@ -1073,7 +1073,7 @@ views:
                 card_mod:
                   style: |
                     ha-card {
-                      {% if is_state('input_select.marstek_master_battery_mode', 'Manual control') %}
+                      {% if is_state('input_select.hbc_master_mode', 'Manual control') %}
                       background: rgba(var(--rgb-primary-color), 0.15) !important;
                       border: 2px solid var(--primary-color) !important;
                       --tile-color: var(--amber-color) !important;
@@ -1138,7 +1138,7 @@ views:
           - type: tile
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1180,7 +1180,7 @@ views:
           - type: tile
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1214,7 +1214,7 @@ views:
           - type: tile
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1256,7 +1256,7 @@ views:
           - type: tile
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1290,7 +1290,7 @@ views:
           - type: tile
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1332,7 +1332,7 @@ views:
           - type: tile
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1369,7 +1369,7 @@ views:
               rows: auto
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1412,7 +1412,7 @@ views:
               rows: auto
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -1506,7 +1506,7 @@ views:
                     entity: update.cheapest_energy_hours_update
                     state: unknown
           - type: tile
-            entity: input_select.marstek_master_battery_mode
+            entity: input_select.hbc_master_mode
             name: HBC+ is not steering the batteries
             icon: mdi:information-outline
             color: blue
@@ -1541,13 +1541,13 @@ views:
                   .container { background: none !important; }
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state_not: Full control
           - type: markdown
             text_only: true
             content: >-
               <ha-alert alert-type="info">{% if
-              is_state('input_select.marstek_master_battery_mode', 'Marstek
+              is_state('input_select.hbc_master_mode', 'Marstek
               control') -%} The Marstek firmware runs the work mode you chose in
               the Marstek app. {%- else -%} The Marstek firmware runs its manual
               mode (the schedule in the Marstek app). {%- endif %} Choose Full
@@ -1557,7 +1557,7 @@ views:
                 entity: input_boolean.hbc_show_steering_info
                 state: 'on'
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state_not: Full control
           - type: tile
             entity: sensor.hbc_control_state
@@ -1595,7 +1595,7 @@ views:
             state_content: override
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: binary_sensor.hbc_override_active
@@ -1612,7 +1612,7 @@ views:
                 entity: input_boolean.hbc_show_alert_info
                 state: 'on'
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: binary_sensor.hbc_override_active
@@ -1627,9 +1627,9 @@ views:
                     state: 'on'
                   - condition: numeric_state
                     entity: sensor.hbc_release_dashboard_number
-                    above: 10300
+                    above: 20000
             content: >-
-              {%- set dash = '1.3.0' -%}
+              {%- set dash = '2.0.0' -%}
 
               {%- set u = 'binary_sensor.hbc_update_available' -%}
 
@@ -1701,14 +1701,14 @@ views:
                 conditions:
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    below: 103
+                    below: 200
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    above: 103
+                    above: 200
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.0' -%} {%- set inst =
+              {%- set dash = '2.0.0' -%} {%- set inst =
               states('sensor.hbc_package_version') -%} {%- set dn =
               (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
               {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
@@ -1725,10 +1725,10 @@ views:
                 conditions:
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    below: 103
+                    below: 200
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    above: 103
+                    above: 200
           - type: markdown
             text_only: true
             content: >-
@@ -1737,7 +1737,7 @@ views:
                 states('sensor.p1_meter_power') not in ['unknown', 'unavailable'],
                 is_state('input_boolean.house_battery_control_has_node_red', 'on'),
                 states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable'],
-                is_state('input_select.marstek_master_battery_mode', 'Full control'),
+                is_state('input_select.hbc_master_mode', 'Full control'),
                 states('sensor.hbc_self_test_status') in ['ok', 'warning'] ] -%}
               <ha-alert alert-type="info" title="Setup: {{ checks | select |
               list | count }} of {{ checks | count }} steps done"><br>Finish the
@@ -1787,7 +1787,7 @@ views:
                 entity: binary_sensor.hbc_heartbeat_stale
                 state: 'on'
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
           - type: markdown
             text_only: true
@@ -1820,7 +1820,7 @@ views:
                 entity: binary_sensor.hbc_heartbeat_stale
                 state: 'on'
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
           - type: tile
             entity: binary_sensor.hbc_phase_limit_exceeded
@@ -1921,7 +1921,7 @@ views:
               states('input_number.house_battery_phase_circuit_limit_w') |
               float(3680) %} <ha-alert alert-type="error">The batteries on {%
               for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
+              '_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
               draw more than {{ circ | int }} W. Check that only one battery per
               phase runs (Enforce).</ha-alert>
 
@@ -1942,7 +1942,7 @@ views:
                 entity: sensor.ev_is_charging
                 state: 'on'
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
@@ -1966,7 +1966,7 @@ views:
                 entity: sensor.ev_is_charging
                 state: 'on'
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
               - condition: state
                 entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
@@ -2075,7 +2075,7 @@ views:
                 entity: input_select.house_battery_strategy
                 state: Dynamic
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
           - type: markdown
             text_only: true
@@ -2095,7 +2095,7 @@ views:
                 entity: input_select.house_battery_strategy
                 state: Dynamic
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
           - type: tile
             entity: input_select.house_battery_strategy
@@ -3107,7 +3107,7 @@ views:
       - type: grid
         visibility:
           - condition: state
-            entity: input_select.marstek_master_battery_mode
+            entity: input_select.hbc_master_mode
             state: Full control
           - condition: state
             entity: input_boolean.hbc_dashboard_mode
@@ -5430,7 +5430,7 @@ views:
           - type: history-graph
             visibility:
               - condition: state
-                entity: input_select.marstek_master_battery_mode
+                entity: input_select.hbc_master_mode
                 state: Full control
             entities:
               - entity: input_select.hbc_control_mode
@@ -5449,8 +5449,8 @@ views:
                 name: PID control
               - entity: sensor.p1_meter_power
                 name: Grid power
-              - entity: select.marstek_m1_forcible_charge_discharge
-                name: M1
+              - entity: sensor.hbc_b1_power
+                name: B1
             hours_to_show: 0.1
             visibility:
               - condition: numeric_state
@@ -5467,10 +5467,10 @@ views:
                 name: PID control
               - entity: sensor.p1_meter_power
                 name: Grid power
-              - entity: select.marstek_m1_forcible_charge_discharge
-                name: M1
-              - entity: select.marstek_m2_forcible_charge_discharge
-                name: M2
+              - entity: sensor.hbc_b1_power
+                name: B1
+              - entity: sensor.hbc_b2_power
+                name: B2
             hours_to_show: 0.1
             visibility:
               - condition: numeric_state
@@ -5488,12 +5488,12 @@ views:
                 name: PID control
               - entity: sensor.p1_meter_power
                 name: Grid power
-              - entity: select.marstek_m1_forcible_charge_discharge
-                name: M1
-              - entity: select.marstek_m2_forcible_charge_discharge
-                name: M2
-              - entity: select.marstek_m3_forcible_charge_discharge
-                name: M3
+              - entity: sensor.hbc_b1_power
+                name: B1
+              - entity: sensor.hbc_b2_power
+                name: B2
+              - entity: sensor.hbc_b3_power
+                name: B3
             hours_to_show: 0.1
             visibility:
               - condition: numeric_state
@@ -5511,14 +5511,14 @@ views:
                 name: PID control
               - entity: sensor.p1_meter_power
                 name: Grid power
-              - entity: select.marstek_m1_forcible_charge_discharge
-                name: M1
-              - entity: select.marstek_m2_forcible_charge_discharge
-                name: M2
-              - entity: select.marstek_m3_forcible_charge_discharge
-                name: M3
-              - entity: select.marstek_m4_forcible_charge_discharge
-                name: M4
+              - entity: sensor.hbc_b1_power
+                name: B1
+              - entity: sensor.hbc_b2_power
+                name: B2
+              - entity: sensor.hbc_b3_power
+                name: B3
+              - entity: sensor.hbc_b4_power
+                name: B4
             hours_to_show: 0.1
             visibility:
               - condition: numeric_state
@@ -5536,16 +5536,16 @@ views:
                 name: PID control
               - entity: sensor.p1_meter_power
                 name: Grid power
-              - entity: select.marstek_m1_forcible_charge_discharge
-                name: M1
-              - entity: select.marstek_m2_forcible_charge_discharge
-                name: M2
-              - entity: select.marstek_m3_forcible_charge_discharge
-                name: M3
-              - entity: select.marstek_m4_forcible_charge_discharge
-                name: M4
-              - entity: select.marstek_m5_forcible_charge_discharge
-                name: M5
+              - entity: sensor.hbc_b1_power
+                name: B1
+              - entity: sensor.hbc_b2_power
+                name: B2
+              - entity: sensor.hbc_b3_power
+                name: B3
+              - entity: sensor.hbc_b4_power
+                name: B4
+              - entity: sensor.hbc_b5_power
+                name: B5
             hours_to_show: 0.1
             visibility:
               - condition: numeric_state
@@ -5563,18 +5563,18 @@ views:
                 name: PID control
               - entity: sensor.p1_meter_power
                 name: Grid power
-              - entity: select.marstek_m1_forcible_charge_discharge
-                name: M1
-              - entity: select.marstek_m2_forcible_charge_discharge
-                name: M2
-              - entity: select.marstek_m3_forcible_charge_discharge
-                name: M3
-              - entity: select.marstek_m4_forcible_charge_discharge
-                name: M4
-              - entity: select.marstek_m5_forcible_charge_discharge
-                name: M5
-              - entity: select.marstek_m6_forcible_charge_discharge
-                name: M6
+              - entity: sensor.hbc_b1_power
+                name: B1
+              - entity: sensor.hbc_b2_power
+                name: B2
+              - entity: sensor.hbc_b3_power
+                name: B3
+              - entity: sensor.hbc_b4_power
+                name: B4
+              - entity: sensor.hbc_b5_power
+                name: B5
+              - entity: sensor.hbc_b6_power
+                name: B6
             hours_to_show: 0.1
             visibility:
               - condition: numeric_state
@@ -5658,32 +5658,32 @@ views:
                     content: |-
                       **Each battery at a glance.** Usable state of charge (0 % at the discharge cutoff, 100 % at the charging cutoff, negative below the cutoff), power now (negative is charging), and the max charge and discharge power HBC+ uses for it.
 
-                      Example: M1 · 84 % · −1200 W · 2500/2500 W: M1 charges at 1.2 kW and may go up to 2.5 kW either way.
+                      Example: B1 · 84 % · −1200 W · 2500/2500 W: B1 charges at 1.2 kW and may go up to 2.5 kW either way.
 
                       Phase, cutoff capacities and max power are set per battery on the **Batteries** view. Only the batteries counted in *Number of batteries* are shown.
 
                       [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#advanced-settings)
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M1
+            heading: B1
             heading_style: subtitle
             visibility:
               - condition: state
-                entity: sensor.marstek_m1_device_name
-                state_not: unknown
+                entity: input_select.hbc_b1_type
+                state_not: Not used
           - type: glance
             entities:
-              - entity: sensor.hbc_m1_usable_soc
-                name: M1 SoC
-              - entity: sensor.marstek_m1_ac_power
-                name: M1 Power
-              - entity: number.marstek_m1_max_charge_power
-              - entity: number.marstek_m1_max_discharge_power
-              - entity: input_select.marstek_m1_phase
+              - entity: sensor.hbc_b1_usable_soc
+                name: B1 SoC
+              - entity: sensor.hbc_b1_power
+                name: B1 Power
+              - entity: sensor.hbc_b1_max_charge_power
+              - entity: sensor.hbc_b1_max_discharge_power
+              - entity: input_select.hbc_b1_phase
             visibility:
               - condition: state
-                entity: sensor.marstek_m1_device_name
-                state_not: unknown
+                entity: input_select.hbc_b1_type
+                state_not: Not used
             card_mod:
               style: |
                 ha-card {
@@ -5692,32 +5692,32 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M2
+            heading: B2
             heading_style: subtitle
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m2_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b2_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 1
           - type: glance
             entities:
-              - entity: sensor.hbc_m2_usable_soc
-                name: M2 SoC
-              - entity: sensor.marstek_m2_ac_power
-                name: M2 Power
-              - entity: number.marstek_m2_max_charge_power
-              - entity: number.marstek_m2_max_discharge_power
-              - entity: input_select.marstek_m2_phase
+              - entity: sensor.hbc_b2_usable_soc
+                name: B2 SoC
+              - entity: sensor.hbc_b2_power
+                name: B2 Power
+              - entity: sensor.hbc_b2_max_charge_power
+              - entity: sensor.hbc_b2_max_discharge_power
+              - entity: input_select.hbc_b2_phase
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m2_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b2_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 1
@@ -5729,32 +5729,32 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M3
+            heading: B3
             heading_style: subtitle
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m3_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b3_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 2
           - type: glance
             entities:
-              - entity: sensor.hbc_m3_usable_soc
-                name: M3 SoC
-              - entity: sensor.marstek_m3_ac_power
-                name: M3 Power
-              - entity: number.marstek_m3_max_charge_power
-              - entity: number.marstek_m3_max_discharge_power
-              - entity: input_select.marstek_m3_phase
+              - entity: sensor.hbc_b3_usable_soc
+                name: B3 SoC
+              - entity: sensor.hbc_b3_power
+                name: B3 Power
+              - entity: sensor.hbc_b3_max_charge_power
+              - entity: sensor.hbc_b3_max_discharge_power
+              - entity: input_select.hbc_b3_phase
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m3_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b3_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 2
@@ -5766,35 +5766,35 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M4
+            heading: B4
             heading_style: subtitle
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m4_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b4_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 3
           - type: glance
             entities:
-              - entity: sensor.hbc_m4_usable_soc
-                name: M4 SoC
-              - entity: sensor.marstek_m4_ac_power
-                name: M4 Power
-              - entity: number.marstek_m4_max_charge_power
+              - entity: sensor.hbc_b4_usable_soc
+                name: B4 SoC
+              - entity: sensor.hbc_b4_power
+                name: B4 Power
+              - entity: sensor.hbc_b4_max_charge_power
                 name: Max Charge
-              - entity: number.marstek_m4_max_discharge_power
+              - entity: sensor.hbc_b4_max_discharge_power
                 name: Max Discharge
-              - entity: input_select.marstek_m4_phase
+              - entity: input_select.hbc_b4_phase
                 name: Phase
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m4_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b4_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 3
@@ -5806,35 +5806,35 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M5
+            heading: B5
             heading_style: subtitle
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m5_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b5_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 4
           - type: glance
             entities:
-              - entity: sensor.hbc_m5_usable_soc
-                name: M5 SoC
-              - entity: sensor.marstek_m5_ac_power
-                name: M5 Power
-              - entity: number.marstek_m5_max_charge_power
+              - entity: sensor.hbc_b5_usable_soc
+                name: B5 SoC
+              - entity: sensor.hbc_b5_power
+                name: B5 Power
+              - entity: sensor.hbc_b5_max_charge_power
                 name: Max Charge
-              - entity: number.marstek_m5_max_discharge_power
+              - entity: sensor.hbc_b5_max_discharge_power
                 name: Max Discharge
-              - entity: input_select.marstek_m5_phase
+              - entity: input_select.hbc_b5_phase
                 name: Phase
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m5_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b5_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 4
@@ -5846,35 +5846,35 @@ views:
                 }
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M6
+            heading: B6
             heading_style: subtitle
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m6_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b6_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 5
           - type: glance
             entities:
-              - entity: sensor.hbc_m6_usable_soc
-                name: M6 SoC
-              - entity: sensor.marstek_m6_ac_power
-                name: M6 Power
-              - entity: number.marstek_m6_max_charge_power
+              - entity: sensor.hbc_b6_usable_soc
+                name: B6 SoC
+              - entity: sensor.hbc_b6_power
+                name: B6 Power
+              - entity: sensor.hbc_b6_max_charge_power
                 name: Max Charge
-              - entity: number.marstek_m6_max_discharge_power
+              - entity: sensor.hbc_b6_max_discharge_power
                 name: Max Discharge
-              - entity: input_select.marstek_m6_phase
+              - entity: input_select.hbc_b6_phase
                 name: Phase
             visibility:
               - condition: and
                 conditions:
                   - condition: state
-                    entity: sensor.marstek_m6_device_name
-                    state_not: unknown
+                    entity: input_select.hbc_b6_type
+                    state_not: Not used
                   - condition: numeric_state
                     entity: input_number.house_battery_count
                     above: 5
@@ -6054,7 +6054,7 @@ views:
       - type: grid
         visibility:
           - condition: state
-            entity: input_select.marstek_master_battery_mode
+            entity: input_select.hbc_master_mode
             state: Full control
           - condition: state
             entity: input_boolean.hbc_show_strategy
@@ -7609,7 +7609,7 @@ views:
         type: markdown
         text_only: true
         content: |-
-          {%- set dash = '1.3.0' -%} <center><img
+          {%- set dash = '2.0.0' -%} <center><img
             src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
             Battery Control Plus" height="72"></center>
     max_columns: 4
@@ -8415,7 +8415,7 @@ views:
 
               {%- set ns = namespace(o=[]) -%}
 
-              {%- for i in range(0, n) -%}{%- set ns.o = ns.o + ['M' ~ (((f - 1
+              {%- for i in range(0, n) -%}{%- set ns.o = ns.o + ['B' ~ (((f - 1
               + i) % n) + 1)] -%}{%- endfor -%}
 
               {%- set when = {'Auto balance': 'every 30 minutes', 'Daily':
@@ -8442,7 +8442,7 @@ views:
 
               {%- endif -%}
           - type: button
-            name: M1
+            name: B1
             show_icon: false
             show_state: false
             grid_options:
@@ -8473,7 +8473,7 @@ views:
                   --ha-card-border-radius: 12px;
                 }
           - type: button
-            name: M2
+            name: B2
             show_icon: false
             show_state: false
             grid_options:
@@ -8504,7 +8504,7 @@ views:
                   --ha-card-border-radius: 12px;
                 }
           - type: button
-            name: M3
+            name: B3
             show_icon: false
             show_state: false
             grid_options:
@@ -8535,7 +8535,7 @@ views:
                   --ha-card-border-radius: 12px;
                 }
           - type: button
-            name: M4
+            name: B4
             show_icon: false
             show_state: false
             grid_options:
@@ -8566,7 +8566,7 @@ views:
                   --ha-card-border-radius: 12px;
                 }
           - type: button
-            name: M5
+            name: B5
             show_icon: false
             show_state: false
             grid_options:
@@ -8597,7 +8597,7 @@ views:
                   --ha-card-border-radius: 12px;
                 }
           - type: button
-            name: M6
+            name: B6
             show_icon: false
             show_state: false
             grid_options:
@@ -8811,7 +8811,7 @@ views:
               {%- set ns = namespace(ids=[], lines=[]) -%}
 
               {%- for b in bs if same -%}
-                {%- set cur = states('input_select.marstek_' ~ (b.id | lower) ~ '_phase') -%}
+                {%- set cur = states('input_select.hbc_' ~ (b.id | lower) ~ '_phase') -%}
                 {%- if b.measured and cur in ['L1', 'L2', 'L3'] and b.measured != cur -%}
                   {%- set ns.ids = ns.ids + [b.id] -%}
                   {%- set ns.lines = ns.lines + ['<b>' ~ b.id ~ '</b>: phase map ' ~ cur ~ ', measured ' ~ b.measured ~ '. Press <b>Apply phase map</b>.'] -%}
@@ -9049,7 +9049,7 @@ views:
 
               {% for b in bs -%}
 
-              {%- set cur = states('input_select.marstek_' ~ (b.id | lower) ~
+              {%- set cur = states('input_select.hbc_' ~ (b.id | lower) ~
               '_phase') -%}
 
               {%- set d = b.delta or {} -%}
@@ -9150,7 +9150,7 @@ views:
               {%- set j = raw | from_json if raw.startswith('{') else {} -%}
 
               {%- set b = j.get('b', []) | map('string') | map('regex_replace',
-              '^', 'M') | join(', ') -%}
+              '^', 'B') | join(', ') -%}
 
               {%- set p = j.get('p', 'idle') -%}
 
@@ -9160,12 +9160,12 @@ views:
 
               {%- set due = (state_attr('sensor.hbc_calibration_due',
               'batteries') or []) | map('string') | map('regex_replace', '^',
-              'M') | list -%}
+              'B') | list -%}
 
               {%- set ns = namespace(id=none, d=-1) -%}
 
-              {%- for i in range(1, n + 1) -%}{%- set d = days.get('M' ~ i) -%}
-                {%- if d is not none and d > ns.d -%}{%- set ns.id = 'M' ~ i -%}{%- set ns.d = d -%}{%- endif -%}
+              {%- for i in range(1, n + 1) -%}{%- set d = days.get('B' ~ i) -%}
+                {%- if d is not none and d > ns.d -%}{%- set ns.id = 'B' ~ i -%}{%- set ns.d = d -%}{%- endif -%}
               {%- endfor -%}
 
               {%- if mode == 'Off' -%}
@@ -9276,7 +9276,7 @@ views:
 
               {% for i in range(1, n + 1) -%}
 
-              {%- set d = days.get('M' ~ i) -%}
+              {%- set d = days.get('B' ~ i) -%}
 
               <br><b>M{{ i }}</b>&nbsp;&nbsp;
 
@@ -9337,25 +9337,25 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M1
+            heading: B1
             heading_style: title
           - type: markdown
             content: >-
-              {%- set m = 'marstek_m1' -%}
+              {%- set m = 'hbc_b1' -%}
 
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              {%- set soc = states('sensor.' ~ m ~ '_soc') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = states('sensor.' ~ m ~ '_power') | float(0) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
+              '_discharging_cutoff') | float(11) -%}
 
               {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
+              '_charging_cutoff') | float(100) -%}
 
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              {%- set cap = states('sensor.' ~ m ~ '_capacity') |
               float(0) -%}
 
               {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
@@ -9363,7 +9363,7 @@ views:
               {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
               (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
 
-              <b>M1</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              <b>B1</b> <font color="grey">· {{ ph }}</font> · <font color="{{
               '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
 
               {%- if soc is none %}
@@ -9398,8 +9398,8 @@ views:
               }}</font>
 
               {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              (states('sensor.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('sensor.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
               {%- endif -%}
@@ -9421,16 +9421,42 @@ views:
                 open: false
                 padding: 0
                 entities:
-                  - entity: input_select.marstek_m1_phase
+                  - entity: input_select.hbc_b1_type_pending
+                    name: Battery type
+                  - type: button
+                    name: Apply type
+                    icon: mdi:battery-sync
+                    action_name: Apply
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.hbc_battery_type_apply
+                      confirmation:
+                        text: Apply the chosen battery types? Only works in strategy Full stop; run the self-test afterwards.
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b1_type
+                        state: Marstek Venus (Modbus)
+                    row:
+                      entity: input_text.hbc_b1_device
+                      name: Marstek device (empty = marstek_m1)
+                  - entity: sensor.hbc_b1_status
+                    name: Status
+                  - entity: binary_sensor.hbc_b1_available
+                    name: Available
+                  - entity: binary_sensor.hbc_b1_controlled
+                    name: HBC+ in control
+                  - entity: input_select.hbc_b1_phase
                     name: Connected to phase
-                  - entity: input_number.marstek_m1_discharging_cutoff_capacity
+                  - entity: input_number.hbc_b1_discharging_cutoff
                     name: Stop discharging at
-                  - entity: input_number.marstek_m1_charging_cutoff_capacity
+                  - entity: input_number.hbc_b1_charging_cutoff
                     name: Stop charging at
-                  - entity: number.marstek_m1_max_discharge_power
+                  - entity: sensor.hbc_b1_max_discharge_power
                     name: Max discharge power
-                  - entity: number.marstek_m1_max_charge_power
+                  - entity: sensor.hbc_b1_max_charge_power
                     name: Max charge power
+                  - entity: input_number.hbc_b1_wear_cost
+                    name: Wear cost (0 = default)
             card_mod:
               style: |
                 ha-card {
@@ -9440,25 +9466,25 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M2
+            heading: B2
             heading_style: title
           - type: markdown
             content: >-
-              {%- set m = 'marstek_m2' -%}
+              {%- set m = 'hbc_b2' -%}
 
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              {%- set soc = states('sensor.' ~ m ~ '_soc') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = states('sensor.' ~ m ~ '_power') | float(0) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
+              '_discharging_cutoff') | float(11) -%}
 
               {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
+              '_charging_cutoff') | float(100) -%}
 
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              {%- set cap = states('sensor.' ~ m ~ '_capacity') |
               float(0) -%}
 
               {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
@@ -9466,7 +9492,7 @@ views:
               {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
               (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
 
-              <b>M2</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              <b>B2</b> <font color="grey">· {{ ph }}</font> · <font color="{{
               '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
 
               {%- if soc is none %}
@@ -9501,8 +9527,8 @@ views:
               }}</font>
 
               {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              (states('sensor.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('sensor.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
               {%- endif -%}
@@ -9524,16 +9550,42 @@ views:
                 open: false
                 padding: 0
                 entities:
-                  - entity: input_select.marstek_m2_phase
+                  - entity: input_select.hbc_b2_type_pending
+                    name: Battery type
+                  - type: button
+                    name: Apply type
+                    icon: mdi:battery-sync
+                    action_name: Apply
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.hbc_battery_type_apply
+                      confirmation:
+                        text: Apply the chosen battery types? Only works in strategy Full stop; run the self-test afterwards.
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b2_type
+                        state: Marstek Venus (Modbus)
+                    row:
+                      entity: input_text.hbc_b2_device
+                      name: Marstek device (empty = marstek_m2)
+                  - entity: sensor.hbc_b2_status
+                    name: Status
+                  - entity: binary_sensor.hbc_b2_available
+                    name: Available
+                  - entity: binary_sensor.hbc_b2_controlled
+                    name: HBC+ in control
+                  - entity: input_select.hbc_b2_phase
                     name: Connected to phase
-                  - entity: input_number.marstek_m2_discharging_cutoff_capacity
+                  - entity: input_number.hbc_b2_discharging_cutoff
                     name: Stop discharging at
-                  - entity: input_number.marstek_m2_charging_cutoff_capacity
+                  - entity: input_number.hbc_b2_charging_cutoff
                     name: Stop charging at
-                  - entity: number.marstek_m2_max_discharge_power
+                  - entity: sensor.hbc_b2_max_discharge_power
                     name: Max discharge power
-                  - entity: number.marstek_m2_max_charge_power
+                  - entity: sensor.hbc_b2_max_charge_power
                     name: Max charge power
+                  - entity: input_number.hbc_b2_wear_cost
+                    name: Wear cost (0 = default)
             card_mod:
               style: |
                 ha-card {
@@ -9547,25 +9599,25 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M3
+            heading: B3
             heading_style: title
           - type: markdown
             content: >-
-              {%- set m = 'marstek_m3' -%}
+              {%- set m = 'hbc_b3' -%}
 
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              {%- set soc = states('sensor.' ~ m ~ '_soc') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = states('sensor.' ~ m ~ '_power') | float(0) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
+              '_discharging_cutoff') | float(11) -%}
 
               {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
+              '_charging_cutoff') | float(100) -%}
 
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              {%- set cap = states('sensor.' ~ m ~ '_capacity') |
               float(0) -%}
 
               {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
@@ -9573,7 +9625,7 @@ views:
               {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
               (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
 
-              <b>M3</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              <b>B3</b> <font color="grey">· {{ ph }}</font> · <font color="{{
               '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
 
               {%- if soc is none %}
@@ -9608,8 +9660,8 @@ views:
               }}</font>
 
               {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              (states('sensor.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('sensor.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
               {%- endif -%}
@@ -9631,16 +9683,42 @@ views:
                 open: false
                 padding: 0
                 entities:
-                  - entity: input_select.marstek_m3_phase
+                  - entity: input_select.hbc_b3_type_pending
+                    name: Battery type
+                  - type: button
+                    name: Apply type
+                    icon: mdi:battery-sync
+                    action_name: Apply
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.hbc_battery_type_apply
+                      confirmation:
+                        text: Apply the chosen battery types? Only works in strategy Full stop; run the self-test afterwards.
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b3_type
+                        state: Marstek Venus (Modbus)
+                    row:
+                      entity: input_text.hbc_b3_device
+                      name: Marstek device (empty = marstek_m3)
+                  - entity: sensor.hbc_b3_status
+                    name: Status
+                  - entity: binary_sensor.hbc_b3_available
+                    name: Available
+                  - entity: binary_sensor.hbc_b3_controlled
+                    name: HBC+ in control
+                  - entity: input_select.hbc_b3_phase
                     name: Connected to phase
-                  - entity: input_number.marstek_m3_discharging_cutoff_capacity
+                  - entity: input_number.hbc_b3_discharging_cutoff
                     name: Stop discharging at
-                  - entity: input_number.marstek_m3_charging_cutoff_capacity
+                  - entity: input_number.hbc_b3_charging_cutoff
                     name: Stop charging at
-                  - entity: number.marstek_m3_max_discharge_power
+                  - entity: sensor.hbc_b3_max_discharge_power
                     name: Max discharge power
-                  - entity: number.marstek_m3_max_charge_power
+                  - entity: sensor.hbc_b3_max_charge_power
                     name: Max charge power
+                  - entity: input_number.hbc_b3_wear_cost
+                    name: Wear cost (0 = default)
             card_mod:
               style: |
                 ha-card {
@@ -9654,25 +9732,25 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M4
+            heading: B4
             heading_style: title
           - type: markdown
             content: >-
-              {%- set m = 'marstek_m4' -%}
+              {%- set m = 'hbc_b4' -%}
 
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              {%- set soc = states('sensor.' ~ m ~ '_soc') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = states('sensor.' ~ m ~ '_power') | float(0) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
+              '_discharging_cutoff') | float(11) -%}
 
               {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
+              '_charging_cutoff') | float(100) -%}
 
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              {%- set cap = states('sensor.' ~ m ~ '_capacity') |
               float(0) -%}
 
               {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
@@ -9680,7 +9758,7 @@ views:
               {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
               (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
 
-              <b>M4</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              <b>B4</b> <font color="grey">· {{ ph }}</font> · <font color="{{
               '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
 
               {%- if soc is none %}
@@ -9715,8 +9793,8 @@ views:
               }}</font>
 
               {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              (states('sensor.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('sensor.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
               {%- endif -%}
@@ -9738,16 +9816,42 @@ views:
                 open: false
                 padding: 0
                 entities:
-                  - entity: input_select.marstek_m4_phase
+                  - entity: input_select.hbc_b4_type_pending
+                    name: Battery type
+                  - type: button
+                    name: Apply type
+                    icon: mdi:battery-sync
+                    action_name: Apply
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.hbc_battery_type_apply
+                      confirmation:
+                        text: Apply the chosen battery types? Only works in strategy Full stop; run the self-test afterwards.
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b4_type
+                        state: Marstek Venus (Modbus)
+                    row:
+                      entity: input_text.hbc_b4_device
+                      name: Marstek device (empty = marstek_m4)
+                  - entity: sensor.hbc_b4_status
+                    name: Status
+                  - entity: binary_sensor.hbc_b4_available
+                    name: Available
+                  - entity: binary_sensor.hbc_b4_controlled
+                    name: HBC+ in control
+                  - entity: input_select.hbc_b4_phase
                     name: Connected to phase
-                  - entity: input_number.marstek_m4_discharging_cutoff_capacity
+                  - entity: input_number.hbc_b4_discharging_cutoff
                     name: Stop discharging at
-                  - entity: input_number.marstek_m4_charging_cutoff_capacity
+                  - entity: input_number.hbc_b4_charging_cutoff
                     name: Stop charging at
-                  - entity: number.marstek_m4_max_discharge_power
+                  - entity: sensor.hbc_b4_max_discharge_power
                     name: Max discharge power
-                  - entity: number.marstek_m4_max_charge_power
+                  - entity: sensor.hbc_b4_max_charge_power
                     name: Max charge power
+                  - entity: input_number.hbc_b4_wear_cost
+                    name: Wear cost (0 = default)
             card_mod:
               style: |
                 ha-card {
@@ -9761,25 +9865,25 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M5
+            heading: B5
             heading_style: title
           - type: markdown
             content: >-
-              {%- set m = 'marstek_m5' -%}
+              {%- set m = 'hbc_b5' -%}
 
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              {%- set soc = states('sensor.' ~ m ~ '_soc') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = states('sensor.' ~ m ~ '_power') | float(0) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
+              '_discharging_cutoff') | float(11) -%}
 
               {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
+              '_charging_cutoff') | float(100) -%}
 
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              {%- set cap = states('sensor.' ~ m ~ '_capacity') |
               float(0) -%}
 
               {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
@@ -9787,7 +9891,7 @@ views:
               {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
               (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
 
-              <b>M5</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              <b>B5</b> <font color="grey">· {{ ph }}</font> · <font color="{{
               '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
 
               {%- if soc is none %}
@@ -9822,8 +9926,8 @@ views:
               }}</font>
 
               {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              (states('sensor.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('sensor.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
               {%- endif -%}
@@ -9845,16 +9949,42 @@ views:
                 open: false
                 padding: 0
                 entities:
-                  - entity: input_select.marstek_m5_phase
+                  - entity: input_select.hbc_b5_type_pending
+                    name: Battery type
+                  - type: button
+                    name: Apply type
+                    icon: mdi:battery-sync
+                    action_name: Apply
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.hbc_battery_type_apply
+                      confirmation:
+                        text: Apply the chosen battery types? Only works in strategy Full stop; run the self-test afterwards.
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b5_type
+                        state: Marstek Venus (Modbus)
+                    row:
+                      entity: input_text.hbc_b5_device
+                      name: Marstek device (empty = marstek_m5)
+                  - entity: sensor.hbc_b5_status
+                    name: Status
+                  - entity: binary_sensor.hbc_b5_available
+                    name: Available
+                  - entity: binary_sensor.hbc_b5_controlled
+                    name: HBC+ in control
+                  - entity: input_select.hbc_b5_phase
                     name: Connected to phase
-                  - entity: input_number.marstek_m5_discharging_cutoff_capacity
+                  - entity: input_number.hbc_b5_discharging_cutoff
                     name: Stop discharging at
-                  - entity: input_number.marstek_m5_charging_cutoff_capacity
+                  - entity: input_number.hbc_b5_charging_cutoff
                     name: Stop charging at
-                  - entity: number.marstek_m5_max_discharge_power
+                  - entity: sensor.hbc_b5_max_discharge_power
                     name: Max discharge power
-                  - entity: number.marstek_m5_max_charge_power
+                  - entity: sensor.hbc_b5_max_charge_power
                     name: Max charge power
+                  - entity: input_number.hbc_b5_wear_cost
+                    name: Wear cost (0 = default)
             card_mod:
               style: |
                 ha-card {
@@ -9868,25 +9998,25 @@ views:
         cards:
           - type: heading
             icon: mdi:power-plug-battery
-            heading: Marstek M6
+            heading: B6
             heading_style: title
           - type: markdown
             content: >-
-              {%- set m = 'marstek_m6' -%}
+              {%- set m = 'hbc_b6' -%}
 
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              {%- set soc = states('sensor.' ~ m ~ '_soc') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = states('sensor.' ~ m ~ '_power') | float(0) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
+              '_discharging_cutoff') | float(11) -%}
 
               {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
+              '_charging_cutoff') | float(100) -%}
 
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              {%- set cap = states('sensor.' ~ m ~ '_capacity') |
               float(0) -%}
 
               {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
@@ -9894,7 +10024,7 @@ views:
               {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
               (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
 
-              <b>M6</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              <b>B6</b> <font color="grey">· {{ ph }}</font> · <font color="{{
               '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
 
               {%- if soc is none %}
@@ -9929,8 +10059,8 @@ views:
               }}</font>
 
               {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              (states('sensor.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('sensor.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
               {%- endif -%}
@@ -9952,16 +10082,42 @@ views:
                 open: false
                 padding: 0
                 entities:
-                  - entity: input_select.marstek_m6_phase
+                  - entity: input_select.hbc_b6_type_pending
+                    name: Battery type
+                  - type: button
+                    name: Apply type
+                    icon: mdi:battery-sync
+                    action_name: Apply
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.hbc_battery_type_apply
+                      confirmation:
+                        text: Apply the chosen battery types? Only works in strategy Full stop; run the self-test afterwards.
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b6_type
+                        state: Marstek Venus (Modbus)
+                    row:
+                      entity: input_text.hbc_b6_device
+                      name: Marstek device (empty = marstek_m6)
+                  - entity: sensor.hbc_b6_status
+                    name: Status
+                  - entity: binary_sensor.hbc_b6_available
+                    name: Available
+                  - entity: binary_sensor.hbc_b6_controlled
+                    name: HBC+ in control
+                  - entity: input_select.hbc_b6_phase
                     name: Connected to phase
-                  - entity: input_number.marstek_m6_discharging_cutoff_capacity
+                  - entity: input_number.hbc_b6_discharging_cutoff
                     name: Stop discharging at
-                  - entity: input_number.marstek_m6_charging_cutoff_capacity
+                  - entity: input_number.hbc_b6_charging_cutoff
                     name: Stop charging at
-                  - entity: number.marstek_m6_max_discharge_power
+                  - entity: sensor.hbc_b6_max_discharge_power
                     name: Max discharge power
-                  - entity: number.marstek_m6_max_charge_power
+                  - entity: sensor.hbc_b6_max_charge_power
                     name: Max charge power
+                  - entity: input_number.hbc_b6_wear_cost
+                    name: Wear cost (0 = default)
             card_mod:
               style: |
                 ha-card {
@@ -10368,7 +10524,7 @@ views:
               states('input_number.house_battery_phase_circuit_limit_w') |
               float(3680) %} <ha-alert alert-type="error">The batteries on {%
               for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
+              '_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
               draw more than {{ circ | int }} W. Check that only one battery per
               phase runs (Enforce).</ha-alert>
             visibility:
@@ -10548,15 +10704,15 @@ views:
               '_circuit_load') | int(0) -%}
 
               {%- set bw = states('sensor.hbc_phase_' ~ (ph | lower) ~
-              '_battery_power') | float(0) | round(0) | int -%}
+              '_power') | float(0) | round(0) | int -%}
 
               {%- set hns = namespace(r=[]) -%}
 
               {%- for b in range(1, ([states('input_number.house_battery_count')
-              | int(0), 6] | min) + 1) if states('input_select.marstek_m' ~ b ~
+              | int(0), 6] | min) + 1) if states('input_select.hbc_b' ~ b ~
               '_phase') == ph -%}
-                {%- if ('M' ~ b) not in act.split('+') and (states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0)) | abs > 5 -%}
-                  {%- set hns.r = hns.r + ['M' ~ b] -%}
+                {%- if ('B' ~ b) not in act.split('+') and (states('sensor.hbc_b' ~ b ~ '_power') | float(0)) | abs > 5 -%}
+                  {%- set hns.r = hns.r + ['B' ~ b] -%}
                 {%- endif -%}
               {%- endfor -%}
 
@@ -10659,11 +10815,11 @@ views:
               {%- set grad = ['#f44336', '#f4511e', '#fb8c00', '#ffa000',
               '#fbc02d', '#c0ca33', '#7cb342', '#4caf50']
                              | map('regex_replace', '^(.*)$', '<font color="\\1">━</font>') | list -%}
-              {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
+              {%- for b in range(1, n + 1) if states('input_select.hbc_b' ~
               b ~ '_phase') == ph -%}
-                {%- set id = 'M' ~ b -%}
-                {%- set p = states('sensor.marstek_m' ~ b ~ '_battery_power') | int(0) -%}
-                {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
+                {%- set id = 'B' ~ b -%}
+                {%- set p = states('sensor.hbc_b' ~ b ~ '_power') | int(0) -%}
+                {%- set soc = states('sensor.hbc_b' ~ b ~ '_soc') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
                                else ('charging' if p > 5 else ('discharging' if p < -5 else ('waiting' if id in sb else 'idle'))) -%}
@@ -10793,15 +10949,15 @@ views:
               '_circuit_load') | int(0) -%}
 
               {%- set bw = states('sensor.hbc_phase_' ~ (ph | lower) ~
-              '_battery_power') | float(0) | round(0) | int -%}
+              '_power') | float(0) | round(0) | int -%}
 
               {%- set hns = namespace(r=[]) -%}
 
               {%- for b in range(1, ([states('input_number.house_battery_count')
-              | int(0), 6] | min) + 1) if states('input_select.marstek_m' ~ b ~
+              | int(0), 6] | min) + 1) if states('input_select.hbc_b' ~ b ~
               '_phase') == ph -%}
-                {%- if ('M' ~ b) not in act.split('+') and (states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0)) | abs > 5 -%}
-                  {%- set hns.r = hns.r + ['M' ~ b] -%}
+                {%- if ('B' ~ b) not in act.split('+') and (states('sensor.hbc_b' ~ b ~ '_power') | float(0)) | abs > 5 -%}
+                  {%- set hns.r = hns.r + ['B' ~ b] -%}
                 {%- endif -%}
               {%- endfor -%}
 
@@ -10904,11 +11060,11 @@ views:
               {%- set grad = ['#f44336', '#f4511e', '#fb8c00', '#ffa000',
               '#fbc02d', '#c0ca33', '#7cb342', '#4caf50']
                              | map('regex_replace', '^(.*)$', '<font color="\\1">━</font>') | list -%}
-              {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
+              {%- for b in range(1, n + 1) if states('input_select.hbc_b' ~
               b ~ '_phase') == ph -%}
-                {%- set id = 'M' ~ b -%}
-                {%- set p = states('sensor.marstek_m' ~ b ~ '_battery_power') | int(0) -%}
-                {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
+                {%- set id = 'B' ~ b -%}
+                {%- set p = states('sensor.hbc_b' ~ b ~ '_power') | int(0) -%}
+                {%- set soc = states('sensor.hbc_b' ~ b ~ '_soc') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
                                else ('charging' if p > 5 else ('discharging' if p < -5 else ('waiting' if id in sb else 'idle'))) -%}
@@ -11038,15 +11194,15 @@ views:
               '_circuit_load') | int(0) -%}
 
               {%- set bw = states('sensor.hbc_phase_' ~ (ph | lower) ~
-              '_battery_power') | float(0) | round(0) | int -%}
+              '_power') | float(0) | round(0) | int -%}
 
               {%- set hns = namespace(r=[]) -%}
 
               {%- for b in range(1, ([states('input_number.house_battery_count')
-              | int(0), 6] | min) + 1) if states('input_select.marstek_m' ~ b ~
+              | int(0), 6] | min) + 1) if states('input_select.hbc_b' ~ b ~
               '_phase') == ph -%}
-                {%- if ('M' ~ b) not in act.split('+') and (states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0)) | abs > 5 -%}
-                  {%- set hns.r = hns.r + ['M' ~ b] -%}
+                {%- if ('B' ~ b) not in act.split('+') and (states('sensor.hbc_b' ~ b ~ '_power') | float(0)) | abs > 5 -%}
+                  {%- set hns.r = hns.r + ['B' ~ b] -%}
                 {%- endif -%}
               {%- endfor -%}
 
@@ -11149,11 +11305,11 @@ views:
               {%- set grad = ['#f44336', '#f4511e', '#fb8c00', '#ffa000',
               '#fbc02d', '#c0ca33', '#7cb342', '#4caf50']
                              | map('regex_replace', '^(.*)$', '<font color="\\1">━</font>') | list -%}
-              {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
+              {%- for b in range(1, n + 1) if states('input_select.hbc_b' ~
               b ~ '_phase') == ph -%}
-                {%- set id = 'M' ~ b -%}
-                {%- set p = states('sensor.marstek_m' ~ b ~ '_battery_power') | int(0) -%}
-                {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
+                {%- set id = 'B' ~ b -%}
+                {%- set p = states('sensor.hbc_b' ~ b ~ '_power') | int(0) -%}
+                {%- set soc = states('sensor.hbc_b' ~ b ~ '_soc') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
                                else ('charging' if p > 5 else ('discharging' if p < -5 else ('waiting' if id in sb else 'idle'))) -%}
@@ -11805,7 +11961,9 @@ views:
                 padding: 0
                 entities:
                   - entity: input_number.house_battery_wear_cost
-                    name: Wear cost
+                    name: Wear cost (default)
+                  - entity: sensor.hbc_battery_fleet_wear_cost
+                    name: Wear cost (fleet, weighted)
             card_mod:
               style: |
                 ha-card {
@@ -12896,8 +13054,29 @@ views:
             text_only: true
           - type: entities
             entities:
-              - entity: input_number.house_battery_count
-                name: Number of batteries
+              - entity: sensor.hbc_battery_count
+                name: Batteries in use
+              - entity: input_select.hbc_b1_type_pending
+                name: B1
+              - entity: input_select.hbc_b2_type_pending
+                name: B2
+              - entity: input_select.hbc_b3_type_pending
+                name: B3
+              - entity: input_select.hbc_b4_type_pending
+                name: B4
+              - entity: input_select.hbc_b5_type_pending
+                name: B5
+              - entity: input_select.hbc_b6_type_pending
+                name: B6
+              - type: button
+                name: Apply type
+                icon: mdi:battery-sync
+                action_name: Apply
+                tap_action:
+                  action: perform-action
+                  perform_action: script.hbc_battery_type_apply
+                  confirmation:
+                    text: Apply the chosen battery types? Only works in strategy Full stop; run the self-test afterwards.
             card_mod:
               style: |
                 ha-card {
@@ -13304,7 +13483,7 @@ views:
 
                 ('Tariff source', states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable'], states('input_select.house_battery_strategy_dynamic_data_source')),
 
-                ('Controller', is_state('input_select.marstek_master_battery_mode', 'Full control'), 'HBC+ (Full control)'),
+                ('Controller', is_state('input_select.hbc_master_mode', 'Full control'), 'HBC+ (Full control)'),
 
                 ('Self-test', states('sensor.hbc_self_test_status') in ['ok', 'warning'], states('sensor.hbc_self_test_status')) ] -%}
 
@@ -13383,7 +13562,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.0' -%}
+              {%- set dash = '2.0.0' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -13506,7 +13685,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.0' -%}
+              {%- set dash = '2.0.0' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 

@@ -1,0 +1,823 @@
+# yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v2.0 - Marstek driver: Marstek Venus (Modbus)
+#
+# Maps the entities of the Marstek Modbus integration (sensor/number/select.<device>_*, for example Fonske's
+# Marstek Venus packages over RS485 or Modbus TCP) on the HBC+ neutral battery model (hbc_battery.yaml), and
+# carries out the commands Home Assistant gives a Marstek battery. This file does not talk Modbus itself.
+#
+# Per slot BN whose type is Marstek Venus (Modbus) (input_select.hbc_bN_type):
+#   input_text.hbc_bN_device           device prefix, for example marstek_m1; empty = marstek_mN (as in v1.x)
+#   sensor.hbc_bN_marstek_*            power, soc, capacity, max_charge_power, max_discharge_power, energy, status
+#   binary_sensor.hbc_bN_marstek_controlled  on = RS485 control on (HBC+ commands take effect)
+#   binary_sensor.hbc_bN_marstek_fresh       off = the battery power was not reported for 30 s (stale_s);
+#                                            attribute age_s. now() re-checks every minute: 30-90 s
+#   script.hbc_marstek_command         stop / control / firmware hand-over (called by script.hbc_battery_command)
+# The writes in the control loop are done by Node-RED (node 'Battery driver' in the Start flow).
+# Unavailable when the slot has another type, so a slot never reads two drivers.
+#
+# Later drivers (Zendure, Anker SOLIX: v2.1) come as files of their own, next to this one.
+###########################################################################################################
+
+input_text:
+  # Slot -> device: the entity prefix of this battery in the Marstek integration (marstek_m1 for
+  # sensor.marstek_m1_battery_power). Empty = marstek_mN for slot BN, as in v1.x.
+  hbc_b1_device:
+    name: B1 device
+    icon: mdi:link-variant
+    max: 32
+  hbc_b2_device:
+    name: B2 device
+    icon: mdi:link-variant
+    max: 32
+  hbc_b3_device:
+    name: B3 device
+    icon: mdi:link-variant
+    max: 32
+  hbc_b4_device:
+    name: B4 device
+    icon: mdi:link-variant
+    max: 32
+  hbc_b5_device:
+    name: B5 device
+    icon: mdi:link-variant
+    max: 32
+  hbc_b6_device:
+    name: B6 device
+    icon: mdi:link-variant
+    max: 32
+
+template:
+  # Every package file has a version (HBC+ health compares it with the flows; tools/set-version.py sets it).
+  - sensor:
+      - name: "HBC version hbc_driver_marstek"
+        unique_id: hbc_version_hbc_driver_marstek
+        icon: mdi:tag-outline
+        state: "2.0.0"
+
+  # ---- B1
+  - sensor:
+      - name: "HBC B1 Marstek power"
+        unique_id: hbc_b1_marstek_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('sensor.' ~ d ~ '_battery_power') }}
+      - name: "HBC B1 Marstek SoC"
+        unique_id: hbc_b1_marstek_soc
+        unit_of_measurement: '%'
+        device_class: battery
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_state_of_charge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('sensor.' ~ d ~ '_battery_state_of_charge') }}
+      - name: "HBC B1 Marstek capacity"
+        unique_id: hbc_b1_marstek_capacity
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_total_energy') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('sensor.' ~ d ~ '_battery_total_energy') }}
+      - name: "HBC B1 Marstek max charge power"
+        unique_id: hbc_b1_marstek_max_charge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_charge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('number.' ~ d ~ '_max_charge_power') }}
+      - name: "HBC B1 Marstek max discharge power"
+        unique_id: hbc_b1_marstek_max_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_discharge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('number.' ~ d ~ '_max_discharge_power') }}
+      - name: "HBC B1 Marstek energy"
+        unique_id: hbc_b1_marstek_energy
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B1 Marstek status"
+        unique_id: hbc_b1_marstek_status
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_inverter_state') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('sensor.' ~ d ~ '_inverter_state') }}
+  - binary_sensor:
+      - name: "HBC B1 Marstek controlled"
+        unique_id: hbc_b1_marstek_controlled
+        icon: mdi:remote
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') and has_value('select.' ~ d ~ '_rs485_control_mode') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') }}
+      - name: "HBC B1 Marstek fresh"
+        unique_id: hbc_b1_marstek_fresh
+        icon: mdi:timer-check-outline
+        # last_reported moves on every Modbus read, also when the value did not change
+        availability: "{{ is_state('input_select.hbc_b1_type', 'Marstek Venus (Modbus)') }}"
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+          {{ s is not none and s.state not in ['unknown', 'unavailable'] and (now() - (s.last_reported | default(s.last_updated))).total_seconds() < 30 }}
+        attributes:
+          age_s: >-
+            {%- set d = states('input_text.hbc_b1_device') -%}
+            {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+            {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+            {{ (now() - (s.last_reported | default(s.last_updated))).total_seconds() | round(0) | int if s is not none else none }}
+  # ---- B2
+  - sensor:
+      - name: "HBC B2 Marstek power"
+        unique_id: hbc_b2_marstek_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('sensor.' ~ d ~ '_battery_power') }}
+      - name: "HBC B2 Marstek SoC"
+        unique_id: hbc_b2_marstek_soc
+        unit_of_measurement: '%'
+        device_class: battery
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_state_of_charge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('sensor.' ~ d ~ '_battery_state_of_charge') }}
+      - name: "HBC B2 Marstek capacity"
+        unique_id: hbc_b2_marstek_capacity
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_total_energy') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('sensor.' ~ d ~ '_battery_total_energy') }}
+      - name: "HBC B2 Marstek max charge power"
+        unique_id: hbc_b2_marstek_max_charge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_charge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('number.' ~ d ~ '_max_charge_power') }}
+      - name: "HBC B2 Marstek max discharge power"
+        unique_id: hbc_b2_marstek_max_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_discharge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('number.' ~ d ~ '_max_discharge_power') }}
+      - name: "HBC B2 Marstek energy"
+        unique_id: hbc_b2_marstek_energy
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B2 Marstek status"
+        unique_id: hbc_b2_marstek_status
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_inverter_state') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('sensor.' ~ d ~ '_inverter_state') }}
+  - binary_sensor:
+      - name: "HBC B2 Marstek controlled"
+        unique_id: hbc_b2_marstek_controlled
+        icon: mdi:remote
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') and has_value('select.' ~ d ~ '_rs485_control_mode') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') }}
+      - name: "HBC B2 Marstek fresh"
+        unique_id: hbc_b2_marstek_fresh
+        icon: mdi:timer-check-outline
+        # last_reported moves on every Modbus read, also when the value did not change
+        availability: "{{ is_state('input_select.hbc_b2_type', 'Marstek Venus (Modbus)') }}"
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+          {{ s is not none and s.state not in ['unknown', 'unavailable'] and (now() - (s.last_reported | default(s.last_updated))).total_seconds() < 30 }}
+        attributes:
+          age_s: >-
+            {%- set d = states('input_text.hbc_b2_device') -%}
+            {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+            {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+            {{ (now() - (s.last_reported | default(s.last_updated))).total_seconds() | round(0) | int if s is not none else none }}
+  # ---- B3
+  - sensor:
+      - name: "HBC B3 Marstek power"
+        unique_id: hbc_b3_marstek_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('sensor.' ~ d ~ '_battery_power') }}
+      - name: "HBC B3 Marstek SoC"
+        unique_id: hbc_b3_marstek_soc
+        unit_of_measurement: '%'
+        device_class: battery
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_state_of_charge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('sensor.' ~ d ~ '_battery_state_of_charge') }}
+      - name: "HBC B3 Marstek capacity"
+        unique_id: hbc_b3_marstek_capacity
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_total_energy') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('sensor.' ~ d ~ '_battery_total_energy') }}
+      - name: "HBC B3 Marstek max charge power"
+        unique_id: hbc_b3_marstek_max_charge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_charge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('number.' ~ d ~ '_max_charge_power') }}
+      - name: "HBC B3 Marstek max discharge power"
+        unique_id: hbc_b3_marstek_max_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_discharge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('number.' ~ d ~ '_max_discharge_power') }}
+      - name: "HBC B3 Marstek energy"
+        unique_id: hbc_b3_marstek_energy
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B3 Marstek status"
+        unique_id: hbc_b3_marstek_status
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_inverter_state') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('sensor.' ~ d ~ '_inverter_state') }}
+  - binary_sensor:
+      - name: "HBC B3 Marstek controlled"
+        unique_id: hbc_b3_marstek_controlled
+        icon: mdi:remote
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') and has_value('select.' ~ d ~ '_rs485_control_mode') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') }}
+      - name: "HBC B3 Marstek fresh"
+        unique_id: hbc_b3_marstek_fresh
+        icon: mdi:timer-check-outline
+        # last_reported moves on every Modbus read, also when the value did not change
+        availability: "{{ is_state('input_select.hbc_b3_type', 'Marstek Venus (Modbus)') }}"
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+          {{ s is not none and s.state not in ['unknown', 'unavailable'] and (now() - (s.last_reported | default(s.last_updated))).total_seconds() < 30 }}
+        attributes:
+          age_s: >-
+            {%- set d = states('input_text.hbc_b3_device') -%}
+            {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+            {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+            {{ (now() - (s.last_reported | default(s.last_updated))).total_seconds() | round(0) | int if s is not none else none }}
+  # ---- B4
+  - sensor:
+      - name: "HBC B4 Marstek power"
+        unique_id: hbc_b4_marstek_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('sensor.' ~ d ~ '_battery_power') }}
+      - name: "HBC B4 Marstek SoC"
+        unique_id: hbc_b4_marstek_soc
+        unit_of_measurement: '%'
+        device_class: battery
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_state_of_charge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('sensor.' ~ d ~ '_battery_state_of_charge') }}
+      - name: "HBC B4 Marstek capacity"
+        unique_id: hbc_b4_marstek_capacity
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_total_energy') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('sensor.' ~ d ~ '_battery_total_energy') }}
+      - name: "HBC B4 Marstek max charge power"
+        unique_id: hbc_b4_marstek_max_charge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_charge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('number.' ~ d ~ '_max_charge_power') }}
+      - name: "HBC B4 Marstek max discharge power"
+        unique_id: hbc_b4_marstek_max_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_discharge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('number.' ~ d ~ '_max_discharge_power') }}
+      - name: "HBC B4 Marstek energy"
+        unique_id: hbc_b4_marstek_energy
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B4 Marstek status"
+        unique_id: hbc_b4_marstek_status
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_inverter_state') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('sensor.' ~ d ~ '_inverter_state') }}
+  - binary_sensor:
+      - name: "HBC B4 Marstek controlled"
+        unique_id: hbc_b4_marstek_controlled
+        icon: mdi:remote
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') and has_value('select.' ~ d ~ '_rs485_control_mode') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') }}
+      - name: "HBC B4 Marstek fresh"
+        unique_id: hbc_b4_marstek_fresh
+        icon: mdi:timer-check-outline
+        # last_reported moves on every Modbus read, also when the value did not change
+        availability: "{{ is_state('input_select.hbc_b4_type', 'Marstek Venus (Modbus)') }}"
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+          {{ s is not none and s.state not in ['unknown', 'unavailable'] and (now() - (s.last_reported | default(s.last_updated))).total_seconds() < 30 }}
+        attributes:
+          age_s: >-
+            {%- set d = states('input_text.hbc_b4_device') -%}
+            {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+            {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+            {{ (now() - (s.last_reported | default(s.last_updated))).total_seconds() | round(0) | int if s is not none else none }}
+  # ---- B5
+  - sensor:
+      - name: "HBC B5 Marstek power"
+        unique_id: hbc_b5_marstek_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('sensor.' ~ d ~ '_battery_power') }}
+      - name: "HBC B5 Marstek SoC"
+        unique_id: hbc_b5_marstek_soc
+        unit_of_measurement: '%'
+        device_class: battery
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_state_of_charge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('sensor.' ~ d ~ '_battery_state_of_charge') }}
+      - name: "HBC B5 Marstek capacity"
+        unique_id: hbc_b5_marstek_capacity
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_total_energy') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('sensor.' ~ d ~ '_battery_total_energy') }}
+      - name: "HBC B5 Marstek max charge power"
+        unique_id: hbc_b5_marstek_max_charge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_charge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('number.' ~ d ~ '_max_charge_power') }}
+      - name: "HBC B5 Marstek max discharge power"
+        unique_id: hbc_b5_marstek_max_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_discharge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('number.' ~ d ~ '_max_discharge_power') }}
+      - name: "HBC B5 Marstek energy"
+        unique_id: hbc_b5_marstek_energy
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B5 Marstek status"
+        unique_id: hbc_b5_marstek_status
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_inverter_state') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('sensor.' ~ d ~ '_inverter_state') }}
+  - binary_sensor:
+      - name: "HBC B5 Marstek controlled"
+        unique_id: hbc_b5_marstek_controlled
+        icon: mdi:remote
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') and has_value('select.' ~ d ~ '_rs485_control_mode') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') }}
+      - name: "HBC B5 Marstek fresh"
+        unique_id: hbc_b5_marstek_fresh
+        icon: mdi:timer-check-outline
+        # last_reported moves on every Modbus read, also when the value did not change
+        availability: "{{ is_state('input_select.hbc_b5_type', 'Marstek Venus (Modbus)') }}"
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+          {{ s is not none and s.state not in ['unknown', 'unavailable'] and (now() - (s.last_reported | default(s.last_updated))).total_seconds() < 30 }}
+        attributes:
+          age_s: >-
+            {%- set d = states('input_text.hbc_b5_device') -%}
+            {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+            {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+            {{ (now() - (s.last_reported | default(s.last_updated))).total_seconds() | round(0) | int if s is not none else none }}
+  # ---- B6
+  - sensor:
+      - name: "HBC B6 Marstek power"
+        unique_id: hbc_b6_marstek_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('sensor.' ~ d ~ '_battery_power') }}
+      - name: "HBC B6 Marstek SoC"
+        unique_id: hbc_b6_marstek_soc
+        unit_of_measurement: '%'
+        device_class: battery
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_state_of_charge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('sensor.' ~ d ~ '_battery_state_of_charge') }}
+      - name: "HBC B6 Marstek capacity"
+        unique_id: hbc_b6_marstek_capacity
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_total_energy') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('sensor.' ~ d ~ '_battery_total_energy') }}
+      - name: "HBC B6 Marstek max charge power"
+        unique_id: hbc_b6_marstek_max_charge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_charge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('number.' ~ d ~ '_max_charge_power') }}
+      - name: "HBC B6 Marstek max discharge power"
+        unique_id: hbc_b6_marstek_max_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('number.' ~ d ~ '_max_discharge_power') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('number.' ~ d ~ '_max_discharge_power') }}
+      - name: "HBC B6 Marstek energy"
+        unique_id: hbc_b6_marstek_energy
+        unit_of_measurement: kWh
+        device_class: energy_storage
+        state_class: measurement
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B6 Marstek status"
+        unique_id: hbc_b6_marstek_status
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('sensor.' ~ d ~ '_inverter_state') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('sensor.' ~ d ~ '_inverter_state') }}
+  - binary_sensor:
+      - name: "HBC B6 Marstek controlled"
+        unique_id: hbc_b6_marstek_controlled
+        icon: mdi:remote
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') and has_value('select.' ~ d ~ '_rs485_control_mode') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') }}
+      - name: "HBC B6 Marstek fresh"
+        unique_id: hbc_b6_marstek_fresh
+        icon: mdi:timer-check-outline
+        # last_reported moves on every Modbus read, also when the value did not change
+        availability: "{{ is_state('input_select.hbc_b6_type', 'Marstek Venus (Modbus)') }}"
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+          {{ s is not none and s.state not in ['unknown', 'unavailable'] and (now() - (s.last_reported | default(s.last_updated))).total_seconds() < 30 }}
+        attributes:
+          age_s: >-
+            {%- set d = states('input_text.hbc_b6_device') -%}
+            {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+            {%- set s = expand('sensor.' ~ d ~ '_battery_power') | first | default(none) -%}
+            {{ (now() - (s.last_reported | default(s.last_updated))).total_seconds() | round(0) | int if s is not none else none }}
+
+script:
+  # Stop, control or firmware hand-over for Marstek slots, without Node-RED. Called by script.hbc_battery_command
+  # (hbc_battery.yaml), which picks the slots of type Marstek Venus (Modbus).
+  #   stop     = RS485 on, forcible stop (stays under HBC+ control, 0 W)
+  #   control  = RS485 on (Master mode Full control)
+  #   firmware = forcible stop, then the user work mode (if given), then RS485 off
+  hbc_marstek_command:
+    alias: "HBC+ Marstek driver: command"
+    mode: parallel
+    max: 10
+    fields:
+      slots:
+        description: Slot numbers (1-6) of Marstek batteries
+        example: "[1, 2]"
+      mode:
+        description: stop, control or firmware
+        example: stop
+      work_mode:
+        description: User work mode to set on a firmware hand-over (empty = leave as is)
+        example: anti-feed
+    sequence:
+      - variables:
+          devices: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in (slots if slots is list else [slots]) | map('int') -%}
+              {%- set d = states('input_text.hbc_b' ~ i ~ '_device') -%}
+              {%- set ns.l = ns.l + [d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m' ~ i] -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          sel: "{{ devices | map('regex_replace', '^', 'select.') | list }}"
+      - condition: template
+        value_template: "{{ devices | count > 0 }}"
+      - if:
+          - condition: template
+            value_template: "{{ mode == 'firmware' }}"
+        then:
+          # forcible stop first (while RS485 is still on, so the battery stops at once), then the work mode,
+          # then RS485 off. If RS485 is ever switched on again without HBC+ running, the battery stays stopped.
+          - action: select.select_option
+            target:
+              entity_id: "{{ sel | map('regex_replace', '$', '_forcible_charge_discharge') | list }}"
+            data:
+              option: stop
+            continue_on_error: true
+          - if:
+              - condition: template
+                value_template: "{{ work_mode | default('', true) | length > 0 }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: "{{ sel | map('regex_replace', '$', '_user_work_mode') | list }}"
+                data:
+                  option: "{{ work_mode }}"
+                continue_on_error: true
+          - action: select.select_option
+            target:
+              entity_id: "{{ sel | map('regex_replace', '$', '_rs485_control_mode') | list }}"
+            data:
+              option: disable
+            continue_on_error: true
+        else:
+          - action: select.select_option
+            target:
+              entity_id: "{{ sel | map('regex_replace', '$', '_rs485_control_mode') | list }}"
+            data:
+              option: enable
+            continue_on_error: true
+          - condition: template
+            value_template: "{{ mode != 'control' }}"
+          - action: select.select_option
+            target:
+              entity_id: "{{ sel | map('regex_replace', '$', '_forcible_charge_discharge') | list }}"
+            data:
+              option: stop
+            continue_on_error: true
