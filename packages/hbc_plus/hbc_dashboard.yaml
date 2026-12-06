@@ -53,6 +53,12 @@
 
 input_boolean:
   # ---- hbc_dashboard ----
+  # v1.3 2026-12-05: the SoC in the battery cards on the Overview (Batteries column): off (default) = the battery's
+  # own SoC (Marstek sensor), on = usable SoC (sensor.hbc_mX_usable_soc, 0 % at the discharging cutoff).
+  # Toggled with the badge next to the 'Battery values' heading. Display only; HBC+ always works with usable SoC.
+  hbc_show_usable_soc:
+    name: "HBC+ show usable SoC"
+    icon: mdi:battery-sync-outline
   hbc_show_alert_info:
     name: "HBC+ show problem details"
     icon: mdi:alert-outline
@@ -238,6 +244,14 @@ template:
             {%- elif p == 'Schedule' -%}
               {%- set per = states('input_text.house_battery_strategy_timed_period_selected') -%}
               {{ 'Period ' ~ per if per not in ['', 'unknown', 'unavailable'] else 'Schedule' }}
+            {%- elif p == 'External' and is_state('input_select.hbc_external_controller', 'Batterijplan')
+                     and is_state('binary_sensor.hbc_batterijplan_issue', 'on') -%}
+              {{ 'Batterijplan not installed' if is_state_attr('binary_sensor.hbc_batterijplan_issue', 'reason', 'not_installed')
+                 else 'Batterijplan Live is off' }} · batteries stop
+            {%- elif p == 'External' and is_state('input_select.hbc_external_controller', 'HELIOS')
+                     and not is_state('sensor.hbc_steered_by', 'HELIOS') -%}
+              {{ 'No HELIOS flow in Node-RED · last setpoint kept' if is_state('binary_sensor.hbc_helios_flow_missing', 'on')
+                 else 'HELIOS has no plan · batteries stop' }}
             {%- elif p == 'Price' or (p == 'External' and not is_state('sensor.hbc_steered_by', 'HELIOS')) -%}
               {%- set ts = as_timestamp(now()) -%}
               {%- set ns = namespace(m=none) -%}
@@ -247,7 +261,7 @@ template:
                   {%- set ns.m = iv.get('mark') -%}
                 {%- endif -%}
               {%- endfor -%}
-              {%- if is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') -%}Managed by Batterijplan · {% elif p == 'External' and is_state('input_select.hbc_external_controller', 'Batterijplan') -%}Batterijplan not live, HBC+ decides · {% elif p == 'External' and is_state('input_select.hbc_external_controller', 'HELIOS') -%}HELIOS not available, HBC+ decides · {% elif p == 'External' -%}No external controller, HBC+ decides · {% endif -%}
+              {%- if is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') -%}Managed by Batterijplan · {% elif p == 'External' and is_state('input_select.hbc_external_controller', 'Batterijplan') -%}Batterijplan not steering yet · {% elif p == 'External' -%}No external controller, HBC+ decides · {% endif -%}
               {{ {'low': 'Cheap quarter', 'high': 'Expensive quarter'}.get(ns.m, 'Normal quarter' if (state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | count > 0 else 'No prices yet') }}
             {%- else -%}
               Planned by HELIOS
@@ -277,8 +291,10 @@ template:
 
       # Who decides what the batteries do: Marstek (the firmware), Batterijplan (External + Batterijplan, Live and
       # steering), HELIOS (External + HELIOS, flow installed and a HELIOS plan) or HBC+. Whenever the chosen external
-      # controller is not there - not installed, Live off, or no HELIOS plan - it is HBC+: HBC+ then steers with the
-      # user's own Price settings. The dashboard explains why under External (alert, red border on the button).
+      # controller is not there - not installed, Live off, or no HELIOS plan - it is HBC+, and the batteries stop
+      # (v1.3 2026-12-05): HELIOS without a plan -> the HBC+ Strategy Helios flow runs Full stop; Batterijplan not
+      # installed or Live off -> binary_sensor.hbc_batterijplan_issue, HBC+ writes Full stop. The dashboard explains why
+      # under External (alert, red border on the button).
       # (Before 1 Dec 2026 this sensor also had 'Batterijplan offline' and 'HELIOS offline'.)
       - name: "HBC steered by"
         unique_id: hbc_steered_by
@@ -290,20 +306,48 @@ template:
           {%- elif is_state('input_select.hbc_control_mode', 'External')
                    and is_state('input_select.hbc_external_controller', 'HELIOS')
                    and not is_state('binary_sensor.hbc_helios_flow_missing', 'on')
-                   and states('input_number.helios_optimizer_energy_plan') not in ['unknown', 'unavailable'] -%} HELIOS
+                   and is_state('binary_sensor.hbc_helios_plan_ok', 'on') -%} HELIOS
           {%- else -%} HBC+
           {%- endif -%}
 
-      # The control mode as the Control mode badge shows it: External only while an external controller really steers
-      # (sensor.hbc_steered_by is Batterijplan or HELIOS). With External chosen but that controller not there (not
-      # installed, Live off, no HELIOS plan, or neither button on) HBC+ runs Price, so the badge says Price. Your choice
-      # in input_select.hbc_control_mode stays External, so the dashboard keeps showing why under External.
+      # The Controller badge (v1.3 2026-12-05): HBC+ whenever HBC+ steers the batteries (Full control), also with control
+      # mode External + HELIOS or Batterijplan: the Control mode badge names the external controller. Battery and Manual
+      # (the Marstek firmware decides) as in sensor.hbc_steered_by, which keeps naming Batterijplan or HELIOS for the
+      # charts and explanations.
+      - name: "HBC controller shown"
+        unique_id: hbc_controller_shown
+        icon: mdi:steering
+        state: >-
+          {%- set s = states('sensor.hbc_steered_by') -%}
+          {{ 'HBC+' if s in ['Batterijplan', 'HELIOS'] else s }}
+
+      # Text of the SoC badge next to 'Battery values' (v1.3 2026-12-05): which SoC the battery cards show,
+      # input_boolean.hbc_show_usable_soc off (default) = the battery's own SoC, on = usable SoC. Attribute label_nl for
+      # hbc_plus.nl.yaml.
+      - name: "HBC battery SoC shown"
+        unique_id: hbc_battery_soc_shown
+        icon: >-
+          {{ 'mdi:battery' if is_state('input_boolean.hbc_show_usable_soc', 'on') else 'mdi:power-plug-battery-outline' }}
+        state: >-
+          {{ 'Usable SoC' if is_state('input_boolean.hbc_show_usable_soc', 'on') else 'Battery SoC' }}
+        attributes:
+          label_nl: >-
+            {{ 'Netto SoC' if is_state('input_boolean.hbc_show_usable_soc', 'on') else 'Bruto SoC' }}
+
+      # The control mode as the Control mode badge shows it (v1.3 2026-12-05): with External it names the chosen
+      # controller, Helios or Batterijplan, also when that controller cannot steer (HELIOS without a plan, Batterijplan
+      # not installed or Live off: then Full stop). With neither button on HBC+ runs Price, so the badge says Price.
+      # Your choice in input_select.hbc_control_mode stays External, so the dashboard keeps showing why under External.
       - name: "HBC control mode shown"
         unique_id: hbc_control_mode_shown
         icon: mdi:account-question
         state: >-
           {%- set p = states('input_select.hbc_control_mode') -%}
-          {{ 'Price' if p == 'External' and states('sensor.hbc_steered_by') not in ['Batterijplan', 'HELIOS'] else p }}
+          {%- if p == 'External' and is_state('input_select.hbc_external_controller', 'HELIOS') -%} Helios
+          {%- elif p == 'External' and is_state('input_select.hbc_external_controller', 'Batterijplan') -%} Batterijplan
+          {%- elif p == 'External' -%} Price
+          {%- else -%} {{ p }}
+          {%- endif -%}
         attributes:
           chosen: "{{ states('input_select.hbc_control_mode') }}"
 
@@ -328,14 +372,13 @@ template:
         icon: mdi:tag-outline
         state: "1.3.0"
 
-  # v1.3 2026-11-30: on when the HELIOS strategy flow is not installed in Node-RED: the tab
-  # 'HBC+ Strategy Helios (placeholder)' is loaded (it registers with HBC+ health), or the placeholder is running
-  # (strategy display 'Helios (not installed)'). A real HELIOS flow replaces that tab. The dashboard then shows a
-  # warning and a red border on the HELIOS button.
-  # v1.3 2026-12-02: also on when Node-RED reports its tabs (sensor.hbc_health) but none of them is a HELIOS tab
-  # (external_versions has no 'HELIOS': a HELIOS tab is seen through its 'HBC+ version' node) and the placeholder
-  # is not there either. Home Battery Start then has no Helios flow to call. Attribute 'reason': placeholder,
-  # no_flow or none.
+  # v1.3 2026-11-30, changed 2026-12-05: on when the HELIOS strategy flow is not active in Node-RED. Since 5 Dec 2026
+  # 'HBC+ Strategy Helios' is an HBC+ tab (in hbc-plus-all-flows.json, replacing the placeholder): Node-RED reports
+  # its tabs (sensor.hbc_health, flow_versions) but that one has no version (expected tabs that did not
+  # register are listed with version null). A HELIOS tab outside HBC+ that
+  # registers with the 'HBC+ version' node (external_versions 'HELIOS') still counts. Home Battery Start then has no
+  # Helios flow to call. The dashboard shows a warning and a red border on the HELIOS button.
+  # Attribute 'reason': no_flow or none.
   - binary_sensor:
       - name: HBC HELIOS flow missing
         unique_id: hbc_helios_flow_missing
@@ -343,26 +386,75 @@ template:
         state: >-
           {%- set fv = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
           {%- set ext = state_attr('sensor.hbc_health', 'external_versions') or {} -%}
-          {{ 'Helios (placeholder)' in (fv | join('|'))
-             or is_state('input_text.house_battery_strategy_active_sub_strategy', 'Helios (not installed)')
-             or (fv | count > 0 and 'HELIOS' not in ext) }}
+          {{ fv | count > 0 and not fv.get('HBC+ Strategy Helios') and 'HELIOS' not in ext }}
         attributes:
           reason: >-
             {%- set fv = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
             {%- set ext = state_attr('sensor.hbc_health', 'external_versions') or {} -%}
-            {%- if 'Helios (placeholder)' in (fv | join('|'))
-                   or is_state('input_text.house_battery_strategy_active_sub_strategy', 'Helios (not installed)') -%} placeholder
-            {%- elif fv | count > 0 and 'HELIOS' not in ext -%} no_flow
-            {%- else -%} none
+            {{ 'no_flow' if fv | count > 0 and not fv.get('HBC+ Strategy Helios') and 'HELIOS' not in ext else 'none' }}
+
+  # v1.3 2026-12-05: does HELIOS have a plan HBC+ may run? ONE rule for the HBC+ Strategy Helios flow (Node-RED reads
+  # this sensor every cycle) and the dashboard, so the two never disagree. On only when
+  #   - input_select.helios_optimizer_hbc_sub_strategy is a known HBC+ sub-strategy (the options of
+  #     input_select.house_battery_strategy_timed_substrat_list), so not 'unknown', 'unavailable' or empty, and
+  #   - HELIOS wrote its helpers less than 45 minutes ago (HELIOS runs every 15 minutes: three missed runs). The newest
+  #     last_reported of the sub-strategy, the net power and the energy plan counts: HELIOS writes them on every run,
+  #     also when the value stays the same.
+  # Off = no plan: the flow runs Full stop. Attribute 'reason': ok, not_installed, no_plan, unknown_strategy or stale;
+  # 'age_min': minutes since HELIOS last wrote (none when it never did).
+  - binary_sensor:
+      - name: HBC HELIOS plan ok
+        unique_id: hbc_helios_plan_ok
+        icon: mdi:robot-outline
+        state: >-
+            {%- set r -%}
+            {%- set ns = namespace(t=0) -%}
+            {%- for o in [states.input_select.helios_optimizer_hbc_sub_strategy, states.input_number.helios_optimizer_hbc_net_power,
+                          states.input_number.helios_optimizer_energy_plan] if o is not none -%}
+              {%- set ns.t = [ns.t, as_timestamp(o.last_reported, 0)] | max -%}
+            {%- endfor -%}
+            {%- set sub = states('input_select.helios_optimizer_hbc_sub_strategy') -%}
+            {%- set known = state_attr('input_select.house_battery_strategy_timed_substrat_list', 'options') or [] -%}
+            {%- if sub == 'unavailable' or states.input_select.helios_optimizer_hbc_sub_strategy is none -%} not_installed
+            {%- elif sub in ['', 'unknown', 'None'] -%} no_plan
+            {%- elif sub not in known -%} unknown_strategy
+            {%- elif ns.t == 0 or as_timestamp(now()) - ns.t > 45 * 60 -%} stale
+            {%- else -%} ok
             {%- endif -%}
+            {%- endset -%}
+            {{ r | trim == 'ok' }}
+        attributes:
+          reason: >-
+            {%- set ns = namespace(t=0) -%}
+            {%- for o in [states.input_select.helios_optimizer_hbc_sub_strategy, states.input_number.helios_optimizer_hbc_net_power,
+                          states.input_number.helios_optimizer_energy_plan] if o is not none -%}
+              {%- set ns.t = [ns.t, as_timestamp(o.last_reported, 0)] | max -%}
+            {%- endfor -%}
+            {%- set sub = states('input_select.helios_optimizer_hbc_sub_strategy') -%}
+            {%- set known = state_attr('input_select.house_battery_strategy_timed_substrat_list', 'options') or [] -%}
+            {%- if sub == 'unavailable' or states.input_select.helios_optimizer_hbc_sub_strategy is none -%} not_installed
+            {%- elif sub in ['', 'unknown', 'None'] -%} no_plan
+            {%- elif sub not in known -%} unknown_strategy
+            {%- elif ns.t == 0 or as_timestamp(now()) - ns.t > 45 * 60 -%} stale
+            {%- else -%} ok
+            {%- endif -%}
+          age_min: >-
+            {%- set ns = namespace(t=0) -%}
+            {%- for o in [states.input_select.helios_optimizer_hbc_sub_strategy, states.input_number.helios_optimizer_hbc_net_power,
+                          states.input_number.helios_optimizer_energy_plan] if o is not none -%}
+              {%- set ns.t = [ns.t, as_timestamp(o.last_reported, 0)] | max -%}
+            {%- endfor -%}
+            {{ ((as_timestamp(now()) - ns.t) / 60) | round(0) | int if ns.t > 0 else none }}
 
   # v1.3 2026-12-01: the version of the external controllers, shown under the HELIOS and Batterijplan buttons
   # (Overview, control mode External) and in the Versions list. State: 'v<version>', 'Installed' when it does
   # not report a version, or 'Not installed'.
   # HELIOS: the version of the HELIOS Optimizer (pyscript): input_text.helios_optimizer_version, else the attribute
-  #   'version' of input_number.helios_optimizer_energy_plan, else the HBC+ version marker in the HELIOS tab
-  #   (sensor.hbc_health, attribute external_versions). 'Not installed' first: the input_text keeps its value after
-  #   HELIOS is removed. Batterijplan (custom integration 'batterijplan', v1.1.0+): the software version
+  #   'version' of input_number.helios_optimizer_energy_plan, else the version marker of a HELIOS tab outside HBC+
+  #   (sensor.hbc_health, attribute external_versions; the HBC+ Strategy Helios tab is an HBC+ tab and not listed
+  #   there). 'Not installed' first: the HELIOS Optimizer helpers (input_select.helios_optimizer_hbc_sub_strategy,
+  #   input_number.helios_optimizer_energy_plan) are missing, or the HELIOS flow is missing and no version is known;
+  #   the input_text keeps its value after HELIOS is removed. Batterijplan (custom integration 'batterijplan', v1.1.0+): the software version
   #   of its device (sw_version), else the attribute 'versie' of sensor.batterijplan, else its HACS update entity
   #   (installed_version, found by its GitHub repo satscan1/hbc-batterijplan). Attribute 'source' says where the
   #   version came from.
@@ -377,7 +469,9 @@ template:
                       or state_attr('input_number.helios_optimizer_energy_plan', 'version')
                       or (state_attr('sensor.hbc_health', 'external_versions') or {}).get('HELIOS') -%}
           {%- set r = state_attr('binary_sensor.hbc_helios_flow_missing', 'reason') -%}
-          {%- if r == 'placeholder' or (r == 'no_flow' and not v) -%} Not installed
+          {%- set opt = states('input_select.helios_optimizer_hbc_sub_strategy') not in ['unknown', 'unavailable']
+                        or states('input_number.helios_optimizer_energy_plan') not in ['unknown', 'unavailable'] -%}
+          {%- if not opt or (r == 'no_flow' and not v) -%} Not installed
           {%- elif v -%} {{ v if (v | string).startswith('v') else 'v' ~ v }}
           {%- else -%} Installed
           {%- endif -%}
@@ -582,7 +676,8 @@ automation:
             data:
               option: "{{ target }}"
       # 3. Batterijplan chosen: Live on once HBC+ runs Dynamic (Batterijplan only steers from Dynamic). Not installed:
-      #    nothing to switch; HBC+ runs Dynamic on its own and the dashboard says Batterijplan is offline.
+      #    nothing to switch; after 1 minute binary_sensor.hbc_batterijplan_issue turns on and HBC+ runs Full stop
+      #    (automation hbc_batterijplan_issue_stop) until Batterijplan can steer.
       - if: "{{ batterijplan and is_state('switch.batterijplan_live', 'off') }}"
         then:
           - wait_template: "{{ is_state('input_select.house_battery_strategy', 'Dynamic') }}"
@@ -640,9 +735,16 @@ automation:
           live_off: "{{ trigger.id == 'batterijplan' and not live }}"
           # External + Batterijplan already chosen and base Dynamic: keep it (Live is switched on just after the
           # strategy, or Batterijplan is not installed and HBC+ runs Dynamic on its own).
+          # v1.3 2026-12-05: also base Full stop while binary_sensor.hbc_batterijplan_issue is on (HBC+ stops the
+          # batteries while Batterijplan cannot steer), or right after Live came back on (hbc_batterijplan_issue_stop
+          # then writes Dynamic): the choice stays External + Batterijplan.
+          stop_by_issue: >-
+            {{ base == 'Full stop' and (is_state('binary_sensor.hbc_batterijplan_issue', 'on')
+                                         or (trigger.id == 'batterijplan' and live)) }}
           batterijplan: >-
             {{ (live and base in ['Dynamic', 'Charge', 'Self-consumption'])
-               or (base == 'Dynamic' and is_state('input_select.hbc_control_mode', 'External')
+               or ((base == 'Dynamic' or stop_by_issue)
+                   and is_state('input_select.hbc_control_mode', 'External')
                    and is_state('input_select.hbc_external_controller', 'Batterijplan')) }}
           # External with both buttons off (controller None) runs Dynamic too: keep it.
           external_none: >-
@@ -688,6 +790,54 @@ automation:
               entity_id: input_select.hbc_control_mode
             data:
               option: "{{ control_mode }}"
+
+  # v1.3 2026-12-05: External + Batterijplan chosen but Batterijplan cannot steer (not installed, or Live off for
+  # 1 minute: binary_sensor.hbc_batterijplan_issue) -> Full stop, as an ordinary choice so the Strategy arbiter makes it
+  # the base; the choice stays External + Batterijplan (hbc_control_mode_follow keeps it). When Batterijplan can steer
+  # again (installed, Live on) -> Dynamic, so Batterijplan takes over. Live switched off in Batterijplan itself is not
+  # an issue: that sets External + No controller (HBC+ runs Price).
+  - id: hbc_batterijplan_issue_stop
+    alias: "HBC+ Batterijplan: stop the batteries while Batterijplan cannot steer"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.hbc_batterijplan_issue
+        from: ["on", "off"]
+        to: ["on", "off"]
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_select.hbc_control_mode
+        state: External
+      - condition: state
+        entity_id: input_select.hbc_external_controller
+        state: Batterijplan
+    actions:
+      - if: "{{ trigger.platform == 'homeassistant' }}"
+        then:
+          - delay: "00:01:30"   # give Node-RED and binary_sensor.hbc_batterijplan_issue (1 min delay) time
+      - variables:
+          issue: "{{ is_state('binary_sensor.hbc_batterijplan_issue', 'on') }}"
+          base: >-
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {{ j.get('b') or states('input_select.house_battery_strategy') }}
+      - choose:
+          - conditions: "{{ issue and base != 'Full stop' }}"
+            sequence:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.house_battery_strategy
+                data:
+                  option: Full stop
+          - conditions: "{{ not issue and base == 'Full stop' }}"
+            sequence:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.house_battery_strategy
+                data:
+                  option: Dynamic
 
   # Batteries, Prices and Strategies share the 3rd column: at most one is on, so at most one of their badges has the
   # amber border. Turning one on turns the other two off. At HA start and after reloading automations it also checks: when more

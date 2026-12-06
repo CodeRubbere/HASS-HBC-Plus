@@ -79,7 +79,9 @@ DASH_RE = re.compile(r"(\{%-? set dash = ')(" + VER + r")(' -?%\})")
 CARD_NUM_RE = re.compile(r'(entity: sensor\.hbc_release_number\n\s+(?:below|above): )(\d+)(?!\d|\n\s+below:)')
 # 'Exactly this release' (sensor.hbc_release_number = N): above: N-1 / below: N+1
 CARD_RANGE_RE = re.compile(r'(entity: sensor\.hbc_release_number\n\s+above: )(\d+)(\n\s+below: )(\d+)')
-HEADING_RE = re.compile(r'(heading: Status & (?:control|bediening) \(v)(' + VER + r')(\)\n)')
+HEADING_RE = re.compile(r'(heading: Status & (?:control|bediening) \(v)(' + VER + r')((?: - [^)\n]+)?\)\n)')   # optional ' - RC3' while in development
+SUFFIX_RE = re.compile(r'heading: Status & (?:control|bediening) \(v' + VER + r'( - [^)\n]+)\)')
+ANY_HEADING_RE = re.compile(r'(heading: Status & (?:control|bediening)\b[^\n]*)')   # every version heading, read or not
 DASHBOARDS = ['hbc_plus.yaml', 'hbc_plus.nl.yaml']   # English and Dutch dashboard: same version numbers
 DASH_NUM_RE = re.compile(r'(entity: sensor\.hbc_release_dashboard_number\n\s+above: )(\d+)')
 
@@ -148,6 +150,12 @@ def collect(root):
             out['dashboard'][f'update card number{t} #{i + 1}'] = int(m.group(2))
         for i, m in enumerate(HEADING_RE.finditer(s)):
             out['dashboard'][f'dash heading{t} #{i + 1}'] = m.group(2)
+        # v1.3: a heading HEADING_RE cannot read would otherwise be skipped silently; a development suffix such as
+        # ' - RC3' is read (and only refused when tagging, see check-versions.py --tag)
+        out.setdefault('bad_headings', []).extend(
+            f'dashboards/{d}: {h.strip()}' for h in ANY_HEADING_RE.findall(s) if not HEADING_RE.search(h + '\n'))
+        out.setdefault('heading_suffixes', []).extend(
+            f'dashboards/{d}: {m.group(0)}' for m in SUFFIX_RE.finditer(s))
     return out
 
 
@@ -229,3 +237,62 @@ def part_of(path):
     if path.startswith('www/hbc-plus/'):
         return 'www'
     return None
+
+
+# ---- release-day wording (HBC+ v1.3) ---------------------------------------------------------------------
+# While a release is in development the docs say 'planned' / 'gepland' / 'in development' / 'in ontwikkeling'.
+# tools/set-version.py --released YYYY-MM-DD rewrites those lines; check-versions.py --tag refuses a tag while any
+# of them is left. Each rule: (file, regex with the release's major.minor or full version, replacement).
+MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+             'November', 'December']
+MONTHS_NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober',
+             'november', 'december']
+PLANNED_RE = re.compile(r'planned|gepland|in development|in ontwikkeling', re.I)
+
+
+def release_rules(rel, date):
+    """[(file, pattern, replacement)] that turn the 'planned' wording of release rel into 'released on date'."""
+    y, m, d = (int(x) for x in date.split('-'))
+    en, nl = f'{d} {MONTHS_EN[m - 1]} {y}', f'{d} {MONTHS_NL[m - 1]} {y}'
+    v, mmv = re.escape(rel), re.escape(mm(rel))
+    mmd = mm(rel).replace('.', '')
+    return [
+        # README: 'Current version' line becomes this release; the 'Next:' line goes
+        ('README.md', r'^\*\*Current version: v[^\n]*\n', f'**Current version: v{rel}** ({en}) · '
+         f'[Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · '
+         f'[What\'s new in v{mm(rel)}](docs/user-guide.en.md#whats-new-in-hbc-v{mmd}) · '
+         f'[Release notes](docs/release-notes/v{mm(rel)}.md) · [Changelog](CHANGELOG.md)\n'),
+        ('README.md', r'^\*\*Next: v' + mmv + r'\*\*, planned[^\n]*\n\n', ''),
+        ('README.md', r'^\*\*Coming in v' + mmv + r'\*\* \(in development, planned for [^)]*\):', f'**New in v{mm(rel)}**:'),
+        ('README.nl.md', r'^\*\*Huidige versie: v[^\n]*\n', f'**Huidige versie: v{rel}** ({nl}) · '
+         f'[Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · '
+         f'[Nieuw in v{mm(rel)}](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v{mmd}) · '
+         f'[Release notes](docs/release-notes/v{mm(rel)}.nl.md) · [Changelog](CHANGELOG.nl.md)\n'),
+        ('README.nl.md', r'^\*\*Volgende: v' + mmv + r'\*\*, gepland[^\n]*\n\n', ''),
+        ('README.nl.md', r'^\*\*Komt in v' + mmv + r'\*\* \(in ontwikkeling, gepland voor [^)]*\):', f'**Nieuw in v{mm(rel)}**:'),
+        ('CHANGELOG.md', r'^(## \[' + v + r'\]) – planned [^\n]*', r'\1 – ' + en),
+        ('CHANGELOG.nl.md', r'^(## \[' + v + r'\]) – gepland [^\n]*', r'\1 – ' + nl),
+        ('docs/user-guide.en.md', r'^\*In development — release planned for [^*]*\*', f'*Released {en}*'),
+        ('docs/gebruikershandleiding.nl.md', r'^\*In ontwikkeling — release gepland op [^*]*\*', f'*Uitgebracht op {nl}*'),
+        ('node-red/README.md', r'\(v' + mmv + r', release planned [0-9-]+\)', f'(v{mm(rel)}, released {date})'),
+    ]
+
+
+def planned_leftovers(root, rel):
+    """Lines that still announce release rel as planned / in development, or a README whose 'Current version' is
+    not rel (empty list = ready to tag)."""
+    out = []
+    for f, rx, _ in release_rules(rel, '2000-01-01'):
+        p = os.path.join(root, f)
+        if os.path.exists(p):
+            out += [f'{f}: {m.group(0).strip()[:90]}' for m in re.finditer(rx, read(p), re.M)
+                    if PLANNED_RE.search(m.group(0))]
+    for d in DASHBOARDS:
+        p = os.path.join(root, 'dashboards', d)
+        if os.path.exists(p):
+            out += [f'dashboards/{d}: {m.group(0)} (development suffix)' for m in SUFFIX_RE.finditer(read(p))]
+    for f, word in (('README.md', 'Current version'), ('README.nl.md', 'Huidige versie')):
+        p = os.path.join(root, f)
+        if os.path.exists(p) and not re.search(r'^\*\*' + word + r': v' + re.escape(rel) + r'\*\*', read(p), re.M):
+            out.append(f'{f}: "{word}" is not v{rel}')
+    return out

@@ -9,6 +9,10 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 Bevat alles uit 1.2.1 en 1.2.2.
 
 ### Toegevoegd
+- **Bruto SoC op de Overview** — een badge naast *Batterijwaarden* wisselt de batterijkaarten tussen de eigen SoC
+  van de batterij (standaard) en netto SoC (nieuw `input_boolean.hbc_show_usable_soc`,
+  badgetekst `sensor.hbc_battery_soc_shown`). De velden van de kaarten heten nu *Netto SoC* / *Bruto SoC*,
+  *Vermogen*, *Max laden*, *Max ontladen* en *Fase*. Alleen weergave.
 - **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* als een
   Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft;
   tik erop voor de lijst (nieuw `sensor.hbc_component_updates`, `input_boolean.hbc_show_update_info`).
@@ -88,8 +92,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
   standaard uit) houdt Price alleen de goedkope kwartieren die de dure kwartieren nodig hebben, de goedkoopste vóór
   elk. In `hbc_savings.yaml`; grafiek en instellingen op de view Besparing.
 - **Aangestuurd door Batterijplan** (F10) — als [Batterijplan](https://github.com/satscan1/hbc-batterijplan) (Live)
-  Price aanstuurt, laat het dashboard dat zien: de badge *Controller* zegt *Batterijplan* (tik erop om Batterijplan te
-  openen), en zijn plan heeft een eigen grafiek bij control mode *External*, onder *Prijsmarkeringen die Batterijplan
+  Price aanstuurt, laat het dashboard dat zien: de badge *Control mode* zegt *Batterijplan* (de badge *Controller* blijft
+  *HBC+*), en zijn plan heeft een eigen grafiek bij control mode *External*, onder *Prijsmarkeringen die Batterijplan
   gebruikt* (met legenda); de grafiek onder *Prijzen* toont het in Dashboard mode ook zolang Batterijplan aan staat, en
   anders de eigen markering van HBC+. De Price-standen blijven bewerkbaar; Batterijplan zet ze elk kwartier. In
   `hbc_prices.yaml` (`binary_sensor.hbc_managed_by_batterijplan`, aan zolang `switch.batterijplan_live` aan staat en
@@ -101,16 +105,16 @@ Bevat alles uit 1.2.1 en 1.2.2.
   Batterijplan zelf neemt de keuze mee (aan: *External* + *Batterijplan*, uit: *External* met beide knoppen uit); de
   knoppen *HELIOS* en *Batterijplan* zijn schakelaars, hooguit één aan (beide uit: HBC+ draait zelf Price); de eigen
   *Charge* van Batterijplan voor een laadblok, en *Self-consumption* / *Charge* bij een vast contract, houden hem
-  daar. Zonder Batterijplan draait *Batterijplan* Price als HBC+ alleen en zegt het dashboard *Batterijplan stuurt
-  niet* (de badge *Controller* zegt *HBC+*). Bij *External* + *Batterijplan* toont de Overview *Minimum spread* en de
+  daar. Zonder Batterijplan, of met *Live* uit, stoppen de
+  batterijen (*Full stop*, zie *External: ontbrekende controller*). Bij *External* + *Batterijplan* toont de Overview *Minimum spread* en de
   goedkope en dure uren, die de kwartieren nog steeds markeren. Beide dashboards.
 - **Marktprijs** — elke regel in `marks` van `sensor.hbc_energy_prices_data` heeft `market` naast `price` (inkoop) en
   `sell`: de kale day-ahead-prijs uit de Grid Clock-feed (zijn `spot`; zonder btw, belasting, leveranciersmarge of
   netkosten), `null` bij elke andere bron. Nieuw `sensor.hbc_energy_market_price_now`; de gedeelde prijsophaling geeft
   `data_all.market` terug. Voor flows zoals HELIOS; Price gebruikt hem zelf niet.
-- **Aangestuurd door HELIOS** — met control mode *External* (strategie *Helios*) zegt de badge *Controller*
-  *HELIOS*, of *HBC+* als er geen HELIOS-plan gevonden wordt (de Overview zegt dan *HELIOS heeft geen plan*). Alleen
-  weergave.
+- **Aangestuurd door HELIOS** — met control mode *External* (strategie *Helios*) zegt de badge *Control mode*
+  *Helios* en blijft de badge *Controller* *HBC+* (de Overview zegt *HELIOS heeft geen plan* als er geen plan
+  gevonden wordt). Alleen weergave.
 - **HELIOS-plangrafiek** — met *External* + *HELIOS* gekozen kleurt een grafiek onder *Prijsmarkeringen die HELIOS
   gebruikt* de komende staven naar de HBC+-sub-strategie die HELIOS plande (`input_number.helios_optimizer_energy_plan`,
   attribuut `plan`), met een legenda en de geplande strategie in de tooltip; voorbije staven tonen de sub-strategie die
@@ -142,12 +146,12 @@ Bevat alles uit 1.2.1 en 1.2.2.
   Een goedkoop blok dat over middernacht loopt, is nu één blok (23:00–03:00): `sensor.deadline_cheap_blocks` laat een
   blok dat vandaag begint doorlopen tot de volgende ochtend (tijden na middernacht vanaf 24:00:00, bijvoorbeeld
   27:00:00 = 03:00), zodat het plan over de hele nacht doseert in plaats van vóór 23:59 klaar te willen zijn.
-- **SoC is bruikbare SoC** — de SoC-velden van Charge, Sell en Charge Deadline, de batterijkaarten en de statusvakken
-  van *Charge* en *Sell* gebruiken nu bruikbare SoC: 0 % bij de ontlaadgrens, 100 % bij de laadgrens (nieuw
+- **SoC is netto SoC** — de SoC-velden van Charge, Sell en Charge Deadline, de batterijkaarten en de statusvakken
+  van *Charge* en *Sell* gebruiken nu netto SoC: 0 % bij de ontlaadgrens, 100 % bij de laadgrens (nieuw
   `sensor.hbc_battery_fleet_usable_soc` en `sensor.hbc_m1_usable_soc` … `_m6_`). *Sell until SoC* loopt nu van 0 tot
   99 %, *Charge until SoC* en *Deadline target SoC* van 1 tot 100 %. **Controleer je waarden bij het bijwerken.**
   Onder de ontlaadgrens tonen de batterijkaarten en *Resterende batterij-energie* een negatief percentage;
-  *Resterende batterij-energie* toont de bruikbare SoC na de kWh (*02:10 hours (2.25 kWh · 50%)*).
+  *Resterende batterij-energie* toont de netto SoC na de kWh (*02:10 hours (2.25 kWh · 50%)*).
 - **Wat nu draait, heeft een blauw kader** — op de Overview: de prijsklasse van het huidige kwartier (Price), het
   actieve tijdvak (Schedule; tijdvakken A–E en *Rest van de dag* hebben nu elk een kaart) en, in de kolom
   *Strategieën*, de strategie die draait (Price, Schedule, External). In Dashboard mode toont de kolom *Strategieën*
@@ -166,9 +170,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
   met de waarde in grijs. De kaart peak shaving bij afname klapt haar getallen in onder *Grenzen* en *Maandpiek*, en
   met *Quarter budget* eindigt het statusvak met een regel *Instellingen*. De lijst *Versions* zegt *Marketplace*.
 - **Controle op de HELIOS-flow** — *Geen actieve HELIOS-flow in Node-RED* (voorheen: *HELIOS-flow is niet
-  geïnstalleerd*) verschijnt nu ook als Node-RED de placeholder niet heeft en ook geen HELIOS-tabblad: met strategie
-  *Helios* zouden de batterijen hun laatste instelpunt houden. Een HELIOS-tabblad wordt gezien via zijn node
-  *HBC+ version* (`binary_sensor.hbc_helios_flow_missing`, nieuw attribuut `reason`).
+  geïnstalleerd*) verschijnt als Node-RED zijn tabbladen meldt maar *HBC+ Strategy Helios* niet actief is: met
+  strategie *Helios* zouden de batterijen hun laatste instelpunt houden (`binary_sensor.hbc_helios_flow_missing`,
+  nieuw attribuut `reason`).
 - **Dynamic heet Price** — elke tekst die je ziet (dashboard, helpernamen, meldingen, zelftest, het Node-RED-tabblad
   *HBC+ Strategy Price* en zijn uitlegteksten, README en gebruikershandleiding) zegt *Price*, net als de control mode.
   De waarde van de strategie blijft `Dynamic`, net als de entiteit-id's en de namen van de link-in-nodes, zodat
@@ -212,18 +216,21 @@ Bevat alles uit 1.2.1 en 1.2.2.
   nodig · Volgende: M1 over 6 dagen*, *M2 kalibreert vannacht*, *Alle controles geslaagd*, *M2 op een andere fase*).
   De kalibratie toont per batterij een gekleurde balk met de resterende dagen, en zijn ingeklapte regel
   *Instellingen* toont de huidige instellingen.
-- **External: ontbrekende controller** — met *External* + *Batterijplan* terwijl Batterijplan niet geïnstalleerd is,
-  of *External* + *HELIOS* zonder HELIOS-strategieflow in Node-RED (alleen het placeholdertabblad), krijgt de gekozen
-  knop een rode rand en toont de Overview *Batterijplan is niet geïnstalleerd* of *HELIOS-flow is niet geïnstalleerd*
-  (`binary_sensor.hbc_batterijplan_missing`, `binary_sensor.hbc_helios_flow_missing`). HBC+ draait dan in beide
-  gevallen zelf Price met jouw Price-instellingen, en de badge *Controller* zegt *HBC+* (`sensor.hbc_steered_by`);
-  hetzelfde als Batterijplan geïnstalleerd is maar *Live* uit staat, of HELIOS geen plan heeft. De toestanden
-  *Batterijplan offline* en *HELIOS offline* zijn weg. De badge *Control mode* zegt dan *Price* (nieuw
-  `sensor.hbc_control_mode_shown`; jouw keuze blijft *External*), en de badge *Strategie* toont de modus die Price
-  draait: de HELIOS-placeholder toont daar niet meer *Helios (not installed)*.
-- **HELIOS-placeholder draait Price** — het tabblad *HBC+ Strategy Helios (placeholder)* (strategie *Helios* zonder
-  HELIOS-flow) draait nu Price met jouw eigen Price-instellingen in plaats van *Full stop*, net als wanneer
-  Batterijplan niet geïnstalleerd is.
+- **External: ontbrekende controller** — de badge *Control mode* noemt de gekozen controller (*Helios* of
+  *Batterijplan*; nieuw `sensor.hbc_control_mode_shown`, jouw keuze blijft *External*); staan beide knoppen uit, dan
+  draait HBC+ zelf Price en zegt de badge *Price*. Kan de gekozen controller niet sturen, dan stoppen de batterijen
+  en zegt de badge *Controller* *HBC+* (`sensor.hbc_steered_by`): Batterijplan niet geïnstalleerd of *Live* een
+  minuut uit (nieuw `binary_sensor.hbc_batterijplan_issue`) -> HBC+ draait *Full stop*, de knop *Batterijplan* krijgt
+  een rode rand en de Overview toont *Batterijplan is niet geïnstalleerd* of *Batterijplan stuurt niet*; kan
+  Batterijplan weer sturen, dan gaat HBC+ terug naar Price. HELIOS zonder plan -> de HELIOS-flow draait *Full stop*
+  (*HELIOS heeft geen plan · batterijen stoppen*); geen actief tabblad *HBC+ Strategy Helios* -> rode rand en *Geen
+  actieve HELIOS-flow in Node-RED* (`binary_sensor.hbc_batterijplan_missing`, `binary_sensor.hbc_helios_flow_missing`).
+  De toestanden *Batterijplan offline* en *HELIOS offline* zijn weg.
+- **HELIOS-strategieflow hoort bij HBC+** — het tabblad *HBC+ Strategy Helios* (`02 strategy-helios (HBC+).json`)
+  vervangt *HBC+ Strategy Helios (placeholder)*. Het voert het plan van de HELIOS Optimizer uit: de substrategie die
+  HELIOS schrijft, met het geplande vermogen voor *Charge* en *Sell* (vermogenssetpoint), en *Full stop* zolang HELIOS
+  geen plan heeft. Het zit, zoals elk HBC+-tabblad, in `hbc-plus-all-flows.json` en in de versiecontrole; de knop
+  *HELIOS* toont de versie van de HELIOS Optimizer (*Not installed* zonder zijn helpers).
 - **View Instellingen** — *Meldingen*, *EV-stoptrigger*, *Instellingen fasebewaking* en *Instellingen prijsbewaking*
   beginnen elk met een statusvak dat zegt hoe ze ervoor staan (met de zekering in W en A, de volgende negatieve prijs,
   de meldingsdoelen, of de auto laadt), en waarschuwen voor een ongeldige notify-actie, een EV-sensor zonder waarde,
@@ -256,7 +263,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   onderdelen: *Installatie is klaar* toont de zes installatiestappen; *Versies* zegt *HBC+ v1.3.0 · alle onderdelen in
   orde* (dashboard, flows, packagebestanden, Marketplace-onderdelen, apps), of wat je moet nakijken, of dat er een
   nieuwe release is. De vier versietegels zijn weg; *Toon details* opent de volledige lijst.
-- **Kader om de strategiegrafiek** — de prijsgrafiek van wie de badge *Controller* noemt (HBC+, of het plan van
+- **Kader om de strategiegrafiek** — de prijsgrafiek van wie nu beslist (`sensor.hbc_steered_by`: HBC+, of het plan van
   Batterijplan of HELIOS) heeft hetzelfde blauwe kader als de geselecteerde knoppen.
 - **Prijsgrafieken** — de lijn van de terugleverprijs is zwart.
 - **Zes packagebestanden in plaats van zestien** — de packagebestanden zijn per onderwerp samengevoegd en staan in een
@@ -283,8 +290,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
   - **Controller** — de mastermodus is de rij *Controller* op de Overview: *HBC+* (Full control), *Batterij*
     (Marstek control), *Handmatig* (Manual control). Als de firmware beslist, zegt de badge *Controller* *Battery* of
     *Manual*, net als de knop.
-  - **Badges op elke view** — *Gezondheid*, *Controller* (`sensor.hbc_steered_by`: HBC+, Battery, Manual, Batterijplan of
-    HELIOS; *HBC+* zodra de gekozen externe controller niet geïnstalleerd is, niet Live is of geen plan heeft),
+  - **Badges op elke view** — *Gezondheid*, *Controller* (`sensor.hbc_controller_shown`: HBC+, Battery of Manual;
+    *HBC+* ook bij *External* + HELIOS of Batterijplan), *Control mode* (*Helios* of *Batterijplan* bij *External*),
     *Control mode*, *Strategie* (`sensor.hbc_control_state`: wat er nu draait, in gewone woorden) en *Tijd*.
   - **Thuisverbruik** — een tegel *Thuisverbruik* naast *Resterende batterij-energie*, *Batterijvermogen* en
     *Netvermogen* (vier gelijke tegels in twee rijen): nieuw `sensor.hbc_home_power` = net + batterijen + zon. De
@@ -354,8 +361,35 @@ Bevat alles uit 1.2.1 en 1.2.2.
   fasebewaking.
 - Price, *Determine price strategy*: stap 3b voor de verbruiksvoorspelling; met de schakelaar uit zijn de
   markeringen gelijk aan voorheen. `sensor.hbc_energy_prices_data` heeft een nieuw attribuut `load_forecast`.
+- **Wijzigingen van Health uitgelegd** — `sensor.hbc_health` komt binnen via MQTT, dat geen Home Assistant-context
+  meestuurt, dus de activiteitsdetails van de badge *Health* zeiden altijd *No cause was recorded for this activity*.
+  De nieuwe automatisering *HBC+: explain health changes in the logbook* (`hbc_control.yaml`) zet bij elke
+  statuswijziging een logboekregel: de aantallen, de laatste waarschuwing of fout met de tijd, een versieprobleem en
+  de oplossingstip.
+- **Badge Controller opent de details** — tikken op de badge *Controller* (elke view) opent het detailvenster van
+  Home Assistant voor `sensor.hbc_controller_shown`, zoals de badge *Control mode*: de geschiedenis en activiteit
+  tonen wie wanneer stuurde. Eerst deed tikken niets.
+- **Controle op het HELIOS-plan** — één regel, `binary_sensor.hbc_helios_plan_ok` (nieuw, `hbc_dashboard.yaml`),
+  bepaalt nu of HELIOS een plan heeft, voor de flow *HBC+ Strategy Helios* en het dashboard tegelijk (eerst keek de
+  flow naar de substrategie en het dashboard naar `input_number.helios_optimizer_energy_plan`, zodat ze het oneens
+  konden zijn). Uit, en dus *Full stop*, ook als de substrategie `unavailable` is of geen HBC+-substrategie (eerst:
+  een link call naar een strategie die niet bestaat), of als HELIOS meer dan 45 minuten niets schreef (eerst: het
+  laatste plan bleef draaien). De flownode *HELIOS plan ok?* vervangt de switch *Has Helios Sub Strat*; hij leest het
+  plan rechtstreeks uit Home Assistant en logt een wijziging één keer in plaats van elke tick. Het tabblad *HBC+
+  Strategy Helios* is zijn achtergebleven kopie van de oude Dynamic-prijsophaling en timers kwijt, twee test-injects
+  (één zette debug mode aan), zijn debugnodes en een dubbele inject van 15 minuten (83 -> 21 nodes); zijn link call
+  *Sub-strategy* wacht 1 s, zoals elk strategietabblad.
+- **Release-gereedschap** — `tools/check-docs.py` vergelijkt ook de CHANGELOG-regel, de release notes, de READMEs en
+  de *voor dummies*-handleidingen (EN/NL); `tools/check-versions.py` leest nu ook een Overview-kop met een
+  ontwikkelachtervoegsel zoals *(v1.3.0 - RC3)* (eerst sloeg hij die stil over), en weigert met `--tag` dat
+  achtervoegsel en elk document dat de release nog *gepland* noemt; `tools/set-version.py --released JJJJ-MM-DD`
+  lost beide op op de releasedag.
 
 ### Opgelost
+- **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
+  Clock-feed nog op gisteren 00:00, en de lijst *Vandaag en morgen per interval* las de prijslijst op positie:
+  *Vandaag* toonde gisteren en *Morgen* toonde vandaag (ook de markering van het huidige kwartier, Bereik en
+  Spreiding). *Grid Clock feed parse* laat de prijslijst nu beginnen om middernacht vandaag. In de Price-flow.
 - **Heartbeat-fallback kon de batterijen niet teruggeven** — de automatiseringen die de batterijen teruggeven aan de
   Marstek-firmware (heartbeat-fallback, ook per fase) maakten de entiteitnamen met `\1`, wat een Home
   Assistant-template omzet in een stuurteken (`select.\x01_forcible_charge_discharge`), waardoor de aanroep faalde.

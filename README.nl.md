@@ -54,19 +54,19 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Vermogens-setpoint voor Charge en Sell** — een flow zoals HELIOS kan Charge of Sell op een gepland vermogen laten draaien in plaats van op het maximum.
 - **Nieuw dashboard** — kies in twee stappen (*Control mode*: Manual, Schedule, Price of External; dan de modus), met badges op elke view voor wie beslist (*Controller*), de control mode en wat er nu draait (*Strategy*). Een rustige *Dashboard mode* na elke herstart, meldingen van één regel waarop je tikt voor details, info-pop-ups achter de grijze koppen met een link naar het bijbehorende stuk van de handleiding, en zeven views in plaats van negen.
 - **Markt-, inkoop- en terugleverprijs voor andere flows** — met Grid Clock heeft elk kwartier in `sensor.hbc_energy_prices_data` de kale marktprijs naast de inkoop- en terugleverprijs, voor flows zoals HELIOS.
-- **Batterijplan en HELIOS op het dashboard** — kies ze met control mode *External*; HBC+ zet *Live* van Batterijplan voor je aan en uit. De badge *Controller*, een regel *Managed by* en de prijsgrafiek laten zien wie beslist en wat er gepland is.
+- **Batterijplan en HELIOS op het dashboard** — kies ze met control mode *External*; HBC+ zet *Live* van Batterijplan voor je aan en uit. De badge *Control mode*, een regel *Managed by* en de prijsgrafiek laten zien wie beslist en wat er gepland is.
 - **Update- en versiecheck** — de Overview meldt wanneer er een nieuwere release is, en welk onderdeel van je installatie een andere versie heeft; de view Settings controleert ook de Marketplace-onderdelen die HBC+ nodig heeft, en of MQTT en Node-RED werken.
 - **Maandpiek volgen** — voor een capaciteitstarief: is de kwartierpiek van de afname deze maand toch al gefactureerd, dan volgt de afnamegrens die piek de rest van de maand, zodat de batterijen hun energie houden; op de 1e komt je eigen grens terug. Standaard uit.
 - **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* meldt wanneer een Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft.
 - **Charge Deadline volgt Price en Schedule** — het venster is de goedkope uren of het Schedule-tijdvak, ook over middernacht (23:00–03:00); *Venster vanaf* en *Klaar om* vullen zich vanzelf en zijn verborgen.
 - **Price en Schedule** — *Dynamic* heet nu *Price* en *Timed* *Schedule*, ook in de Node-RED-tabbladen en flowbestanden (`02 strategy-price`, `02 strategy-schedule`); strategiewaarden en entiteit-id's blijven, dus automatiseringen blijven werken.
-- **Bruikbare SoC** — elke SoC die je ziet of instelt, is het bruikbare deel: 0 % bij de ontlaadgrens van een batterij, 100 % bij zijn laadgrens, voor de batterijkaarten, *Resterende batterij-energie* en de doelen van Charge, Sell en Charge Deadline.
+- **Netto SoC** — elke SoC die je ziet of instelt, is het bruikbare deel: 0 % bij de ontlaadgrens van een batterij, 100 % bij zijn laadgrens, voor *Resterende batterij-energie* en de doelen van Charge, Sell en Charge Deadline; de batterijkaarten tonen standaard de bruto SoC van de batterij en wisselen met één tik naar netto SoC.
 - **Wat nu draait, in blauw** — het actieve tijdvak, de prijsklasse van dit kwartier en de strategie die draait, hebben een blauw kader; in Dashboard mode toont de kolom *Strategieën* alleen de strategie die draait.
 - **Release-zip** — `hbc-plus-vX.Y.Z.zip` onder *Assets*, met alleen wat je installeert.
 
 ## Werkt met Batterijplan
 
-[Batterijplan](https://github.com/satscan1/hbc-batterijplan) is een Home Assistant-integratie die HBC+ kan aansturen. Met HBC+ op **Price** en de schakelaar **Live** van Batterijplan aan, zet Batterijplan elk kwartier de Price-modi. Vanaf v1.3 laat het dashboard dat zien: de badge *Controller* zegt *Batterijplan*, de Overview toont *Managed by Batterijplan (Live)* met de actie van nu, en de prijsgrafiek krijgt de kleuren van zijn plan (`packages/hbc_plus/hbc_prices.yaml`). Zonder Batterijplan verandert er niets. Details: [Aangestuurd door Batterijplan](docs/gebruikershandleiding.nl.md#aangestuurd-door-batterijplan) · 🇬🇧 [Steered by Batterijplan](docs/user-guide.en.md#steered-by-batterijplan).
+[Batterijplan](https://github.com/satscan1/hbc-batterijplan) is een Home Assistant-integratie die HBC+ kan aansturen. Met HBC+ op **Price** en de schakelaar **Live** van Batterijplan aan, zet Batterijplan elk kwartier de Price-modi. Vanaf v1.3 zet je het aan in HBC+ met control mode *External* + *Batterijplan*, en het dashboard laat het zien: de badge *Control mode* zegt *Batterijplan*, de Overview toont *Managed by Batterijplan (Live)* met de actie van nu, en de prijsgrafiek krijgt de kleuren van zijn plan (`packages/hbc_plus/hbc_prices.yaml`). Zonder Batterijplan verandert er niets. Details: [Aangestuurd door Batterijplan](docs/gebruikershandleiding.nl.md#aangestuurd-door-batterijplan) · 🇬🇧 [Steered by Batterijplan](docs/user-guide.en.md#steered-by-batterijplan).
 
 ## Indeling van de repository
 
@@ -126,7 +126,7 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 
 Volledige instructies: **[Nieuwe installatie](docs/gebruikershandleiding.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for dummies](docs/hbc-plus-for-dummies.en.md).
 
-**Bijwerken?** Volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zestien oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu bruikbare SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/gebruikershandleiding.nl.md#hbc-bijwerken).
+**Bijwerken?** Volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zestien oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/gebruikershandleiding.nl.md#hbc-bijwerken).
 
 Vragen of bugs: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
@@ -157,9 +157,13 @@ Elk onderdeel van HBC+ heeft een eigen versie; `tools/` houdt ze kloppend. Eén 
    `python3 tools/set-version.py X.Y.Z <onderdeel> …` met alleen de onderdelen die veranderd zijn (`flows`,
    `dashboard`, of een packagebestand zoals `hbc_battery`). Het schrijft ook `versions.json`.
 2. **Schrijf de documentatie.** Een regel `## [X.Y.Z]` in `CHANGELOG.md` en `CHANGELOG.nl.md`, en dezelfde wijziging in beide
-   handleidingen (Engels en Nederlands); `python3 tools/check-docs.py` controleert of ze gelijk lopen.
-3. **Controleer vóór je tagt.** `python3 tools/check-versions.py` en `python3 tools/release-files.py`: de tweede
-   toont wat er sinds de laatste tag veranderd is en faalt als een gewijzigd onderdeel zijn versie hield.
+   handleidingen (Engels en Nederlands); `python3 tools/check-docs.py` controleert of ze gelijk lopen (ook de
+   CHANGELOG-regel, de release notes, de READMEs en de *voor dummies*-handleidingen).
+3. **Controleer vóór je tagt.** Op de releasedag zet `python3 tools/set-version.py --released JJJJ-MM-DD` elke
+   regel met *gepland* / *in ontwikkeling* (READMEs, CHANGELOGs, handleidingen, Node-RED-README) om naar de
+   releasedatum. Daarna `python3 tools/check-versions.py --tag vX.Y.Z` (weigert zolang er een *gepland*-regel over
+   is) en `python3 tools/release-files.py`: de laatste toont wat er sinds de laatste tag veranderd is en faalt als
+   een gewijzigd onderdeel zijn versie hield.
 4. **Merge via een pull request** naar `main`; de job *check* moet slagen (ruleset op `main`).
 5. **Tag** `vX.Y.Z` op `main` en push de tag. De Action controleert opnieuw en maakt een **concept**-release met
    `hbc-plus-vX.Y.Z.zip`, `versions.json` en notes (de CHANGELOG-regel plus de bestanden om te kopiëren).

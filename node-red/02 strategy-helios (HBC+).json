@@ -1,0 +1,421 @@
+[
+    {
+        "id": "7c7d18610e7fbc38",
+        "type": "tab",
+        "label": "HBC+ Strategy Helios v1.3",
+        "disabled": false,
+        "info": "HBC+ Strategy Helios: runs the plan of the HELIOS Optimizer (sub-strategy and power). Part of HBC+ since v1.3; see the node *How this flow works*.",
+        "env": []
+    },
+    {
+        "id": "e19bdda84fd84d59",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "name": "📖 How this flow works - HBC+ v1.3 (open the Info sidebar)",
+        "info": "# HBC+ Strategy Helios v1.3 - how this flow works\n\nPart of **HBC+ v1.3** (Home Battery Control Plus): an HBC+ flow like the other strategy tabs, in `hbc-plus-all-flows.json` and in the version check. It replaces the earlier *HBC+ Strategy Helios (placeholder)* tab. This tab lets the **HELIOS Optimizer** steer the batteries: HELIOS plans, HBC+ executes. HELIOS is chosen on the HBC+ dashboard under **External -> HELIOS** (strategy option *Helios*).\n\nv1.3 (2026-12-05): the leftover copy of the old Dynamic price fetch, its timers, the test injects and the debug nodes were removed; the plan check moved to `binary_sensor.hbc_helios_plan_ok`.\n\nThe flow does not plan anything itself. It reads the plan HELIOS writes to two helpers and runs the matching HBC+ strategy:\n\n| Helper (written by HELIOS) | Meaning |\n|---|---|\n| `input_select.helios_optimizer_hbc_sub_strategy` | the HBC+ strategy to run (e.g. *Charge*, *Sell*, *Self-consumption*, *Charge PV*, *Full stop*) |\n| `input_number.helios_optimizer_hbc_net_power` | the planned power in W: **positive = charge**, **negative = discharge** |\n\n## 1. Is there a plan? (*HELIOS plan ok?*)\n\nThe Start flow calls this tab on every P1 update via the link in **Helios** (case sensitive; it must match the strategy option). *HELIOS plan ok?* reads the plan straight from Home Assistant's states and checks `binary_sensor.hbc_helios_plan_ok` (`packages/hbc_plus/hbc_dashboard.yaml`). The dashboard uses the same sensor, so the flow and the dashboard always agree. It is **on** only when:\n\n- the sub-strategy is a known HBC+ sub-strategy (an option of `input_select.house_battery_strategy_timed_substrat_list`), so not `unknown`, `unavailable` or empty, and\n- HELIOS wrote its helpers less than **45 minutes** ago (HELIOS runs every 15 minutes, so three missed runs).\n\nIts attribute `reason` says why not: `not_installed`, `no_plan`, `unknown_strategy` or `stale`. Off (or the sensor missing) -> *Set Full stop*. On -> the plan goes to flow context:\n\n- `flow.helios_sub_strat` - the sub-strategy\n- `flow.helios_net_power` - the signed power (W), used for the power setpoint\n- `flow.helios_abs_power` - the absolute power (W), for logging only\n\nA change of the result is logged once (not every tick).\n\n## 2. Execute on every P1 update (group *Execute*)\n\n1. *Set strategy* puts the sub-strategy in `msg.target` and *Set Power* the absolute power in `msg.power` (or *Set Full stop* puts *Full stop* there, see step 1).\n2. *Selected Helios Sub Strategy and Power*:\n   - **Price guard** (HBC+ v1.2): with the price guard active, `msg.price_override` (built per tick in the Start tab) can swap the sub-strategy, e.g. *Sell -> Charge PV* at negative prices. On *Monitor* it only reports what it would do.\n   - **Power setpoint** (HBC+ v1.3): only when the sub-strategy is *Sell* or *Charge* and was not swapped by the price guard. It sets `msg.power_setpoint = { for: <Sell|Charge>, w: <W>, by: \"Helios\" }`, so Sell and Charge run at the power HELIOS planned instead of their max power (see the Sell and Charge tabs for how they scale down within the export / import limit and the phase rules).\n\n| Case | Result |\n|---|---|\n| *Charge* with net power +1200 W | Charge at 1200 W |\n| *Sell* with net power -800 W | Sell at 800 W |\n| power points the other way (e.g. *Sell* with +500 W) | setpoint 0 W: idle until the next plan, warning in the log |\n| net power not a number | no setpoint: Sell / Charge at max power, warning in the log |\n| any other sub-strategy | runs as is; `msg.power` is ignored |\n\n3. *Sub-strategy* (dynamic link call, timeout 1 s, as on every strategy tab) runs the HBC+ strategy named in `msg.target` and *Return* hands the battery solutions back to the Start flow.\n\nThe node status of *Selected Helios Sub Strategy and Power* shows what runs now (e.g. *Sell at 800 W*); the HBC+ log explains why (price guard swap, no HELIOS plan, setpoint), once per change.\n\n## When does it fall back to Full stop?\n\n- `binary_sensor.hbc_helios_plan_ok` is off: HELIOS is not installed, has not written a plan yet, wrote `unknown` or a name that is not an HBC+ sub-strategy, or wrote nothing for more than 45 minutes (*Set Full stop*; the log says *HELIOS has no plan (reason)*). HBC+ does **not** fall back to Price here: the batteries stop until HELIOS writes a new plan, or until you choose another control mode.\n- Home Battery Start hands the batteries back to the firmware when no good cycle has run for 5 minutes (heartbeat), so even an error in this tab cannot keep an old setpoint running.\n\nWhen HELIOS has no plan, the dashboard's Controller badge shows **HBC+**, the Control mode badge shows **Helios** (as always with HELIOS chosen) and the Strategy badge shows **Full stop**.\n\n## HBC+ version\n\n*HBC+ version* registers this tab (version 1.3.0) in `hbc_flow_versions`, like every HBC+ tab. *HBC+ health* (Start tab) expects *HBC+ Strategy Helios* and compares its version with the release; a missing tab turns `binary_sensor.hbc_helios_flow_missing` on. The HELIOS button on the dashboard shows the version of the HELIOS Optimizer, not of this tab.\n\n## Errors\n\n*Unhandled exceptions* passes errors to the HBC+ handler (`global.unhandledException`) and returns the message to the Start flow, so it never waits for an answer.",
+        "x": 440,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "900db343be393092",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Battery solutions",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "95b0e32c538e0e8b",
+            "d29329fd57f51921"
+        ],
+        "x": 1484,
+        "y": 59,
+        "w": 192,
+        "h": 142
+    },
+    {
+        "id": "756f98a6f97d0909",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Home battery start",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "e073885df12a6d65",
+            "27fce59608c7ea4e",
+            "83a61010191602f7"
+        ],
+        "x": 54,
+        "y": 119,
+        "w": 192,
+        "h": 182
+    },
+    {
+        "id": "4bfaf4d309e1c91f",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Unhandled exceptions",
+        "style": {
+            "label": true,
+            "stroke": "#d88a8a",
+            "color": "#d88a8a"
+        },
+        "nodes": [
+            "1d366ca4c1d61c33",
+            "7ba10e78b472b7d5",
+            "4b0b1025b643bf5c"
+        ],
+        "x": 64,
+        "y": 319,
+        "w": 182,
+        "h": 82
+    },
+    {
+        "id": "ca04767b3c1abf5f",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Execute (Every Change in P1 meter) - for Helios Strategy (Linked in from 'Home Battery Start')",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "8588071adf31f756",
+            "2d1d3d7204120630",
+            "2d799e9e070f2216",
+            "8f39226f89ebc18e",
+            "dd76713daf38a475",
+            "bcd7d433ce9eec53"
+        ],
+        "x": 334,
+        "y": 39,
+        "w": 1132,
+        "h": 182
+    },
+    {
+        "id": "he4151hbcver001",
+        "type": "function",
+        "z": "7c7d18610e7fbc38",
+        "name": "HBC+ version",
+        "func": "// No input: see On Start / On Stop.\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '1.3.0';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
+        "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
+        "libs": [],
+        "x": 140,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "5e8feb85ccb832cb",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "name": "Home Battery Strategy",
+        "info": "The `Home Battery Start` flow will call this strategy flow\nby matching the strategy name with the Link In name.\n\nConfigure the Link In node in the Start group.\n\nDon't modify other parts of the Start and End groups.\nThey handle the calling and returning for you.",
+        "x": 160,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "95b0e32c538e0e8b",
+        "type": "link out",
+        "z": "7c7d18610e7fbc38",
+        "g": "900db343be393092",
+        "name": "Return",
+        "mode": "return",
+        "links": [],
+        "x": 1525,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "d29329fd57f51921",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "g": "900db343be393092",
+        "name": "End (readme)",
+        "info": "Should return a solution_array of battery objects\n\n## battery object format\n`{{id: string|number, mode: string, power: number}} battery solution`\n- id is an arbitrary battery ID\n- mode is \"stop\", \"charge\", \"discharge\" for Marstek\n- power in Watts\n\n### example array\nreturn this type of solution_array via msg.solutions\n` \nlet solution_array = [];\nsolution_array.push({id:\"M1\", mode: \"charge\", power: 100}); // per battery\nreturn {solutions: solution_array};\n` ",
+        "x": 1580,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "e073885df12a6d65",
+        "type": "link in",
+        "z": "7c7d18610e7fbc38",
+        "g": "756f98a6f97d0909",
+        "name": "Helios",
+        "links": [],
+        "x": 130,
+        "y": 200,
+        "wires": [
+            [
+                "83a61010191602f7"
+            ]
+        ],
+        "l": true,
+        "info": "This is a backwards compatibility node"
+    },
+    {
+        "id": "27fce59608c7ea4e",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "g": "756f98a6f97d0909",
+        "name": "Start (readme)",
+        "info": "# Setting up your battery strategy flow\n\n## Setup\nName the `Link In node` in this start group exactly after the <select> option configured in your\nselect_input.house_battery_strategy\n\nconfigure select options in:\ninput_select_house_battery_control.yaml\n\n### example\n`house_battery_strategy:\n  name: House Battery Strategy\n  options:\n    - AcmE example`\n\nThe above creates a select option, allowing user to select 'AcmE example'\n\nWhen selected, battery control will search for a flow containing a Link In node\ncalled 'AcmE example' (case sensitive).",
+        "x": 150,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "83a61010191602f7",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "756f98a6f97d0909",
+        "name": "Trace",
+        "rules": [
+            {
+                "t": "set",
+                "p": "strategy.trace",
+                "pt": "msg",
+                "to": "[\t   strategy.trace,\t   {\t       \"flow\": target,\t       \"flow_settings\": advanced_settings,\t       \"timestamp\": $now()\t   } \t]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 130,
+        "y": 260,
+        "wires": [
+            [
+                "2d799e9e070f2216"
+            ]
+        ],
+        "info": "Attaches a breadcrumb trace to the msg\r\nso the user can reconstruct which route has\r\nbeen traveled"
+    },
+    {
+        "id": "1d366ca4c1d61c33",
+        "type": "catch",
+        "z": "7c7d18610e7fbc38",
+        "g": "4bfaf4d309e1c91f",
+        "name": "",
+        "scope": null,
+        "uncaught": true,
+        "x": 105,
+        "y": 360,
+        "wires": [
+            [
+                "7ba10e78b472b7d5"
+            ]
+        ],
+        "l": false
+    },
+    {
+        "id": "7ba10e78b472b7d5",
+        "type": "function",
+        "z": "7c7d18610e7fbc38",
+        "g": "4bfaf4d309e1c91f",
+        "name": "Unhandled Exception",
+        "func": "// Log unhandled exception\nconst handle = global.get('unhandledException');\nif(handle) handle(this);\n\n// Check origin of msg execution\nif (msg._linkSource) {\n    return msg; // Origin: some other flow\n} else {\n    return null; // Origin: this flow. Stop to prevent 'Missing return' warning\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 155,
+        "y": 360,
+        "wires": [
+            [
+                "4b0b1025b643bf5c"
+            ]
+        ],
+        "l": false
+    },
+    {
+        "id": "4b0b1025b643bf5c",
+        "type": "link out",
+        "z": "7c7d18610e7fbc38",
+        "g": "4bfaf4d309e1c91f",
+        "name": "link out 11",
+        "mode": "return",
+        "links": [],
+        "x": 205,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "8588071adf31f756",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Set strategy",
+        "rules": [
+            {
+                "t": "set",
+                "p": "target",
+                "pt": "msg",
+                "to": "helios_sub_strat",
+                "tot": "flow"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 610,
+        "y": 180,
+        "wires": [
+            [
+                "bcd7d433ce9eec53"
+            ]
+        ]
+    },
+    {
+        "id": "2d1d3d7204120630",
+        "type": "link call",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Sub-strategy",
+        "links": [],
+        "linkType": "dynamic",
+        "timeout": "1",
+        "x": 1370,
+        "y": 160,
+        "wires": [
+            [
+                "95b0e32c538e0e8b"
+            ]
+        ]
+    },
+    {
+        "id": "2d799e9e070f2216",
+        "type": "function",
+        "z": "7c7d18610e7fbc38",
+        "name": "HELIOS plan ok?",
+        "func": "// HBC+ v1.3 (2026-12-05): may HBC+ run the HELIOS plan? ONE rule for this flow and the dashboard:\n// binary_sensor.hbc_helios_plan_ok (packages/hbc_plus/hbc_dashboard.yaml). It is on only when the sub-strategy HELIOS\n// wrote is a known HBC+ sub-strategy and HELIOS wrote its helpers less than 45 minutes ago. Everything else\n// (not installed, 'unknown', 'unavailable', an unknown name, a stale plan, or the sensor missing) -> Full stop.\n// Reads the plan straight from Home Assistant's states on every call, so it is never older than HA's own copy.\n// Output 1 -> Set Full stop, output 2 -> Set strategy (flow.helios_sub_strat) and Set Power.\nconst log = (global.get('logger') || (() => {}));\nconst haAll = global.get('homeassistant');\nconst haSrv = (haAll && typeof haAll === 'object')\n    ? Object.values(haAll).find(s => s && s.states && typeof s.states === 'object') : undefined;\nconst ent = (id) => (haSrv && haSrv.states[id]) || null;\n\nconst okEnt = ent('binary_sensor.hbc_helios_plan_ok');\nconst subEnt = ent('input_select.helios_optimizer_hbc_sub_strategy');\nconst powEnt = ent('input_number.helios_optimizer_hbc_net_power');\nconst sub = subEnt ? String(subEnt.state || '').trim() : '';\nconst net = powEnt ? Number(powEnt.state) : NaN;\nflow.set('helios_sub_strat', sub || null);\nflow.set('helios_net_power', net);                                   // signed (charge +, discharge -) for the setpoint\nflow.set('helios_abs_power', Number.isFinite(net) ? Math.abs(net) : 0);\n\nconst reason = !okEnt ? 'binary_sensor.hbc_helios_plan_ok missing (packages older than v1.3?)'\n    : (okEnt.state === 'on' ? 'ok' : String((okEnt.attributes && okEnt.attributes.reason) || okEnt.state));\nmsg.helios_plan = { ok: reason === 'ok', reason, sub_strategy: sub || null, net_power_w: Number.isFinite(net) ? net : null,\n                    age_min: okEnt && okEnt.attributes ? okEnt.attributes.age_min : null };\nif (context.get('last_reason') !== reason) {             // log a change only, not every P1 tick\n    context.set('last_reason', reason);\n    if (reason === 'ok') log(this, `HELIOS plan ok: ${sub}`);\n    else log(this, `HELIOS has no plan (${reason}): Full stop until HELIOS writes a new plan`, 'warn');\n}\nif (reason !== 'ok') {\n    node.status({ fill: 'red', shape: 'ring', text: `no plan (${reason}): Full stop` });\n    return [msg, null];\n}\nnode.status({ fill: 'green', shape: 'dot', text: `${sub}${Number.isFinite(net) ? ' ' + net + ' W' : ''}` });\nreturn [null, msg];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 100,
+        "wires": [
+            [
+                "8f39226f89ebc18e"
+            ],
+            [
+                "8588071adf31f756"
+            ]
+        ],
+        "g": "ca04767b3c1abf5f"
+    },
+    {
+        "id": "8f39226f89ebc18e",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Set Full stop",
+        "rules": [
+            {
+                "t": "set",
+                "p": "target",
+                "pt": "msg",
+                "to": "Full stop",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 790,
+        "y": 80,
+        "wires": [
+            [
+                "dd76713daf38a475"
+            ]
+        ]
+    },
+    {
+        "id": "dd76713daf38a475",
+        "type": "function",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Selected Helios Sub Strategy and Power",
+        "func": "// Logger\nconst log = (global.get(\"logger\") || (() => {}));\nconst timeString= new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());\nconst orgHeliosSubStrat = flow.get('helios_sub_strat')\nconst heliosNetPower = Number(flow.get('helios_net_power')); // Helios: charge positive, discharge negative (W)\n\n// HBC+ v1.2 price guard (same code as Dynamic 'Selected'): swap the sub-strategy while prices are\n// below zero, e.g. Sell -> Charge PV. msg.price_override is built per tick in Home Battery Start;\n// without it (price guard Off, or HBC+ before v1.2) nothing changes.\n{\n    const po = msg.price_override;\n    const to = po && po.map && msg.target !== 'Full stop' ? po.map[msg.target] : undefined;\n    if (to && to !== msg.target) {\n        const step = `${msg.target} → ${to}`;\n        if (po.active) { po.applied = step; msg.target = to; }\n        else if (po.mode !== 'Off') { po.would = step; }\n    }\n}\n\n// HBC+ v1.3 power setpoint (F6): Sell and Charge run at the power Helios planned instead of their max.\n// HBC+ before v1.3 ignores msg.power_setpoint (max power, as before).\ndelete msg.power_setpoint;\nlet extraText = '';\nif ((msg.target === 'Sell' || msg.target === 'Charge') && msg.target === orgHeliosSubStrat) {\n    const want = msg.target === 'Sell' ? -heliosNetPower : heliosNetPower; // power in the strategy's direction\n    const verb = msg.target === 'Sell' ? 'discharge/sell' : 'charge/buy';\n    if (!Number.isFinite(want)) {\n        extraText = `Helios net power is not a number: HBC will <b>${verb}</b> with <b>maximum power</b>`;\n        log(this, `Helios net power '${flow.get('helios_net_power')}' is not a number, ${msg.target} runs at max power`, 'warn');\n    } else if (want < 0) {\n        // Helios power points the other way: do not run against the plan, idle until the next plan.\n        msg.power_setpoint = { for: msg.target, w: 0, by: 'Helios' };\n        extraText = `Helios net power <b>${heliosNetPower} W</b> does not fit ${msg.target}: HBC will idle (0 W)`;\n        log(this, `Helios net power ${heliosNetPower} W does not fit ${msg.target}, setpoint 0 W`, 'warn');\n    } else {\n        msg.power_setpoint = { for: msg.target, w: Math.round(want), by: 'Helios' };\n        extraText = `HBC will <b>${verb}</b> at <b>${Math.round(want)} W</b> (power setpoint)`;\n    }\n} else if (msg.helios_plan && !msg.helios_plan.ok) {\n    // HBC+ v1.3 (2026-12-05): 'HELIOS plan ok?' found no usable plan (binary_sensor.hbc_helios_plan_ok off)\n    extraText = `HELIOS has no plan (<b>${msg.helios_plan.reason}</b>): <b>${msg.target}</b>. Check the Helios Dashboard`\n} else if (msg.target !== orgHeliosSubStrat) {\n    extraText = `Price guard: <b>${orgHeliosSubStrat}</b> replaced by <b>${msg.target}</b>`\n} else {\n    extraText = `Helios Power ${msg.power} is <b>not</b> applicable for HBC`\n}\n\n// Log only when the sub-strategy, the setpoint or the reason changes (this runs on every P1 update).\nconst logKey = `${msg.target}|${msg.power_setpoint ? msg.power_setpoint.w : '-'}|${extraText}`;\nif (context.get('last_log') !== logKey) {\n    context.set('last_log', logKey);\n    log(this, `HBC Sub-strategy <b>${msg.target}</b> with <b>${msg.power} Watt</b> by Helios. ${extraText}.`);\n}\n\n// Status\n// msg.target = the HBC+ sub-strategy; msg.power_setpoint = the power for Sell/Charge (HBC+ v1.3).\n// msg.power is not an HBC field, it is ignored by the 'Home Battery Start' flow.\nconst spText = msg.power_setpoint ? `${msg.power_setpoint.w} W` : (msg.target === 'Sell' || msg.target === 'Charge' ? 'max W' : `${msg.power} W (n/a)`);\nnode.status({fill:\"green\",shape:\"dot\",text:`${msg.target} at ${spText} at ${timeString}`});\n\nreturn msg; // Return the sub-strategy in msg.target (and the power in msg.power_setpoint)\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1100,
+        "y": 160,
+        "wires": [
+            [
+                "2d1d3d7204120630"
+            ]
+        ]
+    },
+    {
+        "id": "bcd7d433ce9eec53",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Set Power",
+        "rules": [
+            {
+                "t": "set",
+                "p": "power",
+                "pt": "msg",
+                "to": "helios_abs_power",
+                "tot": "flow"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 790,
+        "y": 180,
+        "wires": [
+            [
+                "dd76713daf38a475"
+            ]
+        ]
+    },
+    {
+        "id": "176d29a.6f648d6",
+        "type": "server",
+        "name": "HA System",
+        "addon": true,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [],
+        "connectionDelay": true,
+        "cacheJson": false,
+        "heartbeat": true,
+        "heartbeatInterval": "30",
+        "statusSeparator": "",
+        "enableGlobalContextStore": true
+    },
+    {
+        "id": "99639ea0b402895c",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.83.0"
+        }
+    }
+]

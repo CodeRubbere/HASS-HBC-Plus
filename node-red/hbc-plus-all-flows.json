@@ -4960,7 +4960,7 @@
         "type": "function",
         "z": "61557a1c3e5f5404",
         "name": "HBC+ health (hbc/health)",
-        "func": "// HBC+ health (2026-11-15) - publishes hbc/health (retained JSON) -> sensor.hbc_health\n// (packages/hbc_plus/hbc_control.yaml). Checked every 30 s; sent when something changed, and every\n// 5 minutes as a refresh (an unchanged payload adds nothing to the HA database).\n//   status          ok | warning | error   (error = 3 or more errors in the last 10 minutes,\n//                   warning = any warning, or 1-2 errors, in the last 10 minutes)\n//   errors_10m, warnings_10m        counts in the last 10 minutes\n//   errors_total, warnings_total    since the last deploy / Node-RED start\n//   last_error(_at), last_warning(_at)   the latest message, as written to the Node-RED log\n//   hint            what to do about the latest problem, for known messages (v1.3; '' otherwise)\n// The counts come from the HBC+ logger ('Custom logger' on this tab), which handles warnings\n// and errors from every HBC+ flow, also when Insight mode is off.\nconst WINDOW_MS = 10 * 60 * 1000;\nconst REPUBLISH_MS = 5 * 60 * 1000;\nconst ERROR_LEVEL = 3;\n// --- Connection to Home Assistant (v1.3) -----------------------------------------------------\n// Short drops are normal (HA busy for a moment, a websocket reconnect) and heal within seconds: warn\n// only when Node-RED has had no connection for HA_GRACE_MS, then every 5 minutes while it lasts. The\n// time it went comes from 'HA connected' (disconnect event) or 'Unhandled Exception' (a node that got\n// NoConnectionError). Runs before the counts below, so the warning shows in this check.\n{\n    const HA_GRACE_MS = 3 * 60 * 1000;\n    const st = global.get('hbc_ha_conn');\n    if (st && st.lost_at) {\n        const t = Date.now();\n        const ha = global.get('homeassistant');\n        const servers = (ha && typeof ha === 'object') ? Object.values(ha).filter(s => s && typeof s === 'object' && 'isConnected' in s) : [];\n        if (servers.length && servers.some(s => s.isConnected)) {\n            global.set('hbc_ha_conn', null); // back again (a quick reconnect may not send 'running')\n        } else if (t - st.lost_at >= HA_GRACE_MS && t - (st.warned_at || 0) >= 5 * 60 * 1000) {\n            st.warned_at = t;\n            global.set('hbc_ha_conn', st);\n            const hhmm = new Date(st.lost_at).toLocaleTimeString('nl-BE', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit' });\n            (global.get('logger') || (() => {}))(this, `No connection to Home Assistant since ${hhmm}${st.detail ? ` (${st.detail})` : ''}. HBC+ cannot read or write Home Assistant until it is back`, 'warn');\n        }\n    }\n}\nconst h = global.get('hbc_health') || {};\nconst now = Date.now();\nconst recent = (a) => (Array.isArray(a) ? a.filter(t => now - t <= WINDOW_MS).length : 0);\nconst iso = (t) => (Number(t) > 0 ? new Date(Number(t)).toISOString() : null);\nconst errors = recent(h.errors);\nconst warnings = recent(h.warnings);\nconst status = errors >= ERROR_LEVEL ? 'error' : (errors > 0 || warnings > 0) ? 'warning' : 'ok';\nconst payload = {\n    status,\n    errors_10m: errors,\n    warnings_10m: warnings,\n    errors_total: h.errors_total || 0,\n    warnings_total: h.warnings_total || 0,\n    last_error: h.last_error || '',\n    last_error_at: iso(h.last_error_at),\n    last_warning: h.last_warning || '',\n    last_warning_at: iso(h.last_warning_at)\n};\n// --- HBC+ version check (v1.3) ----------------------------------------------------------\n// Every HBC+ tab registers its version ('HBC+ version' node, On Start), and every package file has\n// its own sensor.hbc_version_<file>. Warn when a tab or a package file is of another HBC+ version,\n// when a tab or package file is missing (deleted, or older than this check), or when hbc_config.yaml\n// lacks a setting this release needs. Major.minor must match; a patch may differ: a patch release\n// only replaces the parts it changed. The dashboard checks itself (version card on the Overview).\n// A mixed install looks fine but fails in odd ways, e.g. an old Dynamic tab that reads\n// 'Grid Clock' as the old Grid Clock integration and finds no prices.\n{\n    const VERSION = '1.3.0';\n    const EXPECTED = [\"HBC+ Home Battery Master Switch\", \"HBC+ Home Battery PID presets\", \"HBC+ Home Battery Start\", \"HBC+ Strategy Charge\", \"HBC+ Strategy Charge Deadline\", \"HBC+ Strategy Price\", \"HBC+ Strategy Full stop\", \"HBC+ Strategy Partials\", \"HBC+ Strategy Self-consumption\", \"HBC+ Strategy Sell\", \"HBC+ Strategy Schedule\", \"HBC+ Battery Oscillation Guard\", \"HBC+ Phase monitor\", \"HBC+ Self-test\", \"HBC+ Strategy arbiter\"];\n    const mm = (v) => String(v || '').split('.').slice(0, 2).join('.');\n    const tabBase = (n) => String(n || '').replace(/\\s+v\\d+(\\.\\d+)*.*$/, '').trim();\n    const ha = global.get('homeassistant');\n    const srv = (ha && typeof ha === 'object') ? Object.values(ha).find(s => s && s.states && typeof s.states === 'object') : undefined;\n    // Only HBC+ tabs (name starts with 'HBC+') belong to the release. Another tab that registers with the same\n    // version marker (v1.3: an external controller such as HELIOS) is listed in external_versions and not compared.\n    const regAll = Object.values(global.get('hbc_flow_versions') || {});\n    const isHbc = (t) => String(t.tab || '').startsWith('HBC+');\n    const reg = regAll.filter(isHbc);\n    const issues = [];\n    const items = [];\n    // Package files of this release (without hbc_config.yaml, which is yours), and entities your\n    // hbc_config.yaml must provide from this release on (none yet). tools/set-version.py keeps the\n    // package list in step with packages/.\n    const EXPECTED_PACKAGES = [\"hbc_battery\", \"hbc_control\", \"hbc_dashboard\", \"hbc_deadline_charge\", \"hbc_prices\", \"hbc_savings\"];\n    const EXPECTED_CONFIG = [];\n    // Package files merged into the ones above in v1.3. One that is still in the packages folder loads next to\n    // its new home and gives duplicate keys (Home Assistant then skips parts of a package): warn until it is gone.\n    const OLD_PACKAGES = [\"hbc_batterijplan\", \"hbc_calibration\", \"hbc_gridclock\", \"hbc_heartbeat\", \"hbc_help\", \"hbc_load_forecast\", \"hbc_notify\", \"hbc_phase_guard\", \"hbc_price_guard\", \"hbc_selftest\", \"hbc_strategy_arbiter\"];\n    const pkgs = {};\n    let pkg = null;\n    if (srv) {\n        const val = (id) => {\n            const e = srv.states[id];\n            return e && !['', 'unknown', 'unavailable'].includes(String(e.state)) ? String(e.state) : null;\n        };\n        pkg = val('sensor.hbc_package_version');\n        for (const p of EXPECTED_PACKAGES) {\n            const v = val(`sensor.hbc_version_${p}`);\n            pkgs[p] = v;\n            if (!v) items.push({ part: 'package', name: `${p}.yaml`, version: null });\n            else if (mm(v) !== mm(VERSION)) items.push({ part: 'package', name: `${p}.yaml`, version: v });\n        }\n        for (const c of EXPECTED_CONFIG) {\n            if (!srv.states[c]) items.push({ part: 'config', name: c, version: null });\n        }\n        for (const p of OLD_PACKAGES) {\n            const v = val(`sensor.hbc_version_${p}`);\n            if (v) items.push({ part: 'old', name: `${p}.yaml`, version: v });\n        }\n    }\n    for (const t of reg) if (mm(t.version) !== mm(VERSION)) items.push({ part: 'flow', name: tabBase(t.tab), version: t.version });\n    const present = new Set(reg.map(t => tabBase(t.tab)));\n    for (const name of EXPECTED) if (!present.has(name)) items.push({ part: 'flow', name, version: null });\n    // Readable lines, one per item: '<name> v<version>', or what is missing. 'version_items' keeps them\n    // structured for the dashboard (the Versions table groups them per part).\n    const PART = { flow: 'Node-RED flow', package: 'Package file', config: 'hbc_config.yaml setting', old: 'Old package file' };\n    const line = (i) => i.part === 'old' ? `${i.name} is an old package file: delete it`\n        : i.part === 'config' ? `${i.name} missing (add it from hbc_config.yaml of v${mm(VERSION)})`\n        : i.version ? `${i.name} v${i.version}` : `${i.name} missing (or older than this check)`;\n    for (const i of items) issues.push(line(i));\n    const kinds = [...new Set(items.map(i => i.part))];\n    const title = `HBC+ ${kinds.length === 1 ? PART[kinds[0]] + ' ' : ''}version mismatch`;\n    payload.flows_version = VERSION;\n    payload.packages_version = pkg;\n    payload.package_versions = pkgs;\n    // Every tab and its version (v1.3), for the Versions list on the dashboard: the tabs that registered,\n    // then the expected tabs that did not (version null).\n    const fv = {};\n    for (const t of reg) fv[tabBase(t.tab)] = t.version || null;\n    for (const name of EXPECTED) if (!(name in fv)) fv[name] = null;\n    payload.flow_versions = fv;\n    // External controllers that register their version (v1.3): a tab whose name contains HELIOS is 'HELIOS'.\n    // The dashboard shows it on the HELIOS button (sensor.hbc_external_version_helios).\n    const ext = {};\n    for (const t of regAll) if (!isHbc(t)) ext[/helios/i.test(String(t.tab || '')) ? 'HELIOS' : tabBase(t.tab)] = t.version || null;\n    payload.external_versions = ext;\n    payload.version_ok = issues.length === 0;\n    payload.version_issues = issues.slice(0, 10);\n    payload.version_items = items.slice(0, 20);\n    payload.version_expected = mm(VERSION);\n    // one warning every 5 minutes keeps sensor.hbc_health on 'warning' (10-minute window)\n    if (issues.length && now - (context.get('version_warned') || 0) >= 5 * 60 * 1000) {\n        context.set('version_warned', now);\n        const log = (global.get('logger') || (() => {}));\n        const named = items.slice(0, 3).map(i => (kinds.length > 1 ? PART[i.part] + ' ' : '') + line(i));\n        log(this, `${title} (expected v${mm(VERSION)}.x): ${named.join('; ')}${items.length > 3 ? ` (+${items.length - 3} more)` : ''}`, 'warn');\n    }\n}\n\n// --- Fix hint (v1.3) ---------------------------------------------------------------------\n// For known messages, 'hint' says what to do about the latest problem; the Overview alert and the\n// notification show it. Unknown messages give an empty hint. Checked again every 30 s, so a hint\n// can change once the cause is gone (for example an entity that exists now).\n{\n    const latest = errors > 0 ? String(h.last_error || '') : warnings > 0 ? String(h.last_warning || '') : '';\n    const haAll = global.get('homeassistant');\n    const servers = (haAll && typeof haAll === 'object') ? Object.values(haAll).filter(s => s && s.states && typeof s.states === 'object') : [];\n    const exists = (id) => servers.some(s => s.states[id]);\n    let hint = '';\n    let m;\n    if ((m = latest.match(/Entity could not be found in cache for entityId:\\s*([a-z_]+\\.[a-z0-9_]+)/i))) {\n        const id = m[1].toLowerCase();\n        hint = exists(id)\n            ? `${id} exists now, Node-RED had not picked it up yet. Nothing to do if no new errors follow.`\n            : `Home Assistant has no ${id}. Copy all packages of this HBC+ release to your packages folder, check the configuration and restart Home Assistant. If HA does have it, restart Node-RED so it reloads its entity list.`;\n    } else if (/HBC\\+ (.+ )?version mismatch/.test(latest)) {\n        const fixes = [];\n        if (/Package file/.test(latest)) fixes.push('Copy the package files named above from the HBC+ release your flows are on, check the configuration and restart Home Assistant.');\n        if (/Node-RED flow/.test(latest)) fixes.push('Delete every tab whose name starts with HBC+, import hbc-plus-all-flows.json of the same release as your packages and deploy.');\n        if (/Old package file|old package file/.test(latest)) fixes.push('Delete the old package files named above from your packages folder: since v1.3 HBC+ has six package files, in packages/hbc_plus/. Then check the configuration and restart Home Assistant.');\n        if (/hbc_config\\.yaml setting/.test(latest)) fixes.push('Add the settings named above to your hbc_config.yaml, as in hbc_config.yaml of this release.');\n        if (fixes.length > 1) fixes.splice(0, 2, 'Use one HBC+ release for every part: copy the package files named above from it, delete every tab whose name starts with HBC+, import its hbc-plus-all-flows.json and deploy, then restart Home Assistant.');\n        hint = fixes.join(' ') || 'Copy all packages of one HBC+ release, delete every tab whose name starts with HBC+, import hbc-plus-all-flows.json of the same release and deploy.';\n    } else if (/CAPTAR: no grid power/.test(latest)) {\n        hint = 'The CAPTAR quarter budget gets no grid power: check sensor.p1_meter_power (your P1 meter, or option A/B in hbc_config.yaml). Until it updates again, HBC+ uses the import limit as an instant limit.';\n    } else if (/Modbus write failed/i.test(latest)) {\n        hint = 'Check the Modbus connection of that battery: power, network or RS485 adapter, and its Modbus integration in Home Assistant.';\n    } else if (/keeps ignoring commands/i.test(latest)) {\n        hint = 'Check that RS485 control is on in the Marstek app, and the work mode of that battery.';\n    } else if (/No connection to Home Assistant|NoConnectionError|not connected|ECONNREFUSED|ECONNRESET|socket hang up|websocket/i.test(latest)) {\n        hint = 'Node-RED lost its connection to Home Assistant (HA restarted, was too busy to answer, or was unreachable). Check the Home Assistant log and the Node-RED log (disconnected / connected) around that time. HBC+ picks up again by itself once the connection is back; if it does not, check the HA System server node.';\n    } else if (/timed out|timeout/i.test(latest)) {\n        hint = 'A flow did not answer in time: check that every HBC+ tab is deployed and enabled, and whether Node-RED is overloaded.';\n    }\n    payload.hint = hint;\n}\n\nnode.status({\n    fill: status === 'ok' ? 'green' : status === 'warning' ? 'yellow' : 'red', shape: 'dot',\n    text: `${status}: ${errors} errors, ${warnings} warnings in 10 min`\n});\nconst key = JSON.stringify(payload);\nconst last = context.get('last') || {};\nif (key === last.key && now - (last.t || 0) < REPUBLISH_MS) return null;\ncontext.set('last', { key, t: now });\nreturn { payload: { topic: 'hbc/health', payload: key, retain: true, qos: 1 } };\n",
+        "func": "// HBC+ health (2026-11-15) - publishes hbc/health (retained JSON) -> sensor.hbc_health\n// (packages/hbc_plus/hbc_control.yaml). Checked every 30 s; sent when something changed, and every\n// 5 minutes as a refresh (an unchanged payload adds nothing to the HA database).\n//   status          ok | warning | error   (error = 3 or more errors in the last 10 minutes,\n//                   warning = any warning, or 1-2 errors, in the last 10 minutes)\n//   errors_10m, warnings_10m        counts in the last 10 minutes\n//   errors_total, warnings_total    since the last deploy / Node-RED start\n//   last_error(_at), last_warning(_at)   the latest message, as written to the Node-RED log\n//   hint            what to do about the latest problem, for known messages (v1.3; '' otherwise)\n// The counts come from the HBC+ logger ('Custom logger' on this tab), which handles warnings\n// and errors from every HBC+ flow, also when Insight mode is off.\nconst WINDOW_MS = 10 * 60 * 1000;\nconst REPUBLISH_MS = 5 * 60 * 1000;\nconst ERROR_LEVEL = 3;\n// --- Connection to Home Assistant (v1.3) -----------------------------------------------------\n// Short drops are normal (HA busy for a moment, a websocket reconnect) and heal within seconds: warn\n// only when Node-RED has had no connection for HA_GRACE_MS, then every 5 minutes while it lasts. The\n// time it went comes from 'HA connected' (disconnect event) or 'Unhandled Exception' (a node that got\n// NoConnectionError). Runs before the counts below, so the warning shows in this check.\n{\n    const HA_GRACE_MS = 3 * 60 * 1000;\n    const st = global.get('hbc_ha_conn');\n    if (st && st.lost_at) {\n        const t = Date.now();\n        const ha = global.get('homeassistant');\n        const servers = (ha && typeof ha === 'object') ? Object.values(ha).filter(s => s && typeof s === 'object' && 'isConnected' in s) : [];\n        if (servers.length && servers.some(s => s.isConnected)) {\n            global.set('hbc_ha_conn', null); // back again (a quick reconnect may not send 'running')\n        } else if (t - st.lost_at >= HA_GRACE_MS && t - (st.warned_at || 0) >= 5 * 60 * 1000) {\n            st.warned_at = t;\n            global.set('hbc_ha_conn', st);\n            const hhmm = new Date(st.lost_at).toLocaleTimeString('nl-BE', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit' });\n            (global.get('logger') || (() => {}))(this, `No connection to Home Assistant since ${hhmm}${st.detail ? ` (${st.detail})` : ''}. HBC+ cannot read or write Home Assistant until it is back`, 'warn');\n        }\n    }\n}\nconst h = global.get('hbc_health') || {};\nconst now = Date.now();\nconst recent = (a) => (Array.isArray(a) ? a.filter(t => now - t <= WINDOW_MS).length : 0);\nconst iso = (t) => (Number(t) > 0 ? new Date(Number(t)).toISOString() : null);\nconst errors = recent(h.errors);\nconst warnings = recent(h.warnings);\nconst status = errors >= ERROR_LEVEL ? 'error' : (errors > 0 || warnings > 0) ? 'warning' : 'ok';\nconst payload = {\n    status,\n    errors_10m: errors,\n    warnings_10m: warnings,\n    errors_total: h.errors_total || 0,\n    warnings_total: h.warnings_total || 0,\n    last_error: h.last_error || '',\n    last_error_at: iso(h.last_error_at),\n    last_warning: h.last_warning || '',\n    last_warning_at: iso(h.last_warning_at)\n};\n// --- HBC+ version check (v1.3) ----------------------------------------------------------\n// Every HBC+ tab registers its version ('HBC+ version' node, On Start), and every package file has\n// its own sensor.hbc_version_<file>. Warn when a tab or a package file is of another HBC+ version,\n// when a tab or package file is missing (deleted, or older than this check), or when hbc_config.yaml\n// lacks a setting this release needs. Major.minor must match; a patch may differ: a patch release\n// only replaces the parts it changed. The dashboard checks itself (version card on the Overview).\n// A mixed install looks fine but fails in odd ways, e.g. an old Dynamic tab that reads\n// 'Grid Clock' as the old Grid Clock integration and finds no prices.\n{\n    const VERSION = '1.3.0';\n    const EXPECTED = [\"HBC+ Home Battery Master Switch\", \"HBC+ Home Battery PID presets\", \"HBC+ Home Battery Start\", \"HBC+ Strategy Charge\", \"HBC+ Strategy Charge Deadline\", \"HBC+ Strategy Price\", \"HBC+ Strategy Full stop\", \"HBC+ Strategy Helios\", \"HBC+ Strategy Partials\", \"HBC+ Strategy Self-consumption\", \"HBC+ Strategy Sell\", \"HBC+ Strategy Schedule\", \"HBC+ Battery Oscillation Guard\", \"HBC+ Phase monitor\", \"HBC+ Self-test\", \"HBC+ Strategy arbiter\"];\n    const mm = (v) => String(v || '').split('.').slice(0, 2).join('.');\n    const tabBase = (n) => String(n || '').replace(/\\s+v\\d+(\\.\\d+)*.*$/, '').trim();\n    const ha = global.get('homeassistant');\n    const srv = (ha && typeof ha === 'object') ? Object.values(ha).find(s => s && s.states && typeof s.states === 'object') : undefined;\n    // Only HBC+ tabs (name starts with 'HBC+') belong to the release, HBC+ Strategy Helios included (v1.3). Another tab\n    // that registers with the same version marker (not HBC+) is listed in external_versions and not compared.\n    const regAll = Object.values(global.get('hbc_flow_versions') || {});\n    const isHbc = (t) => String(t.tab || '').startsWith('HBC+');\n    const reg = regAll.filter(isHbc);\n    const issues = [];\n    const items = [];\n    // Package files of this release (without hbc_config.yaml, which is yours), and entities your\n    // hbc_config.yaml must provide from this release on (none yet). tools/set-version.py keeps the\n    // package list in step with packages/.\n    const EXPECTED_PACKAGES = [\"hbc_battery\", \"hbc_control\", \"hbc_dashboard\", \"hbc_deadline_charge\", \"hbc_prices\", \"hbc_savings\"];\n    const EXPECTED_CONFIG = [];\n    // Package files merged into the ones above in v1.3. One that is still in the packages folder loads next to\n    // its new home and gives duplicate keys (Home Assistant then skips parts of a package): warn until it is gone.\n    const OLD_PACKAGES = [\"hbc_batterijplan\", \"hbc_calibration\", \"hbc_gridclock\", \"hbc_heartbeat\", \"hbc_help\", \"hbc_load_forecast\", \"hbc_notify\", \"hbc_phase_guard\", \"hbc_price_guard\", \"hbc_selftest\", \"hbc_strategy_arbiter\"];\n    const pkgs = {};\n    let pkg = null;\n    if (srv) {\n        const val = (id) => {\n            const e = srv.states[id];\n            return e && !['', 'unknown', 'unavailable'].includes(String(e.state)) ? String(e.state) : null;\n        };\n        pkg = val('sensor.hbc_package_version');\n        for (const p of EXPECTED_PACKAGES) {\n            const v = val(`sensor.hbc_version_${p}`);\n            pkgs[p] = v;\n            if (!v) items.push({ part: 'package', name: `${p}.yaml`, version: null });\n            else if (mm(v) !== mm(VERSION)) items.push({ part: 'package', name: `${p}.yaml`, version: v });\n        }\n        for (const c of EXPECTED_CONFIG) {\n            if (!srv.states[c]) items.push({ part: 'config', name: c, version: null });\n        }\n        for (const p of OLD_PACKAGES) {\n            const v = val(`sensor.hbc_version_${p}`);\n            if (v) items.push({ part: 'old', name: `${p}.yaml`, version: v });\n        }\n    }\n    for (const t of reg) if (mm(t.version) !== mm(VERSION)) items.push({ part: 'flow', name: tabBase(t.tab), version: t.version });\n    const present = new Set(reg.map(t => tabBase(t.tab)));\n    for (const name of EXPECTED) if (!present.has(name)) items.push({ part: 'flow', name, version: null });\n    // Readable lines, one per item: '<name> v<version>', or what is missing. 'version_items' keeps them\n    // structured for the dashboard (the Versions table groups them per part).\n    const PART = { flow: 'Node-RED flow', package: 'Package file', config: 'hbc_config.yaml setting', old: 'Old package file' };\n    const line = (i) => i.part === 'old' ? `${i.name} is an old package file: delete it`\n        : i.part === 'config' ? `${i.name} missing (add it from hbc_config.yaml of v${mm(VERSION)})`\n        : i.version ? `${i.name} v${i.version}` : `${i.name} missing (or older than this check)`;\n    for (const i of items) issues.push(line(i));\n    const kinds = [...new Set(items.map(i => i.part))];\n    const title = `HBC+ ${kinds.length === 1 ? PART[kinds[0]] + ' ' : ''}version mismatch`;\n    payload.flows_version = VERSION;\n    payload.packages_version = pkg;\n    payload.package_versions = pkgs;\n    // Every tab and its version (v1.3), for the Versions list on the dashboard: the tabs that registered,\n    // then the expected tabs that did not (version null).\n    const fv = {};\n    for (const t of reg) fv[tabBase(t.tab)] = t.version || null;\n    for (const name of EXPECTED) if (!(name in fv)) fv[name] = null;\n    payload.flow_versions = fv;\n    // External controllers that register their version (v1.3): a tab whose name contains HELIOS is 'HELIOS'.\n    // The dashboard shows it on the HELIOS button (sensor.hbc_external_version_helios).\n    const ext = {};\n    for (const t of regAll) if (!isHbc(t)) ext[/helios/i.test(String(t.tab || '')) ? 'HELIOS' : tabBase(t.tab)] = t.version || null;\n    payload.external_versions = ext;\n    payload.version_ok = issues.length === 0;\n    payload.version_issues = issues.slice(0, 10);\n    payload.version_items = items.slice(0, 20);\n    payload.version_expected = mm(VERSION);\n    // one warning every 5 minutes keeps sensor.hbc_health on 'warning' (10-minute window)\n    if (issues.length && now - (context.get('version_warned') || 0) >= 5 * 60 * 1000) {\n        context.set('version_warned', now);\n        const log = (global.get('logger') || (() => {}));\n        const named = items.slice(0, 3).map(i => (kinds.length > 1 ? PART[i.part] + ' ' : '') + line(i));\n        log(this, `${title} (expected v${mm(VERSION)}.x): ${named.join('; ')}${items.length > 3 ? ` (+${items.length - 3} more)` : ''}`, 'warn');\n    }\n}\n\n// --- Fix hint (v1.3) ---------------------------------------------------------------------\n// For known messages, 'hint' says what to do about the latest problem; the Overview alert and the\n// notification show it. Unknown messages give an empty hint. Checked again every 30 s, so a hint\n// can change once the cause is gone (for example an entity that exists now).\n{\n    const latest = errors > 0 ? String(h.last_error || '') : warnings > 0 ? String(h.last_warning || '') : '';\n    const haAll = global.get('homeassistant');\n    const servers = (haAll && typeof haAll === 'object') ? Object.values(haAll).filter(s => s && s.states && typeof s.states === 'object') : [];\n    const exists = (id) => servers.some(s => s.states[id]);\n    let hint = '';\n    let m;\n    if ((m = latest.match(/Entity could not be found in cache for entityId:\\s*([a-z_]+\\.[a-z0-9_]+)/i))) {\n        const id = m[1].toLowerCase();\n        hint = exists(id)\n            ? `${id} exists now, Node-RED had not picked it up yet. Nothing to do if no new errors follow.`\n            : `Home Assistant has no ${id}. Copy all packages of this HBC+ release to your packages folder, check the configuration and restart Home Assistant. If HA does have it, restart Node-RED so it reloads its entity list.`;\n    } else if (/HBC\\+ (.+ )?version mismatch/.test(latest)) {\n        const fixes = [];\n        if (/Package file/.test(latest)) fixes.push('Copy the package files named above from the HBC+ release your flows are on, check the configuration and restart Home Assistant.');\n        if (/Node-RED flow/.test(latest)) fixes.push('Delete every tab whose name starts with HBC+, import hbc-plus-all-flows.json of the same release as your packages and deploy.');\n        if (/Old package file|old package file/.test(latest)) fixes.push('Delete the old package files named above from your packages folder: since v1.3 HBC+ has six package files, in packages/hbc_plus/. Then check the configuration and restart Home Assistant.');\n        if (/hbc_config\\.yaml setting/.test(latest)) fixes.push('Add the settings named above to your hbc_config.yaml, as in hbc_config.yaml of this release.');\n        if (fixes.length > 1) fixes.splice(0, 2, 'Use one HBC+ release for every part: copy the package files named above from it, delete every tab whose name starts with HBC+, import its hbc-plus-all-flows.json and deploy, then restart Home Assistant.');\n        hint = fixes.join(' ') || 'Copy all packages of one HBC+ release, delete every tab whose name starts with HBC+, import hbc-plus-all-flows.json of the same release and deploy.';\n    } else if (/CAPTAR: no grid power/.test(latest)) {\n        hint = 'The CAPTAR quarter budget gets no grid power: check sensor.p1_meter_power (your P1 meter, or option A/B in hbc_config.yaml). Until it updates again, HBC+ uses the import limit as an instant limit.';\n    } else if (/Modbus write failed/i.test(latest)) {\n        hint = 'Check the Modbus connection of that battery: power, network or RS485 adapter, and its Modbus integration in Home Assistant.';\n    } else if (/keeps ignoring commands/i.test(latest)) {\n        hint = 'Check that RS485 control is on in the Marstek app, and the work mode of that battery.';\n    } else if (/No connection to Home Assistant|NoConnectionError|not connected|ECONNREFUSED|ECONNRESET|socket hang up|websocket/i.test(latest)) {\n        hint = 'Node-RED lost its connection to Home Assistant (HA restarted, was too busy to answer, or was unreachable). Check the Home Assistant log and the Node-RED log (disconnected / connected) around that time. HBC+ picks up again by itself once the connection is back; if it does not, check the HA System server node.';\n    } else if (/timed out|timeout/i.test(latest)) {\n        hint = 'A flow did not answer in time: check that every HBC+ tab is deployed and enabled, and whether Node-RED is overloaded.';\n    }\n    payload.hint = hint;\n}\n\nnode.status({\n    fill: status === 'ok' ? 'green' : status === 'warning' ? 'yellow' : 'red', shape: 'dot',\n    text: `${status}: ${errors} errors, ${warnings} warnings in 10 min`\n});\nconst key = JSON.stringify(payload);\nconst last = context.get('last') || {};\nif (key === last.key && now - (last.t || 0) < REPUBLISH_MS) return null;\ncontext.set('last', { key, t: now });\nreturn { payload: { topic: 'hbc/health', payload: key, retain: true, qos: 1 } };\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -10106,17 +10106,103 @@
         "wires": []
     },
     {
-        "id": "hbcp0helios0tab01",
+        "id": "7c7d18610e7fbc38",
         "type": "tab",
-        "label": "HBC+ Strategy Helios (placeholder) v1.3",
+        "label": "HBC+ Strategy Helios v1.3",
         "disabled": false,
-        "info": "Placeholder for a future HELIOS integration: runs Price with your own Price settings. See the How this flow works comment.",
+        "info": "HBC+ Strategy Helios: runs the plan of the HELIOS Optimizer (sub-strategy and power). Part of HBC+ since v1.3; see the node *How this flow works*.",
         "env": []
     },
     {
-        "id": "dc49650ce75226cd",
+        "id": "e19bdda84fd84d59",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "name": "📖 How this flow works - HBC+ v1.3 (open the Info sidebar)",
+        "info": "# HBC+ Strategy Helios v1.3 - how this flow works\n\nPart of **HBC+ v1.3** (Home Battery Control Plus): an HBC+ flow like the other strategy tabs, in `hbc-plus-all-flows.json` and in the version check. It replaces the earlier *HBC+ Strategy Helios (placeholder)* tab. This tab lets the **HELIOS Optimizer** steer the batteries: HELIOS plans, HBC+ executes. HELIOS is chosen on the HBC+ dashboard under **External -> HELIOS** (strategy option *Helios*).\n\nv1.3 (2026-12-05): the leftover copy of the old Dynamic price fetch, its timers, the test injects and the debug nodes were removed; the plan check moved to `binary_sensor.hbc_helios_plan_ok`.\n\nThe flow does not plan anything itself. It reads the plan HELIOS writes to two helpers and runs the matching HBC+ strategy:\n\n| Helper (written by HELIOS) | Meaning |\n|---|---|\n| `input_select.helios_optimizer_hbc_sub_strategy` | the HBC+ strategy to run (e.g. *Charge*, *Sell*, *Self-consumption*, *Charge PV*, *Full stop*) |\n| `input_number.helios_optimizer_hbc_net_power` | the planned power in W: **positive = charge**, **negative = discharge** |\n\n## 1. Is there a plan? (*HELIOS plan ok?*)\n\nThe Start flow calls this tab on every P1 update via the link in **Helios** (case sensitive; it must match the strategy option). *HELIOS plan ok?* reads the plan straight from Home Assistant's states and checks `binary_sensor.hbc_helios_plan_ok` (`packages/hbc_plus/hbc_dashboard.yaml`). The dashboard uses the same sensor, so the flow and the dashboard always agree. It is **on** only when:\n\n- the sub-strategy is a known HBC+ sub-strategy (an option of `input_select.house_battery_strategy_timed_substrat_list`), so not `unknown`, `unavailable` or empty, and\n- HELIOS wrote its helpers less than **45 minutes** ago (HELIOS runs every 15 minutes, so three missed runs).\n\nIts attribute `reason` says why not: `not_installed`, `no_plan`, `unknown_strategy` or `stale`. Off (or the sensor missing) -> *Set Full stop*. On -> the plan goes to flow context:\n\n- `flow.helios_sub_strat` - the sub-strategy\n- `flow.helios_net_power` - the signed power (W), used for the power setpoint\n- `flow.helios_abs_power` - the absolute power (W), for logging only\n\nA change of the result is logged once (not every tick).\n\n## 2. Execute on every P1 update (group *Execute*)\n\n1. *Set strategy* puts the sub-strategy in `msg.target` and *Set Power* the absolute power in `msg.power` (or *Set Full stop* puts *Full stop* there, see step 1).\n2. *Selected Helios Sub Strategy and Power*:\n   - **Price guard** (HBC+ v1.2): with the price guard active, `msg.price_override` (built per tick in the Start tab) can swap the sub-strategy, e.g. *Sell -> Charge PV* at negative prices. On *Monitor* it only reports what it would do.\n   - **Power setpoint** (HBC+ v1.3): only when the sub-strategy is *Sell* or *Charge* and was not swapped by the price guard. It sets `msg.power_setpoint = { for: <Sell|Charge>, w: <W>, by: \"Helios\" }`, so Sell and Charge run at the power HELIOS planned instead of their max power (see the Sell and Charge tabs for how they scale down within the export / import limit and the phase rules).\n\n| Case | Result |\n|---|---|\n| *Charge* with net power +1200 W | Charge at 1200 W |\n| *Sell* with net power -800 W | Sell at 800 W |\n| power points the other way (e.g. *Sell* with +500 W) | setpoint 0 W: idle until the next plan, warning in the log |\n| net power not a number | no setpoint: Sell / Charge at max power, warning in the log |\n| any other sub-strategy | runs as is; `msg.power` is ignored |\n\n3. *Sub-strategy* (dynamic link call, timeout 1 s, as on every strategy tab) runs the HBC+ strategy named in `msg.target` and *Return* hands the battery solutions back to the Start flow.\n\nThe node status of *Selected Helios Sub Strategy and Power* shows what runs now (e.g. *Sell at 800 W*); the HBC+ log explains why (price guard swap, no HELIOS plan, setpoint), once per change.\n\n## When does it fall back to Full stop?\n\n- `binary_sensor.hbc_helios_plan_ok` is off: HELIOS is not installed, has not written a plan yet, wrote `unknown` or a name that is not an HBC+ sub-strategy, or wrote nothing for more than 45 minutes (*Set Full stop*; the log says *HELIOS has no plan (reason)*). HBC+ does **not** fall back to Price here: the batteries stop until HELIOS writes a new plan, or until you choose another control mode.\n- Home Battery Start hands the batteries back to the firmware when no good cycle has run for 5 minutes (heartbeat), so even an error in this tab cannot keep an old setpoint running.\n\nWhen HELIOS has no plan, the dashboard's Controller badge shows **HBC+**, the Control mode badge shows **Helios** (as always with HELIOS chosen) and the Strategy badge shows **Full stop**.\n\n## HBC+ version\n\n*HBC+ version* registers this tab (version 1.3.0) in `hbc_flow_versions`, like every HBC+ tab. *HBC+ health* (Start tab) expects *HBC+ Strategy Helios* and compares its version with the release; a missing tab turns `binary_sensor.hbc_helios_flow_missing` on. The HELIOS button on the dashboard shows the version of the HELIOS Optimizer, not of this tab.\n\n## Errors\n\n*Unhandled exceptions* passes errors to the HBC+ handler (`global.unhandledException`) and returns the message to the Start flow, so it never waits for an answer.",
+        "x": 440,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "900db343be393092",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Battery solutions",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "95b0e32c538e0e8b",
+            "d29329fd57f51921"
+        ],
+        "x": 1484,
+        "y": 59,
+        "w": 192,
+        "h": 142
+    },
+    {
+        "id": "756f98a6f97d0909",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Home battery start",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "e073885df12a6d65",
+            "27fce59608c7ea4e",
+            "83a61010191602f7"
+        ],
+        "x": 54,
+        "y": 119,
+        "w": 192,
+        "h": 182
+    },
+    {
+        "id": "4bfaf4d309e1c91f",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Unhandled exceptions",
+        "style": {
+            "label": true,
+            "stroke": "#d88a8a",
+            "color": "#d88a8a"
+        },
+        "nodes": [
+            "1d366ca4c1d61c33",
+            "7ba10e78b472b7d5",
+            "4b0b1025b643bf5c"
+        ],
+        "x": 64,
+        "y": 319,
+        "w": 182,
+        "h": 82
+    },
+    {
+        "id": "ca04767b3c1abf5f",
+        "type": "group",
+        "z": "7c7d18610e7fbc38",
+        "name": "Execute (Every Change in P1 meter) - for Helios Strategy (Linked in from 'Home Battery Start')",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "8588071adf31f756",
+            "2d1d3d7204120630",
+            "2d799e9e070f2216",
+            "8f39226f89ebc18e",
+            "dd76713daf38a475",
+            "bcd7d433ce9eec53"
+        ],
+        "x": 334,
+        "y": 39,
+        "w": 1132,
+        "h": 182
+    },
+    {
+        "id": "he4151hbcver001",
         "type": "function",
-        "z": "hbcp0helios0tab01",
+        "z": "7c7d18610e7fbc38",
         "name": "HBC+ version",
         "func": "// No input: see On Start / On Stop.\nreturn null;",
         "outputs": 0,
@@ -10125,196 +10211,296 @@
         "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '1.3.0';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
         "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
         "libs": [],
-        "x": 160,
-        "y": 400,
+        "x": 140,
+        "y": 20,
         "wires": []
     },
     {
-        "id": "hbcp0helios0g001",
-        "type": "group",
-        "z": "hbcp0helios0tab01",
-        "name": "Helios placeholder",
-        "style": {
-            "label": true
-        },
-        "nodes": [
-            "hbcp0helios0in01",
-            "hbcp0helios0trc1",
-            "hbcp0helios0fn01",
-            "hbcp0helios0lc01",
-            "hbcp0helios0ret1"
-        ],
-        "x": 34,
-        "y": 79,
-        "w": 912,
-        "h": 82
+        "id": "5e8feb85ccb832cb",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "name": "Home Battery Strategy",
+        "info": "The `Home Battery Start` flow will call this strategy flow\nby matching the strategy name with the Link In name.\n\nConfigure the Link In node in the Start group.\n\nDon't modify other parts of the Start and End groups.\nThey handle the calling and returning for you.",
+        "x": 160,
+        "y": 80,
+        "wires": []
     },
     {
-        "id": "hbcp0helios0in01",
-        "type": "link in",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g001",
-        "name": "Helios",
-        "links": [],
-        "x": 120,
-        "y": 120,
-        "wires": [
-            [
-                "hbcp0helios0trc1"
-            ]
-        ],
-        "l": true
-    },
-    {
-        "id": "hbcp0helios0trc1",
-        "type": "function",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g001",
-        "name": "Trace",
-        "func": "// HBC+ 2026-11-15 (same as Self-consumption's Trace since 2026-10-13): was a change node with the JSONata expression\n//   [strategy.trace, {\"flow\": target, \"flow_settings\": advanced_settings, \"timestamp\": $now()}]\n// Same result in plain JavaScript (JSONata is slow and this runs on every tick).\nconst prev = RED.util.getMessageProperty(msg, 'strategy.trace');\nconst trace = prev === undefined || prev === null ? [] : (Array.isArray(prev) ? prev.slice() : [prev]);\nconst entry = { flow: msg.target };\nif (msg.advanced_settings !== undefined) entry.flow_settings = msg.advanced_settings;\nentry.timestamp = new Date().toISOString();\ntrace.push(entry);\nRED.util.setMessageProperty(msg, 'strategy.trace', trace, true);\nreturn msg;\n",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 260,
-        "y": 120,
-        "wires": [
-            [
-                "hbcp0helios0fn01"
-            ]
-        ]
-    },
-    {
-        "id": "hbcp0helios0fn01",
-        "type": "function",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g001",
-        "name": "Fall back to Price",
-        "func": "// Helios placeholder (HBC+ v1.3)\n// HBC+ keeps 'Helios' in the strategy list for a future HELIOS integration, but the HELIOS\n// flow itself is not part of HBC+. Without this tab, selecting 'Helios' would make\n// Home Battery Start fail on a link call with no target, and the batteries would keep their\n// last setpoint. This placeholder runs Price instead (strategy 'Dynamic', with your own Price\n// settings, as with Batterijplan not installed) and warns (at most every 10 min).\n// v1.0-v1.2 ran Full stop here.\n// Delete this tab before you import a real HELIOS flow: two 'Helios' link-in nodes make\n// the dynamic link call ambiguous.\nconst log = (global.get('logger') || (() => {}));\nconst now = Date.now();\nif (now - (context.get('lastWarn') || 0) > 600000) {\n    context.set('lastWarn', now);\n    if (log) log(this, \"**Helios** selected, but the HELIOS flow is not installed - running Price\", \"warn\");\n}\nnode.status({ fill: 'yellow', shape: 'ring', text: `HELIOS not installed: Price (${new Date().toLocaleTimeString()})` });\nmsg.target = \"Dynamic\";\n// Show what Price runs, as in control mode Price: drop this tab from the trace (Home Battery Start\n// shows the 2nd trace entry, which is then Price's sub-strategy) and set no display text.\n// binary_sensor.hbc_helios_flow_missing finds this tab by its name in sensor.hbc_health (flow_versions).\nconst tr = RED.util.getMessageProperty(msg, 'strategy.trace');\nif (Array.isArray(tr) && tr.length && tr[tr.length - 1].flow === 'Helios') tr.pop();\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 450,
-        "y": 120,
-        "wires": [
-            [
-                "hbcp0helios0lc01"
-            ]
-        ]
-    },
-    {
-        "id": "hbcp0helios0lc01",
-        "type": "link call",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g001",
-        "name": "Run Price",
-        "links": [],
-        "linkType": "dynamic",
-        "timeout": "1",
-        "x": 670,
-        "y": 120,
-        "wires": [
-            [
-                "hbcp0helios0ret1"
-            ]
-        ]
-    },
-    {
-        "id": "hbcp0helios0ret1",
+        "id": "95b0e32c538e0e8b",
         "type": "link out",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g001",
+        "z": "7c7d18610e7fbc38",
+        "g": "900db343be393092",
         "name": "Return",
         "mode": "return",
         "links": [],
-        "x": 850,
-        "y": 120,
-        "wires": [],
-        "l": true
+        "x": 1525,
+        "y": 160,
+        "wires": []
     },
     {
-        "id": "hbcp0helios0g002",
-        "type": "group",
-        "z": "hbcp0helios0tab01",
-        "name": "Unhandled exceptions",
-        "style": {
-            "label": true
-        },
-        "nodes": [
-            "hbcp0helios0cat1",
-            "hbcp0helios0unh1",
-            "hbcp0helios0ret2"
-        ],
-        "x": 34,
-        "y": 199,
-        "w": 192,
-        "h": 82
+        "id": "d29329fd57f51921",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "g": "900db343be393092",
+        "name": "End (readme)",
+        "info": "Should return a solution_array of battery objects\n\n## battery object format\n`{{id: string|number, mode: string, power: number}} battery solution`\n- id is an arbitrary battery ID\n- mode is \"stop\", \"charge\", \"discharge\" for Marstek\n- power in Watts\n\n### example array\nreturn this type of solution_array via msg.solutions\n` \nlet solution_array = [];\nsolution_array.push({id:\"M1\", mode: \"charge\", power: 100}); // per battery\nreturn {solutions: solution_array};\n` ",
+        "x": 1580,
+        "y": 100,
+        "wires": []
     },
     {
-        "id": "hbcp0helios0cat1",
-        "type": "catch",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g002",
-        "name": "",
-        "scope": null,
-        "uncaught": false,
-        "x": 75,
-        "y": 240,
+        "id": "e073885df12a6d65",
+        "type": "link in",
+        "z": "7c7d18610e7fbc38",
+        "g": "756f98a6f97d0909",
+        "name": "Helios",
+        "links": [],
+        "x": 130,
+        "y": 200,
         "wires": [
             [
-                "hbcp0helios0unh1"
+                "83a61010191602f7"
+            ]
+        ],
+        "l": true,
+        "info": "This is a backwards compatibility node"
+    },
+    {
+        "id": "27fce59608c7ea4e",
+        "type": "comment",
+        "z": "7c7d18610e7fbc38",
+        "g": "756f98a6f97d0909",
+        "name": "Start (readme)",
+        "info": "# Setting up your battery strategy flow\n\n## Setup\nName the `Link In node` in this start group exactly after the <select> option configured in your\nselect_input.house_battery_strategy\n\nconfigure select options in:\ninput_select_house_battery_control.yaml\n\n### example\n`house_battery_strategy:\n  name: House Battery Strategy\n  options:\n    - AcmE example`\n\nThe above creates a select option, allowing user to select 'AcmE example'\n\nWhen selected, battery control will search for a flow containing a Link In node\ncalled 'AcmE example' (case sensitive).",
+        "x": 150,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "83a61010191602f7",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "756f98a6f97d0909",
+        "name": "Trace",
+        "rules": [
+            {
+                "t": "set",
+                "p": "strategy.trace",
+                "pt": "msg",
+                "to": "[\t   strategy.trace,\t   {\t       \"flow\": target,\t       \"flow_settings\": advanced_settings,\t       \"timestamp\": $now()\t   } \t]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 130,
+        "y": 260,
+        "wires": [
+            [
+                "2d799e9e070f2216"
+            ]
+        ],
+        "info": "Attaches a breadcrumb trace to the msg\r\nso the user can reconstruct which route has\r\nbeen traveled"
+    },
+    {
+        "id": "1d366ca4c1d61c33",
+        "type": "catch",
+        "z": "7c7d18610e7fbc38",
+        "g": "4bfaf4d309e1c91f",
+        "name": "",
+        "scope": null,
+        "uncaught": true,
+        "x": 105,
+        "y": 360,
+        "wires": [
+            [
+                "7ba10e78b472b7d5"
             ]
         ],
         "l": false
     },
     {
-        "id": "hbcp0helios0unh1",
+        "id": "7ba10e78b472b7d5",
         "type": "function",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g002",
+        "z": "7c7d18610e7fbc38",
+        "g": "4bfaf4d309e1c91f",
         "name": "Unhandled Exception",
-        "func": "// Log unhandled exception\nconst handle = global.get('unhandledException');\nif (handle) handle(this);\n\n// Check origin of msg execution\nif (msg._linkSource) {\n    return msg; // Origin: some other flow\n} else {\n    return null; // Origin: this flow. Stop to prevent 'Missing return' warning\n}",
+        "func": "// Log unhandled exception\nconst handle = global.get('unhandledException');\nif(handle) handle(this);\n\n// Check origin of msg execution\nif (msg._linkSource) {\n    return msg; // Origin: some other flow\n} else {\n    return null; // Origin: this flow. Stop to prevent 'Missing return' warning\n}",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 125,
-        "y": 240,
+        "x": 155,
+        "y": 360,
         "wires": [
             [
-                "hbcp0helios0ret2"
+                "4b0b1025b643bf5c"
             ]
         ],
         "l": false
     },
     {
-        "id": "hbcp0helios0ret2",
+        "id": "4b0b1025b643bf5c",
         "type": "link out",
-        "z": "hbcp0helios0tab01",
-        "g": "hbcp0helios0g002",
-        "name": "Return on error",
+        "z": "7c7d18610e7fbc38",
+        "g": "4bfaf4d309e1c91f",
+        "name": "link out 11",
         "mode": "return",
         "links": [],
-        "x": 175,
-        "y": 240,
+        "x": 205,
+        "y": 360,
         "wires": []
     },
     {
-        "id": "hbcp0helios0cmt1",
-        "type": "comment",
-        "z": "hbcp0helios0tab01",
-        "name": "📖 How this flow works - HBC+ v1.3 (open the Info sidebar)",
-        "info": "# Strategy Helios (placeholder) - HBC+ v1.3\n\n**What it is.** HBC+ keeps *Helios* in `input_select.house_battery_strategy` so a HELIOS integration can be added later. The HELIOS flow itself is not part of HBC+; this tab only makes the option safe to select.\n\n**How it runs.**\n1. **Helios** (link in) is called by *Home Battery Start* when the strategy is *Helios*.\n2. **Trace** adds this flow to `msg.strategy.trace`.\n3. **Fall back to Price** sets `msg.target = \"Dynamic\"`, takes this tab out of `msg.strategy.trace` (so the dashboard shows the mode Price runs, as with control mode Price), and logs a warning at most every 10 minutes. The dashboard finds this tab by its name, in `sensor.hbc_health` (attribute `flow_versions`).\n4. **Run Price** (dynamic link call) runs *HBC+ Strategy Price* with your own Price settings (regular, cheap and expensive modes), as HBC+ does when Batterijplan is chosen but not installed. Before v1.3 this tab ran *Full stop*.\n5. **Return** hands the message back to *Home Battery Start*.\n\nErrors are caught by the tab's catch node and returned to the caller, as in the other strategy tabs.\n\n**Installing a real HELIOS flow.** Delete this tab first. The real flow needs a link-in node named exactly *Helios* with a return at the end; two link-in nodes with that name make the dynamic link call from *Home Battery Start* fail.\n",
-        "x": 240,
-        "y": 320,
-        "wires": []
+        "id": "8588071adf31f756",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Set strategy",
+        "rules": [
+            {
+                "t": "set",
+                "p": "target",
+                "pt": "msg",
+                "to": "helios_sub_strat",
+                "tot": "flow"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 610,
+        "y": 180,
+        "wires": [
+            [
+                "bcd7d433ce9eec53"
+            ]
+        ]
+    },
+    {
+        "id": "2d1d3d7204120630",
+        "type": "link call",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Sub-strategy",
+        "links": [],
+        "linkType": "dynamic",
+        "timeout": "1",
+        "x": 1370,
+        "y": 160,
+        "wires": [
+            [
+                "95b0e32c538e0e8b"
+            ]
+        ]
+    },
+    {
+        "id": "2d799e9e070f2216",
+        "type": "function",
+        "z": "7c7d18610e7fbc38",
+        "name": "HELIOS plan ok?",
+        "func": "// HBC+ v1.3 (2026-12-05): may HBC+ run the HELIOS plan? ONE rule for this flow and the dashboard:\n// binary_sensor.hbc_helios_plan_ok (packages/hbc_plus/hbc_dashboard.yaml). It is on only when the sub-strategy HELIOS\n// wrote is a known HBC+ sub-strategy and HELIOS wrote its helpers less than 45 minutes ago. Everything else\n// (not installed, 'unknown', 'unavailable', an unknown name, a stale plan, or the sensor missing) -> Full stop.\n// Reads the plan straight from Home Assistant's states on every call, so it is never older than HA's own copy.\n// Output 1 -> Set Full stop, output 2 -> Set strategy (flow.helios_sub_strat) and Set Power.\nconst log = (global.get('logger') || (() => {}));\nconst haAll = global.get('homeassistant');\nconst haSrv = (haAll && typeof haAll === 'object')\n    ? Object.values(haAll).find(s => s && s.states && typeof s.states === 'object') : undefined;\nconst ent = (id) => (haSrv && haSrv.states[id]) || null;\n\nconst okEnt = ent('binary_sensor.hbc_helios_plan_ok');\nconst subEnt = ent('input_select.helios_optimizer_hbc_sub_strategy');\nconst powEnt = ent('input_number.helios_optimizer_hbc_net_power');\nconst sub = subEnt ? String(subEnt.state || '').trim() : '';\nconst net = powEnt ? Number(powEnt.state) : NaN;\nflow.set('helios_sub_strat', sub || null);\nflow.set('helios_net_power', net);                                   // signed (charge +, discharge -) for the setpoint\nflow.set('helios_abs_power', Number.isFinite(net) ? Math.abs(net) : 0);\n\nconst reason = !okEnt ? 'binary_sensor.hbc_helios_plan_ok missing (packages older than v1.3?)'\n    : (okEnt.state === 'on' ? 'ok' : String((okEnt.attributes && okEnt.attributes.reason) || okEnt.state));\nmsg.helios_plan = { ok: reason === 'ok', reason, sub_strategy: sub || null, net_power_w: Number.isFinite(net) ? net : null,\n                    age_min: okEnt && okEnt.attributes ? okEnt.attributes.age_min : null };\nif (context.get('last_reason') !== reason) {             // log a change only, not every P1 tick\n    context.set('last_reason', reason);\n    if (reason === 'ok') log(this, `HELIOS plan ok: ${sub}`);\n    else log(this, `HELIOS has no plan (${reason}): Full stop until HELIOS writes a new plan`, 'warn');\n}\nif (reason !== 'ok') {\n    node.status({ fill: 'red', shape: 'ring', text: `no plan (${reason}): Full stop` });\n    return [msg, null];\n}\nnode.status({ fill: 'green', shape: 'dot', text: `${sub}${Number.isFinite(net) ? ' ' + net + ' W' : ''}` });\nreturn [null, msg];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 100,
+        "wires": [
+            [
+                "8f39226f89ebc18e"
+            ],
+            [
+                "8588071adf31f756"
+            ]
+        ],
+        "g": "ca04767b3c1abf5f"
+    },
+    {
+        "id": "8f39226f89ebc18e",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Set Full stop",
+        "rules": [
+            {
+                "t": "set",
+                "p": "target",
+                "pt": "msg",
+                "to": "Full stop",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 790,
+        "y": 80,
+        "wires": [
+            [
+                "dd76713daf38a475"
+            ]
+        ]
+    },
+    {
+        "id": "dd76713daf38a475",
+        "type": "function",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Selected Helios Sub Strategy and Power",
+        "func": "// Logger\nconst log = (global.get(\"logger\") || (() => {}));\nconst timeString= new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());\nconst orgHeliosSubStrat = flow.get('helios_sub_strat')\nconst heliosNetPower = Number(flow.get('helios_net_power')); // Helios: charge positive, discharge negative (W)\n\n// HBC+ v1.2 price guard (same code as Dynamic 'Selected'): swap the sub-strategy while prices are\n// below zero, e.g. Sell -> Charge PV. msg.price_override is built per tick in Home Battery Start;\n// without it (price guard Off, or HBC+ before v1.2) nothing changes.\n{\n    const po = msg.price_override;\n    const to = po && po.map && msg.target !== 'Full stop' ? po.map[msg.target] : undefined;\n    if (to && to !== msg.target) {\n        const step = `${msg.target} → ${to}`;\n        if (po.active) { po.applied = step; msg.target = to; }\n        else if (po.mode !== 'Off') { po.would = step; }\n    }\n}\n\n// HBC+ v1.3 power setpoint (F6): Sell and Charge run at the power Helios planned instead of their max.\n// HBC+ before v1.3 ignores msg.power_setpoint (max power, as before).\ndelete msg.power_setpoint;\nlet extraText = '';\nif ((msg.target === 'Sell' || msg.target === 'Charge') && msg.target === orgHeliosSubStrat) {\n    const want = msg.target === 'Sell' ? -heliosNetPower : heliosNetPower; // power in the strategy's direction\n    const verb = msg.target === 'Sell' ? 'discharge/sell' : 'charge/buy';\n    if (!Number.isFinite(want)) {\n        extraText = `Helios net power is not a number: HBC will <b>${verb}</b> with <b>maximum power</b>`;\n        log(this, `Helios net power '${flow.get('helios_net_power')}' is not a number, ${msg.target} runs at max power`, 'warn');\n    } else if (want < 0) {\n        // Helios power points the other way: do not run against the plan, idle until the next plan.\n        msg.power_setpoint = { for: msg.target, w: 0, by: 'Helios' };\n        extraText = `Helios net power <b>${heliosNetPower} W</b> does not fit ${msg.target}: HBC will idle (0 W)`;\n        log(this, `Helios net power ${heliosNetPower} W does not fit ${msg.target}, setpoint 0 W`, 'warn');\n    } else {\n        msg.power_setpoint = { for: msg.target, w: Math.round(want), by: 'Helios' };\n        extraText = `HBC will <b>${verb}</b> at <b>${Math.round(want)} W</b> (power setpoint)`;\n    }\n} else if (msg.helios_plan && !msg.helios_plan.ok) {\n    // HBC+ v1.3 (2026-12-05): 'HELIOS plan ok?' found no usable plan (binary_sensor.hbc_helios_plan_ok off)\n    extraText = `HELIOS has no plan (<b>${msg.helios_plan.reason}</b>): <b>${msg.target}</b>. Check the Helios Dashboard`\n} else if (msg.target !== orgHeliosSubStrat) {\n    extraText = `Price guard: <b>${orgHeliosSubStrat}</b> replaced by <b>${msg.target}</b>`\n} else {\n    extraText = `Helios Power ${msg.power} is <b>not</b> applicable for HBC`\n}\n\n// Log only when the sub-strategy, the setpoint or the reason changes (this runs on every P1 update).\nconst logKey = `${msg.target}|${msg.power_setpoint ? msg.power_setpoint.w : '-'}|${extraText}`;\nif (context.get('last_log') !== logKey) {\n    context.set('last_log', logKey);\n    log(this, `HBC Sub-strategy <b>${msg.target}</b> with <b>${msg.power} Watt</b> by Helios. ${extraText}.`);\n}\n\n// Status\n// msg.target = the HBC+ sub-strategy; msg.power_setpoint = the power for Sell/Charge (HBC+ v1.3).\n// msg.power is not an HBC field, it is ignored by the 'Home Battery Start' flow.\nconst spText = msg.power_setpoint ? `${msg.power_setpoint.w} W` : (msg.target === 'Sell' || msg.target === 'Charge' ? 'max W' : `${msg.power} W (n/a)`);\nnode.status({fill:\"green\",shape:\"dot\",text:`${msg.target} at ${spText} at ${timeString}`});\n\nreturn msg; // Return the sub-strategy in msg.target (and the power in msg.power_setpoint)\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1100,
+        "y": 160,
+        "wires": [
+            [
+                "2d1d3d7204120630"
+            ]
+        ]
+    },
+    {
+        "id": "bcd7d433ce9eec53",
+        "type": "change",
+        "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
+        "name": "Set Power",
+        "rules": [
+            {
+                "t": "set",
+                "p": "power",
+                "pt": "msg",
+                "to": "helios_abs_power",
+                "tot": "flow"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 790,
+        "y": 180,
+        "wires": [
+            [
+                "dd76713daf38a475"
+            ]
+        ]
     },
     {
         "id": "1ae53b821b8673a2",
