@@ -10184,8 +10184,8 @@
         "z": "7c7d18610e7fbc38",
         "name": "📖 How this flow works - HBC+ v2.0 (open the Info sidebar)",
         "info": "# HBC+ Strategy Helios v2.0 - how this flow works\n\nPart of **HBC+ v2.0** (Home Battery Control Plus): an HBC+ flow like the other strategy tabs, in `hbc-plus-all-flows.json` and in the version check. It replaces the earlier *HBC+ Strategy Helios (placeholder)* tab. This tab lets the **HELIOS Optimizer** steer the batteries: HELIOS plans, HBC+ executes. HELIOS is chosen on the HBC+ dashboard under **External -> HELIOS** (strategy option *Helios*).\n\nv1.3 (2026-12-05): the leftover copy of the old Dynamic price fetch, its timers, the test injects and the debug nodes were removed; the plan check moved to `binary_sensor.hbc_helios_plan_ok`.\n\nThe flow does not plan anything itself. It reads the plan HELIOS writes to two helpers and runs the matching HBC+ strategy:\n\n| Helper (written by HELIOS) | Meaning |\n|---|---|\n| `input_select.helios_optimizer_hbc_sub_strategy` | the HBC+ strategy to run (e.g. *Charge*, *Sell*, *Self-consumption*, *Charge PV*, *Full stop*) |\n| `input_number.helios_optimizer_hbc_net_power` | the planned power in W: **positive = charge**, **negative = discharge** |\n\n## 1. Is there a plan? (*HELIOS plan ok?*)\n\nThe Start flow calls this tab on every P1 update via the link in **Helios** (case sensitive; it must match the strategy option). *HELIOS plan ok?* reads the plan straight from Home Assistant's states and checks `binary_sensor.hbc_helios_plan_ok` (`packages/hbc_plus/hbc_dashboard.yaml`). The dashboard uses the same sensor, so the flow and the dashboard always agree. It is **on** only when:\n\n- the sub-strategy is a known HBC+ sub-strategy (an option of `input_select.house_battery_strategy_timed_substrat_list`), so not `unknown`, `unavailable` or empty, and\n- HELIOS wrote its helpers less than **45 minutes** ago (HELIOS runs every 15 minutes, so three missed runs).\n\nIts attribute `reason` says why not: `not_installed`, `no_plan`, `unknown_strategy` or `stale`. Off (or the sensor missing) -> *Set Full stop*. On -> the plan goes to flow context:\n\n- `flow.helios_sub_strat` - the sub-strategy\n- `flow.helios_net_power` - the signed power (W), used for the power setpoint\n- `flow.helios_abs_power` - the absolute power (W), for logging only\n\nA change of the result is logged once (not every tick).\n\n## 2. Execute on every P1 update (group *Execute*)\n\n1. *Set strategy* puts the sub-strategy in `msg.target` and *Set Power* the absolute power in `msg.power` (or *Set Full stop* puts *Full stop* there, see step 1).\n2. *Selected Helios Sub Strategy and Power*:\n   - **Price guard** (HBC+ v1.2): with the price guard active, `msg.price_override` (built per tick in the Start tab) can swap the sub-strategy, e.g. *Sell -> Charge PV* at negative prices. On *Monitor* it only reports what it would do.\n   - **Power setpoint** (HBC+ v1.3): only when the sub-strategy is *Sell* or *Charge* and was not swapped by the price guard. It sets `msg.power_setpoint = { for: <Sell|Charge>, w: <W>, by: \"Helios\" }`, so Sell and Charge run at the power HELIOS planned instead of their max power (see the Sell and Charge tabs for how they scale down within the export / import limit and the phase rules).\n\n| Case | Result |\n|---|---|\n| *Charge* with net power +1200 W | Charge at 1200 W |\n| *Sell* with net power -800 W | Sell at 800 W |\n| power points the other way (e.g. *Sell* with +500 W) | setpoint 0 W: idle until the next plan, warning in the log |\n| net power not a number | no setpoint: Sell / Charge at max power, warning in the log |\n| any other sub-strategy | runs as is; `msg.power` is ignored |\n\n3. *Sub-strategy* (dynamic link call, timeout 1 s, as on every strategy tab) runs the HBC+ strategy named in `msg.target` and *Return* hands the battery solutions back to the Start flow.\n\nThe node status of *Selected Helios Sub Strategy and Power* shows what runs now (e.g. *Sell at 800 W*); the HBC+ log explains why (price guard swap, no HELIOS plan, setpoint), once per change.\n\n## When does it fall back to Full stop?\n\n- `binary_sensor.hbc_helios_plan_ok` is off: HELIOS is not installed, has not written a plan yet, wrote `unknown` or a name that is not an HBC+ sub-strategy, or wrote nothing for more than 45 minutes (*Set Full stop*; the log says *HELIOS has no plan (reason)*). HBC+ does **not** fall back to Price here: the batteries stop until HELIOS writes a new plan, or until you choose another control mode.\n- Home Battery Start hands the batteries back to the firmware when no good cycle has run for 5 minutes (heartbeat), so even an error in this tab cannot keep an old setpoint running.\n\nWhen HELIOS has no plan, the dashboard's Controller badge shows **HBC+**, the Control mode badge shows **Helios** (as always with HELIOS chosen) and the Strategy badge shows **Full stop**.\n\n## HBC+ version\n\n*HBC+ version* registers this tab (version 1.3.0) in `hbc_flow_versions`, like every HBC+ tab. *HBC+ health* (Start tab) expects *HBC+ Strategy Helios* and compares its version with the release; a missing tab turns `binary_sensor.hbc_helios_flow_missing` on. The HELIOS button on the dashboard shows the version of the HELIOS Optimizer, not of this tab.\n\n## Errors\n\n*Unhandled exceptions* passes errors to the HBC+ handler (`global.unhandledException`) and returns the message to the Start flow, so it never waits for an answer.",
-        "x": 440,
-        "y": 20,
+        "x": 280,
+        "y": 28,
         "wires": []
     },
     {
@@ -10200,8 +10200,8 @@
             "95b0e32c538e0e8b",
             "d29329fd57f51921"
         ],
-        "x": 1484,
-        "y": 59,
+        "x": 1294,
+        "y": 299,
         "w": 192,
         "h": 142
     },
@@ -10219,7 +10219,7 @@
             "83a61010191602f7"
         ],
         "x": 54,
-        "y": 119,
+        "y": 173,
         "w": 192,
         "h": 182
     },
@@ -10239,7 +10239,7 @@
             "4b0b1025b643bf5c"
         ],
         "x": 64,
-        "y": 319,
+        "y": 373,
         "w": 182,
         "h": 82
     },
@@ -10259,9 +10259,9 @@
             "dd76713daf38a475",
             "bcd7d433ce9eec53"
         ],
-        "x": 334,
-        "y": 39,
-        "w": 1132,
+        "x": 304,
+        "y": 259,
+        "w": 962,
         "h": 182
     },
     {
@@ -10277,7 +10277,7 @@
         "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
         "libs": [],
         "x": 140,
-        "y": 20,
+        "y": 74,
         "wires": []
     },
     {
@@ -10287,7 +10287,7 @@
         "name": "Home Battery Strategy",
         "info": "The `Home Battery Start` flow will call this strategy flow\nby matching the strategy name with the Link In name.\n\nConfigure the Link In node in the Start group.\n\nDon't modify other parts of the Start and End groups.\nThey handle the calling and returning for you.",
         "x": 160,
-        "y": 80,
+        "y": 134,
         "wires": []
     },
     {
@@ -10298,8 +10298,8 @@
         "name": "Return",
         "mode": "return",
         "links": [],
-        "x": 1525,
-        "y": 160,
+        "x": 1335,
+        "y": 400,
         "wires": []
     },
     {
@@ -10309,8 +10309,8 @@
         "g": "900db343be393092",
         "name": "End (readme)",
         "info": "Should return a solution_array of battery objects\n\n## battery object format\n`{{id: string|number, mode: string, power: number}} battery solution`\n- id is an arbitrary battery ID\n- mode is \"stop\", \"charge\", \"discharge\" for Marstek\n- power in Watts\n\n### example array\nreturn this type of solution_array via msg.solutions\n` \nlet solution_array = [];\nsolution_array.push({id:\"M1\", mode: \"charge\", power: 100}); // per battery\nreturn {solutions: solution_array};\n` ",
-        "x": 1580,
-        "y": 100,
+        "x": 1390,
+        "y": 340,
         "wires": []
     },
     {
@@ -10321,7 +10321,7 @@
         "name": "Helios",
         "links": [],
         "x": 130,
-        "y": 200,
+        "y": 254,
         "wires": [
             [
                 "83a61010191602f7"
@@ -10338,7 +10338,7 @@
         "name": "Start (readme)",
         "info": "# Setting up your battery strategy flow\n\n## Setup\nName the `Link In node` in this start group exactly after the <select> option configured in your\nselect_input.house_battery_strategy\n\nconfigure select options in:\ninput_select_house_battery_control.yaml\n\n### example\n`house_battery_strategy:\n  name: House Battery Strategy\n  options:\n    - AcmE example`\n\nThe above creates a select option, allowing user to select 'AcmE example'\n\nWhen selected, battery control will search for a flow containing a Link In node\ncalled 'AcmE example' (case sensitive).",
         "x": 150,
-        "y": 160,
+        "y": 214,
         "wires": []
     },
     {
@@ -10362,7 +10362,7 @@
         "to": "",
         "reg": false,
         "x": 130,
-        "y": 260,
+        "y": 314,
         "wires": [
             [
                 "2d799e9e070f2216"
@@ -10379,7 +10379,7 @@
         "scope": null,
         "uncaught": true,
         "x": 105,
-        "y": 360,
+        "y": 414,
         "wires": [
             [
                 "7ba10e78b472b7d5"
@@ -10401,7 +10401,7 @@
         "finalize": "",
         "libs": [],
         "x": 155,
-        "y": 360,
+        "y": 414,
         "wires": [
             [
                 "4b0b1025b643bf5c"
@@ -10418,7 +10418,7 @@
         "mode": "return",
         "links": [],
         "x": 205,
-        "y": 360,
+        "y": 414,
         "wires": []
     },
     {
@@ -10441,8 +10441,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 610,
-        "y": 180,
+        "x": 430,
+        "y": 400,
         "wires": [
             [
                 "bcd7d433ce9eec53"
@@ -10458,8 +10458,8 @@
         "links": [],
         "linkType": "dynamic",
         "timeout": "1",
-        "x": 1370,
-        "y": 160,
+        "x": 1170,
+        "y": 400,
         "wires": [
             [
                 "95b0e32c538e0e8b"
@@ -10470,6 +10470,7 @@
         "id": "2d799e9e070f2216",
         "type": "function",
         "z": "7c7d18610e7fbc38",
+        "g": "ca04767b3c1abf5f",
         "name": "HELIOS plan ok?",
         "func": "// HBC+ v1.3 (2026-12-05): may HBC+ run the HELIOS plan? ONE rule for this flow and the dashboard:\n// binary_sensor.hbc_helios_plan_ok (packages/hbc_plus/hbc_dashboard.yaml). It is on only when the sub-strategy HELIOS\n// wrote is a known HBC+ sub-strategy and HELIOS wrote its helpers less than 45 minutes ago. Everything else\n// (not installed, 'unknown', 'unavailable', an unknown name, a stale plan, or the sensor missing) -> Full stop.\n// Reads the plan straight from Home Assistant's states on every call, so it is never older than HA's own copy.\n// Output 1 -> Set Full stop, output 2 -> Set strategy (flow.helios_sub_strat) and Set Power.\nconst log = (global.get('logger') || (() => {}));\nconst haAll = global.get('homeassistant');\nconst haSrv = (haAll && typeof haAll === 'object')\n    ? Object.values(haAll).find(s => s && s.states && typeof s.states === 'object') : undefined;\nconst ent = (id) => (haSrv && haSrv.states[id]) || null;\n\nconst okEnt = ent('binary_sensor.hbc_helios_plan_ok');\nconst subEnt = ent('input_select.helios_optimizer_hbc_sub_strategy');\nconst powEnt = ent('input_number.helios_optimizer_hbc_net_power');\nconst sub = subEnt ? String(subEnt.state || '').trim() : '';\nconst net = powEnt ? Number(powEnt.state) : NaN;\nflow.set('helios_sub_strat', sub || null);\nflow.set('helios_net_power', net);                                   // signed (charge +, discharge -) for the setpoint\nflow.set('helios_abs_power', Number.isFinite(net) ? Math.abs(net) : 0);\n\nconst reason = !okEnt ? 'binary_sensor.hbc_helios_plan_ok missing (packages older than v1.3?)'\n    : (okEnt.state === 'on' ? 'ok' : String((okEnt.attributes && okEnt.attributes.reason) || okEnt.state));\nmsg.helios_plan = { ok: reason === 'ok', reason, sub_strategy: sub || null, net_power_w: Number.isFinite(net) ? net : null,\n                    age_min: okEnt && okEnt.attributes ? okEnt.attributes.age_min : null };\nif (context.get('last_reason') !== reason) {             // log a change only, not every P1 tick\n    context.set('last_reason', reason);\n    if (reason === 'ok') log(this, `HELIOS plan ok: ${sub}`);\n    else log(this, `HELIOS has no plan (${reason}): Full stop until HELIOS writes a new plan`, 'warn');\n}\nif (reason !== 'ok') {\n    node.status({ fill: 'red', shape: 'ring', text: `no plan (${reason}): Full stop` });\n    return [msg, null];\n}\nnode.status({ fill: 'green', shape: 'dot', text: `${sub}${Number.isFinite(net) ? ' ' + net + ' W' : ''}` });\nreturn [null, msg];\n",
         "outputs": 2,
@@ -10478,8 +10479,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 520,
-        "y": 100,
+        "x": 420,
+        "y": 320,
         "wires": [
             [
                 "8f39226f89ebc18e"
@@ -10487,8 +10488,7 @@
             [
                 "8588071adf31f756"
             ]
-        ],
-        "g": "ca04767b3c1abf5f"
+        ]
     },
     {
         "id": "8f39226f89ebc18e",
@@ -10510,8 +10510,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 790,
-        "y": 80,
+        "x": 630,
+        "y": 300,
         "wires": [
             [
                 "dd76713daf38a475"
@@ -10531,8 +10531,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1100,
-        "y": 160,
+        "x": 920,
+        "y": 400,
         "wires": [
             [
                 "2d1d3d7204120630"
@@ -10559,8 +10559,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 790,
-        "y": 180,
+        "x": 630,
+        "y": 400,
         "wires": [
             [
                 "dd76713daf38a475"
@@ -12176,8 +12176,8 @@
             "input_number.house_battery_control_pid_output"
         ],
         "labelId": [],
-        "data": "{\"value\": \"{{payload}}\"}",
-        "dataType": "json",
+        "data": "{\"value\": $round($number(payload))}",
+        "dataType": "jsonata",
         "mergeContext": "",
         "mustacheAltTags": false,
         "outputProperties": [],
@@ -18643,8 +18643,8 @@
         "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '2.0.0';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
         "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
         "libs": [],
-        "x": 160,
-        "y": 620,
+        "x": 100,
+        "y": 80,
         "wires": []
     },
     {
@@ -18661,9 +18661,9 @@
             "hbcp14st00000012",
             "hbcp14st00000013"
         ],
-        "x": 34,
-        "y": 79,
-        "w": 792,
+        "x": 24,
+        "y": 129,
+        "w": 762,
         "h": 142
     },
     {
@@ -18693,7 +18693,7 @@
             }
         ],
         "x": 150,
-        "y": 120,
+        "y": 170,
         "wires": [
             [
                 "hbcp14st00000012"
@@ -18719,7 +18719,7 @@
         "payload": "",
         "payloadType": "date",
         "x": 150,
-        "y": 180,
+        "y": 230,
         "wires": [
             [
                 "hbcp14st00000012"
@@ -18740,7 +18740,7 @@
         "finalize": "",
         "libs": [],
         "x": 420,
-        "y": 150,
+        "y": 200,
         "wires": [
             [
                 "hbcp14st00000013"
@@ -18759,7 +18759,7 @@
         "data": "payload",
         "dataType": "jsonata",
         "x": 690,
-        "y": 150,
+        "y": 200,
         "wires": [
             []
         ]
@@ -18777,9 +18777,9 @@
             "hbcp14st00000021",
             "hbcp14st00000022"
         ],
-        "x": 34,
-        "y": 259,
-        "w": 792,
+        "x": 54,
+        "y": 309,
+        "w": 732,
         "h": 82
     },
     {
@@ -18809,7 +18809,7 @@
             }
         ],
         "x": 150,
-        "y": 300,
+        "y": 350,
         "wires": [
             [
                 "hbcp14st00000021"
@@ -18830,7 +18830,7 @@
         "finalize": "",
         "libs": [],
         "x": 420,
-        "y": 300,
+        "y": 350,
         "wires": [
             [
                 "hbcp14st00000022"
@@ -18849,7 +18849,7 @@
         "data": "payload",
         "dataType": "jsonata",
         "x": 690,
-        "y": 300,
+        "y": 350,
         "wires": [
             []
         ]
@@ -18868,9 +18868,9 @@
             "hbcp14st00000032",
             "hbcp14st00000033"
         ],
-        "x": 34,
-        "y": 379,
-        "w": 792,
+        "x": 44,
+        "y": 429,
+        "w": 732,
         "h": 82
     },
     {
@@ -18881,7 +18881,7 @@
         "name": "Self-test",
         "links": [],
         "x": 130,
-        "y": 420,
+        "y": 470,
         "wires": [
             [
                 "hbcp14st00000031"
@@ -18903,7 +18903,7 @@
         "finalize": "",
         "libs": [],
         "x": 290,
-        "y": 420,
+        "y": 470,
         "wires": [
             [
                 "hbcp14st00000032"
@@ -18924,7 +18924,7 @@
         "finalize": "",
         "libs": [],
         "x": 500,
-        "y": 420,
+        "y": 470,
         "wires": [
             [
                 "hbcp14st00000033"
@@ -18940,7 +18940,7 @@
         "mode": "return",
         "links": [],
         "x": 735,
-        "y": 420,
+        "y": 470,
         "wires": []
     },
     {
@@ -18958,11 +18958,10 @@
             "hbcp14st00000041",
             "hbcp14st00000042"
         ],
-        "x": 34,
-        "y": 499,
-        "w": 182,
-        "h": 82,
-        "l": false
+        "x": 49,
+        "y": 549,
+        "w": 252,
+        "h": 82
     },
     {
         "id": "hbcp14st00000040",
@@ -18972,8 +18971,8 @@
         "name": "",
         "scope": null,
         "uncaught": false,
-        "x": 75,
-        "y": 540,
+        "x": 125,
+        "y": 590,
         "wires": [
             [
                 "hbcp14st00000041"
@@ -18994,8 +18993,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 125,
-        "y": 540,
+        "x": 175,
+        "y": 590,
         "wires": [
             [
                 "hbcp14st00000042"
@@ -19010,8 +19009,8 @@
         "name": "link out selftest",
         "mode": "return",
         "links": [],
-        "x": 175,
-        "y": 540,
+        "x": 225,
+        "y": 590,
         "wires": []
     },
     {
@@ -19020,8 +19019,16 @@
         "z": "hbcp14st00000000",
         "name": "📖 How this flow works - HBC+ v2.0 (open the Info sidebar)",
         "info": "# HBC+ Self-test v2.0 - how this flow works\n\nPart of **HBC+ v2.0** (Home Battery Control Plus), feature F8: the setup self-test. HA side: `packages/hbc_plus/hbc_battery.yaml`, started with the **Run self-test** button in *Advanced settings → Self-test* (`script.hbc_selftest_run`).\n\n## What runs where\n\n| Part | Where | What |\n| --- | --- | --- |\n| Checks | HA (`script.hbc_selftest_run`) | P1, battery entities, master mode, heartbeat, health, price sensor pin, notify targets |\n| Flow check | this tab, *Flow check* | answers `hbc_selftest_flow_check` with what only Node-RED sees: HA states in global context (*Expose to global context*), connection, P1 among the states |\n| Phase detection | this tab, *Self-test controller* | measures per battery which phase its charging power shows up on |\n| Strategy *Self-test* | this tab, link in *Self-test* | the battery under test charges, all others stop |\n\n## Phase detection\n\n1. The HA script holds the strategy **Self-test** through the Strategy arbiter (requester `selftest`, priority 90: above any automation, below the Oscillation Guard). It waits until the strategy really is *Self-test*.\n2. It fires `hbc_selftest_request` (`action: start`, `power: 800`, `run_id`).\n3. *Self-test controller* (ticks every second) does per battery, up to 3 attempts of about 65 s:\n   - **settle** 20 s: all batteries stopped;\n   - **base** 10 s: P1 power per phase averaged (`sensor.p1_meter_power_phase_1..3`);\n   - **ramp** 20 s: only this battery charges at 800 W;\n   - **meas** 15 s: P1 per phase and the battery power averaged.\n   The phase whose import rose most is the battery's phase when that rise is at least 60 % of the measured battery power and at least twice the second-largest rise. Otherwise the next attempt; after 3 the battery is *uncertain*. A battery at its charge cutoff (or above 95 %) is skipped; a battery that does not charge (below 400 W) is *uncertain* at once, and its note names the likely cause (RS485 control off, max charge power, charge cutoff). With the phase guard on *Enforce*, the *HBC+ phase planner* makes the battery under test the charger on its phase (v1.3), also when the phase map puts another battery on that phase.\n4. The result goes to HA as `hbc_selftest_phase_result` → `sensor.hbc_self_test_phases`. The HA script then releases the hold.\n\nThe controller hands its plan to the strategy through global context `hbc_selftest_plan` = `{target, power, expires}`. The plan expires after 2 minutes: if this tab stops halfway, the *Self-test* strategy stops every battery, exactly like *Full stop*. Selecting *Self-test* by hand also just stops the batteries.\n\nThe test stops (status *aborted*) when the strategy is no longer *Self-test* for 30 s (a manual choice or the Oscillation Guard), or on `action: abort` (`script.hbc_selftest_abort`).\n\n## Never automatic\n\nThe test never changes the phase map. When a measured phase differs from `input_select.hbc_bN_phase` (and the battery is not on *Own circuit*), the dashboard offers **Apply phase map** (`script.hbc_selftest_apply_phase_map`).\n\n## Signs\n\n`sensor.p1_meter_power_phase_N` > 0 = import; `sensor.hbc_bN_power` > 0 = charging. Charging always raises the import on its phase (or lowers the export), so the rise is positive either way.\n",
-        "x": 230,
-        "y": 34,
+        "x": 240,
+        "y": 40,
         "wires": []
+    },
+    {
+        "id": "e130e52628553084",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.85.0"
+        }
     }
 ]

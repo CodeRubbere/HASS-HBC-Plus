@@ -129,7 +129,7 @@ input_select:
       - Zero import          # Zero import
       - Standby              # Standby / peak shave
       - Charge               # Charge
-      - Charge by deadline   # Charge Deadline
+      - Charge deadline   # Charge Deadline
       - Sell                 # Sell
       - Stop                 # Full stop
 
@@ -192,7 +192,7 @@ template:
         state: >-
           {%- set names = {'Self-consumption': 'Self-consumption', 'Charge PV': 'Solar only',
                            'Zero import': 'Zero import', 'Standby / peak shave': 'Standby', 'Charge': 'Charge',
-                           'Charge Deadline': 'Charge by deadline', 'Sell': 'Sell', 'Full stop': 'Stop',
+                           'Charge Deadline': 'Charge deadline', 'Sell': 'Sell', 'Full stop': 'Stop',
                            'Timed': 'Schedule', 'Dynamic': 'Price', 'Helios': 'HELIOS', 'Self-test': 'Self-test',
                            'Self-consumption (charge only)': 'Charge only',
                            'Self-consumption (no charging)': 'Discharge only',
@@ -632,7 +632,7 @@ automation:
             Zero import: Zero import
             Standby: Standby / peak shave
             Charge: Charge
-            Charge by deadline: Charge Deadline
+            Charge deadline: Charge Deadline
             Sell: Sell
             Stop: Full stop
           control_modes:
@@ -724,7 +724,7 @@ automation:
             Zero import: Zero import
             Standby / peak shave: Standby
             Charge: Charge
-            Charge Deadline: Charge by deadline
+            Charge Deadline: Charge deadline
             Sell: Sell
             Full stop: Stop
           control_modes:
@@ -881,6 +881,32 @@ automation:
       - action: input_boolean.turn_off
         target:
           entity_id: "{{ turn_off }}"
+
+  # v2.0 (2026-12-07): control mode Manual with Charge, Charge deadline or Sell opens the Strategies column (3rd
+  # column), so the settings of the strategy that runs are in view, in its blue frame. The rule above closes the other two.
+  - id: hbc_manual_strategy_column
+    alias: "HBC+ dashboard: show the strategy column for manual Charge, Charge deadline and Sell"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_select.hbc_manual_mode
+          - input_select.hbc_control_mode
+        not_from: [unknown, unavailable]
+    conditions:
+      - condition: state
+        entity_id: input_select.hbc_control_mode
+        state: Manual
+      - condition: state
+        entity_id: input_select.hbc_manual_mode
+        state: [Charge, Charge deadline, Sell]
+      - condition: state
+        entity_id: input_boolean.hbc_show_strategy
+        state: "off"
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.hbc_show_strategy
 
   # Warning, error and info notices start collapsed: when HBC+ health goes from ok to a problem, or back to ok, the
   # problem details are folded away. Tap the notice to unfold it; it stays open until the problem starts or clears.

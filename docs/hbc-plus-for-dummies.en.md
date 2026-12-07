@@ -186,7 +186,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 | Zero import | Only discharge, so you buy nothing from the grid |
 | Standby | Rest (and still help when you go over a grid limit) |
 | Charge | Charge from the grid until a goal: full, a %, a kWh reserve, or leaving room for today's sun |
-| Charge by deadline | Charge to a goal before a set time, in the cheapest quarters. Chosen for the cheap periods of Price or for a Schedule period, the time window fills itself (also past midnight) |
+| Charge deadline | Charge to a goal before a set time, in the cheapest quarters. Chosen for the cheap periods of Price or for a Schedule period, the time window fills itself (also past midnight) |
 | Sell | Discharge to the grid until a goal |
 | Stop | Everything off, 0 W |
 

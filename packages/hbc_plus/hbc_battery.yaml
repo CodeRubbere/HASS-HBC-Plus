@@ -994,6 +994,22 @@ template:
           {%- set t = states('input_select.hbc_b1_type') -%}
           {%- set e = 'sensor.hbc_b1_marstek_energy' if t == 'Marstek Venus E' else ('sensor.hbc_b1_soc' if t in ['Generic', 'Measure only'] else '') -%}
           {{ states(e) if t == 'Marstek Venus E' else (states(e) | float(0) * states('sensor.hbc_b1_capacity') | float(0) / 100) | round(3) }}
+      # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
+      # dashboard showed); Generic and Measure only: from the power (more than 20 W either way).
+      - name: "HBC B1 mode"
+        unique_id: hbc_b1_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set t = states('input_select.hbc_b1_type') -%}
+          {{ (t == 'Marstek Venus E' and has_value('sensor.hbc_b1_marstek_mode'))
+             or (t in ['Generic', 'Measure only'] and has_value('sensor.hbc_b1_power')) }}
+        state: >-
+          {%- if is_state('input_select.hbc_b1_type', 'Marstek Venus E') -%}
+            {{ states('sensor.hbc_b1_marstek_mode') }}
+          {%- else -%}
+            {%- set w = states('sensor.hbc_b1_power') | float(0) -%}
+            {{ 'charge' if w > 20 else ('discharge' if w < -20 else 'stop') }}
+          {%- endif -%}
       - name: "HBC B1 status"
         unique_id: hbc_b1_status
         icon: mdi:information-outline
@@ -1121,6 +1137,22 @@ template:
           {%- set t = states('input_select.hbc_b2_type') -%}
           {%- set e = 'sensor.hbc_b2_marstek_energy' if t == 'Marstek Venus E' else ('sensor.hbc_b2_soc' if t in ['Generic', 'Measure only'] else '') -%}
           {{ states(e) if t == 'Marstek Venus E' else (states(e) | float(0) * states('sensor.hbc_b2_capacity') | float(0) / 100) | round(3) }}
+      # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
+      # dashboard showed); Generic and Measure only: from the power (more than 20 W either way).
+      - name: "HBC B2 mode"
+        unique_id: hbc_b2_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set t = states('input_select.hbc_b2_type') -%}
+          {{ (t == 'Marstek Venus E' and has_value('sensor.hbc_b2_marstek_mode'))
+             or (t in ['Generic', 'Measure only'] and has_value('sensor.hbc_b2_power')) }}
+        state: >-
+          {%- if is_state('input_select.hbc_b2_type', 'Marstek Venus E') -%}
+            {{ states('sensor.hbc_b2_marstek_mode') }}
+          {%- else -%}
+            {%- set w = states('sensor.hbc_b2_power') | float(0) -%}
+            {{ 'charge' if w > 20 else ('discharge' if w < -20 else 'stop') }}
+          {%- endif -%}
       - name: "HBC B2 status"
         unique_id: hbc_b2_status
         icon: mdi:information-outline
@@ -1248,6 +1280,22 @@ template:
           {%- set t = states('input_select.hbc_b3_type') -%}
           {%- set e = 'sensor.hbc_b3_marstek_energy' if t == 'Marstek Venus E' else ('sensor.hbc_b3_soc' if t in ['Generic', 'Measure only'] else '') -%}
           {{ states(e) if t == 'Marstek Venus E' else (states(e) | float(0) * states('sensor.hbc_b3_capacity') | float(0) / 100) | round(3) }}
+      # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
+      # dashboard showed); Generic and Measure only: from the power (more than 20 W either way).
+      - name: "HBC B3 mode"
+        unique_id: hbc_b3_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set t = states('input_select.hbc_b3_type') -%}
+          {{ (t == 'Marstek Venus E' and has_value('sensor.hbc_b3_marstek_mode'))
+             or (t in ['Generic', 'Measure only'] and has_value('sensor.hbc_b3_power')) }}
+        state: >-
+          {%- if is_state('input_select.hbc_b3_type', 'Marstek Venus E') -%}
+            {{ states('sensor.hbc_b3_marstek_mode') }}
+          {%- else -%}
+            {%- set w = states('sensor.hbc_b3_power') | float(0) -%}
+            {{ 'charge' if w > 20 else ('discharge' if w < -20 else 'stop') }}
+          {%- endif -%}
       - name: "HBC B3 status"
         unique_id: hbc_b3_status
         icon: mdi:information-outline
@@ -1375,6 +1423,22 @@ template:
           {%- set t = states('input_select.hbc_b4_type') -%}
           {%- set e = 'sensor.hbc_b4_marstek_energy' if t == 'Marstek Venus E' else ('sensor.hbc_b4_soc' if t in ['Generic', 'Measure only'] else '') -%}
           {{ states(e) if t == 'Marstek Venus E' else (states(e) | float(0) * states('sensor.hbc_b4_capacity') | float(0) / 100) | round(3) }}
+      # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
+      # dashboard showed); Generic and Measure only: from the power (more than 20 W either way).
+      - name: "HBC B4 mode"
+        unique_id: hbc_b4_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set t = states('input_select.hbc_b4_type') -%}
+          {{ (t == 'Marstek Venus E' and has_value('sensor.hbc_b4_marstek_mode'))
+             or (t in ['Generic', 'Measure only'] and has_value('sensor.hbc_b4_power')) }}
+        state: >-
+          {%- if is_state('input_select.hbc_b4_type', 'Marstek Venus E') -%}
+            {{ states('sensor.hbc_b4_marstek_mode') }}
+          {%- else -%}
+            {%- set w = states('sensor.hbc_b4_power') | float(0) -%}
+            {{ 'charge' if w > 20 else ('discharge' if w < -20 else 'stop') }}
+          {%- endif -%}
       - name: "HBC B4 status"
         unique_id: hbc_b4_status
         icon: mdi:information-outline
@@ -1502,6 +1566,22 @@ template:
           {%- set t = states('input_select.hbc_b5_type') -%}
           {%- set e = 'sensor.hbc_b5_marstek_energy' if t == 'Marstek Venus E' else ('sensor.hbc_b5_soc' if t in ['Generic', 'Measure only'] else '') -%}
           {{ states(e) if t == 'Marstek Venus E' else (states(e) | float(0) * states('sensor.hbc_b5_capacity') | float(0) / 100) | round(3) }}
+      # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
+      # dashboard showed); Generic and Measure only: from the power (more than 20 W either way).
+      - name: "HBC B5 mode"
+        unique_id: hbc_b5_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set t = states('input_select.hbc_b5_type') -%}
+          {{ (t == 'Marstek Venus E' and has_value('sensor.hbc_b5_marstek_mode'))
+             or (t in ['Generic', 'Measure only'] and has_value('sensor.hbc_b5_power')) }}
+        state: >-
+          {%- if is_state('input_select.hbc_b5_type', 'Marstek Venus E') -%}
+            {{ states('sensor.hbc_b5_marstek_mode') }}
+          {%- else -%}
+            {%- set w = states('sensor.hbc_b5_power') | float(0) -%}
+            {{ 'charge' if w > 20 else ('discharge' if w < -20 else 'stop') }}
+          {%- endif -%}
       - name: "HBC B5 status"
         unique_id: hbc_b5_status
         icon: mdi:information-outline
@@ -1629,6 +1709,22 @@ template:
           {%- set t = states('input_select.hbc_b6_type') -%}
           {%- set e = 'sensor.hbc_b6_marstek_energy' if t == 'Marstek Venus E' else ('sensor.hbc_b6_soc' if t in ['Generic', 'Measure only'] else '') -%}
           {{ states(e) if t == 'Marstek Venus E' else (states(e) | float(0) * states('sensor.hbc_b6_capacity') | float(0) / 100) | round(3) }}
+      # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
+      # dashboard showed); Generic and Measure only: from the power (more than 20 W either way).
+      - name: "HBC B6 mode"
+        unique_id: hbc_b6_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set t = states('input_select.hbc_b6_type') -%}
+          {{ (t == 'Marstek Venus E' and has_value('sensor.hbc_b6_marstek_mode'))
+             or (t in ['Generic', 'Measure only'] and has_value('sensor.hbc_b6_power')) }}
+        state: >-
+          {%- if is_state('input_select.hbc_b6_type', 'Marstek Venus E') -%}
+            {{ states('sensor.hbc_b6_marstek_mode') }}
+          {%- else -%}
+            {%- set w = states('sensor.hbc_b6_power') | float(0) -%}
+            {{ 'charge' if w > 20 else ('discharge' if w < -20 else 'stop') }}
+          {%- endif -%}
       - name: "HBC B6 status"
         unique_id: hbc_b6_status
         icon: mdi:information-outline

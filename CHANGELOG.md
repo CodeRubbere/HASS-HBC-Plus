@@ -171,7 +171,7 @@ Includes everything in 1.2.1 and 1.2.2.
   table header stays visible. On phones the list is unchanged. Dashboard only (card-mod), in `hbc_plus.yaml` and
   `hbc_plus.nl.yaml`.
 - **Charge Deadline under Price and Schedule** — under Schedule, *Window from* and *Ready by* take *From* and *To* of
-  the period set to Charge by deadline and are hidden too, and a period past midnight (23:00–06:00) is one slot until
+  the period set to Charge deadline and are hidden too, and a period past midnight (23:00–06:00) is one slot until
   the next morning instead of being cut at 23:59:59 (`sensor.deadline_pacing`, attribute `slots`). Under Price: when Price runs Charge Deadline in its cheap periods, *Window from* and *Ready by*
   follow the cheap hours by themselves (first cheap block of the day to the end of the last; tomorrow's once today's
   are over) and the dashboard hides them. New automation in `hbc_deadline_charge.yaml`. A cheap block that runs past
@@ -303,7 +303,7 @@ Includes everything in 1.2.1 and 1.2.2.
   `hbc_dashboard.yaml`, required for the dashboard (with the help pop-ups):
   - **Control mode and mode** — you choose in two steps: *Control mode* (`input_select.hbc_control_mode`: Manual,
     Schedule = Timed, Price = Dynamic, External = Helios or Batterijplan) and, with Manual, the mode (`input_select.hbc_manual_mode`:
-    Self-consumption, Solar only, Zero import, Standby, Charge, Charge by deadline, Sell, Stop). Both write
+    Self-consumption, Solar only, Zero import, Standby, Charge, Charge deadline, Sell, Stop). Both write
     `input_select.house_battery_strategy` as your choice through the Strategy arbiter, and follow it when the strategy
     changes elsewhere; Node-RED and the strategy names are unchanged. Holds, the EV stop trigger, the price guard and a
     phase overload do not change your choice: the Overview shows them as *Override*
@@ -439,7 +439,7 @@ Includes everything in 1.2.1 and 1.2.2.
   using the last settings.
 - Short drops of the connection to Home Assistant (HA busy for a moment, a websocket reconnect) no longer give a
   warning: *HBC+ health* warns only when the connection has been down for 3 minutes, then every 5 minutes, and names
-  the node that saw it first. Charge by deadline (*Render settings*, every 30 s) and the PID settings (*Read PID
+  the node that saw it first. Charge deadline (*Render settings*, every 30 s) and the PID settings (*Read PID
   settings*, every 60 s) now also skip their refresh while there is no connection (new nodes *HA connected?*).
 - Dashboard, PID Control: the *PID analysis* graph could show *Unable to load history: Invalid start_time*. It asked
   for only 90 s of history (`hours_to_show: 0.025`), and Home Assistant refuses a start time later than its own clock,

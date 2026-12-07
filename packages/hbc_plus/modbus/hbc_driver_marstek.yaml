@@ -132,6 +132,17 @@ template:
           {%- set d = states('input_text.hbc_b1_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
           {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B1 Marstek mode"
+        unique_id: hbc_b1_marstek_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ is_state('input_select.hbc_b1_type', 'Marstek Venus E') and has_value('select.' ~ d ~ '_forcible_charge_discharge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b1_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
+          {{ states('select.' ~ d ~ '_forcible_charge_discharge') }}
       - name: "HBC B1 Marstek status"
         unique_id: hbc_b1_marstek_status
         availability: >-
@@ -247,6 +258,17 @@ template:
           {%- set d = states('input_text.hbc_b2_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
           {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B2 Marstek mode"
+        unique_id: hbc_b2_marstek_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ is_state('input_select.hbc_b2_type', 'Marstek Venus E') and has_value('select.' ~ d ~ '_forcible_charge_discharge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b2_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
+          {{ states('select.' ~ d ~ '_forcible_charge_discharge') }}
       - name: "HBC B2 Marstek status"
         unique_id: hbc_b2_marstek_status
         availability: >-
@@ -362,6 +384,17 @@ template:
           {%- set d = states('input_text.hbc_b3_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
           {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B3 Marstek mode"
+        unique_id: hbc_b3_marstek_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ is_state('input_select.hbc_b3_type', 'Marstek Venus E') and has_value('select.' ~ d ~ '_forcible_charge_discharge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b3_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
+          {{ states('select.' ~ d ~ '_forcible_charge_discharge') }}
       - name: "HBC B3 Marstek status"
         unique_id: hbc_b3_marstek_status
         availability: >-
@@ -477,6 +510,17 @@ template:
           {%- set d = states('input_text.hbc_b4_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
           {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B4 Marstek mode"
+        unique_id: hbc_b4_marstek_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ is_state('input_select.hbc_b4_type', 'Marstek Venus E') and has_value('select.' ~ d ~ '_forcible_charge_discharge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b4_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
+          {{ states('select.' ~ d ~ '_forcible_charge_discharge') }}
       - name: "HBC B4 Marstek status"
         unique_id: hbc_b4_marstek_status
         availability: >-
@@ -592,6 +636,17 @@ template:
           {%- set d = states('input_text.hbc_b5_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
           {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B5 Marstek mode"
+        unique_id: hbc_b5_marstek_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ is_state('input_select.hbc_b5_type', 'Marstek Venus E') and has_value('select.' ~ d ~ '_forcible_charge_discharge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b5_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
+          {{ states('select.' ~ d ~ '_forcible_charge_discharge') }}
       - name: "HBC B5 Marstek status"
         unique_id: hbc_b5_marstek_status
         availability: >-
@@ -707,6 +762,17 @@ template:
           {%- set d = states('input_text.hbc_b6_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
           {{ states('sensor.' ~ d ~ '_battery_remaining_capacity') }}
+      - name: "HBC B6 Marstek mode"
+        unique_id: hbc_b6_marstek_mode
+        icon: mdi:battery-sync-outline
+        availability: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ is_state('input_select.hbc_b6_type', 'Marstek Venus E') and has_value('select.' ~ d ~ '_forcible_charge_discharge') }}
+        state: >-
+          {%- set d = states('input_text.hbc_b6_device') -%}
+          {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
+          {{ states('select.' ~ d ~ '_forcible_charge_discharge') }}
       - name: "HBC B6 Marstek status"
         unique_id: hbc_b6_marstek_status
         availability: >-

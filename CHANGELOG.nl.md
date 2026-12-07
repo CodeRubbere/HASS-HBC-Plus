@@ -179,7 +179,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   blijft staan, en de tabelkop blijft zichtbaar. Op telefoons is de lijst ongewijzigd. Alleen dashboard (card-mod),
   in `hbc_plus.yaml` en `hbc_plus.nl.yaml`.
 - **Charge Deadline bij Price en Schedule** — bij Schedule nemen *Venster vanaf* en *Klaar om* *Van* en *Tot* over van
-  het tijdvak dat op Charge by deadline staat, en zijn ze ook verborgen, en een tijdvak over middernacht (23:00–06:00)
+  het tijdvak dat op Charge deadline staat, en zijn ze ook verborgen, en een tijdvak over middernacht (23:00–06:00)
   is één slot tot de volgende ochtend in plaats van afgekapt op 23:59:59 (`sensor.deadline_pacing`, attribuut `slots`).
   Bij Price: draait Price Charge Deadline in zijn goedkope periodes, dan volgen *Venster vanaf*
   en *Klaar om* vanzelf de goedkope uren (eerste goedkope blok van de dag tot het eind van het laatste; die van morgen
@@ -323,7 +323,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   Nieuw package `hbc_dashboard.yaml`, nodig voor het dashboard (met de uitleg-pop-ups):
   - **Control mode en modus** — je kiest in twee stappen: *Control mode* (`input_select.hbc_control_mode`: Manual,
     Schedule = Timed, Price = Dynamic, External = Helios of Batterijplan) en, bij Manual, de modus
-    (`input_select.hbc_manual_mode`: Self-consumption, Solar only, Zero import, Standby, Charge, Charge by deadline,
+    (`input_select.hbc_manual_mode`: Self-consumption, Solar only, Zero import, Standby, Charge, Charge deadline,
     Sell, Stop). Beide schrijven `input_select.house_battery_strategy` als jouw keuze via de Strategy arbiter, en volgen
     die als de strategie ergens anders verandert; Node-RED en de strategienamen zijn ongewijzigd. Holds, de
     EV-stoptrigger, de prijsbewaking en een fase-overbelasting veranderen je keuze niet: de Overview toont ze als
@@ -469,7 +469,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   verbinding is (nieuwe node *HA connected?*) en blijft de laatste instellingen gebruiken.
 - Korte onderbrekingen van de verbinding met Home Assistant (HA even te druk, een websocket die opnieuw verbindt)
   geven geen waarschuwing meer: *HBC+ health* waarschuwt pas als de verbinding 3 minuten weg is, daarna elke
-  5 minuten, en noemt de node die het als eerste zag. Charge by deadline (*Render settings*, elke 30 s) en de
+  5 minuten, en noemt de node die het als eerste zag. Charge deadline (*Render settings*, elke 30 s) en de
   PID-instellingen (*Read PID settings*, elke 60 s) slaan hun verversing nu ook over zolang er geen verbinding is
   (nieuwe nodes *HA connected?*).
 - Dashboard, PID-regeling: de grafiek *PID-analyse* kon *Unable to load history: Invalid start_time* tonen. Hij vroeg

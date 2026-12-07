@@ -1065,7 +1065,7 @@ views:
 
 
                       - **Manual**: je kiest één stand: Self-consumption, Solar
-                      only, Zero import, Standby, Charge, Charge by deadline,
+                      only, Zero import, Standby, Charge, Charge deadline,
                       Sell of Stop.
 
                       - **Schedule**: een stand per tijdsperiode (strategie
@@ -2899,7 +2899,7 @@ views:
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
                       **Waar HBC+ zijn energieprijzen vandaan haalt.** Control
-                      mode Price, Charge by deadline en de prijsgrafiek
+                      mode Price, Charge deadline en de prijsgrafiek
                       gebruiken ze.
 
 
@@ -2954,7 +2954,7 @@ views:
               {%- if src in ['None', 'unknown', 'unavailable'] -%}
 
               <ha-alert alert-type="error" title="Geen tariefbron"><br>Price en
-              Charge by deadline hebben geen prijzen.<br>Kies Grid Clock
+              Charge deadline hebben geen prijzen.<br>Kies Grid Clock
               (standaard) of je prijsintegratie.</ha-alert>
 
               {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
@@ -3129,7 +3129,7 @@ views:
 
                       - **Charge**: laadt van het net tot zijn doel.
 
-                      - **Charge by deadline**: laadt tot een doel vóór een vast
+                      - **Charge deadline**: laadt tot een doel vóór een vast
                       tijdstip, in de goedkoopste kwartieren.
 
                       - **Sell**: ontlaadt naar het net tot zijn doel.
@@ -3352,7 +3352,7 @@ views:
                 entity: input_select.hbc_control_mode
                 state: Manual
             entity: input_select.hbc_manual_mode
-            name: Charge by deadline
+            name: Charge deadline
             icon: mdi:battery-clock
             hide_state: true
             vertical: false
@@ -3362,19 +3362,19 @@ views:
               target:
                 entity_id: input_select.hbc_manual_mode
               data:
-                option: Charge by deadline
+                option: Charge deadline
             icon_tap_action:
               action: perform-action
               perform_action: input_select.select_option
               target:
                 entity_id: input_select.hbc_manual_mode
               data:
-                option: Charge by deadline
+                option: Charge deadline
             features_position: bottom
             card_mod:
               style: |
                 ha-card {
-                  {% if is_state('input_select.hbc_manual_mode', 'Charge by deadline') %}
+                  {% if is_state('input_select.hbc_manual_mode', 'Charge deadline') %}
                   background: rgba(var(--rgb-primary-color), 0.15) !important;
                   border: 2px solid var(--primary-color) !important;
                   --tile-color: var(--amber-color) !important;
@@ -3468,7 +3468,7 @@ views:
               batterij <br>**Solar only**: slaat zon op, ontlaadt nooit
               <br>**Zero import**: alleen ontladen, zonne-overschot naar het net
               <br>**Standby**: rust; peak shaving blijft werken <br>**Charge**:
-              van het net tot je doel, daarna *Daarna* <br>**Charge by
+              van het net tot je doel, daarna *Daarna* <br>**Charge
               deadline**: haalt een doel vóór een tijdstip, in de goedkoopste
               kwartieren <br>**Sell**: naar het net tot je doel, daarna *Daarna*
               <br>**Stop**: alles uit, geen standbyverbruik </small>
@@ -3543,7 +3543,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set p =
               states('input_text.house_battery_strategy_timed_period_selected')
@@ -4015,7 +4015,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set marks = state_attr('sensor.hbc_energy_prices_data',
               'marks') or [] -%}
@@ -4190,7 +4190,7 @@ views:
                       **Wat er draait in de goedkope kwartieren.**
 
 
-                      *I want to use*: Charge, Solar only, Charge by deadline of
+                      *I want to use*: Charge, Solar only, Charge deadline of
                       Standby.
 
 
@@ -5471,7 +5471,7 @@ views:
                 name: PID-regeling
               - entity: sensor.p1_meter_power
                 name: Netvermogen
-              - entity: sensor.hbc_b1_power
+              - entity: sensor.hbc_b1_mode
                 name: B1
             hours_to_show: 0.1
             visibility:
@@ -5489,9 +5489,9 @@ views:
                 name: PID-regeling
               - entity: sensor.p1_meter_power
                 name: Netvermogen
-              - entity: sensor.hbc_b1_power
+              - entity: sensor.hbc_b1_mode
                 name: B1
-              - entity: sensor.hbc_b2_power
+              - entity: sensor.hbc_b2_mode
                 name: B2
             hours_to_show: 0.1
             visibility:
@@ -5510,11 +5510,11 @@ views:
                 name: PID-regeling
               - entity: sensor.p1_meter_power
                 name: Netvermogen
-              - entity: sensor.hbc_b1_power
+              - entity: sensor.hbc_b1_mode
                 name: B1
-              - entity: sensor.hbc_b2_power
+              - entity: sensor.hbc_b2_mode
                 name: B2
-              - entity: sensor.hbc_b3_power
+              - entity: sensor.hbc_b3_mode
                 name: B3
             hours_to_show: 0.1
             visibility:
@@ -5533,13 +5533,13 @@ views:
                 name: PID-regeling
               - entity: sensor.p1_meter_power
                 name: Netvermogen
-              - entity: sensor.hbc_b1_power
+              - entity: sensor.hbc_b1_mode
                 name: B1
-              - entity: sensor.hbc_b2_power
+              - entity: sensor.hbc_b2_mode
                 name: B2
-              - entity: sensor.hbc_b3_power
+              - entity: sensor.hbc_b3_mode
                 name: B3
-              - entity: sensor.hbc_b4_power
+              - entity: sensor.hbc_b4_mode
                 name: B4
             hours_to_show: 0.1
             visibility:
@@ -5558,15 +5558,15 @@ views:
                 name: PID-regeling
               - entity: sensor.p1_meter_power
                 name: Netvermogen
-              - entity: sensor.hbc_b1_power
+              - entity: sensor.hbc_b1_mode
                 name: B1
-              - entity: sensor.hbc_b2_power
+              - entity: sensor.hbc_b2_mode
                 name: B2
-              - entity: sensor.hbc_b3_power
+              - entity: sensor.hbc_b3_mode
                 name: B3
-              - entity: sensor.hbc_b4_power
+              - entity: sensor.hbc_b4_mode
                 name: B4
-              - entity: sensor.hbc_b5_power
+              - entity: sensor.hbc_b5_mode
                 name: B5
             hours_to_show: 0.1
             visibility:
@@ -5585,17 +5585,17 @@ views:
                 name: PID-regeling
               - entity: sensor.p1_meter_power
                 name: Netvermogen
-              - entity: sensor.hbc_b1_power
+              - entity: sensor.hbc_b1_mode
                 name: B1
-              - entity: sensor.hbc_b2_power
+              - entity: sensor.hbc_b2_mode
                 name: B2
-              - entity: sensor.hbc_b3_power
+              - entity: sensor.hbc_b3_mode
                 name: B3
-              - entity: sensor.hbc_b4_power
+              - entity: sensor.hbc_b4_mode
                 name: B4
-              - entity: sensor.hbc_b5_power
+              - entity: sensor.hbc_b5_mode
                 name: B5
-              - entity: sensor.hbc_b6_power
+              - entity: sensor.hbc_b6_mode
                 name: B6
             hours_to_show: 0.1
             visibility:
@@ -6402,7 +6402,10 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge
+                        state:
+                          - Charge
+                          - Charge deadline
+                          - Sell
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -6426,7 +6429,7 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Doelen en vervolg voor Charge, Charge by deadline en
+                      **Doelen en vervolg voor Charge, Charge deadline en
                       Sell.**
 
 
@@ -6439,7 +6442,7 @@ views:
                       vol, een laadtoestand, een energiereserve of de
                       zonnevoorspelling.
 
-                      - **Charge by deadline**: laadt tot een doel vóór een vast
+                      - **Charge deadline**: laadt tot een doel vóór een vast
                       tijdstip, bij voorkeur in de goedkoopste kwartieren.
 
                       - **Sell**: ontlaadt naar het net tot de batterijen leeg
@@ -6565,7 +6568,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set goal =
               states('input_select.house_battery_strategy_charge_goal') -%}
@@ -7421,7 +7424,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7431,7 +7434,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7452,7 +7455,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7462,7 +7465,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7490,7 +7493,7 @@ views:
                       Charge Deadline, dan volgen deze velden vanzelf en zijn ze
                       verborgen: de goedkope uren van Price (van het eerste
                       goedkope blok van de dag tot het eind van het laatste), of
-                      *Van* en *Tot* van het Schedule-tijdvak dat op Charge by
+                      *Van* en *Tot* van het Schedule-tijdvak dat op Charge
                       deadline staat. Een blok of tijdvak over middernacht
                       (23:00–03:00) blijft één geheel, zodat hij de hele nacht
                       laadt. Het vak erboven toont het venster.
@@ -7526,7 +7529,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set start =
               states('input_datetime.house_battery_deadline_start')[:5] -%}
@@ -7564,7 +7567,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7574,7 +7577,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7590,7 +7593,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7600,7 +7603,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7648,7 +7651,7 @@ views:
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Price', 'Schedule', 'External'] and
-                is_state('sensor.hbc_control_state', 'Charge by deadline') -%}
+                is_state('sensor.hbc_control_state', 'Charge deadline') -%}
 
                 ha-card {
                   {%- if on %}
@@ -7671,7 +7674,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7681,7 +7684,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7729,7 +7732,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set goal =
               states('input_select.house_battery_strategy_sell_goal') -%}
@@ -13916,7 +13919,7 @@ views:
               set ns.i = ns.i + ['Een deel van HBC+ heeft een andere versie']
               -%}{%- endif -%}
 
-              {%- if rn > 0 and rn != 103 -%}{%- set ns.i = ns.i + ['Dashboard
+              {%- if rn > 0 and rn != (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}{%- set ns.i = ns.i + ['Dashboard
               v' ~ dash ~ ' past niet bij HBC+ v' ~ rel] -%}{%- endif -%}
 
               {%- if mk > 0 -%}{%- set ns.i = ns.i + [mk ~ ('

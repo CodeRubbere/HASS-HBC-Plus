@@ -186,7 +186,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 | Zero import | Alleen ontladen, zodat je niets van het net koopt |
 | Standby | Rusten (en toch helpen als je boven een netgrens komt) |
 | Charge | Van het net laden tot een doel: vol, een %, een reserve in kWh, of ruimte laten voor de zon van vandaag |
-| Charge by deadline | Tot een doel laden vóór een vast tijdstip, in de goedkoopste kwartieren. Gekozen voor de goedkope periodes van Price of voor een Schedule-tijdvak, dan vult het tijdvenster zich vanzelf (ook over middernacht) |
+| Charge deadline | Tot een doel laden vóór een vast tijdstip, in de goedkoopste kwartieren. Gekozen voor de goedkope periodes van Price of voor een Schedule-tijdvak, dan vult het tijdvenster zich vanzelf (ook over middernacht) |
 | Sell | Ontladen naar het net tot een doel |
 | Stop | Alles uit, 0 W |
 

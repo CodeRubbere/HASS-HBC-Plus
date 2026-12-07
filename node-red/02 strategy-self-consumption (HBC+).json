@@ -909,8 +909,8 @@
             "input_number.house_battery_control_pid_output"
         ],
         "labelId": [],
-        "data": "{\"value\": \"{{payload}}\"}",
-        "dataType": "json",
+        "data": "{\"value\": $round($number(payload))}",
+        "dataType": "jsonata",
         "mergeContext": "",
         "mustacheAltTags": false,
         "outputProperties": [],
