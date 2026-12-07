@@ -1063,7 +1063,7 @@ views:
 
 
                       - **Manual**: you pick one mode: Self-consumption, Solar
-                      only, Zero import, Standby, Charge, Charge by deadline,
+                      only, Zero import, Standby, Charge, Charge deadline,
                       Sell or Stop.
 
                       - **Schedule**: a mode per time period (strategy *Timed*).
@@ -2890,7 +2890,7 @@ views:
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
                       **Where HBC+ gets its energy prices.** Price control mode,
-                      Charge by deadline and the price chart use them.
+                      Charge deadline and the price chart use them.
 
 
                       - **Grid Clock** (default): all-in buy and sell prices per
@@ -2942,7 +2942,7 @@ views:
               {%- if src in ['None', 'unknown', 'unavailable'] -%}
 
               <ha-alert alert-type="error" title="No tariff source"><br>Price
-              and Charge by deadline have no prices.<br>Choose Grid Clock
+              and Charge deadline have no prices.<br>Choose Grid Clock
               (default) or your price integration.</ha-alert>
 
               {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
@@ -3116,7 +3116,7 @@ views:
 
                       - **Charge**: charges from the grid until its goal.
 
-                      - **Charge by deadline**: charges to a target before a set
+                      - **Charge deadline**: charges to a target before a set
                       time, in the cheapest quarters.
 
                       - **Sell**: discharges to the grid until its goal.
@@ -3338,7 +3338,7 @@ views:
                 entity: input_select.hbc_control_mode
                 state: Manual
             entity: input_select.hbc_manual_mode
-            name: Charge by deadline
+            name: Charge deadline
             icon: mdi:battery-clock
             hide_state: true
             vertical: false
@@ -3348,19 +3348,19 @@ views:
               target:
                 entity_id: input_select.hbc_manual_mode
               data:
-                option: Charge by deadline
+                option: Charge deadline
             icon_tap_action:
               action: perform-action
               perform_action: input_select.select_option
               target:
                 entity_id: input_select.hbc_manual_mode
               data:
-                option: Charge by deadline
+                option: Charge deadline
             features_position: bottom
             card_mod:
               style: |
                 ha-card {
-                  {% if is_state('input_select.hbc_manual_mode', 'Charge by deadline') %}
+                  {% if is_state('input_select.hbc_manual_mode', 'Charge deadline') %}
                   background: rgba(var(--rgb-primary-color), 0.15) !important;
                   border: 2px solid var(--primary-color) !important;
                   --tile-color: var(--amber-color) !important;
@@ -3454,7 +3454,7 @@ views:
               battery <br>**Solar only**: stores solar, never discharges
               <br>**Zero import**: discharges only, surplus solar to the grid
               <br>**Standby**: rest; peak shave keeps working <br>**Charge**:
-              from the grid to your goal, then *Afterwards* <br>**Charge by
+              from the grid to your goal, then *Afterwards* <br>**Charge
               deadline**: reaches a target before a time, in the cheapest
               quarters <br>**Sell**: to the grid to your goal, then *Afterwards*
               <br>**Stop**: all off, no standby draw </small>
@@ -3527,7 +3527,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set p =
               states('input_text.house_battery_strategy_timed_period_selected')
@@ -3998,7 +3998,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set marks = state_attr('sensor.hbc_energy_prices_data',
               'marks') or [] -%}
@@ -4174,7 +4174,7 @@ views:
                       **What runs in the cheap quarters.**
 
 
-                      *I want to use*: Charge, Solar only, Charge by deadline or
+                      *I want to use*: Charge, Solar only, Charge deadline or
                       Standby.
 
 
@@ -6335,7 +6335,7 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Goals and follow-up for Charge, Charge by deadline and
+                      **Goals and follow-up for Charge, Charge deadline and
                       Sell.**
 
 
@@ -6348,7 +6348,7 @@ views:
                       batteries full, a state of charge, an energy reserve, or
                       the solar forecast.
 
-                      - **Charge by deadline**: charges to a target before a set
+                      - **Charge deadline**: charges to a target before a set
                       time, preferring the cheapest quarters.
 
                       - **Sell**: discharges to the grid until the batteries are
@@ -6474,7 +6474,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set goal =
               states('input_select.house_battery_strategy_charge_goal') -%}
@@ -7327,7 +7327,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7337,7 +7337,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7358,7 +7358,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7368,7 +7368,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7396,7 +7396,7 @@ views:
                       Charge Deadline, these follow by themselves and are
                       hidden: Price's cheap hours (from the first cheap block of
                       the day to the end of the last), or *From* and *To* of the
-                      Schedule period set to Charge by deadline. A block or
+                      Schedule period set to Charge deadline. A block or
                       period past midnight (23:00–03:00) stays one, so it
                       charges over the whole night. The box above shows the
                       window.
@@ -7431,7 +7431,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set start =
               states('input_datetime.house_battery_deadline_start')[:5] -%}
@@ -7469,7 +7469,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7479,7 +7479,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7495,7 +7495,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7505,7 +7505,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7553,7 +7553,7 @@ views:
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Price', 'Schedule', 'External'] and
-                is_state('sensor.hbc_control_state', 'Charge by deadline') -%}
+                is_state('sensor.hbc_control_state', 'Charge deadline') -%}
 
                 ha-card {
                   {%- if on %}
@@ -7576,7 +7576,7 @@ views:
                     state: 'off'
                   - condition: state
                     entity: sensor.hbc_control_state
-                    state: Charge by deadline
+                    state: Charge deadline
               - condition: or
                 conditions:
                   - condition: and
@@ -7586,7 +7586,7 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge by deadline
+                        state: Charge deadline
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -7634,7 +7634,7 @@ views:
               {%- set nm = {'Self-consumption': 'Self-consumption', 'Charge PV':
               'Solar only', 'Zero import': 'Zero import', 'Standby / peak
               shave': 'Standby', 'Charge': 'Charge', 'Charge Deadline': 'Charge
-              by deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
+              deadline', 'Sell': 'Sell', 'Full stop': 'Stop'} -%}
 
               {%- set goal =
               states('input_select.house_battery_strategy_sell_goal') -%}
