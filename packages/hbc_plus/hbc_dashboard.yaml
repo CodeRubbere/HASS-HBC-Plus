@@ -199,7 +199,9 @@ template:
                            'Peak shaving': 'Peak shave', 'Helios (not installed)': 'HELIOS (not installed)'} -%}
           {%- set eff = states('input_select.house_battery_strategy') -%}
           {%- set sub = states('input_text.house_battery_strategy_active_sub_strategy') -%}
-          {%- set run = sub if sub not in ['', 'unknown', 'unavailable'] else eff -%}
+          {#- v1.3 2026-12-07: the sub-strategy Node-RED reports only counts under Schedule, Price or HELIOS. A direct
+              strategy (Manual) shows itself, so a stale report (Node-RED stopped or behind) can never hide a change. -#}
+          {%- set run = sub if eff in ['Timed', 'Dynamic', 'Helios'] and sub not in ['', 'unknown', 'unavailable'] else eff -%}
           {#- v1.3 2026-12-02: always a sub-strategy. Until Node-RED reports the one it runs (right after a switch or a
               restart), Schedule and Price show the one your settings pick for now: the strategy of the active
               period (baseline outside the periods), or the one for this price class (regular without prices). -#}
@@ -657,15 +659,17 @@ automation:
               entity_id: switch.batterijplan_live
             continue_on_error: true
       # 2. The strategy, as an ordinary user choice, so the Strategy arbiter makes it the new base. Only when it
-      #    differs from that base (read again: step 1 may have changed it), and not over Batterijplan's own strategy
-      #    when Live was already on (Fixed or Day/night contract, or a Charge it set for a charge block).
+      #    differs from that base (read again: step 1 may have changed it) or from the strategy that runs now (the
+      #    saved arbiter state can be behind, for example while Node-RED was not running), and not over
+      #    Batterijplan's own strategy when Live was already on (Fixed or Day/night contract, or a Charge it set for
+      #    a charge block).
       - variables:
           base: >-
             {%- set s = states('input_text.hbc_strategy_arbiter') -%}
             {%- set j = s | from_json if s.startswith('{') else {} -%}
             {{ j.get('b') or states('input_select.house_battery_strategy') }}
       - if: >-
-          {{ target != '' and target != base
+          {{ target != '' and (target != base or not is_state('input_select.house_battery_strategy', target))
              and target in (state_attr('input_select.house_battery_strategy', 'options') or [])
              and not (batterijplan and live_before
                       and (state_attr('sensor.batterijplan', 'contract') not in [none, 'dynamisch'] or base == 'Charge')) }}
@@ -877,6 +881,32 @@ automation:
       - action: input_boolean.turn_off
         target:
           entity_id: "{{ turn_off }}"
+
+  # v1.3 (2026-12-07): control mode Manual with Charge, Charge deadline or Sell opens the Strategies column (3rd
+  # column), so the settings of the strategy that runs are in view, in its blue frame. The rule above closes the other two.
+  - id: hbc_manual_strategy_column
+    alias: "HBC+ dashboard: show the strategy column for manual Charge, Charge deadline and Sell"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_select.hbc_manual_mode
+          - input_select.hbc_control_mode
+        not_from: [unknown, unavailable]
+    conditions:
+      - condition: state
+        entity_id: input_select.hbc_control_mode
+        state: Manual
+      - condition: state
+        entity_id: input_select.hbc_manual_mode
+        state: [Charge, Charge deadline, Sell]
+      - condition: state
+        entity_id: input_boolean.hbc_show_strategy
+        state: "off"
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.hbc_show_strategy
 
   # Warning, error and info notices start collapsed: when HBC+ health goes from ok to a problem, or back to ok, the
   # problem details are folded away. Tap the notice to unfold it; it stays open until the problem starts or clears.

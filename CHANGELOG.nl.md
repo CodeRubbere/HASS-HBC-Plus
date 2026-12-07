@@ -384,6 +384,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   ontwikkelachtervoegsel zoals *(v1.3.0 - RC3)* (eerst sloeg hij die stil over), en weigert met `--tag` dat
   achtervoegsel en elk document dat de release nog *gepland* noemt; `tools/set-version.py --released JJJJ-MM-DD`
   lost beide op op de releasedag.
+- Handmatig *Charge*, *Charge deadline* en *Sell* openen de kolom *Strategieën* met de lopende strategie blauw omlijnd.
 
 ### Opgelost
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
@@ -435,6 +436,10 @@ Bevat alles uit 1.2.1 en 1.2.2.
   maar 90 s historie op (`hours_to_show: 0.025`), en Home Assistant weigert een starttijd die later ligt dan zijn eigen
   klok, dus een browserklok die meer dan 90 s voorliep op de HA-server brak de grafiek. Hij toont nu 6 minuten
   (`hours_to_show: 0.1`).
+- **Besturingsmodus zette de strategie niet om** — een besturingsmodus kiezen (bijvoorbeeld *Manual – Stop*)
+  schreef de strategie alleen als die afweek van de opgeslagen basis, en die kan achterlopen (bijvoorbeeld nadat
+  Node-RED niet draaide); de strategie bleef dan op *Self-consumption*. Hij schrijft nu ook als de lopende strategie
+  afwijkt.
 
 ### Documentatie
 - Elke info-pop-up op het dashboard eindigt met een link naar het bijbehorende stuk van de gebruikershandleiding (op

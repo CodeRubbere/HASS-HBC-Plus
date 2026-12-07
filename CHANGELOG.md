@@ -357,6 +357,7 @@ Includes everything in 1.2.1 and 1.2.2.
   the *for dummies* guides (EN/NL); `tools/check-versions.py` now also reads an Overview heading with a development
   suffix such as *(v1.3.0 - RC3)* (before, it skipped it silently), and with `--tag` refuses that suffix and any doc
   that still calls the release *planned*; `tools/set-version.py --released YYYY-MM-DD` fixes both on release day.
+- Manual *Charge*, *Charge deadline* and *Sell* open the *Strategies* column with the running strategy framed in blue.
 
 ### Fixed
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
@@ -405,6 +406,9 @@ Includes everything in 1.2.1 and 1.2.2.
   for only 90 s of history (`hours_to_show: 0.025`), and Home Assistant refuses a start time later than its own clock,
   so a browser clock more than 90 s ahead of the HA server broke the graph. It now shows 6 minutes
   (`hours_to_show: 0.1`).
+- **Control mode did not switch the strategy** — choosing a control mode (for example *Manual – Stop*) wrote the
+  strategy only when it differed from the saved base, which can be behind (for example after Node-RED was not
+  running); the strategy then stayed on *Self-consumption*. It now also writes when the running strategy differs.
 
 ### Documentation
 - Every info popup on the English dashboard ends with a link to the matching section of the user guide.

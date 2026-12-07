@@ -6333,7 +6333,10 @@ views:
                         state: Manual
                       - condition: state
                         entity: input_select.hbc_manual_mode
-                        state: Charge
+                        state:
+                          - Charge
+                          - Charge deadline
+                          - Sell
                   - condition: state
                     entity: input_select.hbc_control_mode
                     state:
@@ -6599,11 +6602,11 @@ views:
             state_color: false
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -6681,11 +6684,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -6798,11 +6801,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -6845,11 +6848,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -6959,11 +6962,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7006,11 +7009,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7185,11 +7188,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7264,11 +7267,11 @@ views:
                 name: Daarna overschakelen naar
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7574,11 +7577,11 @@ views:
                 name: Daarna
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge deadline') -%}
 
                 ha-card {
@@ -7756,11 +7759,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Sell') -%}
 
                 ha-card {
@@ -7860,11 +7863,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Sell') -%}
 
                 ha-card {
