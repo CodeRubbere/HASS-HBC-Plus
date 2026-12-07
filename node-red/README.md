@@ -6,7 +6,7 @@ Everything Node-RED needs for HBC+ (Home Battery Control Plus), a standalone hom
 Node-RED cannot replace a flow tab on import (it skips it or
 imports a copy), so delete the old HBC+ tabs before you import a new version (see *Install*).
 
-**Quickest install:** import `hbc-plus-all-flows.json` (all 16 tabs, HA server config node once).
+**Quickest install:** import `hbc-plus-all-flows.json` (all 17 tabs, HA server config node once).
 Or import the files one by one.
 
 **Version check (since v1.3).** Every tab has a node *HBC+ version* (no wires) that registers the tab's HBC+ version when the
@@ -36,6 +36,7 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 | `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v2.0 | **changed** - caught errors go to the HBC+ logger (*Log error (HBC+ logger)*); test inject *TEST: simulate oscillation* removed; v1.3: requester `selftest` (setup self-test) gets priority 90 |
 | `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v2.0 | **new** - read-only, publishes `hbc/phase/*` for the dashboard; caught errors go to the HBC+ logger; v2.0: reads the neutral model (`sensor.hbc_bN_power`, `input_select.hbc_bN_phase`) |
 | `hbc-plus-all-flows.json` | all of the above | one import file |
+| `03 history (HBC+).json` | HBC+ History v2.0 | **new** - writes the history tables `hbc_history_quarter` and `hbc_history_config` (from `sensor.hbc_history_quarter` / `_config`) to SQLite (`/homeassistant/hbc_history.db`, function node with the npm module `sqlite3`) or MariaDB (database `hbc_history`, function node with the npm module `mysql2`; set `HBC_MARIADB_USER` / `_PASSWORD` in the tab's environment variables), as `sensor.hbc_history_backend` says; connects to MariaDB only when it is chosen; no extra palette (Node-RED installs both modules on deploy); *HBC+ health* expects this tab |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | **new** - example of the shared price fetch (dynamic link call, reading the price now); not in the all-flows file |
 
 ## Changes in v2.0

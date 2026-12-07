@@ -1,0 +1,466 @@
+# yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v2.0 - history for strategy replay
+#
+# HBC+ keeps two history tables, so a later release (v2.1) can replay the past with another strategy and show
+# which one would have saved more:
+#   A  hbc_history_quarter   one row per quarter: prices, grid, home, PV, battery, EV, the strategy that ran
+#   B  hbc_history_config    one row per change: battery fleet, limits, contract, strategy settings, EV limits;
+#                            a row is valid from valid_from_utc until the next row starts
+#
+# This package builds the rows in Home Assistant; the Node-RED tab 'HBC+ History' writes them to a database of
+# the same type your recorder uses (SQLite file or MariaDB), apart from the recorder's own tables: the recorder
+# purges quarter data after 10 days and changes its schema on updates. Flow: node-red/03 history (HBC+).json (also in hbc-plus-all-flows.json),
+# no extra palette: both writers are function nodes with the npm modules sqlite3 and mysql2 (MariaDB also needs
+# a database hbc_history and the connection in the tab's environment variables).
+#   input_select.hbc_history_backend  Auto / SQLite / MariaDB; Auto = MariaDB when the MariaDB add-on is installed
+#   sensor.hbc_history_backend        the database the flow writes to
+# Without the flow nothing is written; the sensors below cost a few template renders per quarter.
+#
+#   sensor.hbc_history_quarter   state = start of the quarter last settled (UTC); attribute row = table A row,
+#                                recent = the last 8 rows (Node-RED writes them all, so a short outage heals)
+#   sensor.hbc_history_config    state = valid_from of the current settings (UTC); attribute row = table B row
+#   sensor.hbc_history_day_ahead the moment tomorrow's prices appeared, with the solar forecast for tomorrow as it
+#                                stood then (per quarter): a replay may only use what was known at that moment
+#   sensor.hbc_history_minute    PV energy integrated from the solar power sensor (when no PV energy counter is
+#                                set) and minutes the EV was connected; running totals
+#   sensor.hbc_history_status    ok / stale / error / not installed, from what the flow reports
+#
+# Units: energy kWh per quarter, prices ct/kWh all-in, power W, times UTC ISO 8601 (2026-12-07T13:15:00Z).
+# Table A 'quality' is a bitmask, 0 = complete:
+#   1 grid or battery counter missing   2 price missing        4 PV missing (no PV sensor)   8 PV forecast missing
+#   16 load forecast missing            32 PV forecast taken after the prices were published (first day)
+#   64 home energy not computable (needs grid, battery and PV)
+###########################################################################################################
+
+input_text:
+  # Optional entity ids (empty = not used). Energy counters in kWh (total_increasing).
+  hbc_pv_energy_entity_id:
+    name: "[entity_id] solar energy counter (kWh, optional)"
+    icon: mdi:solar-power-variant
+  hbc_heatpump_energy_entity_id:
+    name: "[entity_id] heat pump energy counter (kWh, optional)"
+    icon: mdi:heat-pump-outline
+  hbc_ev_charge_energy_entity_id:
+    name: "[entity_id] EV charge energy counter (kWh, optional)"
+    icon: mdi:ev-station
+  hbc_ev_discharge_energy_entity_id:
+    name: "[entity_id] EV discharge energy counter (kWh, optional)"
+    icon: mdi:car-electric-outline
+  hbc_ev_connected_entity_id:
+    name: "[entity_id] EV connected (on/off, optional)"
+    icon: mdi:power-plug-outline
+  hbc_ev_soc_entity_id:
+    name: "[entity_id] EV state of charge (%, optional)"
+    icon: mdi:car-battery
+  # Written by the Node-RED tab 'HBC+ History' after every write: "ok|<UTC>|<backend>" or "error|<UTC>|<message>".
+  hbc_history_status_raw:
+    name: History writer status
+    icon: mdi:database-clock-outline
+    max: 255
+
+input_number:
+  # Limits of the EV and its charger, for the replay (v2.1) to shift EV charging. 0 = not set.
+  hbc_ev_max_charge_power:
+    name: EV max charge power
+    min: 0
+    max: 22000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:ev-station
+  hbc_ev_min_charge_power:
+    name: EV min charge power
+    min: 0
+    max: 11000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:ev-station
+  hbc_ev_max_discharge_power:
+    name: EV max discharge power (V2H)
+    min: 0
+    max: 22000
+    step: 100
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:car-electric-outline
+  hbc_ev_efficiency:
+    name: EV charge efficiency
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    icon: mdi:percent
+  # The energy contract, so the replay can price the same quarters with another contract. Both start at 0.
+  hbc_contract_markup_import:
+    name: Contract markup on buy price
+    min: 0
+    max: 30
+    step: 0.01
+    unit_of_measurement: ct/kWh
+    mode: box
+    icon: mdi:cash-plus
+  hbc_contract_markup_export:
+    name: Contract cost on sell price
+    min: 0
+    max: 30
+    step: 0.01
+    unit_of_measurement: ct/kWh
+    mode: box
+    icon: mdi:cash-minus
+
+input_select:
+  # Where the Node-RED tab 'HBC+ History' writes. Auto (the first option, so a new install starts there) follows
+  # the recorder: MariaDB when the MariaDB add-on is installed, else the SQLite file /config/hbc_history.db.
+  hbc_history_backend:
+    name: History database
+    icon: mdi:database-cog-outline
+    options: ["Auto", "SQLite", "MariaDB"]
+  hbc_contract_type:
+    name: Contract type
+    icon: mdi:file-document-outline
+    options: ["Dynamic", "Fixed"]
+
+input_boolean:
+  # No 'initial': off on first install, and your choice is kept across restarts.
+  hbc_contract_net_metering:
+    name: Net metering (salderen)
+    icon: mdi:swap-vertical-circle-outline
+
+template:
+  # Version of this package file (HBC+ version check: 'HBC+ health' in Node-RED compares every
+  # package with the flows; tools/set-version.py sets it on a release).
+  - sensor:
+      - name: "HBC version hbc_history"
+        unique_id: hbc_version_hbc_history
+        icon: mdi:tag-outline
+        state: "2.0.0"
+
+  - sensor:
+      # Which history flow fits: the same database type as the recorder. The MariaDB add-on shows an update entity.
+      - name: "HBC history backend suggested"
+        unique_id: hbc_history_backend_suggested
+        icon: mdi:database-cog-outline
+        state: >-
+          {{ 'MariaDB' if states.update | selectattr('entity_id', 'search', 'mariadb') | list | count > 0 else 'SQLite' }}
+      - name: "HBC history backend"
+        unique_id: hbc_history_backend
+        icon: mdi:database-outline
+        state: >-
+          {%- set c = states('input_select.hbc_history_backend') -%}
+          {{ c if c in ['SQLite', 'MariaDB'] else states('sensor.hbc_history_backend_suggested') }}
+      - name: "HBC history status"
+        unique_id: hbc_history_status
+        icon: mdi:database-check-outline
+        state: >-
+          {%- set p = states('input_text.hbc_history_status_raw').split('|') -%}
+          {%- if p[0] not in ['ok', 'error'] or p | count < 2 -%} not installed
+          {%- elif p[0] == 'error' -%} error
+          {%- elif as_timestamp(p[1], 0) < as_timestamp(now()) - 3600 -%} stale
+          {%- else -%} ok
+          {%- endif -%}
+        attributes:
+          last: "{{ (states('input_text.hbc_history_status_raw').split('|') + ['', ''])[1] }}"
+          backend: "{{ (states('input_text.hbc_history_status_raw').split('|') + ['', '', ''])[2] }}"
+
+  # --- Running totals per minute: PV from the solar power sensor, EV connected minutes ---------------------------
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    sensor:
+      - name: "HBC history minute"
+        unique_id: hbc_history_minute
+        icon: mdi:timer-outline
+        state: "{{ (this.attributes.get('pv_kwh', 0) | float(0)) | round(2) }}"
+        attributes:
+          pv_kwh: >-
+            {%- set e = states('input_text.hbc_pv_power_entity_id') | trim -%}
+            {%- set w = states(e) | float(0) if e else 0 -%}
+            {{ ((this.attributes.get('pv_kwh', 0) | float(0)) + [w, 0] | max / 60000) | round(6) }}
+          ev_min: >-
+            {%- set e = states('input_text.hbc_ev_connected_entity_id') | trim -%}
+            {%- set on = e != '' and states(e) | lower in ['on', 'true', 'connected', 'plugged_in', 'charging', 'home'] -%}
+            {{ (this.attributes.get('ev_min', 0) | int(0)) + (1 if on else 0) }}
+
+  # --- Day-ahead: when tomorrow's prices appeared, and the solar forecast per quarter at that moment ------------
+  # Forecast sensors with a per-period attribute are read: Solcast (detailedForecast, kW per 30 min) and sensors
+  # with a 'watts' attribute (W per timestamp, e.g. Open-Meteo Solar Forecast). Others give no forecast (quality 8).
+  - triggers:
+      - trigger: state
+        entity_id: sensor.hbc_energy_prices_data
+      - trigger: time_pattern
+        minutes: "/30"
+    action:
+      - variables:
+          today: "{{ now().strftime('%Y-%m-%d') }}"
+          tomorrow: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}"
+          yesterday: "{{ (now() - timedelta(days=1)).strftime('%Y-%m-%d') }}"
+          marks: "{{ state_attr('sensor.hbc_energy_prices_data', 'marks') or [] }}"
+          has_tomorrow: >-
+            {{ marks | map(attribute='start') | map('as_timestamp', 0) | map('timestamp_custom', '%Y-%m-%d')
+               | select('eq', tomorrow) | list | count > 0 }}
+          old: "{{ this.attributes.get('days', {}) if this.attributes is defined else {} }}"
+          kept: >-
+            {%- set ns = namespace(d={}) -%}
+            {%- for k, v in old.items() if k >= yesterday -%}
+              {%- set ns.d = dict(ns.d, **{k: v}) -%}
+            {%- endfor -%}
+            {{ ns.d }}
+          need: >-
+            {{ ([today] if today not in kept else []) + ([tomorrow] if has_tomorrow and tomorrow not in kept else []) }}
+          days: >-
+            {%- set ns = namespace(d=kept) -%}
+            {%- for day in need -%}
+              {%- set ent = states('input_text.house_battery_strategy_solar_forecast_tomorrow_entity_id' if day == tomorrow
+                                   else 'input_text.house_battery_strategy_solar_forecast_entity_id') | trim -%}
+              {%- set pts = namespace(l=[]) -%}
+              {%- if ent -%}
+                {%- for p in state_attr(ent, 'detailedForecast') or [] if p.period_start is defined -%}
+                  {%- set pts.l = pts.l + [[as_timestamp(p.period_start, 0), p.pv_estimate | float(0)]] -%}
+                {%- endfor -%}
+                {%- set wt = state_attr(ent, 'watts') -%}
+                {%- if pts.l | count == 0 and wt is mapping -%}
+                  {%- for k, v in wt.items() -%}
+                    {%- set pts.l = pts.l + [[as_timestamp(k, 0), (v | float(0)) / 1000]] -%}
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endif -%}
+              {%- set pv = namespace(l=[]) -%}
+              {%- if pts.l | count > 0 -%}
+                {%- set t0 = as_timestamp(strptime(day ~ ' 00:00', '%Y-%m-%d %H:%M').replace(tzinfo=now().tzinfo)) -%}
+                {%- set d1 = (strptime(day, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d') -%}
+                {%- set t1 = as_timestamp(strptime(d1 ~ ' 00:00', '%Y-%m-%d %H:%M').replace(tzinfo=now().tzinfo)) -%}
+                {%- for q in range(0, ((t1 - t0) / 900) | int) -%}
+                  {%- set qs = t0 + q * 900 -%}
+                  {%- set best = namespace(t=0, v=0) -%}
+                  {%- for p in pts.l if p[0] <= qs and p[0] > best.t and qs - p[0] < 3600 -%}
+                    {%- set best.t = p[0] -%}{%- set best.v = p[1] -%}
+                  {%- endfor -%}
+                  {%- set pv.l = pv.l + [(best.v * 0.25) | round(4)] -%}
+                {%- endfor -%}
+              {%- endif -%}
+              {%- set entry = {'known_utc': (now() | as_timestamp | timestamp_custom('%Y-%m-%dT%H:%M:%SZ', false)) if day == tomorrow else none,
+                               'late': day != tomorrow, 'pv': pv.l if pv.l | count > 0 else none} -%}
+              {%- set ns.d = dict(ns.d, **{day: entry}) -%}
+            {%- endfor -%}
+            {{ ns.d }}
+    sensor:
+      - name: "HBC history day ahead"
+        unique_id: hbc_history_day_ahead
+        icon: mdi:calendar-clock
+        state: "{{ days.keys() | list | sort | last if days | count > 0 else 'none' }}"
+        attributes:
+          days: "{{ days }}"
+
+  # --- Table A: settle the quarter that just ended ----------------------------------------------------------------
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+    action:
+      - variables:
+          ent_pv: "{{ states('input_text.hbc_pv_energy_entity_id') | trim }}"
+          ent_pvw: "{{ states('input_text.hbc_pv_power_entity_id') | trim }}"
+          ent_hp: "{{ states('input_text.hbc_heatpump_energy_entity_id') | trim }}"
+          ent_evc: "{{ states('input_text.hbc_ev_charge_energy_entity_id') | trim }}"
+          ent_evd: "{{ states('input_text.hbc_ev_discharge_energy_entity_id') | trim }}"
+          ent_evs: "{{ states('input_text.hbc_ev_soc_entity_id') | trim }}"
+          qts: "{{ ((as_timestamp(now()) / 900) | round(0, 'floor') * 900) | int }}"
+          day: "{{ qts | timestamp_custom('%Y-%m-%d') }}"
+          da: "{{ (state_attr('sensor.hbc_history_day_ahead', 'days') or {}).get(day, {}) }}"
+          price: >-
+            {%- set ns = namespace(p=none, s=none, m=none) -%}
+            {%- for m in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+              {%- if as_timestamp(m.start, 0) <= qts < as_timestamp(m.end, 0) and m.price is number -%}
+                {%- set ns.p = m.price -%}
+                {%- set ns.s = m.sell if m.sell is defined and m.sell is number else m.price -%}
+                {%- set ns.m = m.market if m.market is defined and m.market is number else none -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {'in': ns.p, 'out': ns.s, 'mkt': ns.m} }}
+          load_fc: >-
+            {%- set st = as_timestamp(state_attr('sensor.hbc_load_forecast', 'start'), 0) -%}
+            {%- set fc = state_attr('sensor.hbc_load_forecast', 'forecast') or [] -%}
+            {%- set i = ((qts - st) / 900) | round(0) | int -%}
+            {{ ((fc[i] | float(0)) * 0.25 / 1000) | round(4) if st > 0 and 0 <= i < fc | count and fc[i] is number else none }}
+          pv_fc: >-
+            {%- set l = da.get('pv') or [] -%}
+            {%- set t0 = as_timestamp(strptime(day ~ ' 00:00', '%Y-%m-%d %H:%M').replace(tzinfo=now().tzinfo)) -%}
+            {%- set i = ((qts - t0) / 900) | round(0) | int -%}
+            {{ l[i] if 0 <= i < l | count else none }}
+          cur: >-
+            {{ {'ts': qts,
+                'imp': states('sensor.hbc_grid_import_energy') | float(none) if has_value('sensor.hbc_grid_import_energy') else none,
+                'exp': states('sensor.hbc_grid_export_energy') | float(none) if has_value('sensor.hbc_grid_export_energy') else none,
+                'ch': states('sensor.hbc_battery_charge_energy') | float(none) if has_value('sensor.hbc_battery_charge_energy') else none,
+                'dis': states('sensor.hbc_battery_discharge_energy') | float(none) if has_value('sensor.hbc_battery_discharge_energy') else none,
+                'pv': (states(ent_pv) | float(none) if ent_pv and is_number(states(ent_pv)) else none) if ent_pv
+                      else (state_attr('sensor.hbc_history_minute', 'pv_kwh') | float(none) if ent_pvw else none),
+                'hp': states(ent_hp) | float(none) if ent_hp and is_number(states(ent_hp)) else none,
+                'evc': states(ent_evc) | float(none) if ent_evc and is_number(states(ent_evc)) else none,
+                'evd': states(ent_evd) | float(none) if ent_evd and is_number(states(ent_evd)) else none,
+                'evm': state_attr('sensor.hbc_history_minute', 'ev_min') | int(none),
+                'evs': states(ent_evs) | float(none) if ent_evs and is_number(states(ent_evs)) else none,
+                'pin': price['in'], 'pout': price['out'], 'pmkt': price['mkt'],
+                'known': da.get('known_utc'), 'late': da.get('late', true), 'pvfc': pv_fc, 'loadfc': load_fc,
+                'soc': states('sensor.hbc_battery_fleet_controllable_usable_soc') | float(none)
+                       if has_value('sensor.hbc_battery_fleet_controllable_usable_soc') else none,
+                'en': states('sensor.hbc_battery_fleet_controllable_available_energy') | float(none)
+                      if has_value('sensor.hbc_battery_fleet_controllable_available_energy') else none,
+                'strat': states('input_select.house_battery_strategy'),
+                'sub': states('input_text.house_battery_strategy_active_sub_strategy'),
+                'by': states('sensor.hbc_steered_by')} }}
+          snap: "{{ this.attributes.get('snap', {}) if this.attributes is defined else {} }}"
+          row: >-
+            {%- if snap.get('ts') is number and cur.ts - snap.ts == 900 -%}
+              {%- set di = cur.imp - snap.imp if cur.imp is number and snap.get('imp') is number and cur.imp >= snap.imp else none -%}
+              {%- set de = cur.exp - snap.exp if cur.exp is number and snap.get('exp') is number and cur.exp >= snap.exp else none -%}
+              {%- set dc = cur.ch - snap.ch if cur.ch is number and snap.get('ch') is number and cur.ch >= snap.ch else none -%}
+              {%- set dd = cur.dis - snap.dis if cur.dis is number and snap.get('dis') is number and cur.dis >= snap.dis else none -%}
+              {%- set dp = cur.pv - snap.pv if cur.pv is number and snap.get('pv') is number and cur.pv >= snap.pv else none -%}
+              {%- set dh = cur.hp - snap.hp if cur.hp is number and snap.get('hp') is number and cur.hp >= snap.hp else none -%}
+              {%- set dec = cur.evc - snap.evc if cur.evc is number and snap.get('evc') is number and cur.evc >= snap.evc else none -%}
+              {%- set ded = cur.evd - snap.evd if cur.evd is number and snap.get('evd') is number and cur.evd >= snap.evd else none -%}
+              {%- set dm = [cur.evm - snap.evm, 15] | min if cur.evm is number and snap.get('evm') is number and cur.evm >= snap.evm else none -%}
+              {%- set home = di - de + dp + dd - dc if di is number and de is number and dp is number and dc is number and dd is number else none -%}
+              {%- set q = (1 if none in [di, de, dc, dd] else 0) + (2 if snap.pin is not number or snap.pout is not number else 0)
+                        + (4 if dp is none else 0) + (8 if snap.pvfc is not number else 0) + (16 if snap.loadfc is not number else 0)
+                        + (32 if snap.late else 0) + (64 if home is none else 0) -%}
+              {{ {'ts_utc': snap.ts | timestamp_custom('%Y-%m-%dT%H:%M:%SZ', false),
+                  'price_import': snap.pin, 'price_export': snap.pout, 'price_market': snap.pmkt, 'price_known_utc': snap.known,
+                  'grid_import_kwh': di | round(4) if di is number else none,
+                  'grid_export_kwh': de | round(4) if de is number else none,
+                  'grid_import_peak_kw': (di * 4) | round(3) if di is number else none,
+                  'grid_export_peak_kw': (de * 4) | round(3) if de is number else none,
+                  'home_kwh': [home, 0] | max | round(4) if home is number else none,
+                  'heatpump_kwh': dh | round(4) if dh is number else none,
+                  'ev_charge_kwh': dec | round(4) if dec is number else none,
+                  'ev_discharge_kwh': ded | round(4) if ded is number else none,
+                  'ev_connected_min': dm, 'ev_soc_pct': snap.evs,
+                  'pv_kwh': dp | round(4) if dp is number else none,
+                  'pv_forecast_kwh': snap.pvfc, 'load_forecast_kwh': snap.loadfc,
+                  'bat_soc_pct': snap.soc, 'bat_energy_kwh': snap.en,
+                  'bat_charge_kwh': dc | round(4) if dc is number else none,
+                  'bat_discharge_kwh': dd | round(4) if dd is number else none,
+                  'strategy': snap.strat, 'sub_strategy': snap.sub, 'steered_by': snap.by, 'quality': q} }}
+            {%- else -%}
+              {{ {} }}
+            {%- endif -%}
+    sensor:
+      - name: "HBC history quarter"
+        unique_id: hbc_history_quarter
+        icon: mdi:table-clock
+        state: "{{ row.ts_utc if row | count > 0 else (this.state if this.state is defined else 'none') }}"
+        attributes:
+          row: "{{ row if row | count > 0 else (this.attributes.get('row', {}) if this.attributes is defined else {}) }}"
+          recent: >-
+            {%- set r = this.attributes.get('recent', []) if this.attributes is defined else [] -%}
+            {{ (r + [row])[-8:] if row | count > 0 else r }}
+          snap: "{{ cur }}"
+
+  # --- Table B: one row per change of the settings ------------------------------------------------------------
+  # Battery values are fleet totals over the batteries HBC+ controls (Marstek Venus E, Generic); the phase guard is
+  # not subtracted. A row is only added when every controlled battery reports its capacity and power, so a restart
+  # (sensors still unavailable) never adds a row.
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: state
+        entity_id:
+          - input_select.hbc_b1_type
+          - input_select.hbc_b2_type
+          - input_select.hbc_b3_type
+          - input_select.hbc_b4_type
+          - input_select.hbc_b5_type
+          - input_select.hbc_b6_type
+          - input_select.house_battery_strategy
+          - input_number.house_battery_control_power_limit_import
+          - input_number.house_battery_control_power_limit_export
+          - input_select.hbc_captar_limit_type
+          - input_select.house_battery_strategy_dynamic_data_source
+          - input_text.house_battery_gridclock_provider_slug
+          - input_select.hbc_contract_type
+          - input_number.hbc_contract_markup_import
+          - input_number.hbc_contract_markup_export
+          - input_boolean.hbc_contract_net_metering
+          - input_number.hbc_ev_max_charge_power
+          - input_number.hbc_ev_min_charge_power
+          - input_number.hbc_ev_max_discharge_power
+          - input_number.hbc_ev_efficiency
+        not_to: ["unknown", "unavailable"]
+    action:
+      - variables:
+          fleet: >-
+            {%- set ns = namespace(ok=true, n=0, types=[], ch=0, dis=0, cap=0, lo=0) -%}
+            {%- for i in range(1, 7) -%}
+              {%- set t = states('input_select.hbc_b' ~ i ~ '_type') -%}
+              {%- if t not in ['Not used', 'unknown', 'unavailable'] -%}
+                {%- set ns.types = ns.types + ['B' ~ i ~ ' ' ~ t] -%}
+              {%- endif -%}
+              {%- if t in ['Marstek Venus E', 'Generic'] -%}
+                {%- set c = states('sensor.hbc_b' ~ i ~ '_capacity') -%}
+                {%- set mc = states('sensor.hbc_b' ~ i ~ '_max_charge_power') -%}
+                {%- set md = states('sensor.hbc_b' ~ i ~ '_max_discharge_power') -%}
+                {%- if not (is_number(c) and is_number(mc) and is_number(md)) -%}
+                  {%- set ns.ok = false -%}
+                {%- else -%}
+                  {%- set lo = states('input_number.hbc_b' ~ i ~ '_discharging_cutoff') | float(11) -%}
+                  {%- set hi = states('input_number.hbc_b' ~ i ~ '_charging_cutoff') | float(100) -%}
+                  {%- set ns.n = ns.n + 1 -%}
+                  {%- set ns.ch = ns.ch + mc | float -%}
+                  {%- set ns.dis = ns.dis + md | float -%}
+                  {%- set ns.cap = ns.cap + [0, c | float * (hi - lo) / 100] | max -%}
+                  {%- set ns.lo = ns.lo + c | float * lo / 100 -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {'ok': ns.ok, 'n': ns.n, 'types': ns.types | join(', '), 'ch': ns.ch | round(-1), 'dis': ns.dis | round(-1),
+                'cap': ns.cap | round(1), 'lo': ns.lo | round(2)} }}
+          params: >-
+            {%- set ns = namespace(d={}) -%}
+            {%- for s in states | selectattr('entity_id', 'match', 'input_(number|select|boolean|datetime)\.house_battery_strategy_(dynamic|timed)_')
+                        | sort(attribute='entity_id') -%}
+              {%- set ns.d = dict(ns.d, **{s.object_id | replace('house_battery_strategy_', ''): s.state}) -%}
+            {%- endfor -%}
+            {{ ns.d | to_json }}
+          vals: >-
+            {%- set lim_on = is_state('input_boolean.house_battery_control_has_power_limit_import', 'on') -%}
+            {%- set ds = states('input_select.house_battery_strategy_dynamic_data_source') -%}
+            {%- set slug = states('input_text.house_battery_gridclock_provider_slug') -%}
+            {{ {'battery_count': fleet.n, 'battery_types': fleet.types,
+                'bat_max_charge_w': fleet.ch, 'bat_max_discharge_w': fleet.dis, 'bat_capacity_kwh': fleet.cap,
+                'bat_min_energy_kwh': fleet.lo,
+                'rte_pct': states('sensor.hbc_round_trip_efficiency') | float(0) | round(0) if is_number(states('sensor.hbc_round_trip_efficiency')) else none,
+                'wear_cost_ct_kwh': states('sensor.hbc_battery_fleet_wear_cost') | float(0) | round(2),
+                'import_capacity_kw': (states('input_number.house_battery_control_power_limit_import') | float(0) / 1000) | round(2) if lim_on else none,
+                'export_capacity_kw': (states('input_number.house_battery_control_power_limit_export') | float(0) / 1000) | round(2),
+                'captar_limit_type': states('input_select.hbc_captar_limit_type'),
+                'contract_name': ds ~ (' / ' ~ slug if slug not in ['', 'unknown', 'unavailable'] else ''),
+                'contract_type': states('input_select.hbc_contract_type'),
+                'contract_markup_import': states('input_number.hbc_contract_markup_import') | float(0),
+                'contract_markup_export': states('input_number.hbc_contract_markup_export') | float(0),
+                'net_metering': 1 if is_state('input_boolean.hbc_contract_net_metering', 'on') else 0,
+                'strategy_default': states('input_select.house_battery_strategy'),
+                'strategy_params': params,
+                'ev_max_charge_w': states('input_number.hbc_ev_max_charge_power') | float(0),
+                'ev_min_charge_w': states('input_number.hbc_ev_min_charge_power') | float(0),
+                'ev_max_discharge_w': states('input_number.hbc_ev_max_discharge_power') | float(0),
+                'ev_efficiency_pct': states('input_number.hbc_ev_efficiency') | float(0)} }}
+          old: "{{ this.attributes.get('row', {}) if this.attributes is defined else {} }}"
+          diff: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for k, v in vals.items() if old.get(k, 'missing') != v -%}
+              {%- set ns.l = ns.l + [k] -%}
+            {%- endfor -%}
+            {{ ns.l if fleet.ok else [] }}
+          now_utc: "{{ now() | as_timestamp | timestamp_custom('%Y-%m-%dT%H:%M:%SZ', false) }}"
+    sensor:
+      - name: "HBC history config"
+        unique_id: hbc_history_config
+        icon: mdi:table-cog
+        state: "{{ now_utc if diff | count > 0 else (this.state if this.state is defined else 'none') }}"
+        attributes:
+          row: >-
+            {{ dict({'valid_from_utc': now_utc, 'changed_fields': diff | join(',')}, **vals) if diff | count > 0
+               else (this.attributes.get('row', {}) if this.attributes is defined else {}) }}

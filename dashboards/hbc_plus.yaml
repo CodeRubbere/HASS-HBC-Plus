@@ -6650,11 +6650,11 @@ views:
             state_color: false
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -6732,11 +6732,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -6848,11 +6848,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -6895,11 +6895,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7008,11 +7008,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7055,11 +7055,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7233,11 +7233,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7312,11 +7312,11 @@ views:
                 name: Then switch to
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge') -%}
 
                 ha-card {
@@ -7621,11 +7621,11 @@ views:
                 name: Afterwards
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Charge deadline') -%}
 
                 ha-card {
@@ -7803,11 +7803,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Sell') -%}
 
                 ha-card {
@@ -7907,11 +7907,11 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Price,
+                {#- v2.0: blue frame (Dashboard and Configure mode) while Manual, Price,
                 Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
-                ['Price', 'Schedule', 'External'] and
+                ['Manual', 'Price', 'Schedule', 'External'] and
                 is_state('sensor.hbc_control_state', 'Sell') -%}
 
                 ha-card {
@@ -13059,6 +13059,212 @@ views:
 
           _Round-trip efficiency and the suggested minimum spread help you tune
           Price..._
+    dense_section_placement: true
+    max_columns: 3
+    cards: []
+  - type: sections
+    title: History
+    path: history
+    icon: mdi:database-clock-outline
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: History
+            heading_style: title
+            icon: mdi:database-clock-outline
+          - type: heading
+            icon: mdi:information
+            heading: What HBC+ keeps
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: What HBC+ keeps
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      HBC+ keeps two history tables so that HBC+ v2.1 can replay the past with another strategy and show which one would have saved more. Consumption, PV and prices stay as they were; only the battery (and the EV) would have run differently.
+
+
+                      **Per quarter** (`hbc_history_quarter`): prices, grid import and export, home, PV and its forecast, battery, EV, the strategy that ran.
+
+                      **Per change** (`hbc_history_config`): battery fleet, limits, contract, strategy settings, EV limits.
+
+
+                      They are stored in a database of the same type as your recorder (*Auto*), apart from the recorder's own tables. The Node-RED tab *HBC+ History* writes them.
+
+
+                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#history-for-strategy-replay)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            content: |-
+              {%- set s = states('sensor.hbc_history_status') -%}
+              {%- set raw = states('input_text.hbc_history_status_raw').split('|') -%}
+              {%- set col = {'ok': '#4caf50', 'stale': '#ff9800', 'error': '#f44336'}.get(s, 'grey') -%}
+              <font color="grey">Writer</font>
+
+              ## <font color="{{ col }}">{{ {'ok': 'Writing', 'stale': 'Nothing written for an hour', 'error': 'Write failed'}.get(s, 'Not installed') }}</font>
+
+              <font color="grey"><small>Database {{ states('sensor.hbc_history_backend') }}
+              {%- if raw | count > 1 and as_timestamp(raw[1], 0) > 0 %} · Last write {{ as_timestamp(raw[1]) | timestamp_custom('%d-%m %H:%M') }}{% endif %}</small></font>
+
+              {%- if s == 'not installed' %}
+
+              <small>Deploy the Node-RED tab *HBC+ History* (in the all-flows file).</small>
+              {%- elif s == 'stale' %}
+
+              <small>Check that Node-RED runs and the tab *HBC+ History* is deployed.</small>
+              {%- elif s == 'error' %}
+
+              <small>See the message below; for MariaDB check the database `hbc_history` and the user in the environment variables of the tab.</small>
+
+              <small><font color="#f44336">{{ raw[2:] | join('|') }}</font></small>
+              {%- endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            title: Settings
+            entities:
+              - entity: input_select.hbc_history_backend
+                name: History database
+              - entity: sensor.hbc_history_backend_suggested
+                name: Recorder type found
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Contract
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.hbc_contract_type
+                    name: Contract type
+                  - entity: input_number.hbc_contract_markup_import
+                    name: Markup on buy price
+                  - entity: input_number.hbc_contract_markup_export
+                    name: Cost on sell price
+                  - entity: input_boolean.hbc_contract_net_metering
+                    name: Net metering
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: EV
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_text.hbc_ev_connected_entity_id
+                    name: EV connected (entity)
+                  - entity: input_text.hbc_ev_charge_energy_entity_id
+                    name: EV charge counter (entity)
+                  - entity: input_text.hbc_ev_discharge_energy_entity_id
+                    name: EV discharge counter (entity)
+                  - entity: input_text.hbc_ev_soc_entity_id
+                    name: EV state of charge (entity)
+                  - entity: input_number.hbc_ev_max_charge_power
+                    name: Max charge power
+                  - entity: input_number.hbc_ev_min_charge_power
+                    name: Min charge power
+                  - entity: input_number.hbc_ev_max_discharge_power
+                    name: Max discharge power (V2H)
+                  - entity: input_number.hbc_ev_efficiency
+                    name: Charge efficiency
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Energy counters
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_text.hbc_pv_energy_entity_id
+                    name: Solar energy counter (entity)
+                  - entity: input_text.hbc_heatpump_energy_entity_id
+                    name: Heat pump energy counter (entity)
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Last quarter
+            heading_style: title
+            icon: mdi:table-clock
+          - type: markdown
+            content: |-
+              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
+              {%- set r = state_attr('sensor.hbc_history_quarter', 'row') or {} -%}
+              {%- if not r.get('ts_utc') %}
+              No quarter written yet: the first row comes at the second quarter after a restart.
+              {%- else %}
+              <font color="grey">{{ as_timestamp(r.ts_utc) | timestamp_custom('%d-%m %H:%M') }} – {{ (as_timestamp(r.ts_utc) + 900) | timestamp_custom('%H:%M') }} · Strategy {{ r.strategy }}{{ ' / ' ~ r.sub_strategy if r.sub_strategy not in [none, '', 'unknown'] }}</font>
+
+              | | |
+              |:--|--:|
+              | Buy / sell price | {{ v(r.price_import) }} / {{ v(r.price_export) }} ct/kWh |
+              | Grid import / export | {{ v(r.grid_import_kwh) }} / {{ v(r.grid_export_kwh) }} kWh |
+              | Home / PV | {{ v(r.home_kwh) }} / {{ v(r.pv_kwh) }} kWh |
+              | PV forecast / load forecast | {{ v(r.pv_forecast_kwh) }} / {{ v(r.load_forecast_kwh) }} kWh |
+              | Battery charge / discharge | {{ v(r.bat_charge_kwh) }} / {{ v(r.bat_discharge_kwh) }} kWh |
+              | EV charge / connected | {{ v(r.ev_charge_kwh) }} / {{ v(r.ev_connected_min) }} kWh / min |
+
+              {%- set q = r.quality | int(0) -%}
+              {%- set names = ['counter missing', 'price missing', 'PV missing', 'PV forecast missing', 'load forecast missing', 'PV forecast taken late', 'home not computable'] -%}
+              {%- set ns = namespace(l=[]) -%}
+              {%- for i in range(names | count) if q // (2 ** i) % 2 == 1 -%}{%- set ns.l = ns.l + [names[i]] -%}{%- endfor %}
+
+              <small><font color="grey">Quality: {{ 'complete' if q == 0 else ns.l | join(', ') }}</font></small>
+              {%- endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: heading
+            heading: Settings in force
+            heading_style: title
+            icon: mdi:table-cog
+          - type: markdown
+            content: |-
+              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(2) if x is number else x) }}{%- endmacro -%}
+              {%- set c = state_attr('sensor.hbc_history_config', 'row') or {} -%}
+              {%- if c.get('valid_from_utc') %}
+              <font color="grey">since {{ as_timestamp(c.valid_from_utc) | timestamp_custom('%d-%m-%Y %H:%M') }}</font>
+
+              | | |
+              |:--|--:|
+              | Batteries | {{ v(c.battery_types) }} |
+              | Max charge / discharge (W) | {{ v(c.bat_max_charge_w) }} / {{ v(c.bat_max_discharge_w) }} |
+              | Usable capacity (kWh) | {{ v(c.bat_capacity_kwh) }} |
+              | Round-trip efficiency (%) | {{ v(c.rte_pct) }} |
+              | Import / export limit (kW) | {{ v(c.import_capacity_kw) }} / {{ v(c.export_capacity_kw) }} |
+              | Contract | {{ v(c.contract_name) }} |
+              | Strategy | {{ v(c.strategy_default) }} |
+              | Changed | {{ v(c.changed_fields) }} |
+              {%- else %}
+              —
+              {%- endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
     dense_section_placement: true
     max_columns: 3
     cards: []

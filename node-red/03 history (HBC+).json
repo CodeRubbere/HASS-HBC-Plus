@@ -1,0 +1,623 @@
+[
+    {
+        "id": "hbchisttab0000001",
+        "type": "tab",
+        "label": "HBC+ History v2.0",
+        "disabled": false,
+        "info": "# HBC+ History v2.0 - how this flow works\n\nPart of **HBC+ v2.0** (Home Battery Control Plus). Writes the two history tables that the strategy replay (HBC+ v2.1) uses:\n\n- **hbc_history_quarter** (table A): one row per quarter, from `sensor.hbc_history_quarter` (attribute `recent` = the last 8 rows; all are written again, so a Node-RED outage of up to 2 hours loses nothing).\n- **hbc_history_config** (table B): one row per change of the settings, from `sensor.hbc_history_config`.\n\nHome Assistant builds the rows (`packages/hbc_plus/hbc_history.yaml`); this tab only writes them with `REPLACE INTO`, the same SQL for SQLite and MariaDB. On deploy it creates the tables when they are missing and writes the current rows.\n\n**Database.** `sensor.hbc_history_backend` picks it (`input_select.hbc_history_backend`: *Auto* = the type your recorder uses, MariaDB when the MariaDB add-on is installed, else SQLite). *Pick database* sends every statement to one of two nodes:\n\n- *HBC history DB (SQLite)*: a function node with the npm module `sqlite3`. It writes the file in the tab's environment variable `HBC_SQLITE_PATH` (default `/homeassistant/hbc_history.db`, which is `/config/hbc_history.db` in Home Assistant with the Node-RED add-on; running Node-RED elsewhere, set a path Home Assistant can read).\n- *HBC history DB (MariaDB)*: a function node with the npm module `mysql2`. It connects only when a statement for MariaDB arrives, so on SQLite nothing connects and nothing is logged. Set the connection in this tab's Properties, *Environment variables*: `HBC_MARIADB_HOST` (`core-mariadb`), `HBC_MARIADB_PORT` (3306), `HBC_MARIADB_DB` (`hbc_history`), `HBC_MARIADB_USER` and `HBC_MARIADB_PASSWORD` (a credential, never exported). Add `hbc_history` to the MariaDB add-on (`databases`, and a login with `rights` on it).\n\nNo extra palette: both writers are function nodes, and Node-RED installs `sqlite3` and `mysql2` itself on deploy (needs `functionExternalModules`, on by default). When a module could not be loaded, *Pick database* reports *writer not loaded* in Home Assistant instead of dropping the rows.\n\n**Status.** After every write *Status ok* sets `input_text.hbc_history_status_raw` (`ok|<UTC>|<database>` or `error|<UTC>|<message>`); `sensor.hbc_history_status` turns that into ok / stale / error / not installed.",
+        "env": [
+            {
+                "name": "HBC_SQLITE_PATH",
+                "value": "/homeassistant/hbc_history.db",
+                "type": "str"
+            },
+            {
+                "name": "HBC_MARIADB_HOST",
+                "value": "core-mariadb",
+                "type": "str"
+            },
+            {
+                "name": "HBC_MARIADB_PORT",
+                "value": "3306",
+                "type": "str"
+            },
+            {
+                "name": "HBC_MARIADB_DB",
+                "value": "hbc_history",
+                "type": "str"
+            },
+            {
+                "name": "HBC_MARIADB_USER",
+                "value": "",
+                "type": "str"
+            },
+            {
+                "name": "HBC_MARIADB_PASSWORD",
+                "value": "",
+                "type": "cred"
+            }
+        ]
+    },
+    {
+        "id": "hbchistdoc0000001",
+        "type": "comment",
+        "z": "hbchisttab0000001",
+        "name": "📖 How this flow works - HBC+ v2.0 (open the Info sidebar)",
+        "info": "# HBC+ History v2.0 - how this flow works\n\nPart of **HBC+ v2.0** (Home Battery Control Plus). Writes the two history tables that the strategy replay (HBC+ v2.1) uses:\n\n- **hbc_history_quarter** (table A): one row per quarter, from `sensor.hbc_history_quarter` (attribute `recent` = the last 8 rows; all are written again, so a Node-RED outage of up to 2 hours loses nothing).\n- **hbc_history_config** (table B): one row per change of the settings, from `sensor.hbc_history_config`.\n\nHome Assistant builds the rows (`packages/hbc_plus/hbc_history.yaml`); this tab only writes them with `REPLACE INTO`, the same SQL for SQLite and MariaDB. On deploy it creates the tables when they are missing and writes the current rows.\n\n**Database.** `sensor.hbc_history_backend` picks it (`input_select.hbc_history_backend`: *Auto* = the type your recorder uses, MariaDB when the MariaDB add-on is installed, else SQLite). *Pick database* sends every statement to one of two nodes:\n\n- *HBC history DB (SQLite)*: a function node with the npm module `sqlite3`. It writes the file in the tab's environment variable `HBC_SQLITE_PATH` (default `/homeassistant/hbc_history.db`, which is `/config/hbc_history.db` in Home Assistant with the Node-RED add-on; running Node-RED elsewhere, set a path Home Assistant can read).\n- *HBC history DB (MariaDB)*: a function node with the npm module `mysql2`. It connects only when a statement for MariaDB arrives, so on SQLite nothing connects and nothing is logged. Set the connection in this tab's Properties, *Environment variables*: `HBC_MARIADB_HOST` (`core-mariadb`), `HBC_MARIADB_PORT` (3306), `HBC_MARIADB_DB` (`hbc_history`), `HBC_MARIADB_USER` and `HBC_MARIADB_PASSWORD` (a credential, never exported). Add `hbc_history` to the MariaDB add-on (`databases`, and a login with `rights` on it).\n\nNo extra palette: both writers are function nodes, and Node-RED installs `sqlite3` and `mysql2` itself on deploy (needs `functionExternalModules`, on by default). When a module could not be loaded, *Pick database* reports *writer not loaded* in Home Assistant instead of dropping the rows.\n\n**Status.** After every write *Status ok* sets `input_text.hbc_history_status_raw` (`ok|<UTC>|<database>` or `error|<UTC>|<message>`); `sensor.hbc_history_status` turns that into ok / stale / error / not installed.",
+        "x": 260,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "hbchistver0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "HBC+ version",
+        "func": "// No input: see On Start / On Stop.\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '2.0.0';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
+        "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
+        "libs": [],
+        "x": 740,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "hbchistinj0000001",
+        "type": "inject",
+        "z": "hbchisttab0000001",
+        "name": "On deploy: create tables",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 190,
+        "y": 120,
+        "wires": [
+            [
+                "hbchistcrt0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistcrt0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Create tables",
+        "func": "// Shared by both writers (HBC+ v2.0). REPLACE INTO works the same in SQLite and MariaDB: a row that is written\n// again (same key) is overwritten, so writing the last rows again after an outage is safe.\n// The database follows sensor.hbc_history_backend (input_select.hbc_history_backend; Auto = the recorder's type).\nconst ha = global.get('homeassistant');\nlet states = null;\nif (ha && typeof ha === 'object') {\n    const servers = Object.values(ha).filter(s => s && s.states && typeof s.states === 'object');\n    const srv = servers.find(s => s.isConnected !== false) || servers[0];\n    if (srv) states = srv.states;\n}\nconst be = states && states['sensor.hbc_history_backend'] ? String(states['sensor.hbc_history_backend'].state) : 'SQLite';\nconst BACKEND = be === 'MariaDB' ? 'MariaDB' : 'SQLite';\nconst MYSQL = BACKEND === 'MariaDB';\nconst esc = (v) => {\n    if (v === null || v === undefined) return 'NULL';\n    if (typeof v === 'boolean') return v ? '1' : '0';\n    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NULL';\n    let s = String(v);\n    if (s === 'None' || s === 'none') return 'NULL';\n    if (MYSQL) s = s.replace(/\\\\/g, '\\\\\\\\');\n    return \"'\" + s.replace(/'/g, \"''\") + \"'\";\n};\nconst nowUtc = new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\n\n// Create both tables when they are missing (one statement per message: neither database node runs two). The last\n// one reports the status, so the History view shows ok right after a deploy.\nreturn [[\n    { topic: \"CREATE TABLE IF NOT EXISTS hbc_history_quarter (ts_utc VARCHAR(25) NOT NULL PRIMARY KEY, price_import DOUBLE, price_export DOUBLE, price_market DOUBLE, price_known_utc VARCHAR(25), grid_import_kwh DOUBLE, grid_export_kwh DOUBLE, grid_import_peak_kw DOUBLE, grid_export_peak_kw DOUBLE, home_kwh DOUBLE, heatpump_kwh DOUBLE, ev_charge_kwh DOUBLE, ev_discharge_kwh DOUBLE, ev_connected_min INTEGER, ev_soc_pct DOUBLE, pv_kwh DOUBLE, pv_forecast_kwh DOUBLE, load_forecast_kwh DOUBLE, bat_soc_pct DOUBLE, bat_energy_kwh DOUBLE, bat_charge_kwh DOUBLE, bat_discharge_kwh DOUBLE, strategy VARCHAR(64), sub_strategy VARCHAR(64), steered_by VARCHAR(32), quality INTEGER, written_utc VARCHAR(25))\", hbc_kind: 'tables', hbc_key: 'hbc_history_quarter', hbc_backend: BACKEND },\n    { topic: \"CREATE TABLE IF NOT EXISTS hbc_history_config (valid_from_utc VARCHAR(25) NOT NULL PRIMARY KEY, changed_fields TEXT, battery_count INTEGER, battery_types TEXT, bat_max_charge_w DOUBLE, bat_max_discharge_w DOUBLE, bat_capacity_kwh DOUBLE, bat_min_energy_kwh DOUBLE, rte_pct DOUBLE, wear_cost_ct_kwh DOUBLE, import_capacity_kw DOUBLE, export_capacity_kw DOUBLE, captar_limit_type VARCHAR(32), contract_name TEXT, contract_type VARCHAR(16), contract_markup_import DOUBLE, contract_markup_export DOUBLE, net_metering INTEGER, strategy_default VARCHAR(64), strategy_params TEXT, ev_max_charge_w DOUBLE, ev_min_charge_w DOUBLE, ev_max_discharge_w DOUBLE, ev_efficiency_pct DOUBLE, written_utc VARCHAR(25))\", hbc_kind: 'tables', hbc_key: 'hbc_history_config', hbc_backend: BACKEND, hbc_last: true }\n]];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 120,
+        "wires": [
+            [
+                "hbchistpck0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistinj0000003",
+        "type": "inject",
+        "z": "hbchisttab0000001",
+        "name": "Every 5 min: check database",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "300",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "20",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 160,
+        "wires": [
+            [
+                "hbchistchk0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistchk0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Check database",
+        "func": "// Shared by both writers (HBC+ v2.0). REPLACE INTO works the same in SQLite and MariaDB: a row that is written\n// again (same key) is overwritten, so writing the last rows again after an outage is safe.\n// The database follows sensor.hbc_history_backend (input_select.hbc_history_backend; Auto = the recorder's type).\nconst ha = global.get('homeassistant');\nlet states = null;\nif (ha && typeof ha === 'object') {\n    const servers = Object.values(ha).filter(s => s && s.states && typeof s.states === 'object');\n    const srv = servers.find(s => s.isConnected !== false) || servers[0];\n    if (srv) states = srv.states;\n}\nconst be = states && states['sensor.hbc_history_backend'] ? String(states['sensor.hbc_history_backend'].state) : 'SQLite';\nconst BACKEND = be === 'MariaDB' ? 'MariaDB' : 'SQLite';\nconst MYSQL = BACKEND === 'MariaDB';\nconst esc = (v) => {\n    if (v === null || v === undefined) return 'NULL';\n    if (typeof v === 'boolean') return v ? '1' : '0';\n    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NULL';\n    let s = String(v);\n    if (s === 'None' || s === 'none') return 'NULL';\n    if (MYSQL) s = s.replace(/\\\\/g, '\\\\\\\\');\n    return \"'\" + s.replace(/'/g, \"''\") + \"'\";\n};\nconst nowUtc = new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\n\n// Every 5 minutes (and 20 s after a deploy): a light read from the quarter table. Its answer reports the status,\n// so the History view shows ok or the error even when no row was written yet, and also after a lost status call.\nreturn { topic: 'SELECT COUNT(*) AS n FROM hbc_history_quarter', hbc_kind: 'check', hbc_key: 'tables', hbc_backend: BACKEND, hbc_last: true };\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 160,
+        "wires": [
+            [
+                "hbchistpck0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistssa0000001",
+        "type": "server-state-changed",
+        "z": "hbchisttab0000001",
+        "name": "History quarter (table A)",
+        "server": "176d29a.6f648d6",
+        "version": 6,
+        "outputs": 1,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "sensor.hbc_history_quarter"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": true,
+        "ignoreCurrentStateUnavailable": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 190,
+        "y": 200,
+        "wires": [
+            [
+                "hbchistsqa0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistssb0000001",
+        "type": "server-state-changed",
+        "z": "hbchisttab0000001",
+        "name": "History config (table B)",
+        "server": "176d29a.6f648d6",
+        "version": 6,
+        "outputs": 1,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "sensor.hbc_history_config"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": true,
+        "ignoreCurrentStateUnavailable": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 190,
+        "y": 320,
+        "wires": [
+            [
+                "hbchistsqb0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistinj0000002",
+        "type": "inject",
+        "z": "hbchisttab0000001",
+        "name": "On deploy: write current rows",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "15",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 200,
+        "y": 260,
+        "wires": [
+            [
+                "hbchistcua0000001",
+                "hbchistcub0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistcua0000001",
+        "type": "api-current-state",
+        "z": "hbchisttab0000001",
+        "name": "Quarter now",
+        "server": "176d29a.6f648d6",
+        "version": 3,
+        "outputs": 1,
+        "halt_if": "",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "sensor.hbc_history_quarter",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 460,
+        "y": 240,
+        "wires": [
+            [
+                "hbchistsqa0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistcub0000001",
+        "type": "api-current-state",
+        "z": "hbchisttab0000001",
+        "name": "Config now",
+        "server": "176d29a.6f648d6",
+        "version": 3,
+        "outputs": 1,
+        "halt_if": "",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "sensor.hbc_history_config",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 460,
+        "y": 280,
+        "wires": [
+            [
+                "hbchistsqb0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistsqa0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Table A rows to SQL",
+        "func": "// Shared by both writers (HBC+ v2.0). REPLACE INTO works the same in SQLite and MariaDB: a row that is written\n// again (same key) is overwritten, so writing the last rows again after an outage is safe.\n// The database follows sensor.hbc_history_backend (input_select.hbc_history_backend; Auto = the recorder's type).\nconst ha = global.get('homeassistant');\nlet states = null;\nif (ha && typeof ha === 'object') {\n    const servers = Object.values(ha).filter(s => s && s.states && typeof s.states === 'object');\n    const srv = servers.find(s => s.isConnected !== false) || servers[0];\n    if (srv) states = srv.states;\n}\nconst be = states && states['sensor.hbc_history_backend'] ? String(states['sensor.hbc_history_backend'].state) : 'SQLite';\nconst BACKEND = be === 'MariaDB' ? 'MariaDB' : 'SQLite';\nconst MYSQL = BACKEND === 'MariaDB';\nconst esc = (v) => {\n    if (v === null || v === undefined) return 'NULL';\n    if (typeof v === 'boolean') return v ? '1' : '0';\n    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NULL';\n    let s = String(v);\n    if (s === 'None' || s === 'none') return 'NULL';\n    if (MYSQL) s = s.replace(/\\\\/g, '\\\\\\\\');\n    return \"'\" + s.replace(/'/g, \"''\") + \"'\";\n};\nconst nowUtc = new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\n\n// Rows come from the state-changed node (msg.data.new_state) or from the current-state node (msg.data).\nconst st = (msg.data && msg.data.new_state) ? msg.data.new_state : (msg.data || {});\nconst at = st.attributes || {};\nconst rows = Array.isArray(at.recent) && at.recent.length ? at.recent : [at.row];\nconst COLS = [\"ts_utc\", \"price_import\", \"price_export\", \"price_market\", \"price_known_utc\", \"grid_import_kwh\", \"grid_export_kwh\", \"grid_import_peak_kw\", \"grid_export_peak_kw\", \"home_kwh\", \"heatpump_kwh\", \"ev_charge_kwh\", \"ev_discharge_kwh\", \"ev_connected_min\", \"ev_soc_pct\", \"pv_kwh\", \"pv_forecast_kwh\", \"load_forecast_kwh\", \"bat_soc_pct\", \"bat_energy_kwh\", \"bat_charge_kwh\", \"bat_discharge_kwh\", \"strategy\", \"sub_strategy\", \"steered_by\", \"quality\", \"written_utc\"];\nconst out = [];\nfor (const r of rows) {\n    if (!r || typeof r !== 'object' || !r[COLS[0]]) continue;\n    r.written_utc = nowUtc;\n    out.push({ topic: `REPLACE INTO hbc_history_quarter (${COLS.join(', ')}) VALUES (${COLS.map(c => esc(r[c])).join(', ')})`,\n               hbc_kind: 'quarter', hbc_key: r[COLS[0]], hbc_backend: BACKEND });\n}\nif (out.length === 0) return null;\nout[out.length - 1].hbc_last = true;\nnode.status({ fill: 'green', shape: 'dot', text: `quarter ${out[out.length - 1].hbc_key} (${out.length}, ${BACKEND})` });\nreturn [out];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 220,
+        "wires": [
+            [
+                "hbchistpck0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistsqb0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Table B row to SQL",
+        "func": "// Shared by both writers (HBC+ v2.0). REPLACE INTO works the same in SQLite and MariaDB: a row that is written\n// again (same key) is overwritten, so writing the last rows again after an outage is safe.\n// The database follows sensor.hbc_history_backend (input_select.hbc_history_backend; Auto = the recorder's type).\nconst ha = global.get('homeassistant');\nlet states = null;\nif (ha && typeof ha === 'object') {\n    const servers = Object.values(ha).filter(s => s && s.states && typeof s.states === 'object');\n    const srv = servers.find(s => s.isConnected !== false) || servers[0];\n    if (srv) states = srv.states;\n}\nconst be = states && states['sensor.hbc_history_backend'] ? String(states['sensor.hbc_history_backend'].state) : 'SQLite';\nconst BACKEND = be === 'MariaDB' ? 'MariaDB' : 'SQLite';\nconst MYSQL = BACKEND === 'MariaDB';\nconst esc = (v) => {\n    if (v === null || v === undefined) return 'NULL';\n    if (typeof v === 'boolean') return v ? '1' : '0';\n    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NULL';\n    let s = String(v);\n    if (s === 'None' || s === 'none') return 'NULL';\n    if (MYSQL) s = s.replace(/\\\\/g, '\\\\\\\\');\n    return \"'\" + s.replace(/'/g, \"''\") + \"'\";\n};\nconst nowUtc = new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\n\n// Rows come from the state-changed node (msg.data.new_state) or from the current-state node (msg.data).\nconst st = (msg.data && msg.data.new_state) ? msg.data.new_state : (msg.data || {});\nconst at = st.attributes || {};\nconst rows = [at.row];\nconst COLS = [\"valid_from_utc\", \"changed_fields\", \"battery_count\", \"battery_types\", \"bat_max_charge_w\", \"bat_max_discharge_w\", \"bat_capacity_kwh\", \"bat_min_energy_kwh\", \"rte_pct\", \"wear_cost_ct_kwh\", \"import_capacity_kw\", \"export_capacity_kw\", \"captar_limit_type\", \"contract_name\", \"contract_type\", \"contract_markup_import\", \"contract_markup_export\", \"net_metering\", \"strategy_default\", \"strategy_params\", \"ev_max_charge_w\", \"ev_min_charge_w\", \"ev_max_discharge_w\", \"ev_efficiency_pct\", \"written_utc\"];\nconst out = [];\nfor (const r of rows) {\n    if (!r || typeof r !== 'object' || !r[COLS[0]]) continue;\n    r.written_utc = nowUtc;\n    out.push({ topic: `REPLACE INTO hbc_history_config (${COLS.join(', ')}) VALUES (${COLS.map(c => esc(r[c])).join(', ')})`,\n               hbc_kind: 'config', hbc_key: r[COLS[0]], hbc_backend: BACKEND });\n}\nif (out.length === 0) return null;\nout[out.length - 1].hbc_last = true;\nnode.status({ fill: 'green', shape: 'dot', text: `config ${out[out.length - 1].hbc_key} (${out.length}, ${BACKEND})` });\nreturn [out];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 300,
+        "wires": [
+            [
+                "hbchistpck0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistpck0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Pick database",
+        "func": "// Every statement carries the database it was built for (msg.hbc_backend, from sensor.hbc_history_backend).\n// Each writer only starts when Node-RED could load its npm module (it then sets its flag). Without it the statement\n// would vanish silently: report that instead (third output -> status), at most once a minute.\nconst maria = msg.hbc_backend === 'MariaDB';\nconst ready = global.get(maria ? 'hbc_history_mysql_ready' : 'hbc_history_sqlite_ready') === true;\nif (ready) return maria ? [null, msg, null] : [msg, null, null];\nconst last = context.get('last') || 0;\nif (Date.now() - last < 60000) return null;\ncontext.set('last', Date.now());\nconst now = new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\nconst mod = maria ? 'mysql2' : 'sqlite3';\nnode.status({ fill: 'red', shape: 'ring', text: `${msg.hbc_backend} writer not loaded` });\nreturn [null, null, { status: `error|${now}|${msg.hbc_backend}: writer not loaded - Node-RED could not load the npm module ${mod} (Node-RED log; setting functionExternalModules)` }];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 940,
+        "y": 220,
+        "wires": [
+            [
+                "hbchistdbs0000001"
+            ],
+            [
+                "hbchistdbm0000001"
+            ],
+            [
+                "hbchistsvc0000001"
+            ]
+        ],
+        "outputLabels": [
+            "SQLite",
+            "MariaDB",
+            "status"
+        ]
+    },
+    {
+        "id": "hbchistdbs0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "HBC history DB (SQLite)",
+        "func": "// SQLite writer (HBC+ v2.0). A function node with the npm module sqlite3 (the module the palette\n// node-red-node-sqlite uses too), so the tab needs no extra palette: an unknown node type would stop every flow.\n// Node-RED installs the module on deploy (Setup tab of this node). The file comes from this tab's environment\n// variable HBC_SQLITE_PATH (default /homeassistant/hbc_history.db = /config/hbc_history.db in Home Assistant).\nconst path = env.get('HBC_SQLITE_PATH') || '/homeassistant/hbc_history.db';\nlet db = context.get('db');\nif (!db || context.get('path') !== path) {\n    if (db) { try { db.close(); } catch (e) { /* closed */ } }\n    db = new sqlite3.Database(path);   // opens or creates the file; an open error reaches the first run() below\n    context.set('db', db);\n    context.set('path', path);\n}\ndb.run(msg.topic, (err) => {\n    if (err) {\n        node.status({ fill: 'red', shape: 'ring', text: String(err.message || err).slice(0, 60) });\n        node.error(err, msg);\n        return;\n    }\n    node.status({ fill: 'green', shape: 'dot', text: `ok ${msg.hbc_kind}` });\n    node.send(msg);\n    node.done();\n});\nreturn null;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// Runs only when Node-RED loaded the module sqlite3: tell 'Pick database' that SQLite can be written.\nglobal.set('hbc_history_sqlite_ready', true);\n",
+        "finalize": "// Close the file on deploy or stop.\nconst db = context.get('db');\nif (db) { try { db.close(); } catch (e) { /* already closed */ } }\ncontext.set('db', undefined);\nglobal.set('hbc_history_sqlite_ready', false);\n",
+        "libs": [
+            {
+                "var": "sqlite3",
+                "module": "sqlite3"
+            }
+        ],
+        "x": 1170,
+        "y": 200,
+        "wires": [
+            [
+                "hbchiststs0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistdbm0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "HBC history DB (MariaDB)",
+        "func": "// MariaDB writer (HBC+ v2.0). A function node, not a mysql node: the tab then needs no extra palette for MariaDB,\n// and nothing connects (or logs) while History database is SQLite. The module mysql2 is installed by Node-RED\n// itself (Setup tab of this node). Connection settings come from this tab's environment variables\n// (tab Properties): HBC_MARIADB_HOST, _PORT, _DB, _USER and _PASSWORD (a credential, never exported).\nlet pool = context.get('pool');\nif (!pool) {\n    pool = mysql2.createPool({\n        host: env.get('HBC_MARIADB_HOST') || 'core-mariadb',\n        port: Number(env.get('HBC_MARIADB_PORT')) || 3306,\n        database: env.get('HBC_MARIADB_DB') || 'hbc_history',\n        user: env.get('HBC_MARIADB_USER') || '',\n        password: env.get('HBC_MARIADB_PASSWORD') || '',\n        connectionLimit: 2,\n        connectTimeout: 10000\n    });\n    context.set('pool', pool);\n}\npool.promise().query(msg.topic)\n    .then(() => { node.status({ fill: 'green', shape: 'dot', text: `ok ${msg.hbc_kind}` }); node.send(msg); node.done(); })\n    .catch((e) => { node.status({ fill: 'red', shape: 'ring', text: String(e.message || e).slice(0, 60) }); node.error(e, msg); });\nreturn null;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// Runs only when Node-RED loaded the module mysql2: tell 'Pick database' that MariaDB can be written.\nglobal.set('hbc_history_mysql_ready', true);\n",
+        "finalize": "// Close the connections on deploy or stop.\nconst pool = context.get('pool');\nif (pool) { try { pool.end(); } catch (e) { /* already closed */ } }\ncontext.set('pool', undefined);\nglobal.set('hbc_history_mysql_ready', false);\n",
+        "libs": [
+            {
+                "var": "mysql2",
+                "module": "mysql2"
+            }
+        ],
+        "x": 1170,
+        "y": 240,
+        "wires": [
+            [
+                "hbchiststs0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchiststs0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Status ok",
+        "func": "// Report the last write of a batch to Home Assistant (input_text.hbc_history_status_raw), at most once a minute\n// unless the result changes. Creating the tables on deploy counts too: the status is ok as soon as the database works.\nif (!msg.hbc_last) return null;\nconst now = new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\nconst last = context.get('last') || 0;\nif (msg.hbc_kind !== 'check' && context.get('was') === 'ok' && Date.now() - last < 60000) return null;\ncontext.set('last', Date.now());\ncontext.set('was', 'ok');\nnode.status({ fill: 'green', shape: 'dot', text: `ok ${msg.hbc_kind} ${msg.hbc_key} (${msg.hbc_backend})` });\nreturn { status: `ok|${now}|${msg.hbc_backend || 'SQLite'}` };\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1390,
+        "y": 220,
+        "wires": [
+            [
+                "hbchistsvc0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistsvc0000001",
+        "type": "api-call-service",
+        "z": "hbchisttab0000001",
+        "name": "Status to HA",
+        "server": "176d29a.6f648d6",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_text.set_value",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_text.hbc_history_status_raw"
+        ],
+        "labelId": [],
+        "data": "{\"value\": $substring($$.status, 0, 255)}",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "input_text",
+        "service": "set_value",
+        "x": 1600,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "hbchistcat0000001",
+        "type": "catch",
+        "z": "hbchisttab0000001",
+        "name": "",
+        "scope": null,
+        "uncaught": false,
+        "x": 120,
+        "y": 400,
+        "wires": [
+            [
+                "hbchisterr0000001",
+                "hbchistlog0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchisterr0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Status error",
+        "func": "// A failed write (database missing, no rights, wrong path): report it in Home Assistant, at most once a minute.\nconst now = new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\nconst last = context.get('last') || 0;\nif (Date.now() - last < 60000) return null;\ncontext.set('last', Date.now());\ncontext.set('was', 'error');\nconst err = String((msg.error && msg.error.message) || 'unknown error').replace(/\\|/g, '/');\nnode.status({ fill: 'red', shape: 'ring', text: err.slice(0, 60) });\nreturn { status: `error|${now}|${msg.hbc_backend || '?'}: ${err}` };\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 380,
+        "wires": [
+            [
+                "hbchistsvc0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbchistlog0000001",
+        "type": "function",
+        "z": "hbchisttab0000001",
+        "name": "Log error (HBC+ logger)",
+        "func": "// HBC+ (2026-11-15): a Catch node keeps the errors it catches out of the Node-RED log.\n// Hand them to the HBC+ logger: Node-RED log (max once a minute per message) and hbc/health.\nconst handle = global.get('unhandledException');\nif (typeof handle === 'function') handle(this);\nelse node.error(`${(msg.error && msg.error.message) || 'unknown error'}`);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "176d29a.6f648d6",
+        "type": "server",
+        "name": "HA System",
+        "addon": true,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [],
+        "connectionDelay": true,
+        "cacheJson": false,
+        "heartbeat": true,
+        "heartbeatInterval": "30",
+        "statusSeparator": "",
+        "enableGlobalContextStore": true
+    },
+    {
+        "id": "hbchistgcf0000001",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.83.0"
+        }
+    }
+]

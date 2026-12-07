@@ -30,6 +30,15 @@ user guide; a migration script copies your settings.
   `sensor.hbc_battery_fleet_wear_cost`, used by the suggested minimum spread.
 - **Self-test per type** — one line per battery, type suggestions for unused slots.
 - **Migration** — `script.hbc_migrate_v2` (dry run, then apply) and `input_boolean.hbc_v2_migrated`.
+- **Mode per battery** — `sensor.hbc_bN_mode` (Marstek: the forcible mode; Generic and Measure only: from the
+  power, ±20 W), shown as bars in the PID charts.
+- **History for strategy replay** — `packages/hbc_plus/hbc_history.yaml` builds two tables: one row per quarter
+  (prices, grid, home, PV, battery, EV, the strategy that ran, `sensor.hbc_history_quarter`) and one row per change of
+  the settings (battery fleet, limits, contract, strategy settings, EV limits, `sensor.hbc_history_config`). The
+  new Node-RED tab *HBC+ History* (in the all-flows file; no extra palette: Node-RED installs the npm modules `sqlite3` and `mysql2` itself) writes them to SQLite or MariaDB, by
+  default the same type as your recorder (`input_select.hbc_history_backend`). New helpers for the contract and
+  the EV, on the new *History* view with the writer's status and the last stored quarter. The replay itself
+  follows in v2.1.
 
 ### Changed
 - Battery ids are B1–B6 everywhere (were M1–M6).
@@ -39,6 +48,8 @@ user guide; a migration script copies your settings.
 - The battery count is derived from the types; `input_number.house_battery_count` follows it.
 - Handing back to the firmware writes a forcible stop first, also from the Master Switch.
 - The HELIOS strategy flow (*HBC+ Strategy Helios*) is part of HBC+; the placeholder tab is removed.
+- Battery cards are headed *BN - <type>* (for example *B1 - Marstek Venus E*).
+- *PID Output* is a whole number.
 
 ### Moved to v2.1
 - Zendure and Anker SOLIX drivers.
@@ -397,6 +408,7 @@ Includes everything in 1.2.1 and 1.2.2.
   the *for dummies* guides (EN/NL); `tools/check-versions.py` now also reads an Overview heading with a development
   suffix such as *(v1.3.0 - RC3)* (before, it skipped it silently), and with `--tag` refuses that suffix and any doc
   that still calls the release *planned*; `tools/set-version.py --released YYYY-MM-DD` fixes both on release day.
+- Manual *Charge*, *Charge deadline* and *Sell* open the *Strategies* column with the running strategy framed in blue.
 
 ### Fixed
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
@@ -445,6 +457,9 @@ Includes everything in 1.2.1 and 1.2.2.
   for only 90 s of history (`hours_to_show: 0.025`), and Home Assistant refuses a start time later than its own clock,
   so a browser clock more than 90 s ahead of the HA server broke the graph. It now shows 6 minutes
   (`hours_to_show: 0.1`).
+- **Control mode did not switch the strategy** — choosing a control mode (for example *Manual – Stop*) wrote the
+  strategy only when it differed from the saved base, which can be behind (for example after Node-RED was not
+  running); the strategy then stayed on *Self-consumption*. It now also writes when the running strategy differs.
 
 ### Documentation
 - Every info popup on the English dashboard ends with a link to the matching section of the user guide.

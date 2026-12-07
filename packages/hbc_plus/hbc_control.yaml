@@ -1268,7 +1268,7 @@ template:
         unique_id: hbc_package_version
         icon: mdi:tag-outline
         state: >
-          {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_prices", "hbc_savings"] -%}
+          {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
           {%- set ns = namespace(k=[]) -%}
           {%- set vals = hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list -%}
           {%- set fl = state_attr('sensor.hbc_health', 'flows_version') -%}
@@ -1279,7 +1279,7 @@ template:
           {{ ns.k | join('.') if ns.k else 'unknown' }}
         attributes:
           files: >
-            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_prices", "hbc_savings"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
             {%- set ns = namespace(d={}) -%}
             {%- for n in hbc_packages if states('sensor.hbc_version_' ~ n) not in ['unknown', 'unavailable'] -%}
               {%- set ns.d = dict(ns.d, **{n: states('sensor.hbc_version_' ~ n)}) -%}
@@ -1287,7 +1287,7 @@ template:
             {{ ns.d }}
           flows: "{{ state_attr('sensor.hbc_health', 'flows_version') }}"
           mixed: >
-            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_prices", "hbc_savings"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
             {%- set vals = (hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list)
                            + [state_attr('sensor.hbc_health', 'flows_version') | string] -%}
             {{ vals | select('match', '^\d+\.\d+') | map('regex_replace', '^(\d+\.\d+).*$', '\\1')
@@ -2637,6 +2637,14 @@ recorder:
       - sensor.hbc_load_profile
       - sensor.hbc_load_forecast
       - sensor.hbc_load_forecast_expensive
+      # --- History for strategy replay (hbc_history.yaml) ---
+      # Rows and running totals for the Node-RED history writer: large attributes, or a change every minute. The
+      # history itself lives in its own database (hbc_history_quarter / hbc_history_config), not in the recorder.
+      - sensor.hbc_history_quarter
+      - sensor.hbc_history_config
+      - sensor.hbc_history_day_ahead
+      - sensor.hbc_history_minute
+      - input_text.hbc_history_status_raw
       # --- Version check (hbc_control.yaml): display-only; sensor.hbc_apps changes every minute (report age) ---
       - sensor.hbc_marketplace
       - sensor.hbc_apps

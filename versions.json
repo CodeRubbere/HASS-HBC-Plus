@@ -8,6 +8,7 @@
     "hbc_dashboard": "2.0.0",
     "hbc_deadline_charge": "2.0.0",
     "hbc_driver_marstek": "2.0.0",
+    "hbc_history": "2.0.0",
     "hbc_prices": "2.0.0",
     "hbc_savings": "2.0.0"
   }

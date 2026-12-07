@@ -32,6 +32,15 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   `sensor.hbc_battery_fleet_wear_cost`, gebruikt door de voorgestelde minimale spread.
 - **Zelftest per type** — één regel per batterij, typesuggesties voor lege slots.
 - **Migratie** — `script.hbc_migrate_v2` (eerst proefrun, dan toepassen) en `input_boolean.hbc_v2_migrated`.
+- **Modus per batterij** — `sensor.hbc_bN_mode` (Marstek: de forcible-modus; Generic en Measure only: uit het
+  vermogen, ±20 W), als balken in de PID-grafieken.
+- **Historie voor strategie-replay** — `packages/hbc_plus/hbc_history.yaml` bouwt twee tabellen: één rij per kwartier
+  (prijzen, net, huis, PV, batterij, EV, de strategie die draaide, `sensor.hbc_history_quarter`) en één rij per
+  wijziging van de instellingen (batterijvloot, grenzen, contract, strategie-instellingen, EV-grenzen,
+  `sensor.hbc_history_config`). Het nieuwe Node-RED-tabblad *HBC+ History* (in het all-flows-bestand; geen extra palet: Node-RED installeert de npm-modules `sqlite3` en `mysql2` zelf)
+  schrijft ze naar SQLite of MariaDB, standaard hetzelfde type als je recorder (`input_select.hbc_history_backend`).
+  Nieuwe helpers voor het contract en de EV, op de nieuwe view *Historie* met de status van de schrijver en het
+  laatst bewaarde kwartier. De replay zelf volgt in v2.1.
 
 ### Gewijzigd
 - Batterij-ids zijn overal B1–B6 (was M1–M6).
@@ -41,6 +50,8 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 - Het aantal batterijen volgt uit de types; `input_number.house_battery_count` volgt het.
 - Teruggeven aan de firmware schrijft eerst een forcible stop, ook vanuit de Master Switch.
 - De HELIOS-strategieflow (*HBC+ Strategy Helios*) hoort bij HBC+; het placeholdertabblad is weg.
+- Batterijkaarten hebben de kop *BN - <type>* (bijvoorbeeld *B1 - Marstek Venus E*).
+- *PID Output* is een heel getal.
 
 ### Verschoven naar v2.1
 - Drivers voor Zendure en Anker SOLIX.
@@ -425,6 +436,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   ontwikkelachtervoegsel zoals *(v1.3.0 - RC3)* (eerst sloeg hij die stil over), en weigert met `--tag` dat
   achtervoegsel en elk document dat de release nog *gepland* noemt; `tools/set-version.py --released JJJJ-MM-DD`
   lost beide op op de releasedag.
+- Handmatig *Charge*, *Charge deadline* en *Sell* openen de kolom *Strategieën* met de lopende strategie blauw omlijnd.
 
 ### Opgelost
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
@@ -476,6 +488,10 @@ Bevat alles uit 1.2.1 en 1.2.2.
   maar 90 s historie op (`hours_to_show: 0.025`), en Home Assistant weigert een starttijd die later ligt dan zijn eigen
   klok, dus een browserklok die meer dan 90 s voorliep op de HA-server brak de grafiek. Hij toont nu 6 minuten
   (`hours_to_show: 0.1`).
+- **Besturingsmodus zette de strategie niet om** — een besturingsmodus kiezen (bijvoorbeeld *Manual – Stop*)
+  schreef de strategie alleen als die afweek van de opgeslagen basis, en die kan achterlopen (bijvoorbeeld nadat
+  Node-RED niet draaide); de strategie bleef dan op *Self-consumption*. Hij schrijft nu ook als de lopende strategie
+  afwijkt.
 
 ### Documentatie
 - Elke info-pop-up op het dashboard eindigt met een link naar het bijbehorende stuk van de gebruikershandleiding (op
