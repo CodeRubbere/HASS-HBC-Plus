@@ -51,7 +51,7 @@ In Home Assistant open **Marketplace**, search and **Download** each of these:
 
 1. **Cheapest Energy Hours** — finds the cheap and expensive hours
 2. **card-mod** — dashboard styling
-3. **apexcharts-card** — the price and history charts
+3. **apexcharts-card** — the price and history charts (version 2.3 or newer)
 4. **fold-entity-row** — folds settings away
 5. **browser_mod** — the info popups
 
@@ -110,7 +110,7 @@ You now have 16 tabs whose names start with *HBC+*.
 
 Open the dashboard and go to the **Settings** view (cog icon). Work through the **Setup** checklist from top to bottom:
 
-1. **Battery types** — for each battery slot, B1 to B6, choose what is there: *Marstek Venus E*, *Generic* (another brand), *Measure only* (HBC+ counts it but never steers it) or *Not used*. Press **Apply**; it only works while the strategy is *Full stop*. HBC+ counts the batteries itself.
+1. **Battery types** — for each battery slot, B1 to B6, choose what is there: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, *Zendure*, *Anker Solix*, *Sessy*, *Hoymiles*, *Generic* (another brand), *Measure only* (HBC+ counts it but never steers it) or *Not used*. Press **Apply**; it only works while the strategy is *Full stop*. HBC+ counts the batteries itself.
 2. **Grid power sensor** — should say *Configured*. If not, go back to step 3 and check `hbc_config.yaml`.
 3. **Solar power sensor** — optional: the sensor of your solar panels in W, so *Home power* is right.
 4. **Node-RED** — should say *Configured and script deployed*.
@@ -236,7 +236,8 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 - **Electric car.** Set the *EV stop trigger* on the Settings view, so the batteries do not empty themselves into your car.
 - **Capacity tariff (Belgium).** On the *Phase guard* view you can cap what you take from the grid, and let the cap *follow the month peak* once that peak is already on your bill.
 - **Savings.** The *Savings* view compares your energy bill with and without the batteries. Fixed costs are left out, because they are the same either way.
-- **Other brands.** A battery that is not a Marstek can join as *Generic*: you give HBC+ five sensors (power, charge level, capacity, max charge and max discharge power) and one script that sets the battery. `hbc_config.yaml` has a ready example (option D). A battery HBC+ may not steer can join as *Measure only*. See [What's new in HBC+ v2.0](user-guide.en.md#whats-new-in-hbc-v20).
+- **Zendure, Anker Solix, Sessy, Hoymiles.** Each has a ready package in `examples/batteries/`: copy it, fill in the address as its first lines explain, and choose that type. Not yet tested on real batteries, so try it first as the README there describes.
+- **Other brands.** Any other battery can join as *Generic*: you give HBC+ five sensors (power, charge level, capacity, max charge and max discharge power) and one script that sets the battery. `hbc_config.yaml` has a ready example (option D). A battery HBC+ may not steer can join as *Measure only*. See [What's new in HBC+ v2.0](user-guide.en.md#whats-new-in-hbc-v20).
 
 ---
 
@@ -276,7 +277,7 @@ Full details: [Updating HBC+](user-guide.en.md#updating-hbc).
 | --- | --- |
 | **Phase (L1, L2, L3)** | Most houses have three "lines" of power, each with its own fuse |
 | **Phase guard** | The part of HBC+ that keeps each phase under its fuse |
-| **B1 … B6** | The six battery slots. Each has a *battery type*: Marstek, Generic, Measure only or Not used |
+| **B1 … B6** | The six battery slots. Each has a *battery type*: Marstek, Zendure, Anker Solix, Sessy, Hoymiles, Generic, Measure only or Not used |
 | **Firmware control** | The battery steers itself (was called *Marstek control*); *Full control* means HBC+ steers |
 | **Monitor / Enforce** | The phase guard only watches / really acts |
 | **Strategy** | What the batteries do: Self-consumption, Charge, Sell, … |

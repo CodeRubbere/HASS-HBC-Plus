@@ -47,7 +47,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 
 **Komt in v2.0** (in ontwikkeling, gepland voor januari 2027; een major release met nieuwe helpernamen en een migratiescript):
 
-- **Batterijen van meer dan één merk** — elk slot B1–B6 krijgt een type: *Marstek Venus E*, *Generic* (elke batterij die Home Assistant kan sturen, via een klein script) of *Measure only* (telt mee, wordt nooit gestuurd). Drivers voor Zendure en Anker SOLIX volgen in v2.1.
+- **Batterijen van meer dan één merk** — elk slot B1–B6 krijgt een type: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, *Zendure*, *Anker Solix*, *Sessy* of *Hoymiles* (elk met een kant-en-klaar bridge-package in `examples/batteries/`, nog niet op echte batterijen getest), *Generic* (elke andere batterij die Home Assistant kan sturen, via een klein script) of *Measure only* (telt mee, wordt nooit gestuurd).
 - **Vlootsensors** voor HELIOS, Batterijplan en je eigen automatiseringen, met max.-vermogens die de phase guard respecteren.
 - **Veiliger** — een watchdog stopt een batterij als de regellus vastloopt, en verouderde Marstek-metingen tellen als niet beschikbaar.
 - **Per batterij** — energietellers, slijtagekosten en een zelftest met checks per type.
@@ -100,10 +100,10 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Node-RED** (add-on of los) met `node-red-contrib-home-assistant-websocket` 0.80 of nieuwer.
 - **Node-RED-palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: de MQTT-integratie in HA met een broker.
-- **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP). Vanaf v2.0 ook andere merken als *Generic* of *Measure only*, en de Marstek-apparaatnaam per slot is vrij.
+- **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP). Vanaf v2.0 ook Zendure, Anker Solix, Sessy en Hoymiles, andere merken als *Generic* of *Measure only*, en de Marstek-apparaatnaam per slot is vrij.
 - **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname.
 - **Dashboard-URL**: `home-battery-control-plus`, zodat de knoppen die andere views openen werken. De naam maakt niet uit; de URL kun je later niet meer wijzigen.
-- **Dashboard**: `apexcharts-card`, `card-mod`, `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
+- **Dashboard**: `apexcharts-card` (2.3 of nieuwer), `card-mod`, `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
 - **Prijzen**: de [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours)-macro (Marketplace) en een prijsintegratie, voor Price en Charge Deadline.
 - **Optioneel**: een zonnevoorspelling (bijvoorbeeld Forecast.Solar of Solcast) voor het laaddoel *solar forecast* en de zon-check van de batterijkalibratie; de Workday-integratie (`binary_sensor.workday_sensor`), zodat de voorspelling van het huisverbruik een feestdag als weekenddag telt; een maandpiek-sensor (`sensor.p1_meter_peak_demand_current_month`, een HomeWizard P1 heeft hem) voor *Follow month peak*.
 

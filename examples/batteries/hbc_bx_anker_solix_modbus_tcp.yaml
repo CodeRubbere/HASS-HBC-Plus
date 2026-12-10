@@ -1,0 +1,306 @@
+###########################################################################################################
+# HBC+ v2.0 - Anker SOLIX Solarbank (Modbus TCP) as battery type "Anker Solix" (slot BX)    EXAMPLE, NOT TESTED
+#
+# What this file does
+#   Reads and steers an Anker SOLIX Solarbank over Modbus TCP and gives HBC+ the names of option D:
+#     sensor.hbc_bx_src_power               W, + = charging, - = discharging (register 10008, sign flipped)
+#     sensor.hbc_bx_src_soc                 % (10014)
+#     sensor.hbc_bx_src_capacity            kWh (10250, gain 10)
+#     sensor.hbc_bx_src_max_charge_power    W (10036, the device's own live limit)
+#     sensor.hbc_bx_src_max_discharge_power W (10038, the device's own live limit)
+#     binary_sensor.hbc_bx_src_controlled   off while the Modbus connection gives no values
+#   Extra, for your own dashboards: lifetime charged / discharged energy (10262 / 10264), state of health
+#   (10015, 0 = not reported), battery status, operating mode, PV power, charge / discharge cutoff.
+#     script.hbc_bx_set                     called by HBC+ with mode (stop, charge, discharge, firmware), power_w
+#   Models with this register map: Solarbank Max AC, Solarbank XE AC, Solarbank 4 E5000 Pro, Solarbank Max.
+#   Solarbank 4 E5000 Pro and Solarbank Max have their own PV input: on those, 10008 is the pack, not the AC
+#   port. Use the alternative power sensor at the end of this file for them.
+#
+# Status
+#   Written from the published register map, never run against a real Solarbank. Test it with the strategy on
+#   Full stop first: run script.hbc_bx_set by hand (Developer tools -> Actions) with mode charge, power_w 300 and
+#   watch sensor.hbc_bx_src_power. Only then set slot BX to Anker Solix and let HBC+ steer it.
+#
+# Before you start
+#   1. Anker app: enable Third-Party Control and Modbus TCP.
+#   2. The Solarbank accepts ONE Modbus client. Remove any other Modbus package or app for this device.
+#   3. Give it a fixed IP address (DHCP reservation in your router). Port 502, unit id (slave) 1 unless the app
+#      says otherwise.
+#
+# Install
+#   1. Pick the slot (B1..B6). Copy this file to /config/packages/hbc_plus/batteries/ and name it after the
+#      slot, e.g. hbc_b5_anker_solix_modbus_tcp.yaml. Keep the folder batteries/ when you update HBC+ (an
+#      update replaces the rest of hbc_plus/). In the copy, search and replace (case sensitive, all occurrences):
+#        hbc_bx  ->  hbc_b5        HBC BX  ->  HBC B5
+#      Until you do, the file makes hbc_bx_* entities that HBC+ never reads.
+#   2. secrets.yaml (next to configuration.yaml): add a line   hbc_b5_anker_host: 192.168.1.60   (your slot,
+#      your IP).
+#   3. Every name in this file must exist once. "Setup of package ... failed: integration 'script' has
+#      duplicate key 'alias'" means script.hbc_bN_set is defined twice: remove the other one (option D in
+#      hbc_config.yaml, or the Generic wrappers of a test simulator) for this slot.
+#   4. Restart Home Assistant. Batteries view: slot BX type Anker Solix (in Full stop), Apply, run the self-test.
+#   5. Optional: input_select.hbc_bx_anker_firmware_mode = the app mode to return to on a firmware hand-over.
+#
+# How control works
+#   Holding 10064 operating mode: 0 Self consumption, 1 TOU, 3 Third-party control, 4 Custom, 5 Socket overlay,
+#   6 Smart, 7 Dynamic pricing. Holding 10071 power setpoint, INT32 (two registers, high word first),
+#   + = discharge, - = charge, 0 = idle; only works in mode 3 and cannot be read back. HBC+ sees the effect in
+#   10008 instead.
+#   charge / discharge / stop  mode 3 (written only when it is not 3 already), then 10071 = -W / +W / 0
+#   firmware                   10071 = 0, then 10064 = input_select.hbc_bx_anker_firmware_mode
+#   The device clamps 10071 to 10036/10038 itself; the script clamps too.
+#
+# Sources
+#   Anker official register map (ha-anker-solix-official, config/*.yaml):
+#     https://github.com/anker-charging/ha-anker-solix-official
+#   Protocol details (signs, write-only 10071, mode 3 before a setpoint, DC-coupled models) were learned from
+#   Omnibattery by ffunes, https://github.com/ffunes/Omnibattery (GPL-3.0, like HBC+), driver drivers/anker.py.
+#   No code was copied; this is a new Home Assistant implementation.
+###########################################################################################################
+
+input_select:
+  hbc_bx_anker_firmware_mode:
+    name: "HBC BX Anker mode after HBC+"
+    icon: mdi:cog
+    options:
+      - "0 Self consumption"
+      - "1 TOU"
+      - "4 Custom"
+      - "6 Smart"
+      - "7 Dynamic pricing"
+
+modbus:
+  - name: hbc_bx_anker
+    type: tcp
+    host: "x.x.x.x" # replace with your Solarbank's IP address, or use a secret: !secret hbc_bx_anker_host
+    port: 502
+    timeout: 5
+    delay: 1
+    message_wait_milliseconds: 100
+    sensors:
+      # 10008 battery power, Anker sign: + = discharging. scale -1 gives HBC+ its sign: + = charging.
+      # AC models (Max AC, XE AC): this is the AC port. E5000 Pro / Max: see the alternative at the end.
+      - name: "HBC BX src power"
+        unique_id: hbc_bx_src_power
+        slave: 1
+        address: 10008
+        input_type: input
+        data_type: int32
+        scale: -1
+        precision: 0
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        scan_interval: 2
+      - name: "HBC BX src SoC"
+        unique_id: hbc_bx_src_soc
+        slave: 1
+        address: 10014
+        input_type: input
+        data_type: uint16
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        scan_interval: 10
+      - name: "HBC BX src capacity"
+        unique_id: hbc_bx_src_capacity
+        slave: 1
+        address: 10250
+        input_type: input
+        data_type: uint32
+        scale: 0.1
+        precision: 2
+        unit_of_measurement: "kWh"
+        scan_interval: 300
+      - name: "HBC BX src max charge power"
+        unique_id: hbc_bx_src_max_charge_power
+        slave: 1
+        address: 10036
+        input_type: input
+        data_type: int32
+        unit_of_measurement: "W"
+        scan_interval: 30
+      - name: "HBC BX src max discharge power"
+        unique_id: hbc_bx_src_max_discharge_power
+        slave: 1
+        address: 10038
+        input_type: input
+        data_type: int32
+        unit_of_measurement: "W"
+        scan_interval: 30
+      # 0 Standby, 1 Charging, 2 Discharging, 3 Sleep
+      - name: "HBC BX Anker battery status"
+        unique_id: hbc_bx_anker_battery_status
+        slave: 1
+        address: 10001
+        input_type: input
+        data_type: uint16
+        scan_interval: 10
+      # PV power of the device's own input (E5000 Pro / Max). On AC models a derived value: do not use it.
+      - name: "HBC BX Anker PV power"
+        unique_id: hbc_bx_anker_pv_power
+        slave: 1
+        address: 10002
+        input_type: input
+        data_type: int32
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        scan_interval: 2
+      - name: "HBC BX Anker operating mode"
+        unique_id: hbc_bx_anker_operating_mode
+        slave: 1
+        address: 10064
+        input_type: holding
+        data_type: uint16
+        scan_interval: 10
+      - name: "HBC BX Anker charge cutoff"
+        unique_id: hbc_bx_anker_charge_cutoff
+        slave: 1
+        address: 60000
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "%"
+        scan_interval: 300
+      - name: "HBC BX Anker discharge cutoff"
+        unique_id: hbc_bx_anker_discharge_cutoff
+        slave: 1
+        address: 60001
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "%"
+        scan_interval: 300
+      - name: "HBC BX Anker lifetime charged"
+        unique_id: hbc_bx_anker_lifetime_charged
+        slave: 1
+        address: 10262
+        input_type: input
+        data_type: uint32
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 300
+      - name: "HBC BX Anker lifetime discharged"
+        unique_id: hbc_bx_anker_lifetime_discharged
+        slave: 1
+        address: 10264
+        input_type: input
+        data_type: uint32
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        scan_interval: 300
+      # 10015: field-verified on Solarbank Max AC only; some models answer 0 (= not reported, see the template below)
+      - name: "HBC BX Anker SoH raw"
+        unique_id: hbc_bx_anker_soh_raw
+        slave: 1
+        address: 10015
+        input_type: input
+        data_type: uint16
+        scan_interval: 3600
+
+template:
+  - sensor:
+      - name: "HBC BX Anker state of health"
+        unique_id: hbc_bx_anker_state_of_health
+        unit_of_measurement: "%"
+        availability: "{{ states('sensor.hbc_bx_anker_soh_raw') | int(0) > 0 }}"
+        state: "{{ states('sensor.hbc_bx_anker_soh_raw') | int(0) }}"
+  - binary_sensor:
+      - name: "HBC BX src controlled"
+        unique_id: hbc_bx_src_controlled
+        state: "{{ has_value('sensor.hbc_bx_src_soc') and has_value('sensor.hbc_bx_src_power') }}"
+
+script:
+  hbc_bx_set:
+    alias: "HBC+ BX set (Anker SOLIX Modbus)"
+    mode: queued
+    max: 3
+    fields:
+      mode:
+        description: stop, charge, discharge or firmware
+        example: charge
+      power_w:
+        description: W, 0 or more
+        example: 800
+    sequence:
+      - variables:
+          cap_c: "{{ states('sensor.hbc_bx_src_max_charge_power') | int(0) }}"
+          cap_d: "{{ states('sensor.hbc_bx_src_max_discharge_power') | int(0) }}"
+          w: "{{ [power_w | int(0), 0] | max }}"
+          # Anker setpoint sign: + = discharge, - = charge
+          wire: >-
+            {%- if mode == 'charge' -%}{{ -([w, cap_c] | min if cap_c > 0 else w) }}
+            {%- elif mode == 'discharge' -%}{{ [w, cap_d] | min if cap_d > 0 else w }}
+            {%- else -%}0{%- endif -%}
+          # INT32 as two registers, high word first (two's complement for a negative value)
+          regs: >-
+            {%- set v = wire | int -%}
+            {%- set u = v + 4294967296 if v < 0 else v -%}
+            {{ [(u // 65536) | int, (u % 65536) | int] }}
+          back_mode: "{{ states('input_select.hbc_bx_anker_firmware_mode').split(' ')[0] | int(0) }}"
+      - if:
+          - condition: template
+            value_template: "{{ mode == 'firmware' }}"
+        then:
+          - action: modbus.write_register
+            continue_on_error: true
+            data:
+              hub: hbc_bx_anker
+              slave: 1
+              address: 10071
+              value: [0, 0]
+          - action: modbus.write_register
+            data:
+              hub: hbc_bx_anker
+              slave: 1
+              address: 10064
+              value: "{{ back_mode }}"
+        else:
+          # 10071 only works in Third-party control (3). Write the mode only when needed.
+          - if:
+              - condition: template
+                value_template: "{{ states('sensor.hbc_bx_anker_operating_mode') | int(-1) != 3 }}"
+            then:
+              - action: modbus.write_register
+                data:
+                  hub: hbc_bx_anker
+                  slave: 1
+                  address: 10064
+                  value: 3
+              - delay:
+                  milliseconds: 500
+          - action: modbus.write_register
+            data:
+              hub: hbc_bx_anker
+              slave: 1
+              address: 10071
+              value: "{{ regs }}"
+      - delay:
+          seconds: 2
+      - action: homeassistant.update_entity
+        continue_on_error: true
+        target:
+          entity_id:
+            - sensor.hbc_bx_src_power
+            - sensor.hbc_bx_anker_operating_mode
+
+# ---- Alternative for Solarbank 4 E5000 Pro and Solarbank Max (own PV input) ------------------------------
+# On these models 10008 is the pack, so with the sun shining it reads "charging" while the AC port delivers.
+# HBC+ needs the AC port: pack - PV. To use it:
+#   1. above, rename the modbus sensor "HBC BX src power" to "HBC BX Anker pack power" with
+#      unique_id hbc_bx_anker_pack_power;
+#   2. uncomment the lines below (they join the "template:" list above, so leave out the second "template:").
+# template:
+#   - sensor:
+#       - name: "HBC BX src power"
+#         unique_id: hbc_bx_src_power
+#         unit_of_measurement: "W"
+#         device_class: power
+#         state_class: measurement
+#         availability: "{{ has_value('sensor.hbc_bx_anker_pack_power') and has_value('sensor.hbc_bx_anker_pv_power') }}"
+#         state: "{{ states('sensor.hbc_bx_anker_pack_power') | float - states('sensor.hbc_bx_anker_pv_power') | float }}"

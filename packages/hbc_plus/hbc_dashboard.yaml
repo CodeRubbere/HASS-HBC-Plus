@@ -184,6 +184,94 @@ input_select:
 
 template:
   # ---- hbc_dashboard ----
+  # v2.0 (2026-12-07): the strategy for the next quarter (Overview, Now). Same rules as sensor.hbc_control_state,
+  # worked out for the start of the next quarter: Manual = your choice, Schedule = the period that contains that
+  # time (baseline outside the periods), Price (and Batterijplan) = the strategy for that quarter's price class.
+  # A hold by the Strategy arbiter and the price guard are not foreseen. HELIOS plans itself: shows HELIOS.
+  - sensor:
+      - name: "HBC next quarter strategy"
+        unique_id: hbc_next_quarter_strategy
+        icon: mdi:clock-fast
+        state: >-
+          {%- set names = {'Self-consumption': 'Self-consumption', 'Charge PV': 'Solar only',
+                           'Zero import': 'Zero import', 'Standby / peak shave': 'Standby', 'Charge': 'Charge',
+                           'Charge Deadline': 'Charge deadline', 'Sell': 'Sell', 'Full stop': 'Stop',
+                           'Timed': 'Schedule', 'Dynamic': 'Price', 'Helios': 'HELIOS', 'Self-test': 'Self-test',
+                           'Self-consumption (charge only)': 'Charge only',
+                           'Self-consumption (no charging)': 'Discharge only',
+                           'Peak shaving': 'Peak shave', 'Helios (not installed)': 'HELIOS (not installed)'} -%}
+          {%- set t = (as_timestamp(now()) // 900 + 1) * 900 -%}
+          {%- set eff = states('input_select.house_battery_strategy') -%}
+          {%- set run = eff -%}
+          {%- if eff == 'Timed' -%}
+            {%- set tm = (t | timestamp_custom('%H') | int) * 60 + (t | timestamp_custom('%M') | int) -%}
+            {%- set ns = namespace(p='0', on=true) -%}
+            {%- for x in ['a', 'b', 'c', 'd', 'e'] -%}
+              {%- set ns.on = ns.on and (x == 'a' or is_state('input_boolean.house_battery_strategy_timed_has_period_' ~ x, 'on')) -%}
+              {%- set s1 = states('input_datetime.house_battery_strategy_timed_period_' ~ x ~ '1') -%}
+              {%- set s2 = states('input_datetime.house_battery_strategy_timed_period_' ~ x ~ '2') -%}
+              {%- if ns.on and ns.p == '0' and s1.count(':') >= 1 and s2.count(':') >= 1 -%}
+                {%- set a = (s1.split(':')[0] | int) * 60 + (s1.split(':')[1] | int) -%}
+                {%- set b = (s2.split(':')[0] | int) * 60 + (s2.split(':')[1] | int) -%}
+                {%- if (a <= b and a <= tm < b) or (a > b and (tm >= a or tm < b)) -%}
+                  {%- set ns.p = x -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set run = states('input_select.house_battery_strategy_timed_strat_' ~ ns.p) -%}
+          {%- elif eff == 'Dynamic' -%}
+            {%- set ns = namespace(m=none) -%}
+            {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+              {%- if iv.start is defined and iv.end is defined
+                     and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
+                {%- set ns.m = iv.get('mark') -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set run = states('input_select.house_battery_strategy_dynamic_' ~ {'low': 'cheapest', 'high': 'expensive'}.get(ns.m, 'default')) -%}
+          {%- endif -%}
+          {{ names.get(run, run) }}
+        attributes:
+          from: "{{ ((as_timestamp(now()) // 900 + 1) * 900) | timestamp_custom('%H:%M') }}"
+          reason: >-
+            {%- set t = (as_timestamp(now()) // 900 + 1) * 900 -%}
+            {%- set eff = states('input_select.house_battery_strategy') -%}
+            {%- if eff == 'Timed' -%}
+              {%- set tm = (t | timestamp_custom('%H') | int) * 60 + (t | timestamp_custom('%M') | int) -%}
+              {%- set ns = namespace(p='', on=true) -%}
+              {%- for x in ['a', 'b', 'c', 'd', 'e'] -%}
+                {%- set ns.on = ns.on and (x == 'a' or is_state('input_boolean.house_battery_strategy_timed_has_period_' ~ x, 'on')) -%}
+                {%- set s1 = states('input_datetime.house_battery_strategy_timed_period_' ~ x ~ '1') -%}
+                {%- set s2 = states('input_datetime.house_battery_strategy_timed_period_' ~ x ~ '2') -%}
+                {%- if ns.on and ns.p == '' and s1.count(':') >= 1 and s2.count(':') >= 1 -%}
+                  {%- set a = (s1.split(':')[0] | int) * 60 + (s1.split(':')[1] | int) -%}
+                  {%- set b = (s2.split(':')[0] | int) * 60 + (s2.split(':')[1] | int) -%}
+                  {%- if (a <= b and a <= tm < b) or (a > b and (tm >= a or tm < b)) -%}
+                    {%- set ns.p = x -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {{ ('period ' ~ ns.p | upper) if ns.p else 'outside the periods' }}
+            {%- elif eff == 'Dynamic' -%}
+              {%- set ns = namespace(m=none) -%}
+              {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+                {%- if iv.start is defined and iv.end is defined
+                       and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
+                  {%- set ns.m = iv.get('mark') -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {{ {'low': 'cheap price', 'high': 'expensive price'}.get(ns.m, 'regular price' if ns.m is not none else 'no price yet') }}
+            {%- elif eff == 'Helios' -%}
+              HELIOS plan
+            {%- else -%}
+              unchanged
+            {%- endif -%}
+          reason_nl: >-
+            {%- set r = state_attr('sensor.hbc_next_quarter_strategy', 'reason') or '' -%}
+            {{ {'outside the periods': 'buiten de perioden', 'cheap price': 'goedkope prijs',
+                'expensive price': 'dure prijs', 'regular price': 'normale prijs', 'no price yet': 'nog geen prijs',
+                'HELIOS plan': 'plan van HELIOS', 'unchanged': 'ongewijzigd'}.get(r, r | replace('period', 'periode')) }}
+
+  # ---- hbc_dashboard ----
   - sensor:
       # What actually runs now, and why. State = the mode in friendly words.
       - name: "HBC control state"
@@ -273,7 +361,9 @@ template:
             {%- set j = s | from_json if s.startswith('{') else {} -%}
             {%- set holds = (j.get('h') or {}).items() | selectattr('1.a') | list -%}
             {%- set ev = states('input_text.house_battery_strategy_ev_sensor_entity_id') -%}
-            {%- if is_state('binary_sensor.hbc_phase_limit_exceeded', 'on') or is_state('binary_sensor.hbc_phase_circuit_limit_exceeded', 'on') -%}
+            {#- only on Enforce: there the overload switches to Full stop; on Monitor and Off nothing changes (the alert says so) -#}
+            {%- if is_state('input_select.house_battery_phase_guard_mode', 'Enforce')
+                   and (is_state('binary_sensor.hbc_phase_limit_exceeded', 'on') or is_state('binary_sensor.hbc_phase_circuit_limit_exceeded', 'on')) -%}
               Safety: phase overload
             {%- elif holds | selectattr('0', 'eq', 'guard') | list | count > 0 -%}
               Safety: Oscillation Guard holds Full stop

@@ -126,6 +126,8 @@
 # END option C
 
 # ---- Option D: a battery of another brand (battery type Generic or Measure only, HBC+ v2.0) ------------
+# Zendure, Anker Solix, Sessy or Hoymiles? Use the battery type of that name and its ready bridge package from
+# examples/batteries/ instead of this option.
 # Set the type of the slot (B1..B6) to Generic or Measure only on the Batteries view, then give HBC+ that
 # battery's values under fixed names: sensor.hbc_bN_src_* (N = the slot). The example is for slot B2; for another
 # slot copy the block and replace every b2. Power in W, + = charging, - = discharging (AC side); SoC in %;

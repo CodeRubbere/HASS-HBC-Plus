@@ -51,7 +51,7 @@ Open in Home Assistant de **Marketplace**, zoek elk van deze onderdelen en kies 
 
 1. **Cheapest Energy Hours** — vindt de goedkope en dure uren
 2. **card-mod** — de opmaak van het dashboard
-3. **apexcharts-card** — de prijs- en geschiedenisgrafieken
+3. **apexcharts-card** — de prijs- en geschiedenisgrafieken (versie 2.3 of nieuwer)
 4. **fold-entity-row** — klapt instellingen in
 5. **browser_mod** — de info-pop-ups
 
@@ -110,7 +110,7 @@ Je hebt nu 16 tabbladen waarvan de naam begint met *HBC+*.
 
 Open het dashboard en ga naar het tabblad **Instellingen** (tandwiel). Loop de checklist **Installatie** van boven naar beneden door:
 
-1. **Batterijtypes** — kies per batterijslot, B1 tot B6, wat er zit: *Marstek Venus E*, *Generic* (een ander merk), *Measure only* (HBC+ telt hem mee maar stuurt hem nooit) of *Not used*. Druk op **Toepassen**; dat werkt alleen als de strategie op *Full stop* staat. HBC+ telt de batterijen zelf.
+1. **Batterijtypes** — kies per batterijslot, B1 tot B6, wat er zit: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, *Zendure*, *Anker Solix*, *Sessy*, *Hoymiles*, *Generic* (een ander merk), *Measure only* (HBC+ telt hem mee maar stuurt hem nooit) of *Not used*. Druk op **Toepassen**; dat werkt alleen als de strategie op *Full stop* staat. HBC+ telt de batterijen zelf.
 2. **Netvermogenssensor** — hoort *Ingesteld* te tonen. Zo niet, ga terug naar stap 3 en kijk naar `hbc_config.yaml`.
 3. **Zonnepanelensensor** — optioneel: de sensor van je zonnepanelen in W, zodat het thuisverbruik klopt.
 4. **Node-RED** — hoort *Ingesteld en script gedeployed* te tonen.
@@ -236,7 +236,8 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 - **Elektrische auto.** Stel op het tabblad Instellingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
 - **Capaciteitstarief (België).** Op het tabblad *Fasebewaking* kun je begrenzen wat je van het net haalt, en die grens de *maandpiek laten volgen* zodra die piek toch al op je factuur staat.
 - **Besparing.** Het tabblad *Besparing* vergelijkt je energierekening met en zonder batterijen. Vaste kosten tellen niet mee, want die zijn in beide gevallen gelijk.
-- **Andere merken.** Een batterij die geen Marstek is, kan meedoen als *Generic*: je geeft HBC+ vijf sensors (vermogen, laadniveau, capaciteit, max. laad- en ontlaadvermogen) en één script dat de batterij instelt. In `hbc_config.yaml` staat een kant-en-klaar voorbeeld (optie D). Een batterij die HBC+ niet mag sturen, kan meedoen als *Measure only*. Zie [Nieuw in HBC+ v2.0](gebruikershandleiding.nl.md#nieuw-in-hbc-v20).
+- **Zendure, Anker Solix, Sessy, Hoymiles.** Elk heeft een kant-en-klaar package in `examples/batteries/`: kopieer het, vul het adres in zoals de eerste regels uitleggen, en kies dat type. Nog niet op echte batterijen getest, dus probeer het eerst zoals de README daar beschrijft.
+- **Andere merken.** Elke andere batterij kan meedoen als *Generic*: je geeft HBC+ vijf sensors (vermogen, laadniveau, capaciteit, max. laad- en ontlaadvermogen) en één script dat de batterij instelt. In `hbc_config.yaml` staat een kant-en-klaar voorbeeld (optie D). Een batterij die HBC+ niet mag sturen, kan meedoen als *Measure only*. Zie [Nieuw in HBC+ v2.0](gebruikershandleiding.nl.md#nieuw-in-hbc-v20).
 
 ---
 
@@ -276,7 +277,7 @@ Alle details: [HBC+ bijwerken](gebruikershandleiding.nl.md#hbc-bijwerken).
 | --- | --- |
 | **Fase (L1, L2, L3)** | De meeste huizen hebben drie "lijnen" stroom, elk met een eigen zekering |
 | **Fasebewaking** | Het deel van HBC+ dat elke fase onder zijn zekering houdt |
-| **B1 … B6** | De zes batterijslots. Elk heeft een *batterijtype*: Marstek, Generic, Measure only of Not used |
+| **B1 … B6** | De zes batterijslots. Elk heeft een *batterijtype*: Marstek, Zendure, Anker Solix, Sessy, Hoymiles, Generic, Measure only of Not used |
 | **Firmware control** | De batterij stuurt zichzelf (heette *Marstek control*); *Full control* betekent dat HBC+ stuurt |
 | **Monitor / Enforce** | De fasebewaking kijkt alleen / grijpt echt in |
 | **Strategie** | Wat de batterijen doen: Self-consumption, Charge, Sell, … |

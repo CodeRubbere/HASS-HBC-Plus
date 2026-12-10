@@ -2848,7 +2848,7 @@ script:
   #   apply: true            = copy the values and mark the migration done (input_boolean.hbc_v2_migrated)
   # What it copies: Master Battery Mode -> input_select.hbc_master_mode (Marstek control -> Firmware control),
   # Marstek MN cutoffs -> input_number.hbc_bN_charging_cutoff / _discharging_cutoff, Marstek MN phase ->
-  # input_select.hbc_bN_phase, and battery type Marstek Venus E for B1 up to your battery count.
+  # input_select.hbc_bN_phase, and battery type Marstek Venus E (Modbus) or (RS-485) for B1 (Modbus when sensor.marstek_mN_battery_power comes from the Modbus integration) up to your battery count.
   # The Marstek integration's own entities (marstek_mN_*) keep their names, so their history stays.
   hbc_migrate_v2:
     alias: "HBC+ v2.0 migration (dry run first)"
@@ -2874,7 +2874,7 @@ script:
               {%- set dis = states('input_number.marstek_m' ~ i ~ '_discharging_cutoff_capacity') -%}
               {%- set ph = states('input_select.marstek_m' ~ i ~ '_phase') -%}
               {%- set ns.l = ns.l + [{'n': i,
-                   'type': 'Marstek Venus E' if i <= count else 'Not used',
+                   'type': ('Marstek Venus E (Modbus)' if ('sensor.marstek_m' ~ i ~ '_battery_power') in integration_entities('modbus') or is_state('input_boolean.hbc_sim_modbus', 'on') else 'Marstek Venus E (RS-485)') if i <= count else 'Not used',
                    'ch': ch | float if is_number(ch) else none,
                    'dis': dis | float if is_number(dis) else none,
                    'ph': ph if ph in ['L1', 'L2', 'L3', 'Own circuit'] else none}] -%}

@@ -360,7 +360,7 @@ template:
           snap: "{{ cur }}"
 
   # --- Table B: one row per change of the settings ------------------------------------------------------------
-  # Battery values are fleet totals over the batteries HBC+ controls (Marstek Venus E, Generic); the phase guard is
+  # Battery values are fleet totals over the batteries HBC+ controls (Marstek Venus E and the bridge types); the phase guard is
   # not subtracted. A row is only added when every controlled battery reports its capacity and power, so a restart
   # (sensors still unavailable) never adds a row.
   - triggers:
@@ -398,7 +398,7 @@ template:
               {%- if t not in ['Not used', 'unknown', 'unavailable'] -%}
                 {%- set ns.types = ns.types + ['B' ~ i ~ ' ' ~ t] -%}
               {%- endif -%}
-              {%- if t in ['Marstek Venus E', 'Generic'] -%}
+              {%- if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
                 {%- set c = states('sensor.hbc_b' ~ i ~ '_capacity') -%}
                 {%- set mc = states('sensor.hbc_b' ~ i ~ '_max_charge_power') -%}
                 {%- set md = states('sensor.hbc_b' ~ i ~ '_max_discharge_power') -%}

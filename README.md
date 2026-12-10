@@ -47,7 +47,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 
 **Coming in v2.0** (in development, planned for January 2027; a major release with renamed helpers and a migration script):
 
-- **Batteries of more than one brand** — each slot B1–B6 gets a type: *Marstek Venus E*, *Generic* (any battery Home Assistant can steer, through a small script) or *Measure only* (counted, never steered). Zendure and Anker SOLIX drivers follow in v2.1.
+- **Batteries of more than one brand** — each slot B1–B6 gets a type: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, *Zendure*, *Anker Solix*, *Sessy* or *Hoymiles* (each with a ready bridge package in `examples/batteries/`, not yet tested on real batteries), *Generic* (any other battery Home Assistant can steer, through a small script) or *Measure only* (counted, never steered).
 - **Fleet sensors** for HELIOS, Batterijplan and your own automations, with max powers that respect the phase guard.
 - **Safer** — a watchdog stops a battery when the control loop stalls, and stale Marstek readings count as unavailable.
 - **Per battery** — energy counters, wear cost, and a self-test with checks per type.
@@ -100,10 +100,10 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Node-RED** (add-on or standalone) with `node-red-contrib-home-assistant-websocket` 0.80 or newer.
 - **Node-RED palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: the MQTT integration in HA with a broker.
-- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP). From v2.0 also other brands as *Generic* or *Measure only*, and the Marstek device name per slot is free.
+- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP). From v2.0 also Zendure, Anker Solix, Sessy and Hoymiles, other brands as *Generic* or *Measure only*, and the Marstek device name per slot is free.
 - **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import.
 - **Dashboard URL**: `home-battery-control-plus`, so the buttons that open other views work. The name does not matter; the URL cannot be changed later.
-- **Dashboard**: `apexcharts-card`, `card-mod`, `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
+- **Dashboard**: `apexcharts-card` (2.3 or newer), `card-mod`, `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
 - **Prices**: the [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours) macro (Marketplace) and a price integration, for Price and Charge Deadline.
 - **Optional**: a solar forecast (for example Forecast.Solar or Solcast) for the Charge goal *solar forecast* and the sun check of the battery calibration; the Workday integration (`binary_sensor.workday_sensor`), so the load forecast counts a public holiday as a weekend day; a month-peak sensor (`sensor.p1_meter_peak_demand_current_month`, a HomeWizard P1 has it) for *Follow month peak*.
 

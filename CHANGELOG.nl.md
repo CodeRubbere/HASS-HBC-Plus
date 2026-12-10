@@ -10,7 +10,7 @@ Een major release: helpers krijgen nieuwe namen en HBC+ is niet langer alleen vo
 v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over.
 
 ### Toegevoegd
-- **Batterijtype per slot** — B1–B6 krijgen elk een type: *Marstek Venus E*, *Generic*, *Measure only* of
+- **Batterijtype per slot** — B1–B6 krijgen elk een type: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, *Zendure*, *Anker Solix*, *Sessy*, *Hoymiles*, *Generic*, *Measure only* of
   *Not used* (`input_select.hbc_bN_type`), te kiezen op de view Batterijen of bij Installatie en toegepast in
   strategie *Full stop* (`script.hbc_battery_type_apply`).
 - **Driverlaag (Driver-API v1)** — een neutraal model per slot (`sensor.hbc_bN_power`, `_soc`, `_capacity`,
@@ -21,6 +21,10 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   `input_text.hbc_bN_device` en `script.hbc_marstek_command`. Een zevende packagebestand; de versiecheck kent het.
 - **Generic-driver** — `sensor.hbc_bN_src_*` plus `script.hbc_bN_set` (optie D in `hbc_config.yaml`); deadband
   50 W, hooguit elke 2 s, keepalive 60 s.
+- **Zendure, Anker Solix, Sessy en Hoymiles** — batterijtypes die de Generic-driver gebruiken met een kant-en-klaar
+  bridge-package per slot in `examples/batteries/` (Zendure SolarFlow lokale HTTP, Anker SOLIX Modbus TCP, Sessy
+  lokale HTTP, Hoymiles MQTT), met een echte overdracht aan de firmware waar het apparaat die heeft. De zelftest
+  controleert het package en stelt het type voor. Protocolkennis uit Omnibattery (GPL-3.0). Nog niet op hardware getest.
 - **Measure only** — telt mee in de vlootsensors, wordt nooit gestuurd, de fasedetectie slaat hem over.
 - **Vlootsensors** — `sensor.hbc_battery_fleet_*` (beschikbare en max. energie, bestuurbare bruikbare SoC, max.
   laad- en ontlaadvermogen binnen de ruimte van de phase guard) en `sensor.hbc_battery_count`.
@@ -32,8 +36,11 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   `sensor.hbc_battery_fleet_wear_cost`, gebruikt door de voorgestelde minimale spread.
 - **Zelftest per type** — één regel per batterij, typesuggesties voor lege slots.
 - **Migratie** — `script.hbc_migrate_v2` (eerst proefrun, dan toepassen) en `input_boolean.hbc_v2_migrated`.
-- **Modus per batterij** — `sensor.hbc_bN_mode` (Marstek: de forcible-modus; Generic en Measure only: uit het
+- **Modus per batterij** — `sensor.hbc_bN_mode` (Marstek: de forcible-modus; de andere types: uit het
   vermogen, ±20 W), als balken in de PID-grafieken.
+- **Volgend kwartier** — een kaart onder *Nu* op het Overzicht toont de strategie voor het volgende kwartier en
+  waarom (periode of prijsklasse), uit `sensor.hbc_next_quarter_strategy`. Een hold of de price guard wordt niet
+  voorzien.
 - **Historie voor strategie-replay** — `packages/hbc_plus/hbc_history.yaml` bouwt twee tabellen: één rij per kwartier
   (prijzen, net, huis, PV, batterij, EV, de strategie die draaide, `sensor.hbc_history_quarter`) en één rij per
   wijziging van de instellingen (batterijvloot, grenzen, contract, strategie-instellingen, EV-grenzen,
@@ -50,11 +57,19 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 - Het aantal batterijen volgt uit de types; `input_number.house_battery_count` volgt het.
 - Teruggeven aan de firmware schrijft eerst een forcible stop, ook vanuit de Master Switch.
 - De HELIOS-strategieflow (*HBC+ Strategy Helios*) hoort bij HBC+; het placeholdertabblad is weg.
-- Batterijkaarten hebben de kop *BN - <type>* (bijvoorbeeld *B1 - Marstek Venus E*).
+- Batterijkaarten hebben de kop *BN - <type>* (bijvoorbeeld *B1 - Marstek Venus E (RS-485)*).
+- Het Marstek-type heeft twee varianten, *Marstek Venus E (Modbus)* en *Marstek Venus E (RS-485)*. Beide gebruiken de Marstek-driver; alleen de Modbus-variant heeft `examples/batteries/hbc_bx_marstek_modbus_tcp.yaml` nodig (gekopieerd naar `packages/hbc_plus/batteries/` als `hbc_b<nr>_marstek_modbus_tcp.yaml`). De migratie kiest de variant aan de hand van de integratie van `sensor.marstek_mN_battery_power`.
 - *PID Output* is een heel getal.
+- **ApexCharts Card 2.3 of nieuwer is nodig.** De prijsgrafieken geven `[tijd, waarde]`-punten terug en kleuren hun
+  balken met `apex_config.fill.colors`, omdat ApexCharts Card 2.3+ `{x, y, fillColor}` niet meer leest. Met 2.2.x
+  blijven de prijsgrafieken leeg: werk hem bij in de Marketplace.
+
+### Opgelost
+- *Battery circuit overloaded* noemt de overbelaste fase weer (las `sensor.hbc_phase_lN_power`, in v2.0 hernoemd naar `sensor.hbc_phase_lN_battery_power`).
+- De Overview toont een fase-overbelasting alleen als *Override* met de fasebewaking op *Enforce*. Op *Monitor* verandert er niets, dus de regel zegt niet meer dat HBC+ tijdelijk een andere strategie draait.
 
 ### Verschoven naar v2.1
-- Drivers voor Zendure en Anker SOLIX.
+- Eigen drivers voor Zendure en Anker SOLIX (zonder bridge-package per slot).
 
 ## [1.3.0] – gepland 22 december 2026
 
@@ -65,6 +80,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
   van de batterij (standaard) en netto SoC (nieuw `input_boolean.hbc_show_usable_soc`,
   badgetekst `sensor.hbc_battery_soc_shown`). De velden van de kaarten heten nu *Netto SoC* / *Bruto SoC*,
   *Vermogen*, *Max laden*, *Max ontladen* en *Fase*. Alleen weergave.
+- **Kop Strategie & bediening** — onder *Status & bediening* op de Overview; de popup legt uit dat dit deel
+  waarschuwingen, fouten en informatie toont, en dat je op een item klikt voor meer details. Alleen weergave.
 - **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* als een
   Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft;
   tik erop voor de lijst (nieuw `sensor.hbc_component_updates`, `input_boolean.hbc_show_update_info`).

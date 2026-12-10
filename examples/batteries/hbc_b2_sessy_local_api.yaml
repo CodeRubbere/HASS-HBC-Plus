@@ -1,0 +1,232 @@
+###########################################################################################################
+# HBC+ v2.0 - Sessy home battery as battery type "Sessy" (slot B2)                    EXAMPLE, NOT TESTED
+#
+# What this file does
+#   Talks to the Sessy dongle over its local HTTP API (basic auth) and gives HBC+ the names of option D:
+#     sensor.hbc_b2_src_power               W, + = charging, - = discharging (AC side)
+#     sensor.hbc_b2_src_soc                 %
+#     sensor.hbc_b2_src_capacity            kWh (the API does not report it: input_number.hbc_b2_sessy_capacity)
+#     sensor.hbc_b2_src_max_charge_power    W (2200, fixed Sessy limit)
+#     sensor.hbc_b2_src_max_discharge_power W (1700, fixed Sessy limit)
+#     binary_sensor.hbc_b2_src_controlled   off while the dongle is unreachable or the Sessy is in error/disconnected
+#     script.hbc_b2_set                     called by HBC+ with mode (stop, charge, discharge, firmware), power_w
+#   Sessy has no Modbus: the "modbus file" for Sessy is HTTP.
+#
+# Status
+#   Written from the Sessy API documentation, never run against a real Sessy. Test it with the strategy on
+#   Full stop first: run script.hbc_b2_set by hand (Developer tools -> Actions) with mode charge, power_w 300 and
+#   watch sensor.hbc_b2_src_power. Note: a Sessy in standby can take up to about 65 s to follow its first
+#   non-zero setpoint, longer than the 20 s HBC+ waits before it judges a write. Expect a slow first response.
+#
+# Before you start
+#   1. Give the dongle a fixed IP address (DHCP reservation in your router).
+#   2. The username and password are printed on the dongle.
+#
+# Install
+#   1. secrets.yaml (next to configuration.yaml): add
+#        hbc_b2_sessy_username: <username from the dongle>
+#        hbc_b2_sessy_password: <password from the dongle>
+#   2. Copy this file to /config/packages/hbc_plus/batteries/ as hbc_b<nr>_sessy_local_api.yaml (nr = the slot)
+#      and in the copy replace every "hbc_b2" with "hbc_b<nr>" and "HBC B2" with "HBC B<nr>", also in secrets.yaml.
+#      Keep the folder batteries/ when you update HBC+ (an update replaces the rest of hbc_plus/).
+#   3. Every name in this file must exist once. "Setup of package ... failed: integration 'script' has
+#      duplicate key 'alias'" means script.hbc_bN_set is defined twice: remove the other one (option D in
+#      hbc_config.yaml, or the Generic wrappers of a test simulator) for this slot.
+#   4. Restart Home Assistant. Set input_text.hbc_b2_sessy_ip to the IP address (no http://, no slash) and
+#      input_number.hbc_b2_sessy_capacity to your capacity (a standard Sessy is 5 kWh).
+#   5. Optional: input_select.hbc_b2_sessy_firmware_strategy = the Sessy strategy to return to on a firmware
+#      hand-over (default NOM, zero on the meter).
+#   6. Batteries view: slot B2 type Sessy (in Full stop), Apply, run the self-test.
+#
+# How control works
+#   GET  /api/v1/power/status           sessy.state_of_charge (0..1), sessy.power (W, + = delivering to the grid)
+#   GET  /api/v1/power/active_strategy  {"strategy": ...}
+#   POST /api/v1/power/active_strategy  {"strategy": "POWER_STRATEGY_API" | _NOM | _ROI | _ECO | _IDLE | ...}
+#   POST /api/v1/power/setpoint         {"setpoint": W}, + = discharge, - = charge; only works in POWER_STRATEGY_API
+#   charge / discharge / stop  strategy API (written only when it is not API already), then setpoint -W / +W / 0
+#   firmware                   setpoint 0, then strategy = input_select.hbc_b2_sessy_firmware_strategy
+#   The Sessy sets the setpoint to 0 itself when its network connection drops.
+#
+# Sources
+#   Sessy local API documentation: https://www.sessy.nl/wp-content/uploads/2026/01/api_docs_dongle.txt
+#   Protocol details (signs, limits 2200/1700 W, the slow wake-up) were learned from Omnibattery by ffunes,
+#   https://github.com/ffunes/Omnibattery (GPL-3.0, like HBC+), driver drivers/sessy.py. No code was copied;
+#   this is a new Home Assistant implementation.
+###########################################################################################################
+
+input_text:
+  hbc_b2_sessy_ip:
+    name: "HBC B2 Sessy IP address"
+    icon: mdi:ip-network
+    max: 64
+
+input_number:
+  hbc_b2_sessy_capacity:
+    name: "HBC B2 Sessy capacity"
+    icon: mdi:battery-high
+    min: 0
+    max: 100
+    step: 0.01
+    unit_of_measurement: "kWh"
+    mode: box
+
+input_select:
+  hbc_b2_sessy_firmware_strategy:
+    name: "HBC B2 Sessy strategy after HBC+"
+    icon: mdi:cog
+    options:
+      - POWER_STRATEGY_NOM
+      - POWER_STRATEGY_ROI
+      - POWER_STRATEGY_ECO
+      - POWER_STRATEGY_SESSY_CONNECT
+      - POWER_STRATEGY_IDLE
+
+rest:
+  - resource_template: "http://{{ states('input_text.hbc_b2_sessy_ip') }}/api/v1/power/status"
+    authentication: basic
+    username: !secret hbc_b2_sessy_username
+    password: !secret hbc_b2_sessy_password
+    scan_interval: 5
+    timeout: 4
+    sensor:
+      # sessy.power: + = delivering (discharging). HBC+ wants + = charging: sign flipped.
+      - name: "HBC B2 src power"
+        unique_id: hbc_b2_src_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        value_template: >-
+          {%- set v = (value_json.sessy | default({})).power -%}
+          {{ -v if v is number else none }}
+        json_attributes_path: "$.sessy"
+        json_attributes:
+          - power_setpoint
+          - system_state
+          - system_state_details
+          - strategy_overridden
+          - pack_voltage
+      - name: "HBC B2 src SoC"
+        unique_id: hbc_b2_src_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        value_template: >-
+          {%- set v = (value_json.sessy | default({})).state_of_charge -%}
+          {{ (v * 100) | round(1) if v is number else none }}
+    binary_sensor:
+      - name: "HBC B2 src controlled"
+        unique_id: hbc_b2_src_controlled
+        value_template: >-
+          {{ (value_json.sessy | default({})).system_state | default('') not in
+             ['', 'SYSTEM_STATE_ERROR', 'SYSTEM_STATE_DISCONNECT'] }}
+  - resource_template: "http://{{ states('input_text.hbc_b2_sessy_ip') }}/api/v1/power/active_strategy"
+    authentication: basic
+    username: !secret hbc_b2_sessy_username
+    password: !secret hbc_b2_sessy_password
+    scan_interval: 30
+    timeout: 4
+    sensor:
+      - name: "HBC B2 Sessy strategy"
+        unique_id: hbc_b2_sessy_strategy
+        value_template: "{{ value_json.strategy | default(none) }}"
+
+template:
+  - sensor:
+      - name: "HBC B2 src capacity"
+        unique_id: hbc_b2_src_capacity
+        unit_of_measurement: "kWh"
+        state: >-
+          {%- set c = states('input_number.hbc_b2_sessy_capacity') | float(0) -%}
+          {{ c if c > 0 else none }}
+      - name: "HBC B2 src max charge power"
+        unique_id: hbc_b2_src_max_charge_power
+        unit_of_measurement: "W"
+        state: "2200"
+      - name: "HBC B2 src max discharge power"
+        unique_id: hbc_b2_src_max_discharge_power
+        unit_of_measurement: "W"
+        state: "1700"
+
+rest_command:
+  hbc_b2_sessy_strategy:
+    url: "http://{{ states('input_text.hbc_b2_sessy_ip') }}/api/v1/power/active_strategy"
+    method: post
+    username: !secret hbc_b2_sessy_username
+    password: !secret hbc_b2_sessy_password
+    content_type: "application/json"
+    timeout: 5
+    payload: "{{ {'strategy': strategy} | to_json }}"
+  hbc_b2_sessy_setpoint:
+    url: "http://{{ states('input_text.hbc_b2_sessy_ip') }}/api/v1/power/setpoint"
+    method: post
+    username: !secret hbc_b2_sessy_username
+    password: !secret hbc_b2_sessy_password
+    content_type: "application/json"
+    timeout: 5
+    payload: "{{ {'setpoint': setpoint | int} | to_json }}"
+
+script:
+  hbc_b2_set:
+    alias: "HBC+ B2 set (Sessy)"
+    mode: queued
+    max: 3
+    fields:
+      mode:
+        description: stop, charge, discharge or firmware
+        example: charge
+      power_w:
+        description: W, 0 or more
+        example: 800
+    sequence:
+      - variables:
+          cap_c: "{{ states('sensor.hbc_b2_src_max_charge_power') | int(2200) }}"
+          cap_d: "{{ states('sensor.hbc_b2_src_max_discharge_power') | int(1700) }}"
+          w: "{{ [power_w | int(0), 0] | max }}"
+          # Sessy setpoint sign: + = discharge, - = charge
+          wire: >-
+            {%- if mode == 'charge' -%}{{ -([w, cap_c] | min) }}
+            {%- elif mode == 'discharge' -%}{{ [w, cap_d] | min }}
+            {%- else -%}0{%- endif -%}
+      - if:
+          - condition: template
+            value_template: "{{ mode == 'firmware' }}"
+        then:
+          - action: rest_command.hbc_b2_sessy_setpoint
+            continue_on_error: true
+            data:
+              setpoint: 0
+          - action: rest_command.hbc_b2_sessy_strategy
+            data:
+              strategy: "{{ states('input_select.hbc_b2_sessy_firmware_strategy') }}"
+        else:
+          # The setpoint only works in POWER_STRATEGY_API. Write the strategy only when needed.
+          - if:
+              - condition: template
+                value_template: "{{ states('sensor.hbc_b2_sessy_strategy') != 'POWER_STRATEGY_API' }}"
+            then:
+              - action: rest_command.hbc_b2_sessy_strategy
+                data:
+                  strategy: POWER_STRATEGY_API
+          - action: rest_command.hbc_b2_sessy_setpoint
+            response_variable: r
+            continue_on_error: true
+            data:
+              setpoint: "{{ wire }}"
+          # One retry: the dongle can drop a kept-alive connection.
+          - if:
+              - condition: template
+                value_template: "{{ r is not defined or r.status | default(0) != 200 }}"
+            then:
+              - delay:
+                  milliseconds: 300
+              - action: rest_command.hbc_b2_sessy_setpoint
+                data:
+                  setpoint: "{{ wire }}"
+      - delay:
+          seconds: 1
+      - action: homeassistant.update_entity
+        continue_on_error: true
+        target:
+          entity_id:
+            - sensor.hbc_b2_src_power
+            - sensor.hbc_b2_sessy_strategy

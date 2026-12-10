@@ -1,0 +1,219 @@
+###########################################################################################################
+# HBC+ v2.0 - Hoymiles battery (MQTT) as battery type "Hoymiles" (slot B2)               EXAMPLE, NOT TESTED
+#
+# What this file does
+#   Reads and steers a Hoymiles battery through its MQTT Service (via the MQTT broker Home Assistant already uses)
+#   and gives HBC+ the names of option D:
+#     sensor.hbc_b2_src_power               W, + = charging, - = discharging (AC plug, sign flipped)
+#     sensor.hbc_b2_src_soc                 %
+#     sensor.hbc_b2_src_capacity            kWh (MQTT does not report it: input_number.hbc_b2_hoymiles_capacity)
+#     sensor.hbc_b2_src_max_charge_power    W (from the device's power_ctrl envelope)
+#     sensor.hbc_b2_src_max_discharge_power W (from the device's power_ctrl envelope)
+#     binary_sensor.hbc_b2_src_controlled   off while the device publishes no power control (a paired slave unit)
+#     script.hbc_b2_set                     called by HBC+ with mode (stop, charge, discharge, firmware), power_w
+#   Models: MS-A2, HiBattery 1920 AC, HiBattery 4020 X, HiBattery 4020 AC. Hoymiles has no Modbus: the "modbus
+#   file" for Hoymiles is MQTT.
+#
+# Status
+#   Written from the Hoymiles MQTT protocol guide, never run against a real Hoymiles. Test it with the strategy
+#   on Full stop first: run script.hbc_b2_set by hand (Developer tools -> Actions) with mode charge, power_w 300
+#   and watch sensor.hbc_b2_src_power. Only then set slot B2 to Hoymiles and let HBC+ steer it.
+#
+# Before you start
+#   1. S-Miles Home app: commission the battery, install firmware with "MQTT Service", point it at your broker.
+#   2. Find the complete MQTT device ID: MQTT Explorer, or Settings -> Devices -> MQTT -> the battery.
+#      A paired system (two MS-A2): use the MASTER id only; the slave publishes no power control.
+#
+# Install
+#   1. Copy this file to /config/packages/hbc_plus/batteries/ as hbc_b<nr>_hoymiles_mqtt.yaml (nr = the slot).
+#      In the copy replace every YOUR_DEVICE_ID with the device ID (also in the script and the automation),
+#      every "hbc_b2" with "hbc_b<nr>" and "HBC B2" with "HBC B<nr>".
+#      Keep the folder batteries/ when you update HBC+ (an update replaces the rest of hbc_plus/).
+#   2. Every name in this file must exist once. "Setup of package ... failed: integration 'script' has
+#      duplicate key 'alias'" means script.hbc_bN_set is defined twice: remove the other one (option D in
+#      hbc_config.yaml, or the Generic wrappers of a test simulator) for this slot.
+#   3. Restart Home Assistant. Set input_number.hbc_b2_hoymiles_capacity: MS-A2 2.24 kWh per unit,
+#      HiBattery 1920 AC 1.92 kWh per unit, HiBattery 4020 X / 4020 AC 4.02 kWh per pack.
+#   4. Batteries view: slot B2 type Hoymiles (in Full stop), Apply, run the self-test.
+#   The battery publishes quick/state every second. If that fills your recorder, exclude the sensors you do not
+#   need (not sensor.hbc_b2_src_power: HBC+ uses its history).
+#
+# How control works
+#   homeassistant/select/YOUR_DEVICE_ID/ems_mode/command   "mqtt_ctrl" (HBC+ in control) or "general" (own EMS)
+#   homeassistant/number/YOUR_DEVICE_ID/power_ctrl/set     W, + = discharge, - = charge
+#   charge / discharge / stop  "mqtt_ctrl", then -W / +W / 0
+#   firmware                   0, then "general": the battery's own energy management takes over again
+#   The command must be repeated: HBC+ repeats every 60 s, this file repeats the last one every 30 s as well
+#   (automation "HBC+ B2 Hoymiles keep-alive"), but only while HBC+ itself sent something in the last 130 s, so
+#   the HBC+ watchdog (120 s) still works.
+#
+# Sources
+#   Hoymiles MQTT protocol guide: https://www.hoymiles.com/uploadfile/1/202511/9350aa1077.txt
+#   Protocol details (signs, power envelope in power_ctrl/config incl. the MS-A2 single-unit correction, 30 s
+#   refresh, "general" on hand-over) were learned from Omnibattery by ffunes,
+#   https://github.com/ffunes/Omnibattery (GPL-3.0, like HBC+), driver drivers/hoymiles.py. No code was copied;
+#   this is a new Home Assistant implementation.
+###########################################################################################################
+
+input_number:
+  hbc_b2_hoymiles_capacity:
+    name: "HBC B2 Hoymiles capacity"
+    icon: mdi:battery-high
+    min: 0
+    max: 100
+    step: 0.01
+    unit_of_measurement: "kWh"
+    mode: box
+
+input_text:
+  # Last command from HBC+ (JSON: mode, wire W, time), for the keep-alive.
+  hbc_b2_hoymiles_last:
+    name: "HBC B2 Hoymiles last command"
+    max: 255
+
+mqtt:
+  sensor:
+    # sys_plug_p: the AC plug, + = out of the battery. Older firmware: grid_on_p. Neither: the battery (sys_bat_p).
+    - name: "HBC B2 src power"
+      unique_id: hbc_b2_src_power
+      state_topic: "homeassistant/sensor/YOUR_DEVICE_ID/quick/state"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      suggested_display_precision: 0
+      expire_after: 30
+      value_template: >-
+        {%- set ns = namespace(v=none) -%}
+        {%- for k in ['sys_plug_p', 'grid_on_p', 'sys_bat_p', 'bat_p'] -%}
+          {%- if ns.v is none and is_number(value_json[k] | default('')) -%}{%- set ns.v = value_json[k] | float -%}{%- endif -%}
+        {%- endfor -%}
+        {{ (-ns.v) | round(0) if ns.v is not none else none }}
+      json_attributes_topic: "homeassistant/sensor/YOUR_DEVICE_ID/quick/state"
+    - name: "HBC B2 src SoC"
+      unique_id: hbc_b2_src_soc
+      state_topic: "homeassistant/sensor/YOUR_DEVICE_ID/quick/state"
+      unit_of_measurement: "%"
+      device_class: battery
+      state_class: measurement
+      expire_after: 30
+      value_template: >-
+        {%- set v = value_json.sys_soc | default(value_json.soc | default('')) -%}
+        {{ v | float | round(1) if is_number(v) else none }}
+    # Retained discovery message of the power control: min = -max charge, max = max discharge.
+    # MS-A2: some firmware announces 2000 W discharge for a single 1000 W unit; the charge side is right, so the
+    # discharge is capped to it.
+    - name: "HBC B2 src max charge power"
+      unique_id: hbc_b2_src_max_charge_power
+      state_topic: "homeassistant/number/YOUR_DEVICE_ID/power_ctrl/config"
+      unit_of_measurement: "W"
+      value_template: >-
+        {%- set v = value_json.min | default('') -%}
+        {{ (-(v | float)) | int if is_number(v) and v | float < 0 else none }}
+    - name: "HBC B2 src max discharge power"
+      unique_id: hbc_b2_src_max_discharge_power
+      state_topic: "homeassistant/number/YOUR_DEVICE_ID/power_ctrl/config"
+      unit_of_measurement: "W"
+      value_template: >-
+        {%- set mx = value_json.max | default('') -%}
+        {%- set mn = value_json.min | default('') -%}
+        {%- set model = ((value_json.device | default({})).model | default(value_json.model | default(''))) | string | lower -%}
+        {%- if is_number(mx) and mx | float > 0 -%}
+          {%- if 'ms-a2' in model and is_number(mn) and mn | float < 0 -%}
+            {{ [mx | float, -(mn | float)] | min | int }}
+          {%- else -%}
+            {{ mx | float | int }}
+          {%- endif -%}
+        {%- else -%}
+          {{ none }}
+        {%- endif -%}
+    - name: "HBC B2 Hoymiles EMS mode"
+      unique_id: hbc_b2_hoymiles_ems_mode
+      state_topic: "homeassistant/sensor/YOUR_DEVICE_ID/system/state"
+      value_template: "{{ value_json.ems_mode | default(none) }}"
+
+template:
+  - sensor:
+      - name: "HBC B2 src capacity"
+        unique_id: hbc_b2_src_capacity
+        unit_of_measurement: "kWh"
+        state: >-
+          {%- set c = states('input_number.hbc_b2_hoymiles_capacity') | float(0) -%}
+          {{ c if c > 0 else none }}
+  - binary_sensor:
+      - name: "HBC B2 src controlled"
+        unique_id: hbc_b2_src_controlled
+        state: "{{ has_value('sensor.hbc_b2_src_max_charge_power') and has_value('sensor.hbc_b2_src_power') }}"
+
+script:
+  hbc_b2_set:
+    alias: "HBC+ B2 set (Hoymiles MQTT)"
+    mode: queued
+    max: 3
+    fields:
+      mode:
+        description: stop, charge, discharge or firmware
+        example: charge
+      power_w:
+        description: W, 0 or more
+        example: 800
+    sequence:
+      - variables:
+          cap_c: "{{ states('sensor.hbc_b2_src_max_charge_power') | int(0) }}"
+          cap_d: "{{ states('sensor.hbc_b2_src_max_discharge_power') | int(0) }}"
+          w: "{{ [power_w | int(0), 0] | max }}"
+          # Hoymiles setpoint sign: + = discharge, - = charge
+          wire: >-
+            {%- if mode == 'charge' -%}{{ -([w, cap_c] | min if cap_c > 0 else w) }}
+            {%- elif mode == 'discharge' -%}{{ [w, cap_d] | min if cap_d > 0 else w }}
+            {%- else -%}0{%- endif -%}
+      - action: mqtt.publish
+        data:
+          topic: "homeassistant/select/YOUR_DEVICE_ID/ems_mode/command"
+          payload: "{{ 'general' if mode == 'firmware' else 'mqtt_ctrl' }}"
+          qos: 1
+          retain: false
+      - if:
+          - condition: template
+            value_template: "{{ mode != 'firmware' }}"
+        then:
+          - action: mqtt.publish
+            data:
+              topic: "homeassistant/number/YOUR_DEVICE_ID/power_ctrl/set"
+              payload: "{{ wire | int }}"
+              qos: 1
+              retain: false
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hbc_b2_hoymiles_last
+        data:
+          value: "{{ {'m': mode, 'w': wire | int, 't': now().timestamp() | int} | to_json }}"
+
+automation:
+  - id: hbc_b2_hoymiles_keepalive
+    alias: "HBC+ B2 Hoymiles keep-alive"
+    description: "Repeats the last HBC+ command every 30 s, only while HBC+ sent one in the last 130 s."
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        seconds: "/30"
+    conditions:
+      - condition: template
+        value_template: >-
+          {%- set last = states('input_text.hbc_b2_hoymiles_last') -%}
+          {%- set c = last | from_json if last.startswith('{') else {} -%}
+          {{ c.get('m') in ['stop', 'charge', 'discharge'] and now().timestamp() - c.get('t', 0) | float(0) < 130 }}
+    actions:
+      - variables:
+          c: "{{ states('input_text.hbc_b2_hoymiles_last') | from_json }}"
+      - action: mqtt.publish
+        data:
+          topic: "homeassistant/select/YOUR_DEVICE_ID/ems_mode/command"
+          payload: mqtt_ctrl
+          qos: 1
+          retain: false
+      - action: mqtt.publish
+        data:
+          topic: "homeassistant/number/YOUR_DEVICE_ID/power_ctrl/set"
+          payload: "{{ c.w | int }}"
+          qos: 1
+          retain: false

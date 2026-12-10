@@ -1,0 +1,234 @@
+###########################################################################################################
+# HBC+ v2.0 - Zendure SolarFlow as battery type "Zendure" (slot B2)                    EXAMPLE, NOT TESTED
+#
+# What this file does
+#   Talks to a Zendure SolarFlow over its local HTTP API (zenSDK) and gives HBC+ the names of option D:
+#     sensor.hbc_b2_src_power               W, + = charging, - = discharging, measured at the AC port
+#     sensor.hbc_b2_src_soc                 %
+#     sensor.hbc_b2_src_capacity            kWh (from the pack serials, or your own value)
+#     sensor.hbc_b2_src_max_charge_power    W (the device's chargeMaxLimit)
+#     sensor.hbc_b2_src_max_discharge_power W (the device's inverseMaxPower, the feed-in limit set in the app)
+#     binary_sensor.hbc_b2_src_controlled   off while the device calibrates its SoC (it then ignores commands)
+#     script.hbc_b2_set                     called by HBC+ with mode (stop, charge, discharge, firmware), power_w
+#   SolarFlow has no Modbus: the "modbus file" for Zendure is HTTP. Models: SolarFlow 800 / 800 Plus / 800 Pro,
+#   1600 AC+, 2400 AC+ / 2400 AC Pro, 3000 Mix AC+, 4000 Mix AC+, 4000 Mix Pro.
+#
+# Status
+#   Written from protocol knowledge, never run against a real SolarFlow. Test it with the strategy on Full stop
+#   first: press script.hbc_b2_set by hand (Developer tools -> Actions) with mode charge, power_w 300 and watch
+#   sensor.hbc_b2_src_power. Only then set slot B2 to Zendure and let HBC+ steer it.
+#
+# Before you start
+#   1. Zendure app: turn HEMS OFF. With HEMS on, the device takes control back after 10-15 s.
+#   2. Give the SolarFlow a fixed IP address (DHCP reservation in your router).
+#   3. Check from a browser: http://<ip>/properties/report must show JSON with "sn" and "properties".
+#
+# Install
+#   1. Copy this file to /config/packages/hbc_plus/batteries/ as hbc_b<nr>_zendure_solarflow.yaml (nr = the slot) and in
+#      the copy replace every "hbc_b2" with "hbc_b<nr>" and "HBC B2" with "HBC B<nr>".
+#      Keep the folder batteries/ when you update HBC+ (an update replaces the rest of hbc_plus/).
+#   2. Every name in this file must exist once. "Setup of package ... failed: integration 'script' has
+#      duplicate key 'alias'" means script.hbc_bN_set is defined twice: remove the other one (option D in
+#      hbc_config.yaml, or the Generic wrappers of a test simulator) for this slot.
+#   3. Restart Home Assistant. Set input_text.hbc_b2_zendure_ip to the IP address (no http://, no slash).
+#   4. Optional: input_number.hbc_b2_zendure_capacity, your capacity in kWh. 0 = read it from the packs.
+#   5. Batteries view: slot B2 type Zendure (in Full stop), Apply, run the self-test.
+#
+# How control works (zenSDK, POST /properties/write with {"sn": ..., "properties": {...}})
+#   charge     acMode 1 (input), inputLimit = power_w,  smartMode 1
+#   discharge  acMode 2 (output), outputLimit = power_w, smartMode 1
+#   stop       acMode 2, outputLimit 0,                  smartMode 1
+#   firmware   acMode 2, outputLimit 0, inputLimit 0,    smartMode 0
+#   smartMode 1 keeps the setpoint in RAM, so the frequent HBC+ writes do not wear the flash. smartMode 0 writes
+#   to flash. Exception: with the off-grid port on (gridOffMode 0 or 1), a charge with smartMode 1 delivers 0 W,
+#   so a charge then goes with smartMode 0.
+#   Firmware hand-over: the local API cannot switch HEMS back on. "firmware" leaves the device idle at 0 W, stored
+#   in flash so it survives a restart. Want the Zendure app to take over again? Turn HEMS on in the app.
+#
+# Sources
+#   Zendure zenSDK (local API): https://github.com/Zendure/zenSDK
+#   Protocol details (signs, deci-percent socSet/minSoc, smartMode, off-grid charge, pack-serial capacity) were
+#   learned from Omnibattery by ffunes, https://github.com/ffunes/Omnibattery (GPL-3.0, like HBC+), driver
+#   drivers/zendure.py. No code was copied; this is a new Home Assistant implementation.
+###########################################################################################################
+
+input_text:
+  hbc_b2_zendure_ip:
+    name: "HBC B2 Zendure IP address"
+    icon: mdi:ip-network
+    max: 64
+
+input_number:
+  hbc_b2_zendure_capacity:
+    name: "HBC B2 Zendure capacity (0 = from packs)"
+    icon: mdi:battery-high
+    min: 0
+    max: 100
+    step: 0.01
+    unit_of_measurement: "kWh"
+    mode: box
+
+rest:
+  - resource_template: "http://{{ states('input_text.hbc_b2_zendure_ip') }}/properties/report"
+    scan_interval: 5
+    timeout: 4
+    sensor:
+      # AC port: gridInputPower (into the device) - outputHomePower (out of the device). Without those two
+      # fields, the pack: outputPackPower (into the pack) - packInputPower (out of the pack).
+      - name: "HBC B2 src power"
+        unique_id: hbc_b2_src_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        value_template: >-
+          {%- set p = value_json.properties | default({}) -%}
+          {%- if p.gridInputPower is number and p.outputHomePower is number -%}
+            {{ p.gridInputPower - p.outputHomePower }}
+          {%- elif p.outputPackPower is defined or p.packInputPower is defined -%}
+            {{ (p.outputPackPower | default(0) | float) - (p.packInputPower | default(0) | float) }}
+          {%- else -%}
+            {{ none }}
+          {%- endif -%}
+        json_attributes_path: "$.properties"
+        json_attributes:
+          - acMode
+          - inputLimit
+          - outputLimit
+          - smartMode
+          - socStatus
+          - gridOffMode
+          - socSet
+          - minSoc
+          - packInputPower
+          - outputPackPower
+          - gridInputPower
+          - outputHomePower
+          - solarInputPower
+          - chargeMaxLimit
+          - inverseMaxPower
+      - name: "HBC B2 src SoC"
+        unique_id: hbc_b2_src_soc
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        value_template: >-
+          {%- set v = (value_json.properties | default({})).electricLevel -%}
+          {{ v if v is number else none }}
+      # Capacity per pack from its serial (first letter = pack family), only when every pack is known.
+      - name: "HBC B2 Zendure pack capacity"
+        unique_id: hbc_b2_zendure_pack_capacity
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {%- set packs = value_json.packData | default([]) -%}
+          {%- set n = (value_json.properties | default({})).packNum | default(packs | count) -%}
+          {%- set ns = namespace(kwh=0, ok=(packs | count) > 0 and (packs | count) == n | int(0)) -%}
+          {%- for pk in packs -%}
+            {%- set sn = pk.sn | default('') | string -%}
+            {%- set f = sn[0:1] -%}
+            {%- if sn | length < 4 -%}{%- set c = none -%}
+            {%- elif f == 'A' -%}{%- set c = 2.4 if sn[3:4] == '3' else 0.96 -%}
+            {%- elif f == 'B' -%}{%- set c = 8.0 if pk.packType | default('') | string == '70' else 0.96 -%}
+            {%- else -%}{%- set c = {'C': 1.92, 'F': 2.88, 'G': 2.88, 'J': 2.4}.get(f) -%}
+            {%- endif -%}
+            {%- if c is none -%}{%- set ns.ok = false -%}{%- else -%}{%- set ns.kwh = ns.kwh + c -%}{%- endif -%}
+          {%- endfor -%}
+          {{ ns.kwh | round(2) if ns.ok else none }}
+      - name: "HBC B2 src max charge power"
+        unique_id: hbc_b2_src_max_charge_power
+        unit_of_measurement: "W"
+        value_template: >-
+          {%- set v = (value_json.properties | default({})).chargeMaxLimit -%}
+          {{ v if v is number and v > 0 else none }}
+      - name: "HBC B2 src max discharge power"
+        unique_id: hbc_b2_src_max_discharge_power
+        unit_of_measurement: "W"
+        value_template: >-
+          {%- set v = (value_json.properties | default({})).inverseMaxPower -%}
+          {{ v if v is number and v > 0 else none }}
+      - name: "HBC B2 Zendure serial"
+        unique_id: hbc_b2_zendure_serial
+        value_template: "{{ value_json.sn | default(none) }}"
+      - name: "HBC B2 Zendure product"
+        unique_id: hbc_b2_zendure_product
+        value_template: "{{ value_json.product | default(none) }}"
+    binary_sensor:
+      # socStatus 1 = calibrating: the device ignores setpoints until it is done.
+      - name: "HBC B2 src controlled"
+        unique_id: hbc_b2_src_controlled
+        value_template: "{{ (value_json.properties | default({})).socStatus | default(0) | int(0) != 1 }}"
+
+template:
+  - sensor:
+      - name: "HBC B2 src capacity"
+        unique_id: hbc_b2_src_capacity
+        unit_of_measurement: "kWh"
+        state: >-
+          {%- set own = states('input_number.hbc_b2_zendure_capacity') | float(0) -%}
+          {%- set packs = states('sensor.hbc_b2_zendure_pack_capacity') -%}
+          {{ own if own > 0 else (packs | float if is_number(packs) else none) }}
+
+rest_command:
+  hbc_b2_zendure_write:
+    url: "http://{{ states('input_text.hbc_b2_zendure_ip') }}/properties/write"
+    method: post
+    content_type: "application/json"
+    timeout: 5
+    payload: "{{ {'sn': sn, 'properties': props} | to_json }}"
+
+script:
+  hbc_b2_set:
+    alias: "HBC+ B2 set (Zendure SolarFlow)"
+    mode: queued
+    max: 3
+    fields:
+      mode:
+        description: stop, charge, discharge or firmware
+        example: charge
+      power_w:
+        description: W, 0 or more
+        example: 800
+    sequence:
+      - variables:
+          sn: "{{ states('sensor.hbc_b2_zendure_serial') }}"
+          offgrid_on: "{{ state_attr('sensor.hbc_b2_src_power', 'gridOffMode') in [0, 1] }}"
+          cap_c: "{{ states('sensor.hbc_b2_src_max_charge_power') | int(0) }}"
+          cap_d: "{{ states('sensor.hbc_b2_src_max_discharge_power') | int(0) }}"
+          w: "{{ [power_w | int(0), 0] | max }}"
+          props: >-
+            {%- if mode == 'charge' -%}
+              {{ {'acMode': 1, 'inputLimit': ([w, cap_c] | min if cap_c > 0 else w),
+                  'smartMode': 0 if offgrid_on else 1} }}
+            {%- elif mode == 'discharge' -%}
+              {{ {'acMode': 2, 'outputLimit': ([w, cap_d] | min if cap_d > 0 else w), 'smartMode': 1} }}
+            {%- elif mode == 'firmware' -%}
+              {{ {'acMode': 2, 'outputLimit': 0, 'inputLimit': 0, 'smartMode': 0} }}
+            {%- else -%}
+              {{ {'acMode': 2, 'outputLimit': 0, 'smartMode': 1} }}
+            {%- endif -%}
+      - condition: template
+        value_template: "{{ sn not in ['unknown', 'unavailable', ''] }}"
+      - action: rest_command.hbc_b2_zendure_write
+        continue_on_error: true
+        response_variable: r
+        data:
+          sn: "{{ sn }}"
+          props: "{{ props }}"
+      # The device's small web server now and then drops a request (HTTP 431 or a closed socket): one retry.
+      - if:
+          - condition: template
+            value_template: "{{ r is not defined or r.status | default(0) != 200 }}"
+        then:
+          - delay:
+              milliseconds: 500
+          - action: rest_command.hbc_b2_zendure_write
+            continue_on_error: true
+            data:
+              sn: "{{ sn }}"
+              props: "{{ props }}"
+      # Read back at once instead of waiting for the next 5 s poll.
+      - delay:
+          seconds: 1
+      - action: homeassistant.update_entity
+        continue_on_error: true
+        target:
+          entity_id: sensor.hbc_b2_src_power
