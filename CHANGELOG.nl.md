@@ -133,6 +133,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
   `input_number.house_battery_control_power_limit_import_follow_band`, 0–2000 W). Op de view Fasebewaking onder de
   afnamegrens, met de maandpiek en *Verhoogd naar … W* zolang hij verhoogd is. Een HomeWizard P1 met de naam *P1 meter*
   heeft de maandpiek; andere meters: nieuwe optie C in `hbc_config.yaml`. In `hbc_control.yaml`.
+- **Volgend kwartier** — een kaart onder *Nu* op het Overzicht toont de strategie voor het volgende kwartier en
+  waarom (periode of prijsklasse), uit `sensor.hbc_next_quarter_strategy`. Een hold of de price guard wordt niet
+  voorzien.
 
 ### Gewijzigd
 - **Prijslijst scrolt in zijn eigen kolom** — op bredere schermen (vanaf 870 px) is de prijslijst op de Overview

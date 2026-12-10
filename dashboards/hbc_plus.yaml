@@ -5539,6 +5539,28 @@ views:
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
+          - type: tile
+            entity: sensor.hbc_next_quarter_strategy
+            name: Next quarter
+            icon: mdi:clock-fast
+            vertical: false
+            show_entity_picture: false
+            state_content:
+              - state
+              - from
+              - reason
+            grid_options:
+              columns: 12
+              rows: 1
+            visibility:
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: history-graph
             visibility:
               - condition: state

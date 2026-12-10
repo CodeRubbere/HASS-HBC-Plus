@@ -126,6 +126,8 @@ Includes everything in 1.2.1 and 1.2.2.
   `input_number.house_battery_control_power_limit_import_follow_band`, 0–2000 W). On the Phase guard view under the
   import limit, with the month peak and *Raised to … W* while raised. A HomeWizard P1 named *P1 meter* has the month
   peak; other meters: new option C in `hbc_config.yaml`. In `hbc_control.yaml`.
+- **Next quarter** — a card under *Now* on the Overview shows the strategy for the next quarter and why (period or
+  price class), from `sensor.hbc_next_quarter_strategy`. A hold or the price guard is not foreseen.
 
 ### Changed
 - **Price list scrolls in its own column** — on wider screens (870 px and up) the Overview price list (*Price marks*)
