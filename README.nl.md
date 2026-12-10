@@ -94,7 +94,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP).
 - **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname.
 - **Dashboard-URL**: `home-battery-control-plus`, zodat de knoppen die andere views openen werken. De naam maakt niet uit; de URL kun je later niet meer wijzigen.
-- **Dashboard**: `apexcharts-card`, `card-mod`, `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
+- **Dashboard**: `apexcharts-card` (2.3 of nieuwer), `card-mod`, `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
 - **Prijzen**: de [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours)-macro (Marketplace) en een prijsintegratie, voor Price en Charge Deadline.
 - **Optioneel**: een zonnevoorspelling (bijvoorbeeld Forecast.Solar of Solcast) voor het laaddoel *solar forecast* en de zon-check van de batterijkalibratie; de Workday-integratie (`binary_sensor.workday_sensor`), zodat de voorspelling van het huisverbruik een feestdag als weekenddag telt; een maandpiek-sensor (`sensor.p1_meter_peak_demand_current_month`, een HomeWizard P1 heeft hem) voor *Follow month peak*.
 

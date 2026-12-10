@@ -12,6 +12,8 @@ Includes everything in 1.2.1 and 1.2.2.
   own SoC (default) and usable SoC (new `input_boolean.hbc_show_usable_soc`,
   badge text `sensor.hbc_battery_soc_shown`). The card fields are now *Usable SoC* / *Battery SoC*, *Power*, *Max charge*,
   *Max discharge* and *Phase*. Display only.
+- **Strategy & Control heading** — under *Status & control* on the Overview; its popup explains that this part shows
+  warnings, errors and information, and that you click an item for more details. Display only.
 - **Newer versions of what HBC+ uses** — a blue line under *Status & control* when a Marketplace item, the
   Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version; tap it for the list (new
   `sensor.hbc_component_updates`, `input_boolean.hbc_show_update_info`).
@@ -360,6 +362,9 @@ Includes everything in 1.2.1 and 1.2.2.
 - Manual *Charge*, *Charge deadline* and *Sell* open the *Strategies* column with the running strategy framed in blue.
 
 ### Fixed
+- **Price charts empty with ApexCharts Card 2.3 and newer** — the card now reads generated data only as
+  `[time, value]`. The three price charts return that, and the bar colours come from `apex_config.fill.colors`.
+  ApexCharts Card **2.3 or newer is now required**; on 2.2.x the price charts stay empty. Dashboard only.
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
   feed still starts at yesterday 00:00, and the *Today and tomorrow per interval* list read the price list by
   position: *Today* showed yesterday and *Tomorrow* showed today (also the current-quarter highlight, Range and

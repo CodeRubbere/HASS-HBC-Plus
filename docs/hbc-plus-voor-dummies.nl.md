@@ -51,7 +51,7 @@ Open in Home Assistant de **Marketplace**, zoek elk van deze onderdelen en kies 
 
 1. **Cheapest Energy Hours** — vindt de goedkope en dure uren
 2. **card-mod** — de opmaak van het dashboard
-3. **apexcharts-card** — de prijs- en geschiedenisgrafieken
+3. **apexcharts-card** (2.3 of nieuwer) — de prijs- en geschiedenisgrafieken
 4. **fold-entity-row** — klapt instellingen in
 5. **browser_mod** — de info-pop-ups
 

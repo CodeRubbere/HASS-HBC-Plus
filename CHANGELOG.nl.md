@@ -13,6 +13,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
   van de batterij (standaard) en netto SoC (nieuw `input_boolean.hbc_show_usable_soc`,
   badgetekst `sensor.hbc_battery_soc_shown`). De velden van de kaarten heten nu *Netto SoC* / *Bruto SoC*,
   *Vermogen*, *Max laden*, *Max ontladen* en *Fase*. Alleen weergave.
+- **Kop Strategie & bediening** — onder *Status & bediening* op de Overview; de popup legt uit dat dit deel
+  waarschuwingen, fouten en informatie toont, en dat je op een item klikt voor meer details. Alleen weergave.
 - **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* als een
   Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft;
   tik erop voor de lijst (nieuw `sensor.hbc_component_updates`, `input_boolean.hbc_show_update_info`).
@@ -387,6 +389,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
 - Handmatig *Charge*, *Charge deadline* en *Sell* openen de kolom *Strategieën* met de lopende strategie blauw omlijnd.
 
 ### Opgelost
+- **Prijsgrafieken leeg met ApexCharts Card 2.3 en nieuwer** — de kaart leest gegenereerde data nu alleen als
+  `[tijd, waarde]`. De drie prijsgrafieken geven dat terug, en de staafkleuren komen uit `apex_config.fill.colors`.
+  ApexCharts Card **2.3 of nieuwer is nu nodig**; met 2.2.x blijven de prijsgrafieken leeg. Alleen dashboard.
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
   Clock-feed nog op gisteren 00:00, en de lijst *Vandaag en morgen per interval* las de prijslijst op positie:
   *Vandaag* toonde gisteren en *Morgen* toonde vandaag (ook de markering van het huidige kwartier, Bereik en

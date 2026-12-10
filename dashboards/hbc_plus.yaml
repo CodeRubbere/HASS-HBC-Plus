@@ -459,6 +459,49 @@ views:
             heading: Status & control (v1.3.0 - RC3)
             heading_style: title
             icon: mdi:gamepad-variant-outline
+          - type: heading
+            icon: mdi:information
+            heading: Strategy & Control
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Strategy & Control
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Warnings, errors and information from HBC+.**
+
+
+                      - **Errors** (red): something stopped HBC+ from controlling the
+                      batteries. Fix these first.
+
+                      - **Warnings** (orange): HBC+ still works, but something needs
+                      your attention.
+
+                      - **Information** (blue): for example newer versions of
+                      Marketplace items, apps or controllers.
+
+
+                      Nothing shown here means all is well. **Click an item** for more
+                      details: what happened, when, and how to fix it.
+
+
+                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
           - type: tile
             entity: sensor.hbc_component_updates
             name: Newer versions of Marketplace items, apps or controllers
@@ -2322,6 +2365,16 @@ views:
                   color: '#009ac7'
                   label: Now
                 apex_config:
+                  # HBC+ v1.3: per-bar colours; fill.colors, because the card appends
+                  # apex_config.colors after its own series colours
+                  fill:
+                    colors:
+                      - |
+                        EVAL:function ({ dataPointIndex, w }) {
+                          const x = w && w.globals && w.globals.seriesX[0] ? w.globals.seriesX[0][dataPointIndex] : undefined;
+                          return ((window.hbcBarColours || {}).price || {})[x] || '#9e9e9e';
+                        }
+                      - '#000000'
                   noData:
                     text: No Data Available
                     align: center
@@ -2440,25 +2493,28 @@ views:
 
                       const labels = {};
 
+                      const barColour = {};
+
                       const out = marks.map(iv => {
                         const s = new Date(iv.start).getTime();
                         const e = new Date(iv.end).getTime();
                         const a = managed ? planAt(s) : null;
                         if (a) labels[s] = a[1];
-                        return {
-                          x: s,
-                          y: iv.price,
-                          fillColor: (now >= s && now < e)
+                        barColour[s] = (now >= s && now < e)
                             ? '#009ac7'
                             : (managed && e <= now)
                               ? '#616161'
                             : a
                               ? a[0]
-                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e')
-                        };
+                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e');
+                        return [s, iv.price];
                       });
 
                       window.hbcPlanLabel = labels;
+
+                      // HBC+ v1.3: bar colours for apex_config colors (ApexCharts Card 2.3+ takes [x, y] only)
+
+                      window.hbcBarColours = Object.assign(window.hbcBarColours || {}, { price: barColour });
 
                       return out;
                   - entity: sensor.hbc_energy_prices_data
@@ -2479,8 +2535,8 @@ views:
                       if (!marks.some(iv => iv.sell !== undefined && iv.sell !==
                       null && iv.sell !== iv.price)) return [];
 
-                      return marks.map(iv => ({ x: new Date(iv.start).getTime(),
-                      y: iv.sell }));
+                      return marks.map(iv => [new Date(iv.start).getTime(),
+                      iv.sell]);
             card_mod:
               style: |
                 {#- Framed while the Controller badge says HBC+ steers -#}
@@ -2600,6 +2656,16 @@ views:
                   color: '#009ac7'
                   label: Now
                 apex_config:
+                  # HBC+ v1.3: per-bar colours; fill.colors, because the card appends
+                  # apex_config.colors after its own series colours
+                  fill:
+                    colors:
+                      - |
+                        EVAL:function ({ dataPointIndex, w }) {
+                          const x = w && w.globals && w.globals.seriesX[0] ? w.globals.seriesX[0][dataPointIndex] : undefined;
+                          return ((window.hbcBarColours || {}).ext || {})[x] || '#9e9e9e';
+                        }
+                      - '#000000'
                   noData:
                     text: No Data Available
                     align: center
@@ -2786,26 +2852,29 @@ views:
 
                       const labels = {};
 
+                      const barColour = {};
+
                       const out = marks.map(iv => {
                         const s = new Date(iv.start).getTime();
                         const e = new Date(iv.end).getTime();
                         const a = managed ? planAt(s) : null;
                         if (a) labels[s] = a[1];
                         if (e <= now && past[s]) labels[s] = past[s][1];
-                        return {
-                          x: s,
-                          y: iv.price,
-                          fillColor: (now >= s && now < e)
+                        barColour[s] = (now >= s && now < e)
                             ? '#009ac7'
                             : (e <= now && (managed || past[s]))
                               ? (past[s] ? past[s][0] : '#616161')
                             : a
                               ? a[0]
-                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e')
-                        };
+                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e');
+                        return [s, iv.price];
                       });
 
                       window.hbcExtPlanLabel = labels;
+
+                      // HBC+ v1.3: bar colours for apex_config colors (ApexCharts Card 2.3+ takes [x, y] only)
+
+                      window.hbcBarColours = Object.assign(window.hbcBarColours || {}, { ext: barColour });
 
                       return out;
                   - entity: sensor.hbc_energy_prices_data
@@ -2826,8 +2895,8 @@ views:
                       if (!marks.some(iv => iv.sell !== undefined && iv.sell !==
                       null && iv.sell !== iv.price)) return [];
 
-                      return marks.map(iv => ({ x: new Date(iv.start).getTime(),
-                      y: iv.sell }));
+                      return marks.map(iv => [new Date(iv.start).getTime(),
+                      iv.sell]);
             card_mod:
               style: >
                 {#- Framed while the Controller badge says Batterijplan or
@@ -5030,6 +5099,16 @@ views:
                   color: '#009ac7'
                   label: Now
                 apex_config:
+                  # HBC+ v1.3: per-bar colours; fill.colors, because the card appends
+                  # apex_config.colors after its own series colours
+                  fill:
+                    colors:
+                      - |
+                        EVAL:function ({ dataPointIndex, w }) {
+                          const x = w && w.globals && w.globals.seriesX[0] ? w.globals.seriesX[0][dataPointIndex] : undefined;
+                          return ((window.hbcBarColours || {}).ext || {})[x] || '#9e9e9e';
+                        }
+                      - '#000000'
                   noData:
                     text: No Data Available
                     align: center
@@ -5216,26 +5295,29 @@ views:
 
                       const labels = {};
 
+                      const barColour = {};
+
                       const out = marks.map(iv => {
                         const s = new Date(iv.start).getTime();
                         const e = new Date(iv.end).getTime();
                         const a = managed ? planAt(s) : null;
                         if (a) labels[s] = a[1];
                         if (e <= now && past[s]) labels[s] = past[s][1];
-                        return {
-                          x: s,
-                          y: iv.price,
-                          fillColor: (now >= s && now < e)
+                        barColour[s] = (now >= s && now < e)
                             ? '#009ac7'
                             : (e <= now && (managed || past[s]))
                               ? (past[s] ? past[s][0] : '#616161')
                             : a
                               ? a[0]
-                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e')
-                        };
+                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e');
+                        return [s, iv.price];
                       });
 
                       window.hbcExtPlanLabel = labels;
+
+                      // HBC+ v1.3: bar colours for apex_config colors (ApexCharts Card 2.3+ takes [x, y] only)
+
+                      window.hbcBarColours = Object.assign(window.hbcBarColours || {}, { ext: barColour });
 
                       return out;
                   - entity: sensor.hbc_energy_prices_data
@@ -5256,8 +5338,8 @@ views:
                       if (!marks.some(iv => iv.sell !== undefined && iv.sell !==
                       null && iv.sell !== iv.price)) return [];
 
-                      return marks.map(iv => ({ x: new Date(iv.start).getTime(),
-                      y: iv.sell }));
+                      return marks.map(iv => [new Date(iv.start).getTime(),
+                      iv.sell]);
             card_mod:
               style: >
                 {#- Framed while the Controller badge says Batterijplan or
@@ -5357,6 +5439,11 @@ views:
             hide_state: false
             vertical: false
             features_position: bottom
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             grid_options:
               columns: 6
@@ -5367,6 +5454,11 @@ views:
             show_entity_picture: false
             vertical: false
             features_position: bottom
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             grid_options:
               columns: 6
@@ -5381,6 +5473,11 @@ views:
               - condition: state
                 entity: sensor.hbc_pv_power_source
                 state_not: Not defined
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             grid_options:
               columns: 6
@@ -5394,6 +5491,9 @@ views:
             card_mod:
               style:
                 .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
                   ha-card, ha-tile-info {
                     --tile-info-secondary-color: var(--error-color) !important;
                   }
@@ -5419,6 +5519,11 @@ views:
               columns: 6
               rows: 1
             icon: mdi:transmission-tower
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             entity: sensor.hbc_home_power
             name: Home power
@@ -5428,6 +5533,11 @@ views:
             grid_options:
               columns: 6
               rows: 1
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: history-graph
             visibility:
               - condition: state
@@ -5628,6 +5738,11 @@ views:
                 name: Grid power
               - entity: sensor.house_total_battery_power
                 name: Batteries
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
       - type: grid
         visibility:
           - condition: state
@@ -9135,6 +9250,11 @@ views:
               - condition: state
                 entity: input_boolean.hbc_show_selftest_details
                 state_not: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             entity: input_boolean.hbc_show_selftest_details
             name: Hide details
@@ -9152,6 +9272,11 @@ views:
               - condition: state
                 entity: input_boolean.hbc_show_selftest_details
                 state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: button
             name: Apply phase map
             icon: mdi:sine-wave

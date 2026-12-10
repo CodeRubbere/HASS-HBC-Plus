@@ -51,7 +51,7 @@ In Home Assistant open **Marketplace**, search and **Download** each of these:
 
 1. **Cheapest Energy Hours** — finds the cheap and expensive hours
 2. **card-mod** — dashboard styling
-3. **apexcharts-card** — the price and history charts
+3. **apexcharts-card** (2.3 or newer) — the price and history charts
 4. **fold-entity-row** — folds settings away
 5. **browser_mod** — the info popups
 
