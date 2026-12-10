@@ -456,7 +456,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & control (v1.3.0 - RC3)
+            heading: Status & control (v1.3.0 - RC4)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: heading
@@ -478,21 +478,22 @@ views:
                       **Warnings, errors and information from HBC+.**
 
 
-                      - **Errors** (red): something stopped HBC+ from controlling the
-                      batteries. Fix these first.
+                      - **Errors** (red): something stopped HBC+ from
+                      controlling the batteries. Fix these first.
 
-                      - **Warnings** (orange): HBC+ still works, but something needs
-                      your attention.
+                      - **Warnings** (orange): HBC+ still works, but something
+                      needs your attention.
 
                       - **Information** (blue): for example newer versions of
                       Marketplace items, apps or controllers.
 
 
-                      Nothing shown here means all is well. **Click an item** for more
-                      details: what happened, when, and how to fix it.
+                      Nothing shown here means all is well. **Click an item**
+                      for more details: what happened, when, and how to fix it.
 
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -502,71 +503,6 @@ views:
                   outline: none !important;
                   box-shadow: none !important;
                 }
-          - type: tile
-            entity: sensor.hbc_component_updates
-            name: Newer versions of Marketplace items, apps or controllers
-            icon: mdi:update
-            color: blue
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_update_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_update_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
-                    border: none !important;
-                    --tile-color: var(--info-color, #039be5) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: numeric_state
-                entity: sensor.hbc_component_updates
-                above: 0
-          - type: markdown
-            text_only: true
-            content: >-
-              {#- v1.3 2026-12-03: newer versions of what HBC+ uses
-              (sensor.hbc_component_updates) -#}
-
-              {%- set items = state_attr('sensor.hbc_component_updates',
-              'items') or [] -%}
-
-              {%- set n = items | count -%}
-
-              {%- set k = {'Marketplace': 'Marketplace', 'App': 'App', 'External
-              controller': 'External controller'} -%}
-
-              <ha-alert alert-type="info" title="{{ n }} newer version{{ 's' if
-              n != 1 else '' }} available"><br>{% for i in items %}<b>{{ i.name
-              }}</b> <font color="grey">({{ k.get(i.type, i.type) }}): {{
-              i.installed or '?' }} → {{ i.latest or '?' }}</font><br>{% endfor
-              %}Update them under <b>Settings → Updates</b> (apps) or in the
-              <b>Marketplace</b>. HBC+ itself needs no change.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_update_info
-                state: 'on'
-              - condition: numeric_state
-                entity: sensor.hbc_component_updates
-                above: 0
           - type: tile
             entity: sensor.hbc_health
             name: HBC+ logged a problem
@@ -652,6 +588,897 @@ views:
                 state:
                   - warning
                   - error
+          - type: tile
+            entity: binary_sensor.hbc_heartbeat_stale
+            name: HBC+ is not steering the batteries
+            icon: mdi:alert-circle-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--error-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_heartbeat_stale
+                state: 'on'
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set t = states('sensor.hbc_last_run') | as_datetime(None) -%}
+              {%- set p1 = states.sensor.p1_meter_power -%} {%- set p1_ok = p1
+              is not none and p1.state not in ['unknown', 'unavailable', ''] -%}
+              {%- set p1_at = (p1.last_reported if p1 is not none and
+              p1.last_reported is defined and p1.last_reported else
+              (p1.last_updated if p1 is not none else none)) -%} {%- set
+              p1_stale = not p1_ok or p1_at is none or (now() -
+              p1_at).total_seconds() > 300 -%} <ha-alert alert-type="error">No
+              good control cycle {{ 'for ' ~ relative_time(t) if t else 'since
+              Home Assistant started' }}. Home Assistant has handed the
+              batteries back to their own firmware. {% if p1_stale -%} {%- if
+              not p1_ok -%} The P1 meter (sensor.p1_meter_power) is {{ p1.state
+              if p1 is not none else 'missing' }}. {%- else -%} No new P1 meter
+              value since {{ as_local(p1_at).strftime('%H:%M') }} (last {{
+              p1.state }} W). {%- endif %} HBC+ only runs on P1 updates: check
+              the P1 meter and its integration in Home Assistant. {%- else -%}
+              Check that Node-RED runs. {%- endif %}</ha-alert>
+
+
+              [Open Logging](/home-battery-control-plus/problem-solver)
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_heartbeat_stale
+                state: 'on'
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+          - type: tile
+            entity: binary_sensor.hbc_phase_limit_exceeded
+            name: Phase fuse overloaded
+            icon: mdi:alert-circle-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--error-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_phase_limit_exceeded
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              {% set lim = states('input_number.house_battery_phase_limit_w') |
+              float(3680) %} <ha-alert alert-type="error">Grid power on {% for i
+              in [1, 2, 3] if states('sensor.p1_meter_power_phase_' ~ i) |
+              float(0) | abs > lim %}L{{ i }} {% endfor %} is above {{ lim | int
+              }} W. Check house load and the active batteries.</ha-alert>
+
+
+              [Open Phase guard](/home-battery-control-plus/phases)
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_phase_limit_exceeded
+                state: 'on'
+          - type: tile
+            entity: binary_sensor.hbc_phase_circuit_limit_exceeded
+            name: Battery circuit overloaded
+            icon: mdi:alert-circle-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--error-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              {% set circ =
+              states('input_number.house_battery_phase_circuit_limit_w') |
+              float(3680) %} <ha-alert alert-type="error">The batteries on {%
+              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
+              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
+              draw more than {{ circ | int }} W. Check that only one battery per
+              phase runs (Enforce).</ha-alert>
+
+
+              [Open Phase guard](/home-battery-control-plus/phases)
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
+                state: 'on'
+          - type: tile
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.ev_is_charging
+                state: 'on'
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+              - condition: state
+                entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
+                state: Full stop
+            entity: sensor.ev_is_charging
+            name: EV is charging · Full stop
+            color: red
+            hide_state: true
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: sensor.hbc_control_state
+            name: Override
+            icon: mdi:alert-outline
+            hide_state: false
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            state_content: override
+            visibility:
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+              - condition: state
+                entity: binary_sensor.hbc_override_active
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              <ha-alert alert-type="warning">HBC+ runs {{
+              states('sensor.hbc_control_state') }} for now. Your control mode
+              ({{ states('input_select.hbc_control_mode') }}) takes over again
+              when the override ends.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+              - condition: state
+                entity: binary_sensor.hbc_override_active
+                state: 'on'
+          - type: markdown
+            content: >-
+              **✋ Held by:** {% for h in state_attr('sensor.hbc_strategy_holds',
+              'holds') or [] if h.active %}{{ h.requester }} ({{ h.strategy }}{{
+              ', until ' ~ h.expires if h.expires }}){{ ', ' if not loop.last
+              }}{% endfor %}. Your choice: {{
+              state_attr('sensor.hbc_strategy_holds', 'base') }}.
+            visibility:
+              - condition: numeric_state
+                entity: sensor.hbc_strategy_holds
+                above: 0
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: markdown
+            content: >-
+              **⚡ Price guard:** {{ state_attr('sensor.hbc_price_guard',
+              'action') }} {%- set u = state_attr('sensor.hbc_price_state',
+              'until') -%} {%- if u %} until {{ as_timestamp(u) |
+              timestamp_custom('%H:%M') }}{% endif %} ({{ {'export_negative':
+              'feeding in costs money',
+                  'import_negative': 'you are paid to import'}.get(states('sensor.hbc_price_state'), 'low prices') }}) · [Price guard settings](/home-battery-control-plus/advanced-settings)
+            visibility:
+              - condition: state
+                entity: sensor.hbc_price_guard
+                state: override
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: sensor.hbc_health
+            name: Dashboard version mismatch
+            icon: mdi:alert-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.hbc_release_number
+                    below: 103
+                  - condition: numeric_state
+                    entity: sensor.hbc_release_number
+                    above: 103
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set dash = '1.3.0' -%} {%- set inst =
+              states('sensor.hbc_package_version') -%} {%- set dn =
+              (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
+              {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
+              -%} <ha-alert alert-type="warning">{% if newer %}Paste
+              dashboards/hbc_plus.yaml of v{{ inst }} again in the raw
+              configuration editor of this dashboard.{% else %}This dashboard is
+              newer than your packages and flows: copy the packages and import
+              the flows of v{{ dash }}.{% endif %}</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.hbc_release_number
+                    below: 103
+                  - condition: numeric_state
+                    entity: sensor.hbc_release_number
+                    above: 103
+          - type: tile
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.ev_is_charging
+                state: 'on'
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+              - condition: state
+                entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
+                state: Standby / peak shave
+            entity: sensor.ev_is_charging
+            name: EV is charging · Standby
+            color: amber
+            hide_state: true
+            vertical: false
+            features_position: bottom
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: input_boolean.hbc_show_alert_info
+            name: No energy prices
+            icon: mdi:alert-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_price_data_missing
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              <ha-alert alert-type="warning">HBC+ has no prices for the current
+              quarter, so Price runs its <i>Regular period</i> mode. Check
+              <b>Tariff data source</b> below: with Grid Clock the feed line
+              shows the reason; with another source, check that its integration
+              has today's prices.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_price_data_missing
+                state: 'on'
+          - type: tile
+            entity: input_boolean.hbc_show_alert_info
+            name: No tariff source · Full stop
+            icon: mdi:alert-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: input_select.house_battery_strategy_dynamic_data_source
+                state: None
+              - condition: state
+                entity: input_select.house_battery_strategy
+                state: Dynamic
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+          - type: markdown
+            text_only: true
+            content: >-
+              <ha-alert alert-type="warning">Price needs prices, and <b>Tariff
+              data source</b> is <i>None</i>, so every battery stops. Choose
+              <i>Grid Clock</i> (default) or your price integration under
+              <b>Tariff data source</b> below.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: input_select.house_battery_strategy_dynamic_data_source
+                state: None
+              - condition: state
+                entity: input_select.house_battery_strategy
+                state: Dynamic
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state: Full control
+          - type: markdown
+            text_only: true
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: binary_sensor.hbc_update_available
+                    state: 'on'
+                  - condition: numeric_state
+                    entity: sensor.hbc_release_dashboard_number
+                    above: 10300
+            content: >-
+              {%- set dash = '1.3.0' -%}
+
+              {%- set u = 'binary_sensor.hbc_update_available' -%}
+
+              {%- set latest = state_attr(u, 'latest') -%}
+
+              {%- set out = state_attr(u, 'outdated') or [] -%}
+
+              {%- set md = (state_attr('sensor.hbc_release_manifest', 'parts')
+              or {}).get('dashboard', '') -%}
+
+              {%- if md is match('^\d+\.\d+\.\d+$') and md.split('.')[:2] ==
+              dash.split('.')[:2]
+                    and (md.split('.') | map('int') | list) > (dash.split('.') | map('int') | list) -%}
+                {%- set out = out + ['Dashboard: ' ~ dash ~ ' → ' ~ md] -%}
+              {%- endif -%}
+
+              {%- if state_attr(u, 'newer') -%}
+
+              <ha-alert alert-type="info" title="HBC+ v{{ latest }} is
+              available"><br>You run v{{ state_attr(u, 'installed') }}. The
+              release notes say what is new and how to update.</ha-alert>
+
+              {%- elif out -%}
+
+              <ha-alert alert-type="info" title="Not every part of HBC+ v{{
+              latest }} is installed"><br>Copy these parts from the release:
+              <br>{{ out | join('<br>') }}</ha-alert>
+
+              {%- endif %}
+
+
+
+              [Open release notes]({{ state_attr(u, 'release_url') }})
+          - type: tile
+            entity: sensor.hbc_component_updates
+            name: Newer versions of Marketplace items, apps or controllers
+            icon: mdi:update
+            color: blue
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_update_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_update_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
+                    border: none !important;
+                    --tile-color: var(--info-color, #039be5) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: numeric_state
+                entity: sensor.hbc_component_updates
+                above: 0
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.3 2026-12-03: newer versions of what HBC+ uses
+              (sensor.hbc_component_updates) -#}
+
+              {%- set items = state_attr('sensor.hbc_component_updates',
+              'items') or [] -%}
+
+              {%- set n = items | count -%}
+
+              {%- set k = {'Marketplace': 'Marketplace', 'App': 'App', 'External
+              controller': 'External controller'} -%}
+
+              <ha-alert alert-type="info" title="{{ n }} newer version{{ 's' if
+              n != 1 else '' }} available"><br>{% for i in items %}<b>{{ i.name
+              }}</b> <font color="grey">({{ k.get(i.type, i.type) }}): {{
+              i.installed or '?' }} → {{ i.latest or '?' }}</font><br>{% endfor
+              %}Update them under <b>Settings → Updates</b> (apps) or in the
+              <b>Marketplace</b>. HBC+ itself needs no change.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_update_info
+                state: 'on'
+              - condition: numeric_state
+                entity: sensor.hbc_component_updates
+                above: 0
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set checks = [
+                states('input_number.house_battery_count') | int(0) > 0,
+                states('sensor.p1_meter_power') not in ['unknown', 'unavailable'],
+                is_state('input_boolean.house_battery_control_has_node_red', 'on'),
+                states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable'],
+                is_state('input_select.marstek_master_battery_mode', 'Full control'),
+                states('sensor.hbc_self_test_status') in ['ok', 'warning'] ] -%}
+              <ha-alert alert-type="info" title="Setup: {{ checks | select |
+              list | count }} of {{ checks | count }} steps done"><br>Finish the
+              setup on the Settings view.</ha-alert>
+
+
+              [Open Settings](/home-battery-control-plus/advanced-settings)
+            visibility:
+              - condition: state
+                entity: input_boolean.house_battery_control_onboarding_finished
+                state_not: 'on'
+          - type: tile
+            entity: update.cheapest_energy_hours_update
+            name: Cheapest Energy Hours not installed
+            icon: mdi:information-outline
+            color: blue
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
+                    border: none !important;
+                    --tile-color: var(--info-color, #039be5) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: update.cheapest_energy_hours_update
+                    state: unavailable
+                  - condition: state
+                    entity: update.cheapest_energy_hours_update
+                    state: unknown
+          - type: markdown
+            text_only: true
+            content: >-
+              <ha-alert alert-type="info">This strategy uses [the Cheapest Hours
+              integration from
+              TheFes](https://github.com/TheFes/cheapest-energy-hours/tree/main?tab=readme-ov-file#how-to-install).
+
+              Please install via Marketplace or follow his
+              instructions.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_steering_info
+                state: 'on'
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: update.cheapest_energy_hours_update
+                    state: unavailable
+                  - condition: state
+                    entity: update.cheapest_energy_hours_update
+                    state: unknown
+          - type: tile
+            entity: input_select.marstek_master_battery_mode
+            name: HBC+ is not steering the batteries
+            icon: mdi:information-outline
+            color: blue
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
+                    border: none !important;
+                    --tile-color: var(--info-color, #039be5) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state_not: Full control
+          - type: markdown
+            text_only: true
+            content: >-
+              <ha-alert alert-type="info">{% if
+              is_state('input_select.marstek_master_battery_mode', 'Marstek
+              control') -%} The Marstek firmware runs the work mode you chose in
+              the Marstek app. {%- else -%} The Marstek firmware runs its manual
+              mode (the schedule in the Marstek app). {%- endif %} Choose Full
+              control to let HBC+ steer with the control mode below.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_steering_info
+                state: 'on'
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state_not: Full control
+          - type: tile
+            entity: input_select.house_battery_strategy
+            name: Managed by HELIOS Optimizer (Live)
+            icon: mdi:information-outline
+            color: blue
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
+                    border: none !important;
+                    --tile-color: var(--info-color, #039be5) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: input_select.house_battery_strategy
+                state: Helios
+              - condition: state
+                entity: binary_sensor.hbc_heartbeat_stale
+                state_not: 'on'
+              - condition: state
+                entity: input_select.hbc_control_mode
+                state_not: External
+          - type: markdown
+            text_only: true
+            content: >-
+              <ha-alert alert-type="info"> Strategy <b>Helios</b> is
+              selected.</br>
+
+              The HELIOS flow decides when the batteries charge, discharge or
+              hold, not HBC+. Without a HELIOS plan the batteries stop (Full
+              stop). Choose another strategy to hand control back to
+              HBC+.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_steering_info
+                state: 'on'
+              - condition: state
+                entity: input_select.house_battery_strategy
+                state: Helios
+              - condition: state
+                entity: binary_sensor.hbc_heartbeat_stale
+                state_not: 'on'
+              - condition: state
+                entity: input_select.hbc_control_mode
+                state_not: External
+          - type: tile
+            entity: binary_sensor.hbc_managed_by_batterijplan
+            name: Managed by Batterijplan (Live)
+            icon: mdi:information-outline
+            color: blue
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_steering_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
+                    border: none !important;
+                    --tile-color: var(--info-color, #039be5) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_managed_by_batterijplan
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_heartbeat_stale
+                state_not: 'on'
+              - condition: state
+                entity: input_select.hbc_control_mode
+                state_not: External
+          - type: markdown
+            content: >-
+              {%- set a = state_attr('sensor.batterijplan', 'actie') -%} {%- set
+              t = {'L': 'charge from the grid', 'O': 'discharge', 'H': 'hold',
+              'V': 'feed in', 'Z': 'solar only'} -%} <ha-alert
+              alert-type="info">Now: <b>{{ t.get(a, 'no plan yet') }}</b>.</br>
+
+              Batterijplan sets the Price modes every quarter; your own modes
+              come back when Batterijplan Live goes off or you leave HBC+ Price.
+              {%- if state_attr('sensor.batterijplan_zon_voor_hbc', 'modus') ==
+              'laaddoel' %} HBC+'s solar forecast is replaced by Batterijplan's
+              charge target. {%- endif %}</ha-alert>
+            text_only: true
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_steering_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_managed_by_batterijplan
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_heartbeat_stale
+                state_not: 'on'
+              - condition: state
+                entity: input_select.hbc_control_mode
+                state_not: External
           - type: heading
             heading: Controller
             heading_style: subtitle
@@ -1106,8 +1933,8 @@ views:
 
 
                       - **Manual**: you pick one mode: Self-consumption, Solar
-                      only, Zero import, Standby, Charge, Charge deadline,
-                      Sell or Stop.
+                      only, Zero import, Standby, Charge, Charge deadline, Sell
+                      or Stop.
 
                       - **Schedule**: a mode per time period (strategy *Timed*).
 
@@ -1446,832 +2273,6 @@ views:
                   ha-card {
                     border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                   }
-          - type: tile
-            entity: update.cheapest_energy_hours_update
-            name: Cheapest Energy Hours not installed
-            icon: mdi:information-outline
-            color: blue
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
-                    border: none !important;
-                    --tile-color: var(--info-color, #039be5) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: or
-                conditions:
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unavailable
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unknown
-          - type: markdown
-            text_only: true
-            content: >-
-              <ha-alert alert-type="info">This strategy uses [the Cheapest Hours
-              integration from
-              TheFes](https://github.com/TheFes/cheapest-energy-hours/tree/main?tab=readme-ov-file#how-to-install).
-
-              Please install via Marketplace or follow his
-              instructions.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_steering_info
-                state: 'on'
-              - condition: or
-                conditions:
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unavailable
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unknown
-          - type: tile
-            entity: input_select.marstek_master_battery_mode
-            name: HBC+ is not steering the batteries
-            icon: mdi:information-outline
-            color: blue
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
-                    border: none !important;
-                    --tile-color: var(--info-color, #039be5) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state_not: Full control
-          - type: markdown
-            text_only: true
-            content: >-
-              <ha-alert alert-type="info">{% if
-              is_state('input_select.marstek_master_battery_mode', 'Marstek
-              control') -%} The Marstek firmware runs the work mode you chose in
-              the Marstek app. {%- else -%} The Marstek firmware runs its manual
-              mode (the schedule in the Marstek app). {%- endif %} Choose Full
-              control to let HBC+ steer with the control mode below.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_steering_info
-                state: 'on'
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state_not: Full control
-          - type: tile
-            entity: sensor.hbc_control_state
-            name: Override
-            icon: mdi:alert-outline
-            hide_state: false
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--warning-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            state_content: override
-            visibility:
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-              - condition: state
-                entity: binary_sensor.hbc_override_active
-                state: 'on'
-          - type: markdown
-            text_only: true
-            content: >-
-              <ha-alert alert-type="warning">HBC+ runs {{
-              states('sensor.hbc_control_state') }} for now. Your control mode
-              ({{ states('input_select.hbc_control_mode') }}) takes over again
-              when the override ends.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-              - condition: state
-                entity: binary_sensor.hbc_override_active
-                state: 'on'
-          - type: markdown
-            text_only: true
-            visibility:
-              - condition: or
-                conditions:
-                  - condition: state
-                    entity: binary_sensor.hbc_update_available
-                    state: 'on'
-                  - condition: numeric_state
-                    entity: sensor.hbc_release_dashboard_number
-                    above: 10300
-            content: >-
-              {%- set dash = '1.3.0' -%}
-
-              {%- set u = 'binary_sensor.hbc_update_available' -%}
-
-              {%- set latest = state_attr(u, 'latest') -%}
-
-              {%- set out = state_attr(u, 'outdated') or [] -%}
-
-              {%- set md = (state_attr('sensor.hbc_release_manifest', 'parts')
-              or {}).get('dashboard', '') -%}
-
-              {%- if md is match('^\d+\.\d+\.\d+$') and md.split('.')[:2] ==
-              dash.split('.')[:2]
-                    and (md.split('.') | map('int') | list) > (dash.split('.') | map('int') | list) -%}
-                {%- set out = out + ['Dashboard: ' ~ dash ~ ' → ' ~ md] -%}
-              {%- endif -%}
-
-              {%- if state_attr(u, 'newer') -%}
-
-              <ha-alert alert-type="info" title="HBC+ v{{ latest }} is
-              available"><br>You run v{{ state_attr(u, 'installed') }}. The
-              release notes say what is new and how to update.</ha-alert>
-
-              {%- elif out -%}
-
-              <ha-alert alert-type="info" title="Not every part of HBC+ v{{
-              latest }} is installed"><br>Copy these parts from the release:
-              <br>{{ out | join('<br>') }}</ha-alert>
-
-              {%- endif %}
-
-
-
-              [Open release notes]({{ state_attr(u, 'release_url') }})
-          - type: tile
-            entity: sensor.hbc_health
-            name: Dashboard version mismatch
-            icon: mdi:alert-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--warning-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: or
-                conditions:
-                  - condition: numeric_state
-                    entity: sensor.hbc_release_number
-                    below: 103
-                  - condition: numeric_state
-                    entity: sensor.hbc_release_number
-                    above: 103
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set dash = '1.3.0' -%} {%- set inst =
-              states('sensor.hbc_package_version') -%} {%- set dn =
-              (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
-              {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
-              -%} <ha-alert alert-type="warning">{% if newer %}Paste
-              dashboards/hbc_plus.yaml of v{{ inst }} again in the raw
-              configuration editor of this dashboard.{% else %}This dashboard is
-              newer than your packages and flows: copy the packages and import
-              the flows of v{{ dash }}.{% endif %}</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: or
-                conditions:
-                  - condition: numeric_state
-                    entity: sensor.hbc_release_number
-                    below: 103
-                  - condition: numeric_state
-                    entity: sensor.hbc_release_number
-                    above: 103
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set checks = [
-                states('input_number.house_battery_count') | int(0) > 0,
-                states('sensor.p1_meter_power') not in ['unknown', 'unavailable'],
-                is_state('input_boolean.house_battery_control_has_node_red', 'on'),
-                states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable'],
-                is_state('input_select.marstek_master_battery_mode', 'Full control'),
-                states('sensor.hbc_self_test_status') in ['ok', 'warning'] ] -%}
-              <ha-alert alert-type="info" title="Setup: {{ checks | select |
-              list | count }} of {{ checks | count }} steps done"><br>Finish the
-              setup on the Settings view.</ha-alert>
-
-
-              [Open Settings](/home-battery-control-plus/advanced-settings)
-            visibility:
-              - condition: state
-                entity: input_boolean.house_battery_control_onboarding_finished
-                state_not: 'on'
-          - type: tile
-            entity: binary_sensor.hbc_heartbeat_stale
-            name: HBC+ is not steering the batteries
-            icon: mdi:alert-circle-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--error-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_heartbeat_stale
-                state: 'on'
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set t = states('sensor.hbc_last_run') | as_datetime(None) -%}
-              {%- set p1 = states.sensor.p1_meter_power -%} {%- set p1_ok = p1
-              is not none and p1.state not in ['unknown', 'unavailable', ''] -%}
-              {%- set p1_at = (p1.last_reported if p1 is not none and
-              p1.last_reported is defined and p1.last_reported else
-              (p1.last_updated if p1 is not none else none)) -%} {%- set
-              p1_stale = not p1_ok or p1_at is none or (now() -
-              p1_at).total_seconds() > 300 -%} <ha-alert alert-type="error">No
-              good control cycle {{ 'for ' ~ relative_time(t) if t else 'since
-              Home Assistant started' }}. Home Assistant has handed the
-              batteries back to their own firmware. {% if p1_stale -%} {%- if
-              not p1_ok -%} The P1 meter (sensor.p1_meter_power) is {{ p1.state
-              if p1 is not none else 'missing' }}. {%- else -%} No new P1 meter
-              value since {{ as_local(p1_at).strftime('%H:%M') }} (last {{
-              p1.state }} W). {%- endif %} HBC+ only runs on P1 updates: check
-              the P1 meter and its integration in Home Assistant. {%- else -%}
-              Check that Node-RED runs. {%- endif %}</ha-alert>
-
-
-              [Open Logging](/home-battery-control-plus/problem-solver)
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_heartbeat_stale
-                state: 'on'
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-          - type: tile
-            entity: binary_sensor.hbc_phase_limit_exceeded
-            name: Phase fuse overloaded
-            icon: mdi:alert-circle-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--error-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_phase_limit_exceeded
-                state: 'on'
-          - type: markdown
-            text_only: true
-            content: >-
-              {% set lim = states('input_number.house_battery_phase_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">Grid power on {% for i
-              in [1, 2, 3] if states('sensor.p1_meter_power_phase_' ~ i) |
-              float(0) | abs > lim %}L{{ i }} {% endfor %} is above {{ lim | int
-              }} W. Check house load and the active batteries.</ha-alert>
-
-
-              [Open Phase guard](/home-battery-control-plus/phases)
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_phase_limit_exceeded
-                state: 'on'
-          - type: tile
-            entity: binary_sensor.hbc_phase_circuit_limit_exceeded
-            name: Battery circuit overloaded
-            icon: mdi:alert-circle-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--error-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
-                state: 'on'
-          - type: markdown
-            text_only: true
-            content: >-
-              {% set circ =
-              states('input_number.house_battery_phase_circuit_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">The batteries on {%
-              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
-              draw more than {{ circ | int }} W. Check that only one battery per
-              phase runs (Enforce).</ha-alert>
-
-
-              [Open Phase guard](/home-battery-control-plus/phases)
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
-                state: 'on'
-          - type: tile
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.ev_is_charging
-                state: 'on'
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-              - condition: state
-                entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
-                state: Full stop
-            entity: sensor.ev_is_charging
-            name: EV is charging · Full stop
-            color: red
-            hide_state: true
-            vertical: false
-            features_position: bottom
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: tile
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.ev_is_charging
-                state: 'on'
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-              - condition: state
-                entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
-                state: Standby / peak shave
-            entity: sensor.ev_is_charging
-            name: EV is charging · Standby
-            color: amber
-            hide_state: true
-            vertical: false
-            features_position: bottom
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: tile
-            entity: input_boolean.hbc_show_alert_info
-            name: No energy prices
-            icon: mdi:alert-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--warning-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_price_data_missing
-                state: 'on'
-          - type: markdown
-            text_only: true
-            content: >-
-              <ha-alert alert-type="warning">HBC+ has no prices for the current
-              quarter, so Price runs its <i>Regular period</i> mode. Check
-              <b>Tariff data source</b> below: with Grid Clock the feed line
-              shows the reason; with another source, check that its integration
-              has today's prices.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_price_data_missing
-                state: 'on'
-          - type: tile
-            entity: input_boolean.hbc_show_alert_info
-            name: No tariff source · Full stop
-            icon: mdi:alert-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--warning-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: input_select.house_battery_strategy_dynamic_data_source
-                state: None
-              - condition: state
-                entity: input_select.house_battery_strategy
-                state: Dynamic
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-          - type: markdown
-            text_only: true
-            content: >-
-              <ha-alert alert-type="warning">Price needs prices, and <b>Tariff
-              data source</b> is <i>None</i>, so every battery stops. Choose
-              <i>Grid Clock</i> (default) or your price integration under
-              <b>Tariff data source</b> below.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: input_select.house_battery_strategy_dynamic_data_source
-                state: None
-              - condition: state
-                entity: input_select.house_battery_strategy
-                state: Dynamic
-              - condition: state
-                entity: input_select.marstek_master_battery_mode
-                state: Full control
-          - type: tile
-            entity: input_select.house_battery_strategy
-            name: Managed by HELIOS Optimizer (Live)
-            icon: mdi:information-outline
-            color: blue
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
-                    border: none !important;
-                    --tile-color: var(--info-color, #039be5) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: input_select.house_battery_strategy
-                state: Helios
-              - condition: state
-                entity: binary_sensor.hbc_heartbeat_stale
-                state_not: 'on'
-              - condition: state
-                entity: input_select.hbc_control_mode
-                state_not: External
-          - type: markdown
-            text_only: true
-            content: >-
-              <ha-alert alert-type="info"> Strategy <b>Helios</b> is
-              selected.</br>
-
-              The HELIOS flow decides when the batteries charge, discharge or
-              hold, not HBC+. Without a HELIOS plan the batteries stop (Full
-              stop). Choose another strategy to hand control back to
-              HBC+.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_steering_info
-                state: 'on'
-              - condition: state
-                entity: input_select.house_battery_strategy
-                state: Helios
-              - condition: state
-                entity: binary_sensor.hbc_heartbeat_stale
-                state_not: 'on'
-              - condition: state
-                entity: input_select.hbc_control_mode
-                state_not: External
-          - type: tile
-            entity: binary_sensor.hbc_managed_by_batterijplan
-            name: Managed by Batterijplan (Live)
-            icon: mdi:information-outline
-            color: blue
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
-                    border: none !important;
-                    --tile-color: var(--info-color, #039be5) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_managed_by_batterijplan
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_heartbeat_stale
-                state_not: 'on'
-              - condition: state
-                entity: input_select.hbc_control_mode
-                state_not: External
-          - type: markdown
-            content: >-
-              {%- set a = state_attr('sensor.batterijplan', 'actie') -%} {%- set
-              t = {'L': 'charge from the grid', 'O': 'discharge', 'H': 'hold',
-              'V': 'feed in', 'Z': 'solar only'} -%} <ha-alert
-              alert-type="info">Now: <b>{{ t.get(a, 'no plan yet') }}</b>.</br>
-
-              Batterijplan sets the Price modes every quarter; your own modes
-              come back when Batterijplan Live goes off or you leave HBC+ Price.
-              {%- if state_attr('sensor.batterijplan_zon_voor_hbc', 'modus') ==
-              'laaddoel' %} HBC+'s solar forecast is replaced by Batterijplan's
-              charge target. {%- endif %}</ha-alert>
-            text_only: true
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_steering_info
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_managed_by_batterijplan
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_heartbeat_stale
-                state_not: 'on'
-              - condition: state
-                entity: input_select.hbc_control_mode
-                state_not: External
-          - type: markdown
-            content: >-
-              **✋ Held by:** {% for h in state_attr('sensor.hbc_strategy_holds',
-              'holds') or [] if h.active %}{{ h.requester }} ({{ h.strategy }}{{
-              ', until ' ~ h.expires if h.expires }}){{ ', ' if not loop.last
-              }}{% endfor %}. Your choice: {{
-              state_attr('sensor.hbc_strategy_holds', 'base') }}.
-            visibility:
-              - condition: numeric_state
-                entity: sensor.hbc_strategy_holds
-                above: 0
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: markdown
-            content: >-
-              **⚡ Price guard:** {{ state_attr('sensor.hbc_price_guard',
-              'action') }} {%- set u = state_attr('sensor.hbc_price_state',
-              'until') -%} {%- if u %} until {{ as_timestamp(u) |
-              timestamp_custom('%H:%M') }}{% endif %} ({{ {'export_negative':
-              'feeding in costs money',
-                  'import_negative': 'you are paid to import'}.get(states('sensor.hbc_price_state'), 'low prices') }}) · [Price guard settings](/home-battery-control-plus/advanced-settings)
-            visibility:
-              - condition: state
-                entity: sensor.hbc_price_guard
-                state: override
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
           - type: heading
             heading: Strategy
             heading_style: subtitle
@@ -2365,8 +2366,6 @@ views:
                   color: '#009ac7'
                   label: Now
                 apex_config:
-                  # HBC+ v1.3: per-bar colours; fill.colors, because the card appends
-                  # apex_config.colors after its own series colours
                   fill:
                     colors:
                       - |
@@ -2512,9 +2511,11 @@ views:
 
                       window.hbcPlanLabel = labels;
 
-                      // HBC+ v1.3: bar colours for apex_config colors (ApexCharts Card 2.3+ takes [x, y] only)
+                      // HBC+ v1.3: bar colours for apex_config colors
+                      (ApexCharts Card 2.3+ takes [x, y] only)
 
-                      window.hbcBarColours = Object.assign(window.hbcBarColours || {}, { price: barColour });
+                      window.hbcBarColours = Object.assign(window.hbcBarColours
+                      || {}, { price: barColour });
 
                       return out;
                   - entity: sensor.hbc_energy_prices_data
@@ -2656,8 +2657,6 @@ views:
                   color: '#009ac7'
                   label: Now
                 apex_config:
-                  # HBC+ v1.3: per-bar colours; fill.colors, because the card appends
-                  # apex_config.colors after its own series colours
                   fill:
                     colors:
                       - |
@@ -2872,9 +2871,11 @@ views:
 
                       window.hbcExtPlanLabel = labels;
 
-                      // HBC+ v1.3: bar colours for apex_config colors (ApexCharts Card 2.3+ takes [x, y] only)
+                      // HBC+ v1.3: bar colours for apex_config colors
+                      (ApexCharts Card 2.3+ takes [x, y] only)
 
-                      window.hbcBarColours = Object.assign(window.hbcBarColours || {}, { ext: barColour });
+                      window.hbcBarColours = Object.assign(window.hbcBarColours
+                      || {}, { ext: barColour });
 
                       return out;
                   - entity: sensor.hbc_energy_prices_data
@@ -3011,8 +3012,8 @@ views:
               {%- if src in ['None', 'unknown', 'unavailable'] -%}
 
               <ha-alert alert-type="error" title="No tariff source"><br>Price
-              and Charge deadline have no prices.<br>Choose Grid Clock
-              (default) or your price integration.</ha-alert>
+              and Charge deadline have no prices.<br>Choose Grid Clock (default)
+              or your price integration.</ha-alert>
 
               {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
 
@@ -5099,8 +5100,6 @@ views:
                   color: '#009ac7'
                   label: Now
                 apex_config:
-                  # HBC+ v1.3: per-bar colours; fill.colors, because the card appends
-                  # apex_config.colors after its own series colours
                   fill:
                     colors:
                       - |
@@ -5315,9 +5314,11 @@ views:
 
                       window.hbcExtPlanLabel = labels;
 
-                      // HBC+ v1.3: bar colours for apex_config colors (ApexCharts Card 2.3+ takes [x, y] only)
+                      // HBC+ v1.3: bar colours for apex_config colors
+                      (ApexCharts Card 2.3+ takes [x, y] only)
 
-                      window.hbcBarColours = Object.assign(window.hbcBarColours || {}, { ext: barColour });
+                      window.hbcBarColours = Object.assign(window.hbcBarColours
+                      || {}, { ext: barColour });
 
                       return out;
                   - entity: sensor.hbc_energy_prices_data
@@ -6695,8 +6696,8 @@ views:
             state_color: false
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -6777,8 +6778,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -6893,8 +6894,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -6940,8 +6941,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -7053,8 +7054,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -7100,8 +7101,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -7278,8 +7279,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -7357,8 +7358,8 @@ views:
                 name: Then switch to
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -7514,10 +7515,9 @@ views:
                       Charge Deadline, these follow by themselves and are
                       hidden: Price's cheap hours (from the first cheap block of
                       the day to the end of the last), or *From* and *To* of the
-                      Schedule period set to Charge deadline. A block or
-                      period past midnight (23:00–03:00) stays one, so it
-                      charges over the whole night. The box above shows the
-                      window.
+                      Schedule period set to Charge deadline. A block or period
+                      past midnight (23:00–03:00) stays one, so it charges over
+                      the whole night. The box above shows the window.
 
                       - **Charge until**: batteries full, a state of charge
                       (usable SoC: 0 % at the discharge cutoff, 100 % at the
@@ -7666,8 +7666,8 @@ views:
                 name: Afterwards
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -7848,8 +7848,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
@@ -7952,8 +7952,8 @@ views:
                       - External
             card_mod:
               style: >
-                {#- v1.3: blue frame (Dashboard and Configure mode) while Manual, Price,
-                Schedule or External runs this strategy -#}
+                {#- v1.3: blue frame (Dashboard and Configure mode) while
+                Manual, Price, Schedule or External runs this strategy -#}
 
                 {%- set on = states('input_select.hbc_control_mode') in
                 ['Manual', 'Price', 'Schedule', 'External'] and
