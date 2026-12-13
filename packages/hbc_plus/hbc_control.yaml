@@ -371,10 +371,11 @@ input_number:
     icon: mdi:chart-timeline-variant # line chart
 
   house_battery_control_error_signal:
-    # PID control error
+    # PID control error = target - grid power. Target (±15000) minus grid (up to ±22 kW on 3x32 A)
+    # can pass ±15000; the PID step clamps to this range (keep both in step).
     name: "House Battery Control Error Signal"
-    min: -15000
-    max: 15000
+    min: -40000
+    max: 40000
     step: 1
     unit_of_measurement: "W"
     mode: box

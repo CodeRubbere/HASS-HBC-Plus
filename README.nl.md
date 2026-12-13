@@ -126,7 +126,7 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 
 Volledige instructies: **[Nieuwe installatie](docs/gebruikershandleiding.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for dummies](docs/hbc-plus-for-dummies.en.md).
 
-**Bijwerken?** Volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zestien oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/gebruikershandleiding.nl.md#hbc-bijwerken).
+**Bijwerken?** Volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/gebruikershandleiding.nl.md#hbc-bijwerken).
 
 Vragen of bugs: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 

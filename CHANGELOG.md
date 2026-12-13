@@ -29,7 +29,8 @@ Includes everything in 1.2.1 and 1.2.2.
   month and year, split into stored PV and charging from the grid. In `hbc_savings.yaml`.
 - **Measured round-trip efficiency** (F2) — `sensor.hbc_round_trip_efficiency` over 7 days and a suggested *Minimum
   spread* you can take over with one button. Optionally Price pairs on what a kWh really earns after losses
-  (*Price uses measured efficiency*, off by default).
+  (*Price uses measured efficiency*, off by default). The daily snapshots survive a restart of Home Assistant
+  (`sensor.hbc_round_trip_efficiency_snapshots`).
 - **One notification setting** (F3) — every HBC+ notification goes through `script.hbc_notify`. Set *Notify targets*
   once on the *Settings* view (comma-separated; empty = `notify.notify`), with a *Send a test notification*
   button. In `hbc_control.yaml`.
@@ -252,7 +253,7 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Strategy chart frame** — the price chart of whoever decides now (`sensor.hbc_steered_by`: HBC+, or the Batterijplan or
   HELIOS plan) has the same blue frame as the selected buttons.
 - **Price charts** — the sell price line is black.
-- **Six package files instead of sixteen** — the package files are merged by area and sit in their own folder,
+- **Six package files instead of seven** — the package files are merged by area and sit in their own folder,
   `packages/hbc_plus/`: `hbc_control.yaml` (with the Strategy arbiter, heartbeat and notifications), `hbc_prices.yaml`
   (Grid Clock feed, price guard, Batterijplan), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, self-test,
   calibration), `hbc_savings.yaml` (with the load forecast) and `hbc_dashboard.yaml` (with the help). `hbc_config.yaml`
@@ -363,7 +364,44 @@ Includes everything in 1.2.1 and 1.2.2.
   that still calls the release *planned*; `tools/set-version.py --released YYYY-MM-DD` fixes both on release day.
 - Manual *Charge*, *Charge deadline* and *Sell* open the *Strategies* column with the running strategy framed in blue.
 
+- **Savings view in three columns** — money (one card with today, this month and this year side by side, and
+  today's energy cost with and without batteries; *Last 30 days* with the net total in its header and a € axis),
+  energy (*Charged per month* with this month in the chart header, round-trip efficiency) and the load forecast (its
+  chart in kW with the next 24 hours and the expensive quarters in its header; the two separate tiles are gone).
+  No *N/A* in chart headers any more, one legend line per chart, and numbers with a dot for thousands and a comma for
+  decimals. *Measuring round-trip efficiency* and *Forecast ready · not used* are blue (information), no longer amber
+  or green. Dashboard only.
+- **Phase guard settings on the Phase guard view** — moved from the Settings view, after L1 · L2 · L3. Its overload
+  alerts and status are one card: *All phases within limits* with the guard mode, batteries per phase, findings,
+  grid fuse, *Battery fuse* (was *Battery circuit*) and margin. The import and export cards are *Grid power import
+  limit* and *Grid power export limit*; *Month peak (15 min)* is in the *Month peak* fold. With *Quarter budget* the
+  status box shows *This month* (the month peak, and when a raised limit goes back) after *Last quarter*, and
+  *Settings: max 25.000 W · min 2.500 W · margin 5 %*. Dashboard only.
+- **Thousands separator** — W and Wh values in the green, red and blue status boxes use a dot as thousands separator
+  (*22.081 W*). Dashboard only.
+- **Price marks list shows the active plan** — the *Plan* column (was *Mark*) shows Batterijplan's or HELIOS's plan per
+  quarter when one steers, with its colour legend, otherwise HBC+'s own marks. The table fills the column, the
+  current quarter has a frame and opens in view, only the rows scroll under a fixed header, and the plan, range and
+  legend lines are easier to read. Dashboard only.
+- **Smaller details** — the *Settings* folds under *Battery calibration*, *Price uses measured efficiency* and *Price
+  uses load forecast* show only *Settings*; *HELIOS has no plan · batteries stop* folds its explanation open in the same
+  card; *HBC+ logged a problem* shows the time of the latest message (*Latest at 10:53*). Dashboard only.
+- **Price marks list with Batterijplan** — with control mode *External* + *Batterijplan* and no plan from Batterijplan,
+  the *Today and tomorrow per interval* list says *Batterijplan — no plan received* and leaves its *Plan* columns empty,
+  instead of silently showing HBC+'s own marks. Dashboard only.
+
 ### Fixed
+- **Control mode kept flipping between External and Price** — the automation that keeps the Control mode buttons in
+  step with the strategy read the Strategy arbiter's saved state, which can be one change behind. After a quick
+  change (for example External → HELIOS right after Batterijplan off and on) a stale copy set Price, the next copy
+  set External again, and so on every second. It now ignores a saved state that does not match the running strategy
+  (unless a hold is active) and also follows the strategy itself. In `hbc_dashboard.yaml`: copy it again and reload
+  the automations; turn *HBC+ control mode: follow the chosen strategy* back on if you had switched it off.
+- **Self-consumption: "Invalid value for input_number.house_battery_control_error_signal"** — the PID step could write
+  an error signal outside the helper's range (target minus grid power can pass ±15000 W), or a non-number when grid
+  power or the target was briefly unknown. The error-signal helper now runs ±40000 W, the PID step clamps the error
+  signal and P/I/D terms to their helper ranges, and a tick with an unknown grid power or target is skipped (the
+  batteries keep their last setpoint). Node-RED and `hbc_control.yaml`.
 - **Price charts empty with ApexCharts Card 2.3 and newer** — the card now reads generated data only as
   `[time, value]`. The three price charts return that, and the bar colours come from `apex_config.fill.colors`.
   ApexCharts Card **2.3 or newer is now required**; on 2.2.x the price charts stay empty. Dashboard only.
