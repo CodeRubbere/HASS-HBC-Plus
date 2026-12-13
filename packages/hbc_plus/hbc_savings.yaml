@@ -506,6 +506,32 @@ template:
 # Recorder exclusions for this package are in hbc_control.yaml: Home Assistant allows `recorder: exclude:` in one
 # package only (a second one makes that package fail to load).
 
+  # ---- hbc_savings ----
+  # Export 15 min badge (v1.3, in v2.0): the share of the export limit's quarter energy (Limit power to grid x 15 min)
+  # already fed in this quarter, with a forecast to the quarter end at the current export power. Display only:
+  # export peak shaving itself works on instant power.
+  - sensor:
+      - name: "HBC export quarter used"
+        unique_id: hbc_export_quarter_used
+        unit_of_measurement: "%"
+        icon: mdi:transmission-tower-import
+        availability: >-
+          {{ has_value('sensor.hbc_grid_export_quarter')
+             and states('input_number.house_battery_control_power_limit_export') | float(0) > 0 }}
+        state: >-
+          {%- set budget = states('input_number.house_battery_control_power_limit_export') | float(0) * 0.25 -%}
+          {{ (states('sensor.hbc_grid_export_quarter') | float(0) * 1000 / budget * 100) | round(0) if budget > 0 else 0 }}
+        attributes:
+          used_wh: "{{ (states('sensor.hbc_grid_export_quarter') | float(0) * 1000) | round(0) }}"
+          budget_wh: "{{ (states('input_number.house_battery_control_power_limit_export') | float(0) * 0.25) | round(0) }}"
+          # what the quarter ends at if the current export power holds (now() re-renders it every minute)
+          forecast_pct: >-
+            {%- set budget = states('input_number.house_battery_control_power_limit_export') | float(0) * 0.25 -%}
+            {%- set left = 900 - (as_timestamp(now()) | int) % 900 -%}
+            {%- set wh = states('sensor.hbc_grid_export_quarter') | float(0) * 1000
+                         + states('sensor.hbc_grid_export_power') | float(0) * left / 3600 -%}
+            {{ (wh / budget * 100) | round(0) if budget > 0 else 0 }}
+
 sensor:
   # ---- hbc_savings ----
   - platform: integration
@@ -594,6 +620,12 @@ utility_meter:
     name: HBC grid charged energy month
     source: sensor.hbc_grid_charged_energy_total
     cycle: monthly
+  # Export 15 min badge (v1.3, in v2.0): grid export in the current quarter, resets at :00, :15, :30 and :45
+  hbc_grid_export_quarter:
+    name: HBC grid export quarter
+    source: sensor.hbc_grid_export_energy
+    cycle: quarter-hourly
+
 
 script:
   # ---- hbc_savings ----

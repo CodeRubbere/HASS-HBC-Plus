@@ -142,8 +142,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -179,6 +179,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -8814,8 +8850,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -8851,6 +8887,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -9040,8 +9112,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -9077,6 +9149,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -11576,8 +11684,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -11613,6 +11721,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -14003,8 +14147,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -14040,6 +14184,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -14089,6 +14269,247 @@ views:
     title: History
     path: history
     icon: mdi:database-clock-outline
+    badges:
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_controller_shown
+        name: Controller
+        icon: mdi:steering
+        show_name: true
+        show_state: true
+        show_icon: true
+        tap_action:
+          action: more-info
+        visibility:
+          - condition: state
+            entity: sensor.hbc_controller_shown
+            state: HBC+
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                --ha-card-border-color: var(--primary-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(var(--rgb-primary-color), 0.15) !important;
+                border: 2px solid var(--primary-color) !important;
+              }
+      - type: entity
+        entity: sensor.hbc_controller_shown
+        name: Controller
+        icon: mdi:battery-sync
+        show_name: true
+        show_state: true
+        show_icon: true
+        tap_action:
+          action: more-info
+        visibility:
+          - condition: state
+            entity: sensor.hbc_controller_shown
+            state: Battery
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                --ha-card-border-color: var(--primary-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(var(--rgb-primary-color), 0.15) !important;
+                border: 2px solid var(--primary-color) !important;
+              }
+      - type: entity
+        entity: sensor.hbc_controller_shown
+        name: Controller
+        icon: mdi:hand-pointing-right
+        show_name: true
+        show_state: true
+        show_icon: true
+        tap_action:
+          action: more-info
+        visibility:
+          - condition: state
+            entity: sensor.hbc_controller_shown
+            state: Manual
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                --ha-card-border-color: var(--primary-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(var(--rgb-primary-color), 0.15) !important;
+                border: 2px solid var(--primary-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_control_mode_shown
+        name: Control mode
+        tap_action:
+          action: more-info
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                --ha-card-border-color: var(--primary-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(var(--rgb-primary-color), 0.15) !important;
+                border: 2px solid var(--primary-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_control_state
+        show_entity_picture: false
+        name: Strategy
+        icon: mdi:strategy
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                --ha-card-border-color: var(--primary-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(var(--rgb-primary-color), 0.15) !important;
+                border: 2px solid var(--primary-color) !important;
+              }
+      - type: entity
+        entity: sensor.hbc_captar_quarter_used
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_select.hbc_captar_limit_type
+            state: Quarter budget
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_import
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
+              states.sensor.hbc_captar_allowed_power else {} -%}
+
+              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
+              100 or a.status | default('ok') != 'ok'
+                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
+              states.sensor.hbc_captar_allowed_power else {} -%}
+
+              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
+              100 or a.status | default('ok') != 'ok'
+                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_time
+        show_entity_picture: false
+        name: Time
+        tap_action:
+          action: none
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                --ha-card-border-color: var(--primary-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(var(--rgb-primary-color), 0.15) !important;
+                border: 2px solid var(--primary-color) !important;
+              }
     sections:
       - type: grid
         cards:
@@ -14438,8 +14859,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -14475,6 +14896,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -16007,8 +16464,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -16044,6 +16501,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;

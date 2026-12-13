@@ -93,7 +93,12 @@ Bevat alles uit 1.2.1 en 1.2.2.
   de afnamegrens die elke strategie leest op wat het kwartier nog mag afnemen. Korte pieken mogen door als het
   kwartier ze kan opvangen; Charge en Charge Deadline gebruiken wat er over is. Gebruikt het kwartiergemiddelde van
   de meter (`sensor.p1_meter_average_demand`) als dat er is. Standaard aan bij Fluvius (Vlaanderen), anders *Instant*
-  (zoals voorheen). Instellingen, sensoren en de standaard in `hbc_control.yaml`; badge *Kwartier* op elke view.
+  (zoals voorheen). Instellingen, sensoren en de standaard in `hbc_control.yaml`; badge *Afname 15 min* op elke view.
+- **Badge Injectie 15 min** — met teruglever-peakshaving aan toont een badge op elke view, rechts van *Afname 15 min*,
+  hoeveel van de terugleverenergie van het kwartier (*Limit power to grid* × 15 minuten) al is teruggeleverd: groen,
+  amber als het huidige terugleververmogen het kwartier boven 100 % laat eindigen, rood bij 100 %. Nieuw
+  `sensor.hbc_export_quarter_used` en `sensor.hbc_grid_export_quarter` (`hbc_savings.yaml`). Alleen weergave:
+  teruglever-peakshaving werkt nog steeds op het momentane vermogen.
 - **Nederlands dashboard** — `dashboards/hbc_plus.nl.yaml`: hetzelfde dashboard in het Nederlands (dezelfde views,
   entiteiten en URL). `tools/set-version.py` en `tools/check-versions.py` houden de versienummers gelijk met
   `hbc_plus.yaml`.
@@ -234,7 +239,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   met het icoon van zijn knop; de knop *HBC+* heeft het stuur, Batterijplan de batterij met klok. De grijze badges
   *Batterijen*, *Prijzen* en *Strategieën* houden een grijs icoon.
 - **Badges en statusvakken** — de badges staan in twee rijen: bovenaan wat HBC+ doet (*Gezondheid*, *Controller*,
-  *Control mode*, *Strategie*, *Kwartier*, *Tijd*, allemaal blauw), eronder de schakelaars: *Dashboard* /
+  *Control mode*, *Strategie*, *Afname 15 min*, *Injectie 15 min*, *Tijd*, allemaal blauw), eronder de schakelaars: *Dashboard* /
   *Configure* (voorheen *Dashboard mode* / *Control mode*), *Batterijen*, *Prijzen* en *Strategieën*, met een grijze
   rand, amber zolang open. De badge *Strategie* noemt bij Schedule en Price altijd de substrategie, ook voordat
   Node-RED die meldt, in gewone woorden (ook *Charge only*, *Discharge only* en *Peak shave*;
