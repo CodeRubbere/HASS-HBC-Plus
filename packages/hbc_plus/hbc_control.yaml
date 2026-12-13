@@ -2455,6 +2455,9 @@ recorder:
       # CAPTAR quarter budget (hbc_control.yaml): changes every 10 s, only 'last quarter' is kept in history
       - sensor.hbc_captar_allowed_power
       - sensor.hbc_captar_quarter_used
+      # Export 15 min badge (hbc_savings.yaml): changes every few seconds, display only
+      - sensor.hbc_export_quarter_used
+      - sensor.hbc_grid_export_quarter
       # External controller versions (hbc_dashboard.yaml): display-only
       - sensor.hbc_external_version_helios
       - sensor.hbc_external_version_batterijplan

@@ -142,8 +142,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -179,6 +179,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -8511,8 +8547,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -8548,6 +8584,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -8737,8 +8809,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -8774,6 +8846,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -8815,6 +8923,644 @@ views:
           cutoffs and max power.
     cards: []
     sections:
+      - type: grid
+        cards:
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: Marstek M1
+            heading_style: title
+          - type: markdown
+            content: >-
+              {%- set m = 'marstek_m1' -%}
+
+              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              float(none) -%}
+
+              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              round(0) | int -%}
+
+              {%- set lo = states('input_number.' ~ m ~
+              '_discharging_cutoff_capacity') | float(11) -%}
+
+              {%- set hi = states('input_number.' ~ m ~
+              '_charging_cutoff_capacity') | float(100) -%}
+
+              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              float(0) -%}
+
+              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
+
+              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
+              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
+
+              <b>M1</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
+
+              {%- if soc is none %}
+
+              <br><font color="grey">No state of charge: check the Marstek
+              integration.</font>
+
+              {%- else -%}
+
+              {%- set cells = 20 -%}
+
+              {%- set a = (lo / 100 * cells) | round(0) | int -%}
+
+              {%- set z = (hi / 100 * cells) | round(0) | int -%}
+
+              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
+              min -%}
+
+              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
+              else none -%}
+
+              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
+              cap > 0 else none -%}
+
+              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
+              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
+              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
+
+              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
+              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
+              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
+              }}</font>
+
+              {{- '<br>' }}<font color="grey">Max power: out {{
+              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Settings
+                  card_mod:
+                    style: |
+                      .divider { display: none; }
+                      .label { margin-top: 0 !important; }
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.marstek_m1_phase
+                    name: Connected to phase
+                  - entity: input_number.marstek_m1_discharging_cutoff_capacity
+                    name: Stop discharging at
+                  - entity: input_number.marstek_m1_charging_cutoff_capacity
+                    name: Stop charging at
+                  - entity: number.marstek_m1_max_discharge_power
+                    name: Max discharge power
+                  - entity: number.marstek_m1_max_charge_power
+                    name: Max charge power
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: Marstek M2
+            heading_style: title
+          - type: markdown
+            content: >-
+              {%- set m = 'marstek_m2' -%}
+
+              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              float(none) -%}
+
+              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              round(0) | int -%}
+
+              {%- set lo = states('input_number.' ~ m ~
+              '_discharging_cutoff_capacity') | float(11) -%}
+
+              {%- set hi = states('input_number.' ~ m ~
+              '_charging_cutoff_capacity') | float(100) -%}
+
+              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              float(0) -%}
+
+              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
+
+              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
+              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
+
+              <b>M2</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
+
+              {%- if soc is none %}
+
+              <br><font color="grey">No state of charge: check the Marstek
+              integration.</font>
+
+              {%- else -%}
+
+              {%- set cells = 20 -%}
+
+              {%- set a = (lo / 100 * cells) | round(0) | int -%}
+
+              {%- set z = (hi / 100 * cells) | round(0) | int -%}
+
+              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
+              min -%}
+
+              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
+              else none -%}
+
+              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
+              cap > 0 else none -%}
+
+              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
+              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
+              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
+
+              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
+              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
+              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
+              }}</font>
+
+              {{- '<br>' }}<font color="grey">Max power: out {{
+              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Settings
+                  card_mod:
+                    style: |
+                      .divider { display: none; }
+                      .label { margin-top: 0 !important; }
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.marstek_m2_phase
+                    name: Connected to phase
+                  - entity: input_number.marstek_m2_discharging_cutoff_capacity
+                    name: Stop discharging at
+                  - entity: input_number.marstek_m2_charging_cutoff_capacity
+                    name: Stop charging at
+                  - entity: number.marstek_m2_max_discharge_power
+                    name: Max discharge power
+                  - entity: number.marstek_m2_max_charge_power
+                    name: Max charge power
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+        visibility:
+          - condition: numeric_state
+            entity: input_number.house_battery_count
+            above: 1
+      - type: grid
+        cards:
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: Marstek M3
+            heading_style: title
+          - type: markdown
+            content: >-
+              {%- set m = 'marstek_m3' -%}
+
+              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              float(none) -%}
+
+              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              round(0) | int -%}
+
+              {%- set lo = states('input_number.' ~ m ~
+              '_discharging_cutoff_capacity') | float(11) -%}
+
+              {%- set hi = states('input_number.' ~ m ~
+              '_charging_cutoff_capacity') | float(100) -%}
+
+              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              float(0) -%}
+
+              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
+
+              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
+              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
+
+              <b>M3</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
+
+              {%- if soc is none %}
+
+              <br><font color="grey">No state of charge: check the Marstek
+              integration.</font>
+
+              {%- else -%}
+
+              {%- set cells = 20 -%}
+
+              {%- set a = (lo / 100 * cells) | round(0) | int -%}
+
+              {%- set z = (hi / 100 * cells) | round(0) | int -%}
+
+              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
+              min -%}
+
+              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
+              else none -%}
+
+              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
+              cap > 0 else none -%}
+
+              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
+              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
+              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
+
+              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
+              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
+              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
+              }}</font>
+
+              {{- '<br>' }}<font color="grey">Max power: out {{
+              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Settings
+                  card_mod:
+                    style: |
+                      .divider { display: none; }
+                      .label { margin-top: 0 !important; }
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.marstek_m3_phase
+                    name: Connected to phase
+                  - entity: input_number.marstek_m3_discharging_cutoff_capacity
+                    name: Stop discharging at
+                  - entity: input_number.marstek_m3_charging_cutoff_capacity
+                    name: Stop charging at
+                  - entity: number.marstek_m3_max_discharge_power
+                    name: Max discharge power
+                  - entity: number.marstek_m3_max_charge_power
+                    name: Max charge power
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+        visibility:
+          - condition: numeric_state
+            entity: input_number.house_battery_count
+            above: 2
+      - type: grid
+        cards:
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: Marstek M4
+            heading_style: title
+          - type: markdown
+            content: >-
+              {%- set m = 'marstek_m4' -%}
+
+              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              float(none) -%}
+
+              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              round(0) | int -%}
+
+              {%- set lo = states('input_number.' ~ m ~
+              '_discharging_cutoff_capacity') | float(11) -%}
+
+              {%- set hi = states('input_number.' ~ m ~
+              '_charging_cutoff_capacity') | float(100) -%}
+
+              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              float(0) -%}
+
+              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
+
+              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
+              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
+
+              <b>M4</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
+
+              {%- if soc is none %}
+
+              <br><font color="grey">No state of charge: check the Marstek
+              integration.</font>
+
+              {%- else -%}
+
+              {%- set cells = 20 -%}
+
+              {%- set a = (lo / 100 * cells) | round(0) | int -%}
+
+              {%- set z = (hi / 100 * cells) | round(0) | int -%}
+
+              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
+              min -%}
+
+              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
+              else none -%}
+
+              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
+              cap > 0 else none -%}
+
+              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
+              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
+              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
+
+              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
+              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
+              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
+              }}</font>
+
+              {{- '<br>' }}<font color="grey">Max power: out {{
+              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Settings
+                  card_mod:
+                    style: |
+                      .divider { display: none; }
+                      .label { margin-top: 0 !important; }
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.marstek_m4_phase
+                    name: Connected to phase
+                  - entity: input_number.marstek_m4_discharging_cutoff_capacity
+                    name: Stop discharging at
+                  - entity: input_number.marstek_m4_charging_cutoff_capacity
+                    name: Stop charging at
+                  - entity: number.marstek_m4_max_discharge_power
+                    name: Max discharge power
+                  - entity: number.marstek_m4_max_charge_power
+                    name: Max charge power
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+        visibility:
+          - condition: numeric_state
+            entity: input_number.house_battery_count
+            above: 3
+      - type: grid
+        cards:
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: Marstek M5
+            heading_style: title
+          - type: markdown
+            content: >-
+              {%- set m = 'marstek_m5' -%}
+
+              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              float(none) -%}
+
+              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              round(0) | int -%}
+
+              {%- set lo = states('input_number.' ~ m ~
+              '_discharging_cutoff_capacity') | float(11) -%}
+
+              {%- set hi = states('input_number.' ~ m ~
+              '_charging_cutoff_capacity') | float(100) -%}
+
+              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              float(0) -%}
+
+              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
+
+              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
+              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
+
+              <b>M5</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
+
+              {%- if soc is none %}
+
+              <br><font color="grey">No state of charge: check the Marstek
+              integration.</font>
+
+              {%- else -%}
+
+              {%- set cells = 20 -%}
+
+              {%- set a = (lo / 100 * cells) | round(0) | int -%}
+
+              {%- set z = (hi / 100 * cells) | round(0) | int -%}
+
+              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
+              min -%}
+
+              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
+              else none -%}
+
+              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
+              cap > 0 else none -%}
+
+              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
+              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
+              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
+
+              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
+              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
+              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
+              }}</font>
+
+              {{- '<br>' }}<font color="grey">Max power: out {{
+              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Settings
+                  card_mod:
+                    style: |
+                      .divider { display: none; }
+                      .label { margin-top: 0 !important; }
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.marstek_m5_phase
+                    name: Connected to phase
+                  - entity: input_number.marstek_m5_discharging_cutoff_capacity
+                    name: Stop discharging at
+                  - entity: input_number.marstek_m5_charging_cutoff_capacity
+                    name: Stop charging at
+                  - entity: number.marstek_m5_max_discharge_power
+                    name: Max discharge power
+                  - entity: number.marstek_m5_max_charge_power
+                    name: Max charge power
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+        visibility:
+          - condition: numeric_state
+            entity: input_number.house_battery_count
+            above: 4
+      - type: grid
+        cards:
+          - type: heading
+            icon: mdi:power-plug-battery
+            heading: Marstek M6
+            heading_style: title
+          - type: markdown
+            content: >-
+              {%- set m = 'marstek_m6' -%}
+
+              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
+              float(none) -%}
+
+              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              round(0) | int -%}
+
+              {%- set lo = states('input_number.' ~ m ~
+              '_discharging_cutoff_capacity') | float(11) -%}
+
+              {%- set hi = states('input_number.' ~ m ~
+              '_charging_cutoff_capacity') | float(100) -%}
+
+              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
+              float(0) -%}
+
+              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
+
+              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
+              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
+
+              <b>M6</b> <font color="grey">· {{ ph }}</font> · <font color="{{
+              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
+
+              {%- if soc is none %}
+
+              <br><font color="grey">No state of charge: check the Marstek
+              integration.</font>
+
+              {%- else -%}
+
+              {%- set cells = 20 -%}
+
+              {%- set a = (lo / 100 * cells) | round(0) | int -%}
+
+              {%- set z = (hi / 100 * cells) | round(0) | int -%}
+
+              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
+              min -%}
+
+              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
+              else none -%}
+
+              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
+              cap > 0 else none -%}
+
+              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
+              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
+              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
+
+              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
+              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
+              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
+              }}</font>
+
+              {{- '<br>' }}<font color="grey">Max power: out {{
+              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
+              | round(1) }} kW, in {{ (states('number.' ~ m ~
+              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Settings
+                  card_mod:
+                    style: |
+                      .divider { display: none; }
+                      .label { margin-top: 0 !important; }
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.marstek_m6_phase
+                    name: Connected to phase
+                  - entity: input_number.marstek_m6_discharging_cutoff_capacity
+                    name: Stop discharging at
+                  - entity: input_number.marstek_m6_charging_cutoff_capacity
+                    name: Stop charging at
+                  - entity: number.marstek_m6_max_discharge_power
+                    name: Max discharge power
+                  - entity: number.marstek_m6_max_charge_power
+                    name: Max charge power
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+        visibility:
+          - condition: numeric_state
+            entity: input_number.house_battery_count
+            above: 5
       - type: grid
         cards:
           - type: heading
@@ -9810,644 +10556,6 @@ views:
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
-      - type: grid
-        cards:
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: Marstek M1
-            heading_style: title
-          - type: markdown
-            content: >-
-              {%- set m = 'marstek_m1' -%}
-
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
-              float(none) -%}
-
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
-              round(0) | int -%}
-
-              {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
-
-              {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
-
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
-              float(0) -%}
-
-              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
-
-              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
-              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
-
-              <b>M1</b> <font color="grey">· {{ ph }}</font> · <font color="{{
-              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
-
-              {%- if soc is none %}
-
-              <br><font color="grey">No state of charge: check the Marstek
-              integration.</font>
-
-              {%- else -%}
-
-              {%- set cells = 20 -%}
-
-              {%- set a = (lo / 100 * cells) | round(0) | int -%}
-
-              {%- set z = (hi / 100 * cells) | round(0) | int -%}
-
-              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
-              min -%}
-
-              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
-              else none -%}
-
-              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
-              cap > 0 else none -%}
-
-              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
-              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
-              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
-
-              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
-              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
-              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
-              }}</font>
-
-              {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
-              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
-
-              {%- endif -%}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Settings
-                  card_mod:
-                    style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.marstek_m1_phase
-                    name: Connected to phase
-                  - entity: input_number.marstek_m1_discharging_cutoff_capacity
-                    name: Stop discharging at
-                  - entity: input_number.marstek_m1_charging_cutoff_capacity
-                    name: Stop charging at
-                  - entity: number.marstek_m1_max_discharge_power
-                    name: Max discharge power
-                  - entity: number.marstek_m1_max_charge_power
-                    name: Max charge power
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-      - type: grid
-        cards:
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: Marstek M2
-            heading_style: title
-          - type: markdown
-            content: >-
-              {%- set m = 'marstek_m2' -%}
-
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
-              float(none) -%}
-
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
-              round(0) | int -%}
-
-              {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
-
-              {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
-
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
-              float(0) -%}
-
-              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
-
-              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
-              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
-
-              <b>M2</b> <font color="grey">· {{ ph }}</font> · <font color="{{
-              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
-
-              {%- if soc is none %}
-
-              <br><font color="grey">No state of charge: check the Marstek
-              integration.</font>
-
-              {%- else -%}
-
-              {%- set cells = 20 -%}
-
-              {%- set a = (lo / 100 * cells) | round(0) | int -%}
-
-              {%- set z = (hi / 100 * cells) | round(0) | int -%}
-
-              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
-              min -%}
-
-              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
-              else none -%}
-
-              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
-              cap > 0 else none -%}
-
-              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
-              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
-              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
-
-              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
-              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
-              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
-              }}</font>
-
-              {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
-              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
-
-              {%- endif -%}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Settings
-                  card_mod:
-                    style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.marstek_m2_phase
-                    name: Connected to phase
-                  - entity: input_number.marstek_m2_discharging_cutoff_capacity
-                    name: Stop discharging at
-                  - entity: input_number.marstek_m2_charging_cutoff_capacity
-                    name: Stop charging at
-                  - entity: number.marstek_m2_max_discharge_power
-                    name: Max discharge power
-                  - entity: number.marstek_m2_max_charge_power
-                    name: Max charge power
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-        visibility:
-          - condition: numeric_state
-            entity: input_number.house_battery_count
-            above: 1
-      - type: grid
-        cards:
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: Marstek M3
-            heading_style: title
-          - type: markdown
-            content: >-
-              {%- set m = 'marstek_m3' -%}
-
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
-              float(none) -%}
-
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
-              round(0) | int -%}
-
-              {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
-
-              {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
-
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
-              float(0) -%}
-
-              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
-
-              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
-              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
-
-              <b>M3</b> <font color="grey">· {{ ph }}</font> · <font color="{{
-              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
-
-              {%- if soc is none %}
-
-              <br><font color="grey">No state of charge: check the Marstek
-              integration.</font>
-
-              {%- else -%}
-
-              {%- set cells = 20 -%}
-
-              {%- set a = (lo / 100 * cells) | round(0) | int -%}
-
-              {%- set z = (hi / 100 * cells) | round(0) | int -%}
-
-              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
-              min -%}
-
-              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
-              else none -%}
-
-              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
-              cap > 0 else none -%}
-
-              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
-              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
-              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
-
-              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
-              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
-              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
-              }}</font>
-
-              {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
-              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
-
-              {%- endif -%}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Settings
-                  card_mod:
-                    style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.marstek_m3_phase
-                    name: Connected to phase
-                  - entity: input_number.marstek_m3_discharging_cutoff_capacity
-                    name: Stop discharging at
-                  - entity: input_number.marstek_m3_charging_cutoff_capacity
-                    name: Stop charging at
-                  - entity: number.marstek_m3_max_discharge_power
-                    name: Max discharge power
-                  - entity: number.marstek_m3_max_charge_power
-                    name: Max charge power
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-        visibility:
-          - condition: numeric_state
-            entity: input_number.house_battery_count
-            above: 2
-      - type: grid
-        cards:
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: Marstek M4
-            heading_style: title
-          - type: markdown
-            content: >-
-              {%- set m = 'marstek_m4' -%}
-
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
-              float(none) -%}
-
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
-              round(0) | int -%}
-
-              {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
-
-              {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
-
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
-              float(0) -%}
-
-              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
-
-              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
-              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
-
-              <b>M4</b> <font color="grey">· {{ ph }}</font> · <font color="{{
-              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
-
-              {%- if soc is none %}
-
-              <br><font color="grey">No state of charge: check the Marstek
-              integration.</font>
-
-              {%- else -%}
-
-              {%- set cells = 20 -%}
-
-              {%- set a = (lo / 100 * cells) | round(0) | int -%}
-
-              {%- set z = (hi / 100 * cells) | round(0) | int -%}
-
-              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
-              min -%}
-
-              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
-              else none -%}
-
-              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
-              cap > 0 else none -%}
-
-              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
-              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
-              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
-
-              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
-              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
-              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
-              }}</font>
-
-              {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
-              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
-
-              {%- endif -%}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Settings
-                  card_mod:
-                    style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.marstek_m4_phase
-                    name: Connected to phase
-                  - entity: input_number.marstek_m4_discharging_cutoff_capacity
-                    name: Stop discharging at
-                  - entity: input_number.marstek_m4_charging_cutoff_capacity
-                    name: Stop charging at
-                  - entity: number.marstek_m4_max_discharge_power
-                    name: Max discharge power
-                  - entity: number.marstek_m4_max_charge_power
-                    name: Max charge power
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-        visibility:
-          - condition: numeric_state
-            entity: input_number.house_battery_count
-            above: 3
-      - type: grid
-        cards:
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: Marstek M5
-            heading_style: title
-          - type: markdown
-            content: >-
-              {%- set m = 'marstek_m5' -%}
-
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
-              float(none) -%}
-
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
-              round(0) | int -%}
-
-              {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
-
-              {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
-
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
-              float(0) -%}
-
-              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
-
-              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
-              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
-
-              <b>M5</b> <font color="grey">· {{ ph }}</font> · <font color="{{
-              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
-
-              {%- if soc is none %}
-
-              <br><font color="grey">No state of charge: check the Marstek
-              integration.</font>
-
-              {%- else -%}
-
-              {%- set cells = 20 -%}
-
-              {%- set a = (lo / 100 * cells) | round(0) | int -%}
-
-              {%- set z = (hi / 100 * cells) | round(0) | int -%}
-
-              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
-              min -%}
-
-              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
-              else none -%}
-
-              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
-              cap > 0 else none -%}
-
-              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
-              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
-              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
-
-              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
-              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
-              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
-              }}</font>
-
-              {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
-              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
-
-              {%- endif -%}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Settings
-                  card_mod:
-                    style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.marstek_m5_phase
-                    name: Connected to phase
-                  - entity: input_number.marstek_m5_discharging_cutoff_capacity
-                    name: Stop discharging at
-                  - entity: input_number.marstek_m5_charging_cutoff_capacity
-                    name: Stop charging at
-                  - entity: number.marstek_m5_max_discharge_power
-                    name: Max discharge power
-                  - entity: number.marstek_m5_max_charge_power
-                    name: Max charge power
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-        visibility:
-          - condition: numeric_state
-            entity: input_number.house_battery_count
-            above: 4
-      - type: grid
-        cards:
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: Marstek M6
-            heading_style: title
-          - type: markdown
-            content: >-
-              {%- set m = 'marstek_m6' -%}
-
-              {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
-              float(none) -%}
-
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
-              round(0) | int -%}
-
-              {%- set lo = states('input_number.' ~ m ~
-              '_discharging_cutoff_capacity') | float(11) -%}
-
-              {%- set hi = states('input_number.' ~ m ~
-              '_charging_cutoff_capacity') | float(100) -%}
-
-              {%- set cap = states('sensor.' ~ m ~ '_battery_total_energy') |
-              float(0) -%}
-
-              {%- set ph = states('input_select.' ~ m ~ '_phase') -%}
-
-              {%- set role = ('charging ' ~ p ~ ' W') if p > 5 else
-              (('discharging ' ~ (p | abs) ~ ' W') if p < -5 else 'standby') -%}
-
-              <b>M6</b> <font color="grey">· {{ ph }}</font> · <font color="{{
-              '#03a9f4' if role != 'standby' else 'grey' }}">{{ role }}</font>
-
-              {%- if soc is none %}
-
-              <br><font color="grey">No state of charge: check the Marstek
-              integration.</font>
-
-              {%- else -%}
-
-              {%- set cells = 20 -%}
-
-              {%- set a = (lo / 100 * cells) | round(0) | int -%}
-
-              {%- set z = (hi / 100 * cells) | round(0) | int -%}
-
-              {%- set s = [[(soc / 100 * cells) | round(0) | int, a] | max, z] |
-              min -%}
-
-              {%- set usable = (cap * (hi - lo) / 100) | round(1) if cap > 0
-              else none -%}
-
-              {%- set left = (cap * ([soc - lo, 0] | max) / 100) | round(1) if
-              cap > 0 else none -%}
-
-              <br><font color="grey">Usable {{ lo | int }}–{{ hi | int }} %{{ '
-              · ' ~ usable ~ ' kWh' if usable is not none }}</font><br>{{ soc |
-              int }} %{{ ' · ' ~ left ~ ' kWh left' if left is not none }}
-
-              {{- '<br>' }}<font color="#5f6368">{{ '━' * a }}</font><font
-              color="#66bb6a">{{ '▬' * (s - a) }}</font><font color="#2e7d32">{{
-              '━' * (z - s) }}</font><font color="#5f6368">{{ '━' * (cells - z)
-              }}</font>
-
-              {{- '<br>' }}<font color="grey">Max power: out {{
-              (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
-              | round(1) }} kW, in {{ (states('number.' ~ m ~
-              '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
-
-              {%- endif -%}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Settings
-                  card_mod:
-                    style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.marstek_m6_phase
-                    name: Connected to phase
-                  - entity: input_number.marstek_m6_discharging_cutoff_capacity
-                    name: Stop discharging at
-                  - entity: input_number.marstek_m6_charging_cutoff_capacity
-                    name: Stop charging at
-                  - entity: number.marstek_m6_max_discharge_power
-                    name: Max discharge power
-                  - entity: number.marstek_m6_max_charge_power
-                    name: Max charge power
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-        visibility:
-          - condition: numeric_state
-            entity: input_number.house_battery_count
-            above: 5
     max_columns: 3
   - type: sections
     title: Phase guard
@@ -10595,8 +10703,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -10632,6 +10740,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -13020,8 +13164,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -13057,6 +13201,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -13249,8 +13429,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -13286,6 +13466,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;
@@ -14778,8 +14994,8 @@ views:
               }
       - type: entity
         entity: sensor.hbc_captar_quarter_used
-        name: Quarter
-        icon: mdi:timer-sand
+        name: Import 15 min
+        icon: mdi:transmission-tower-export
         show_name: true
         show_state: true
         show_icon: true
@@ -14815,6 +15031,42 @@ views:
               {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
               100 or a.status | default('ok') != 'ok'
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
+                    else 'var(--success-color)' -%}
+              .badge {
+                border: 2px solid {{ c }} !important;
+              }
+      - type: entity
+        entity: sensor.hbc_export_quarter_used
+        name: Export 15 min
+        icon: mdi:transmission-tower-import
+        show_name: true
+        show_state: true
+        show_icon: true
+        show_entity_picture: false
+        tap_action:
+          action: navigate
+          navigation_path: /home-battery-control-plus/phases
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_has_power_limit_export
+            state: 'on'
+        card_mod:
+          style:
+            .: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
+                    else 'var(--success-color)' -%}
+              ha-badge {
+                --ha-card-border-color: {{ c }};
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: >
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
+              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
+              {%- set c = 'var(--error-color)' if u >= 100
+                    else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
                 border: 2px solid {{ c }} !important;

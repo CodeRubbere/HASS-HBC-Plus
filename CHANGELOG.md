@@ -22,7 +22,11 @@ Includes everything in 1.2.1 and 1.2.2.
   sets the import limit every strategy reads to what the quarter may still import. Short peaks pass when the quarter
   can absorb them; Charge and Charge Deadline use what is left. Uses the meter's quarter average
   (`sensor.p1_meter_average_demand`) when available. On by default for Fluvius (Flanders), otherwise *Instant* (as
-  before). Settings, sensors and the default in `hbc_control.yaml`; badge *Quarter* on every view.
+  before). Settings, sensors and the default in `hbc_control.yaml`; badge *Import 15 min* on every view.
+- **Export 15 min badge** — with export peak shaving on, a badge on every view, right of *Import 15 min*, shows how
+  much of the quarter's export energy (*Limit power to grid* × 15 minutes) is already fed in: green, amber when the
+  current export power would end the quarter above 100 %, red at 100 %. New `sensor.hbc_export_quarter_used` and
+  `sensor.hbc_grid_export_quarter` (`hbc_savings.yaml`). Display only: export peak shaving still works on instant power.
 - **Dutch dashboard** — `dashboards/hbc_plus.nl.yaml`: the same dashboard in Dutch (same views, entities and URL).
   `tools/set-version.py` and `tools/check-versions.py` keep its version numbers in step with `hbc_plus.yaml`.
 - **Savings** (F1) — new *Savings* view: what your energy cost with the batteries compared with without them, per day,
@@ -158,7 +162,7 @@ Includes everything in 1.2.1 and 1.2.2.
   `sensor.hbc_steered_by`), with the icon of its button; the *HBC+* button has the steering wheel, Batterijplan the
   battery with a clock. The grey *Batteries*, *Prices* and *Strategies* badges keep a grey icon.
 - **Badges and status boxes** — the badges sit in two rows: what HBC+ does on top (*Health*, *Controller*,
-  *Control mode*, *Strategy*, *Quarter*, *Time*, all blue), the switches below: *Dashboard* / *Configure* (before
+  *Control mode*, *Strategy*, *Import 15 min*, *Export 15 min*, *Time*, all blue), the switches below: *Dashboard* / *Configure* (before
   *Dashboard mode* / *Control mode*), *Batteries*, *Prices* and *Strategies*, with a grey border, amber while open.
   The *Strategy* badge always names the sub-strategy with Schedule and Price, also before Node-RED reports it, in
   friendly words (*Charge only*, *Discharge only* and *Peak shave* included; `sensor.hbc_control_state`). In the
@@ -385,7 +389,8 @@ Includes everything in 1.2.1 and 1.2.2.
   legend lines are easier to read. Dashboard only.
 - **Smaller details** — the *Settings* folds under *Battery calibration*, *Price uses measured efficiency* and *Price
   uses load forecast* show only *Settings*; *HELIOS has no plan · batteries stop* folds its explanation open in the same
-  card; *HBC+ logged a problem* shows the time of the latest message (*Latest at 10:53*). Dashboard only.
+  card; *HBC+ logged a problem* shows the time of the latest message (*Latest at 10:53*); the *Batteries* view starts with the
+  battery cards *Marstek M1…M6*. Dashboard only.
 - **Price marks list with Batterijplan** — with control mode *External* + *Batterijplan* and no plan from Batterijplan,
   the *Today and tomorrow per interval* list says *Batterijplan — no plan received* and leaves its *Plan* columns empty,
   instead of silently showing HBC+'s own marks. Dashboard only.
