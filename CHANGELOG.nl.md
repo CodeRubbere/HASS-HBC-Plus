@@ -67,6 +67,9 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 ### Opgelost
 - *Battery circuit overloaded* noemt de overbelaste fase weer (las `sensor.hbc_phase_lN_power`, in v2.0 hernoemd naar `sensor.hbc_phase_lN_battery_power`).
 - De Overview toont een fase-overbelasting alleen als *Override* met de fasebewaking op *Enforce*. Op *Monitor* verandert er niets, dus de regel zegt niet meer dat HBC+ tijdelijk een andere strategie draait.
+- Het rendement begint na een herstart van Home Assistant niet meer opnieuw te tellen. De dagelijkse momentopnames
+  staan nu in `sensor.hbc_round_trip_efficiency_snapshots`, die Home Assistant herstelt; de rendementssensor is
+  *unknown* zolang hij verzamelt, en Home Assistant herstelt geen templatesensor die *unknown* was.
 
 ### Verschoven naar v2.1
 - Eigen drivers voor Zendure en Anker SOLIX (zonder bridge-package per slot).
@@ -455,7 +458,44 @@ Bevat alles uit 1.2.1 en 1.2.2.
   lost beide op op de releasedag.
 - Handmatig *Charge*, *Charge deadline* en *Sell* openen de kolom *Strategieën* met de lopende strategie blauw omlijnd.
 
+- **View Besparing in drie kolommen** — geld (één kaart met vandaag, deze maand en dit jaar naast elkaar, en de
+  energiekosten van vandaag met en zonder batterijen; *Laatste 30 dagen* met het netto totaal in de kop en een
+  €-as), energie (*Geladen per maand* met deze maand in de kop van de grafiek, rendement) en de verbruiksvoorspelling
+  (de grafiek in kW met de komende 24 uur en de dure kwartieren in de kop; de twee losse tegels zijn weg). Geen
+  *N/A* meer in de koppen van grafieken, één legendaregel per grafiek, en getallen met een punt voor duizendtallen en
+  een komma voor decimalen. *Rondgangsrendement meten* en *Voorspelling klaar · niet gebruikt* zijn blauw
+  (informatie), niet meer amber of groen. Alleen het dashboard.
+- **Instellingen fasebewaking op de view Fasebewaking** — verplaatst van de view Instellingen, na L1 · L2 · L3. De
+  overbelastingsalarmen en de status zijn één kaart: *Alle fases binnen de grenzen* met de bewakingsmodus, batterijen
+  per fase, bevindingen, hoofdzekering, *Batterijzekering* (was *Batterijgroep*) en marge. De afname- en
+  terugleverkaart heten *Netvermogensgrens afname* en *Netvermogensgrens teruglevering*; *Maandpiek (15 min)* staat
+  in de inklapregel *Maandpiek*. Met *Quarter budget* toont het statusvak na *Vorig kwartier* de regel *Deze maand*
+  (de maandpiek, en wanneer een verhoogde grens terugkomt) en *Instellingen: max 25.000 W · min 2.500 W · marge 5 %*.
+  Alleen het dashboard.
+- **Duizendtalscheiding** — W- en Wh-waarden in de groene, rode en blauwe statusvakken hebben een punt als
+  duizendtalscheiding (*22.081 W*). Alleen het dashboard.
+- **Prijslijst toont het actieve plan** — de kolom *Plan* (was *Markering*) toont per kwartier het plan van
+  Batterijplan of HELIOS als een van beide stuurt, met de kleurlegenda, anders de eigen markeringen van HBC+. De tabel
+  vult de kolom, het huidige kwartier heeft een kader en staat bij openen in beeld, alleen de rijen scrollen onder een
+  vaste kop, en de regels plan, bereik en legenda zijn beter leesbaar. Alleen het dashboard.
+- **Kleinere details** — de inklapregels *Instellingen* onder *Batterijkalibratie*, *Price gebruikt gemeten rendement*
+  en *Price gebruikt verbruiksvoorspelling* tonen alleen *Instellingen*; *HELIOS heeft geen plan · batterijen stoppen*
+  klapt de uitleg open in dezelfde kaart; *HBC+ logged a problem* toont de tijd van het laatste bericht (*Laatste om
+  10:53*). Alleen het dashboard.
+
 ### Opgelost
+- **Control mode bleef wisselen tussen External en Price** — de automatisering die de knoppen *Control mode* gelijk
+  houdt met de strategie las de bewaarde toestand van de Strategy arbiter, die één wijziging achter kan lopen. Na een
+  snelle wijziging (bijvoorbeeld External → HELIOS vlak na Batterijplan uit en aan) zette een verouderde kopie Price,
+  de volgende kopie weer External, en zo elke seconde verder. Ze negeert nu een bewaarde toestand die niet klopt met
+  de strategie die draait (behalve als er een hold actief is) en volgt ook de strategie zelf. In
+  `hbc_dashboard.yaml`: kopieer hem opnieuw en herlaad de automatiseringen; zet *HBC+ control mode: follow the chosen
+  strategy* weer aan als je hem had uitgezet.
+- **Eigen verbruik: "Invalid value for input_number.house_battery_control_error_signal"** — de PID-stap kon een
+  foutsignaal buiten het bereik van de helper schrijven (doel min netvermogen kan voorbij ±15000 W gaan), of geen getal
+  als netvermogen of doel even onbekend was. De foutsignaal-helper loopt nu ±40000 W, de PID-stap begrenst het
+  foutsignaal en de P/I/D-termen op het bereik van hun helpers, en een tik met onbekend netvermogen of doel wordt
+  overgeslagen (de batterijen houden hun laatste setpoint). Node-RED en `hbc_control.yaml`.
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
   Clock-feed nog op gisteren 00:00, en de lijst *Vandaag en morgen per interval* las de prijslijst op positie:
   *Vandaag* toonde gisteren en *Morgen* toonde vandaag (ook de markering van het huidige kwartier, Bereik en

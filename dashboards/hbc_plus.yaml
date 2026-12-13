@@ -561,15 +561,17 @@ views:
               itself around {{ ((newest + timedelta(minutes=10)) |
               as_local).strftime('%H:%M') }}.<br><b>In the last 10 minutes:</b>
               <font color="grey">{{ e }} error{{ 's' if e != 1 }} and {{ w }}
-              warning{{ 's' if w != 1 }}.</font><br><br><b>Latest:</b><br><i>{{
-              last | e }}</i>{% if hint %}<br><br><b>Fix:</b><br>{{ hint | e
-              }}{% endif %}</ha-alert>
+              warning{{ 's' if w != 1 }}.</font><br><br><b>Latest{{ ' at ' ~ (at
+              | as_local).strftime('%H:%M') if at }}:</b><br><i>{{ last | e
+              }}</i>{% if hint %}<br><br><b>Fix:</b><br>{{ hint | e }}{% endif
+              %}</ha-alert>
 
               {%- else -%} <ha-alert alert-type="{{ 'error' if is_state(h,
               'error') else 'warning' }}">{{ e }} error{{ 's' if e != 1 }} and
               {{ w }} warning{{ 's' if w != 1 }} in the last 10
-              minutes.<br><br><b>Latest{{ ' (' ~ relative_time(at) ~ ' ago)' if
-              at else '' }}:</b><br><i>{{ last | e }}</i>{% if hint
+              minutes.<br><br><b>Latest{{ ' at ' ~ (at |
+              as_local).strftime('%H:%M') ~ ' (' ~ relative_time(at) ~ ' ago)'
+              if at else '' }}:</b><br><i>{{ last | e }}</i>{% if hint
               %}<br><br><b>Fix:</b><br>{{ hint | e }}{% endif %}<br><small>Fixed
               the cause? This notice clears by itself after 10 minutes without
               new errors or warnings.</small></ha-alert>
@@ -644,9 +646,10 @@ views:
               not p1_ok -%} The P1 meter (sensor.p1_meter_power) is {{ p1.state
               if p1 is not none else 'missing' }}. {%- else -%} No new P1 meter
               value since {{ as_local(p1_at).strftime('%H:%M') }} (last {{
-              p1.state }} W). {%- endif %} HBC+ only runs on P1 updates: check
-              the P1 meter and its integration in Home Assistant. {%- else -%}
-              Check that Node-RED runs. {%- endif %}</ha-alert>
+              ('{:,}'.format(p1.state | float(0) | round(0) | int) |
+              replace(',', '.')) }} W). {%- endif %} HBC+ only runs on P1
+              updates: check the P1 meter and its integration in Home Assistant.
+              {%- else -%} Check that Node-RED runs. {%- endif %}</ha-alert>
 
 
               [Open Logging](/home-battery-control-plus/problem-solver)
@@ -703,8 +706,9 @@ views:
               {% set lim = states('input_number.house_battery_phase_limit_w') |
               float(3680) %} <ha-alert alert-type="error">Grid power on {% for i
               in [1, 2, 3] if states('sensor.p1_meter_power_phase_' ~ i) |
-              float(0) | abs > lim %}L{{ i }} {% endfor %} is above {{ lim | int
-              }} W. Check house load and the active batteries.</ha-alert>
+              float(0) | abs > lim %}L{{ i }} {% endfor %} is above {{
+              ('{:,}'.format(lim | int) | replace(',', '.')) }} W. Check house
+              load and the active batteries.</ha-alert>
 
 
               [Open Phase guard](/home-battery-control-plus/phases)
@@ -760,8 +764,9 @@ views:
               float(3680) %} <ha-alert alert-type="error">The batteries on {%
               for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
               '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
-              draw more than {{ circ | int }} W. Check that only one battery per
-              phase runs (Enforce).</ha-alert>
+              draw more than {{ ('{:,}'.format(circ | int) | replace(',', '.'))
+              }} W. Check that only one battery per phase runs
+              (Enforce).</ha-alert>
 
 
               [Open Phase guard](/home-battery-control-plus/phases)
@@ -4695,6 +4700,7 @@ views:
                     --tile-info-primary-font-weight: 700 !important;
                     --tile-info-primary-font-size: 16px !important;
                     --tile-icon-opacity: 0 !important;
+                    border-radius: {{ 'var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) 0 0' if is_state('input_boolean.hbc_show_alert_info', 'on') else 'var(--ha-card-border-radius, 12px)' }} !important;
                   }
                 ha-tile-icon$: |
                   .container::before { opacity: 0 !important; }
@@ -4715,12 +4721,19 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              <ha-alert alert-type="warning">HELIOS has no plan right now (no
-              sub-strategy, an unknown one, or nothing written for more than 45
-              minutes), so the HELIOS flow stops the batteries (Full stop) and
+              No sub-strategy, an unknown one, or nothing written for more than
+              45 minutes. The HELIOS flow stops the batteries (Full stop) and
               the Controller badge says HBC+. HELIOS takes over again as soon as
-              it writes a new plan; check it on the HELIOS dashboard, or choose
-              another control mode.</ha-alert>
+              it writes a new plan: check it on the HELIOS dashboard, or choose
+              another control mode.
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                  border-radius: 0 0 var(--ha-card-border-radius, 12px) var(--ha-card-border-radius, 12px) !important;
+                  margin-top: -8px !important;
+                  padding: 0 16px 12px 56px !important;
+                }
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -4741,7 +4754,7 @@ views:
             text_only: true
             content: >-
               **HELIOS** plans the mode and power per quarter. Open the [HELIOS
-              dashboard](/helios-dashboard/helios-controls) for its plan.
+              dashboard](/helios-optimizer/helios-controls) for its plan.
               Without a HELIOS plan the batteries stop (Full stop).
             visibility:
               - condition: state
@@ -6648,36 +6661,92 @@ views:
             content: >-
               <small><small>
 
+              {%- set s = 'sensor.hbc_energy_prices_data' -%} {%- set prices =
+              state_attr(s, 'prices') or [] -%} {%- set marks  = state_attr(s,
+              'marks') or [] -%} {%- set pph    = state_attr(s,
+              'datapoints_per_hour') | default(1, true) | int -%} {%- set ppd   
+              = 24 * pph -%} {%- set step   = (60 / pph) | int -%} {%- set
+              bars   = ['▁','▂','▃','▄','▅','▆','▇','█'] -%} {%- set pmin   =
+              (prices | min) if prices else 0 -%} {%- set pmax   = (prices |
+              max) if prices else 0 -%} {%- set rng    = pmax - pmin -%} {%- set
+              current_idx = now().hour * pph + (now().minute // step) -%} {%-
+              set day0   = as_timestamp(today_at('00:00')) | int -%} {#- Active
+              strategy: Batterijplan (External + Batterijplan, or Batterijplan
+              steering live),
+                  HELIOS (strategy Helios), otherwise HBC+'s own marks -#}
+              {%- set bp_pts = state_attr('sensor.batterijplan', 'punten') or []
+              -%} {%- set hpa    =
+              state_attr('input_number.helios_optimizer_energy_plan', 'plan')
+              -%} {%- set hp     = hpa if hpa is mapping else {} -%} {%- set
+              h_ts   = hp.get('timestamp') or [] -%} {%- set h_st   =
+              hp.get('strategy') or [] -%} {%- set bp_on  =
+              (is_state('binary_sensor.hbc_managed_by_batterijplan', 'on')
+                                or (is_state('input_select.hbc_control_mode', 'External')
+                                    and is_state('input_select.hbc_external_controller', 'Batterijplan')))
+                               and bp_pts | count > 0 -%}
+              {%- set he_on  = is_state('input_select.house_battery_strategy',
+              'Helios') and h_ts | count > 0 -%} {%- set mode   = 'bp' if bp_on
+              else ('helios' if he_on else 'hbc') -%} {%- set bp_t0  =
+              (bp_pts[0][0] | int) if bp_pts else 0 -%} {%- set h_t0   =
+              (as_timestamp(h_ts[0] | string, 0) | int) if h_ts else 0 -%} {%-
+              set h_step =
+              (state_attr('input_number.helios_optimizer_energy_plan',
+              'step_size') | int(15)) * 60 -%} {#- Batterijplan plan colours
+              (its plan chart legend) -#} {%- set bp_col = {'L': '#3b82f6', 'O':
+              '#22c55e', 'H': '#f59e0b', 'V': '#ec4899', 'Z': '#94a3b8'} -%} {#-
+              HELIOS strategy colours (its dashboard legend) -#} {%- set he_col
+              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge':
+              '#9c27b0', 'NOM-A': '#00bcd4',
+                                'Buy': '#4caf50', 'Charge': '#8bc34a', 'Charge Limit': '#cddc39', 'Charge Solar': '#cddc39',
+                                'NOM-B': '#00bcd4', 'NOM-BZ': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688',
+                                'NOM-CZ': '#009688', 'NOM-D': '#3f51b5', 'NOM-DZ': '#3f51b5', 'Standby': '#9e9e9e'} -%}
+              {%- if mode == 'bp' %}
 
-              | Time | Today ¢ | Mark | Trend | Tomorrow ¢ | Mark | Trend |
+
+              **Plan:** Batterijplan {%- elif mode == 'helios' %}
+
+
+              **Plan:** HELIOS {%- else %}
+
+
+              **Plan:** HBC+ price marks {%- endif %}
+
+
+              **Range:** {{ "%0.1f"|format(pmin) }} – {{ "%0.1f"|format(pmax) }}
+              ¢  •  **Spread:** {{ "%0.1f"|format(rng) }} ¢
+
+
+              <small>{% if mode == 'bp' -%} <font color="#3b82f6"><ha-icon
+              icon="mdi:square"></ha-icon></font> charge from grid  <font
+              color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font>
+              discharge <font color="#f59e0b"><ha-icon
+              icon="mdi:square"></ha-icon></font> hold  <font
+              color="#ec4899"><ha-icon icon="mdi:square"></ha-icon></font> feed
+              in <font color="#94a3b8"><ha-icon
+              icon="mdi:square"></ha-icon></font> solar only  — no plan {%- elif
+              mode == 'helios' -%} <font color="#4caf50"><ha-icon
+              icon="mdi:square"></ha-icon></font> Buy  <font
+              color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font>
+              Charge <font color="#cddc39"><ha-icon
+              icon="mdi:square"></ha-icon></font> Charge Solar  <font
+              color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> Sell
+              <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font>
+              Discharge  <font color="#00bcd4"><ha-icon
+              icon="mdi:square"></ha-icon></font> NOM <font
+              color="#009688"><ha-icon icon="mdi:square"></ha-icon></font>
+              NOM-C  <font color="#3f51b5"><ha-icon
+              icon="mdi:square"></ha-icon></font> NOM-D <font
+              color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font>
+              Standby  <font color="#e0e0e0"><ha-icon
+              icon="mdi:square"></ha-icon></font> Skipped  — no plan {%- else
+              -%} 🟢 cheap  🔴 expensive  — regular {%- endif %}</small>
+
+
+              | Time | Today ¢ | Plan | Trend | Tomorrow ¢ | Plan | Trend |
 
               |:---:|---:|:---:|:---:|---:|:---:|:---:|
 
-              {% set s = 'sensor.hbc_energy_prices_data' %}
-
-              {%- set prices = state_attr(s, 'prices') or [] -%}
-
-              {%- set marks  = state_attr(s, 'marks') or [] -%}
-
-              {%- set pph    = state_attr(s, 'datapoints_per_hour') | default(1,
-              true) | int -%}
-
-              {%- set ppd    = 24 * pph -%}
-
-              {%- set step   = (60 / pph) | int -%}
-
-              {%- set bars   = ['▁','▂','▃','▄','▅','▆','▇','█'] -%}
-
-              {%- set pmin   = (prices | min) if prices else 0 -%}
-
-              {%- set pmax   = (prices | max) if prices else 0 -%}
-
-              {%- set rng    = pmax - pmin -%}
-
-              {%- set current_idx = now().hour * pph + (now().minute // step)
-              -%}
-
-              {%- if prices and (prices | length) >= ppd -%}
+              {% if prices and (prices | length) >= ppd -%}
                 {%- for i in range(ppd) -%}
                   {%- set t_price   = prices[i] -%}
                   {%- set t_idx     = i + ppd -%}
@@ -6688,17 +6757,30 @@ views:
                   {%- set tom_mark  = marks[t_idx].mark if (marks | length) > t_idx else none -%}
                   {%- set t_bar     = bars[((t_price - pmin) / rng * 7) | round(0) | int] if rng > 0 else bars[0] -%}
                   {%- set tom_bar   = (bars[((tom_price - pmin) / rng * 7) | round(0) | int] if (tom_price is not none and rng > 0) else (bars[0] if tom_price is not none else '-')) -%}
-                  {%- set t_emoji   = '🔴' if t_mark == 'high' else ('🟢' if t_mark == 'low' else '—') -%}
-                  {%- set tom_emoji = '🔴' if tom_mark == 'high' else ('🟢' if tom_mark == 'low' else ('—' if tom_price is not none else '-')) -%}
-                  | {% if i == current_idx %}<font color="#009ac7">{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}</font>{% else %}{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}{% endif %} | {% if i == current_idx %}<font color="#009ac7">{{ "%0.1f"|format(t_price) }}</font>{% elif t_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(t_price) }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(t_price) }}</font>{% else %}{{ "%0.1f"|format(t_price) }}{% endif %} | {{ t_emoji }} | {% if i == current_idx %}<font color="#009ac7">{{ t_bar }}</font>{% elif t_mark == 'high' %}<font color="orange">{{ t_bar }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ t_bar }}</font>{% else %}{{ t_bar }}{% endif %} | {% if tom_price is not none %}{% if tom_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(tom_price) }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(tom_price) }}</font>{% else %}{{ "%0.1f"|format(tom_price) }}{% endif %}{% else %}-{% endif %} | {{ tom_emoji }} | {% if tom_mark == 'high' %}<font color="orange">{{ tom_bar }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ tom_bar }}</font>{% else %}{{ tom_bar }}{% endif %} |
+                  {%- set ns = namespace(m=[]) -%}
+                  {%- for idx in [i, t_idx] -%}
+                    {%- set mk = marks[idx].mark if (marks | length) > idx else none -%}
+                    {%- set ts = day0 + idx * step * 60 -%}
+                    {%- if idx == t_idx and tom_price is none -%}
+                      {%- set cell = '-' -%}
+                    {%- elif mode == 'bp' -%}
+                      {%- set k = ((ts - bp_t0) / 900) | int -%}
+                      {%- set a = bp_pts[k][5] if (ts >= bp_t0 and k < bp_pts | count and (bp_pts[k][0] | int) == ts) else none -%}
+                      {%- set cell = ('<font color="' ~ bp_col[a] ~ '"><ha-icon icon="mdi:square"></ha-icon></font>') if a in bp_col else '—' -%}
+                    {%- elif mode == 'helios' -%}
+                      {%- set k = ((ts - h_t0) / h_step) | int -%}
+                      {%- set a = h_st[k] if (ts >= h_t0 and k < h_st | count) else none -%}
+                      {%- set cell = '—' if a is none else ('<font color="' ~ he_col.get(a, '#ff0000') ~ '"><ha-icon icon="mdi:square"></ha-icon></font>') -%}
+                    {%- else -%}
+                      {%- set cell = '🔴' if mk == 'high' else ('🟢' if mk == 'low' else '—') -%}
+                    {%- endif -%}
+                    {%- set ns.m = ns.m + [cell] -%}
+                  {%- endfor -%}
+                  | {% if i == current_idx %}<b>{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}</b>{% else %}{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}{% endif %} | {% if t_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(t_price) }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(t_price) }}</font>{% else %}{{ "%0.1f"|format(t_price) }}{% endif %} | {{ ns.m[0] }} | {% if t_mark == 'high' %}<font color="orange">{{ t_bar }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ t_bar }}</font>{% else %}{{ t_bar }}{% endif %} | {% if tom_price is not none %}{% if tom_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(tom_price) }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(tom_price) }}</font>{% else %}{{ "%0.1f"|format(tom_price) }}{% endif %}{% else %}-{% endif %} | {{ ns.m[1] }} | {% if tom_mark == 'high' %}<font color="orange">{{ tom_bar }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ tom_bar }}</font>{% else %}{{ tom_bar }}{% endif %} |
                 {% endfor %}
               {%- else -%}
                 | - | *Insufficient data available...* | - | - | - | - | - |
               {% endif %}
-
-
-              **Range:** {{ "%0.1f"|format(pmin) }} – {{ "%0.1f"|format(pmax) }}
-              ¢  •  **Spread:** {{ "%0.1f"|format(rng) }} ¢
 
 
               </small></small>
@@ -6709,22 +6791,89 @@ views:
                     background: rgba(var(--rgb-primary-color), 0.15) !important;
                     border: 2px solid var(--primary-color) !important;
                   }
-                  @media (min-width: 870px) {
-                    ha-card {
-                      max-height: calc(100vh - var(--header-height, 56px) - 140px);
-                      max-height: calc(100dvh - var(--header-height, 56px) - 140px);
-                      overflow-y: auto;
-                      overscroll-behavior: contain;
-                    }
+                ha-markdown$: >
+                  /* Only the table rows scroll; the column header stays on top
+                  */
+
+                  div:has(> table) {
+                    max-height: min(60vh, calc(100dvh - var(--header-height, 56px) - 240px));
+                    overflow-y: auto;
+                    overscroll-behavior: contain;
                   }
-                ha-markdown$: |
-                  @media (min-width: 870px) {
-                    thead th {
-                      position: sticky;
-                      top: 0;
-                      z-index: 1;
-                      background: linear-gradient(rgba(var(--rgb-primary-color), 0.15), rgba(var(--rgb-primary-color), 0.15)), var(--card-background-color, #fff);
-                    }
+
+                  thead th {
+                    position: sticky;
+                    top: 0;
+                    z-index: 1;
+                    background: linear-gradient(rgba(var(--rgb-primary-color), 0.15), rgba(var(--rgb-primary-color), 0.15)), var(--card-background-color, #fff);
+                  }
+
+                  /* Thick border around the current time slot (the row with the
+                  bold time) */
+
+                  /* Current time: white on a dark theme, dark on a light theme
+                  */
+
+                  tbody td b {
+                    color: var(--primary-text-color);
+                  }
+
+                  div:has(> table) {
+                    width: 100%;
+                  }
+
+                  /* Plan, range and legend lines at normal size; the table
+                  stays small */
+
+                  p:not(:has(table)) {
+                    font-size: 15px !important;
+                    line-height: 1.5;
+                  }
+
+                  /* Colour legend smaller, with smaller squares */
+
+                  p:not(:has(table)) small {
+                    font-size: 12px !important;
+                  }
+
+                  p:not(:has(table)) ha-icon {
+                    --mdc-icon-size: 1.2em;
+                    vertical-align: -0.2em;
+                  }
+
+                  table {
+                    border-collapse: collapse;
+                    width: 100%;
+                    display: table;
+                  }
+
+                  /* Chrome/Edge/Android: open the table scrolled to the current
+                  time slot */
+
+                  tbody tr:has(td b) {
+                    scroll-initial-target: nearest;
+                    scroll-margin-top: 2.5em;
+                  }
+
+                  tbody tr:has(td b) td {
+                    border-top: 1.5px solid var(--primary-text-color);
+                    border-bottom: 1.5px solid var(--primary-text-color);
+                  }
+
+                  tbody tr:has(td b) td:first-child {
+                    border-left: 1.5px solid var(--primary-text-color);
+                  }
+
+                  tbody tr:has(td b) td:last-child {
+                    border-right: 1.5px solid var(--primary-text-color);
+                  }
+
+                  /* Strategy squares as big as the HBC+ emoji balls */
+
+                  ha-icon {
+                    --mdc-icon-size: 1.4em;
+                    vertical-align: -0.3em;
+                    line-height: 1;
                   }
         visibility:
           - condition: state
@@ -8438,8 +8587,8 @@ views:
               {%- set body = '<b>Gains:</b> <font color="grey">Kp ' ~ kp ~ ', Ki
               ' ~ ki ~ ', Kd ' ~ kd ~ '</font><br><b>Smoothing:</b> <font
               color="grey">input ' ~ sin ~ ' %, output ' ~ sout ~ '
-              %</font><br><b>Grid target:</b> <font color="grey">' ~ tgt ~ '
-              W</font>' -%}
+              %</font><br><b>Grid target:</b> <font color="grey">' ~
+              ('{:,}'.format(tgt) | replace(',', '.')) ~ ' W</font>' -%}
 
               {%- if high -%}
 
@@ -9341,6 +9490,263 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: Battery calibration
+            heading_style: title
+            icon: mdi:battery-sync
+          - type: heading
+            icon: mdi:information
+            heading: How calibration works
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: How calibration works
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Keeps the battery's SoC reading honest.**
+
+
+                      In winter a battery may not reach full for weeks, and its
+                      SoC reading drifts. When a battery has not been full for
+                      *Calibrate after* days (default 14), HBC+ charges it to
+                      100 % once.
+
+
+                      At 15:05, when tomorrow's prices are in, HBC+ checks which
+                      batteries are due. If tomorrow's sun will fill them,
+                      nothing is planned. Otherwise it picks the cheapest block
+                      between 00:00 and *Full by* and notifies you. Afterwards
+                      all settings go back. On *Notify* you only get the
+                      notification.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#battery-calibration)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set n = [states('input_number.house_battery_count') | int(0),
+              6] | min -%}
+
+              {%- set lim =
+              states('input_number.house_battery_calibration_days') | int(14)
+              -%}
+
+              {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
+              {} -%}
+
+              {%- set mode =
+              states('input_select.house_battery_calibration_mode') -%}
+
+              {%- set raw = states('input_text.hbc_calibration_state') -%}
+
+              {%- set j = raw | from_json if raw.startswith('{') else {} -%}
+
+              {%- set b = j.get('b', []) | map('string') | map('regex_replace',
+              '^', 'B') | join(', ') -%}
+
+              {%- set p = j.get('p', 'idle') -%}
+
+              {%- set full_by =
+              states('input_datetime.house_battery_calibration_deadline')[:5]
+              -%}
+
+              {%- set due = (state_attr('sensor.hbc_calibration_due',
+              'batteries') or []) | map('string') | map('regex_replace', '^',
+              'B') | list -%}
+
+              {%- set ns = namespace(id=none, d=-1) -%}
+
+              {%- for i in range(1, n + 1) -%}{%- set d = days.get('B' ~ i) -%}
+                {%- if d is not none and d > ns.d -%}{%- set ns.id = 'B' ~ i -%}{%- set ns.d = d -%}{%- endif -%}
+              {%- endfor -%}
+
+              {%- if mode == 'Off' -%}
+
+              <ha-alert alert-type="info" title="Calibration is off"><br>Set
+              <b>Mode</b> to Auto to let HBC+ calibrate the batteries, or to
+              Notify for a notification only.</ha-alert>
+
+              {%- elif p == 'running' -%}
+
+              <ha-alert alert-type="warning" title="Calibrating {{ b
+              }}"><br>Charging to 100 % until {{ j.get('e') }}. Your settings go
+              back afterwards.</ha-alert>
+
+              {%- elif p == 'planned' -%}
+
+              <ha-alert alert-type="info" title="{{ b }} calibrates
+              tonight"><br>{{ j.get('s') }}–{{ j.get('e') }}, the cheapest block
+              before {{ full_by }}.</ha-alert>
+
+              {%- elif p == 'waiting_pv' -%}
+
+              <ha-alert alert-type="info" title="{{ b }} waits for the
+              sun"><br>Tomorrow's sun should fill {{ 'them' if ',' in b else
+              'it' }}, so no night charge is planned.</ha-alert>
+
+              {%- elif p == 'gave_up' -%}
+
+              <ha-alert alert-type="error" title="{{ b }}: calibration gave
+              up"><br>No full charge after 3 nights. It starts again once the
+              battery has been full.</ha-alert>
+
+              {%- elif due -%}
+
+              <ha-alert alert-type="warning" title="{{ due | join(', ') }} due
+              for calibration"><br>{{ 'Mode Notify: HBC+ only sends a
+              notification.' if mode == 'Notify' else "HBC+ plans it at 15:05,
+              once tomorrow's prices are in." }}</ha-alert>
+
+              {%- elif ns.id -%}
+
+              {%- set left = (lim - ns.d) | round(0, 'ceil') | int -%}
+
+              <ha-alert alert-type="success" title="No calibration
+              needed"><br><b>Next:</b> <font color="grey">{{ ns.id }} {{ ('in '
+              ~ left ~ ' day' ~ ('s' if left != 1 else '')) if left > 0 else 'is
+              due today' }}</font></ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="success" title="No calibration
+              needed"><br>No full charge seen yet: HBC+ starts counting at the
+              first full charge.</ha-alert>
+
+              {%- endif -%}
+          - type: tile
+            entity: script.hbc_calibration_now
+            name: Calibrate now
+            icon: mdi:battery-sync
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: script.hbc_calibration_now
+              confirmation:
+                text: >-
+                  Charge to 100 % now, from the grid at today's prices? HBC+
+                  takes every battery that is due, or else the one that has gone
+                  longest without a full charge. Your settings go back
+                  afterwards.
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.hbc_calibration_now
+              confirmation:
+                text: >-
+                  Charge to 100 % now, from the grid at today's prices? HBC+
+                  takes every battery that is due, or else the one that has gone
+                  longest without a full charge. Your settings go back
+                  afterwards.
+            visibility:
+              - condition: state
+                entity: input_select.house_battery_calibration_mode
+                state_not: 'Off'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: markdown
+            content: >-
+              {%- set n = [states('input_number.house_battery_count') | int(0),
+              6] | min -%}
+
+              {%- set lim =
+              states('input_number.house_battery_calibration_days') | int(14)
+              -%}
+
+              {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
+              {} -%}
+
+              {%- set cells = 16 -%}
+
+              <font color="grey">Days since last full · limit {{ lim }}
+              days</font>
+
+              {% for i in range(1, n + 1) -%}
+
+              {%- set d = days.get('B' ~ i) -%}
+
+              <br><b>M{{ i }}</b>&nbsp;&nbsp;
+
+              {%- if d is none -%}
+
+              <font color="#5f6368">{{ '━' * cells }}</font>&nbsp;&nbsp;no full
+              charge seen yet
+
+              {%- else -%}
+
+              {%- set k = [((d / lim) * cells) | round(0) | int, cells] | min if
+              lim > 0 else cells -%}
+
+              {%- set k = [k, 1] | max -%}
+
+              {%- set c = '#f44336' if d >= lim else ('#ff9800' if d >= lim - 3
+              else '#4caf50') -%}
+
+              {%- set left = (lim - d) | round(0, 'ceil') | int -%}
+
+              <font color="{{ c }}">{{ '━' * k }}</font><font color="#5f6368">{{
+              '━' * (cells - k) }}</font>&nbsp;&nbsp;{{ d | round(0) | int }} d
+              · {% if d >= lim %}<font color="#f44336"><b>due</b></font>{% else
+              %}{{ left }} day{{ 's' if left != 1 }} left{% endif %}
+
+              {%- endif -%}
+
+              {%- endfor %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: attribute
+                  entity: sensor.hbc_calibration_due
+                  attribute: settings
+                  name: Settings
+                  icon: mdi:cog-outline
+                  card_mod:
+                    style: |
+                      hui-generic-entity-row > * { display: none !important; }
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.house_battery_calibration_mode
+                    name: Mode
+                  - entity: input_number.house_battery_calibration_days
+                    name: Calibrate after
+                  - entity: input_datetime.house_battery_calibration_deadline
+                    name: Full by
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
             heading: Battery phase test
             heading_style: title
             icon: mdi:clipboard-check-outline
@@ -9702,260 +10108,6 @@ views:
               - condition: state
                 entity: input_boolean.hbc_show_selftest_details
                 state: 'on'
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-      - type: grid
-        cards:
-          - type: heading
-            heading: Battery calibration
-            heading_style: title
-            icon: mdi:battery-sync
-          - type: heading
-            icon: mdi:information
-            heading: How calibration works
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: How calibration works
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **Keeps the battery's SoC reading honest.**
-
-
-                      In winter a battery may not reach full for weeks, and its
-                      SoC reading drifts. When a battery has not been full for
-                      *Calibrate after* days (default 14), HBC+ charges it to
-                      100 % once.
-
-
-                      At 15:05, when tomorrow's prices are in, HBC+ checks which
-                      batteries are due. If tomorrow's sun will fill them,
-                      nothing is planned. Otherwise it picks the cheapest block
-                      between 00:00 and *Full by* and notifies you. Afterwards
-                      all settings go back. On *Notify* you only get the
-                      notification.
-
-
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#battery-calibration)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set n = [states('input_number.house_battery_count') | int(0),
-              6] | min -%}
-
-              {%- set lim =
-              states('input_number.house_battery_calibration_days') | int(14)
-              -%}
-
-              {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
-              {} -%}
-
-              {%- set mode =
-              states('input_select.house_battery_calibration_mode') -%}
-
-              {%- set raw = states('input_text.hbc_calibration_state') -%}
-
-              {%- set j = raw | from_json if raw.startswith('{') else {} -%}
-
-              {%- set b = j.get('b', []) | map('string') | map('regex_replace',
-              '^', 'B') | join(', ') -%}
-
-              {%- set p = j.get('p', 'idle') -%}
-
-              {%- set full_by =
-              states('input_datetime.house_battery_calibration_deadline')[:5]
-              -%}
-
-              {%- set due = (state_attr('sensor.hbc_calibration_due',
-              'batteries') or []) | map('string') | map('regex_replace', '^',
-              'B') | list -%}
-
-              {%- set ns = namespace(id=none, d=-1) -%}
-
-              {%- for i in range(1, n + 1) -%}{%- set d = days.get('B' ~ i) -%}
-                {%- if d is not none and d > ns.d -%}{%- set ns.id = 'B' ~ i -%}{%- set ns.d = d -%}{%- endif -%}
-              {%- endfor -%}
-
-              {%- if mode == 'Off' -%}
-
-              <ha-alert alert-type="info" title="Calibration is off"><br>Set
-              <b>Mode</b> to Auto to let HBC+ calibrate the batteries, or to
-              Notify for a notification only.</ha-alert>
-
-              {%- elif p == 'running' -%}
-
-              <ha-alert alert-type="warning" title="Calibrating {{ b
-              }}"><br>Charging to 100 % until {{ j.get('e') }}. Your settings go
-              back afterwards.</ha-alert>
-
-              {%- elif p == 'planned' -%}
-
-              <ha-alert alert-type="info" title="{{ b }} calibrates
-              tonight"><br>{{ j.get('s') }}–{{ j.get('e') }}, the cheapest block
-              before {{ full_by }}.</ha-alert>
-
-              {%- elif p == 'waiting_pv' -%}
-
-              <ha-alert alert-type="info" title="{{ b }} waits for the
-              sun"><br>Tomorrow's sun should fill {{ 'them' if ',' in b else
-              'it' }}, so no night charge is planned.</ha-alert>
-
-              {%- elif p == 'gave_up' -%}
-
-              <ha-alert alert-type="error" title="{{ b }}: calibration gave
-              up"><br>No full charge after 3 nights. It starts again once the
-              battery has been full.</ha-alert>
-
-              {%- elif due -%}
-
-              <ha-alert alert-type="warning" title="{{ due | join(', ') }} due
-              for calibration"><br>{{ 'Mode Notify: HBC+ only sends a
-              notification.' if mode == 'Notify' else "HBC+ plans it at 15:05,
-              once tomorrow's prices are in." }}</ha-alert>
-
-              {%- elif ns.id -%}
-
-              {%- set left = (lim - ns.d) | round(0, 'ceil') | int -%}
-
-              <ha-alert alert-type="success" title="No calibration
-              needed"><br><b>Next:</b> <font color="grey">{{ ns.id }} {{ ('in '
-              ~ left ~ ' day' ~ ('s' if left != 1 else '')) if left > 0 else 'is
-              due today' }}</font></ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="success" title="No calibration
-              needed"><br>No full charge seen yet: HBC+ starts counting at the
-              first full charge.</ha-alert>
-
-              {%- endif -%}
-          - type: tile
-            entity: script.hbc_calibration_now
-            name: Calibrate now
-            icon: mdi:battery-sync
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: script.hbc_calibration_now
-              confirmation:
-                text: >-
-                  Charge to 100 % now, from the grid at today's prices? HBC+
-                  takes every battery that is due, or else the one that has gone
-                  longest without a full charge. Your settings go back
-                  afterwards.
-            icon_tap_action:
-              action: perform-action
-              perform_action: script.hbc_calibration_now
-              confirmation:
-                text: >-
-                  Charge to 100 % now, from the grid at today's prices? HBC+
-                  takes every battery that is due, or else the one that has gone
-                  longest without a full charge. Your settings go back
-                  afterwards.
-            visibility:
-              - condition: state
-                entity: input_select.house_battery_calibration_mode
-                state_not: 'Off'
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: markdown
-            content: >-
-              {%- set n = [states('input_number.house_battery_count') | int(0),
-              6] | min -%}
-
-              {%- set lim =
-              states('input_number.house_battery_calibration_days') | int(14)
-              -%}
-
-              {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
-              {} -%}
-
-              {%- set cells = 16 -%}
-
-              <font color="grey">Days since last full · limit {{ lim }}
-              days</font>
-
-              {% for i in range(1, n + 1) -%}
-
-              {%- set d = days.get('B' ~ i) -%}
-
-              <br><b>M{{ i }}</b>&nbsp;&nbsp;
-
-              {%- if d is none -%}
-
-              <font color="#5f6368">{{ '━' * cells }}</font>&nbsp;&nbsp;no full
-              charge seen yet
-
-              {%- else -%}
-
-              {%- set k = [((d / lim) * cells) | round(0) | int, cells] | min if
-              lim > 0 else cells -%}
-
-              {%- set k = [k, 1] | max -%}
-
-              {%- set c = '#f44336' if d >= lim else ('#ff9800' if d >= lim - 3
-              else '#4caf50') -%}
-
-              {%- set left = (lim - d) | round(0, 'ceil') | int -%}
-
-              <font color="{{ c }}">{{ '━' * k }}</font><font color="#5f6368">{{
-              '━' * (cells - k) }}</font>&nbsp;&nbsp;{{ d | round(0) | int }} d
-              · {% if d >= lim %}<font color="#f44336"><b>due</b></font>{% else
-              %}{{ left }} day{{ 's' if left != 1 }} left{% endif %}
-
-              {%- endif -%}
-
-              {%- endfor %}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: attribute
-                  entity: sensor.hbc_calibration_due
-                  attribute: settings
-                  name: Settings
-                  icon: mdi:cog-outline
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.house_battery_calibration_mode
-                    name: Mode
-                  - entity: input_number.house_battery_calibration_days
-                    name: Calibrate after
-                  - entity: input_datetime.house_battery_calibration_deadline
-                    name: Full by
             card_mod:
               style: |
                 ha-card {
@@ -11509,181 +11661,6 @@ views:
     cards: []
     sections:
       - type: grid
-        column_span: 3
-        cards:
-          - type: heading
-            heading: Phase guard
-            heading_style: title
-            icon: mdi:sine-wave
-          - type: heading
-            heading: Phase guard settings
-            heading_style: subtitle
-            icon: mdi:cog-outline
-            tap_action:
-              action: navigate
-              navigation_path: /home-battery-control-plus/advanced-settings
-          - type: tile
-            entity: binary_sensor.hbc_phase_limit_exceeded
-            name: Phase fuse overloaded
-            icon: mdi:alert-circle-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--error-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_phase_limit_exceeded
-                state: 'on'
-          - type: markdown
-            text_only: true
-            content: >-
-              {% set lim = states('input_number.house_battery_phase_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">Grid power on {% for i
-              in [1, 2, 3] if states('sensor.p1_meter_power_phase_' ~ i) |
-              float(0) | abs > lim %}L{{ i }} {% endfor %} is above {{ lim | int
-              }} W. Check house load and the active batteries below.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_phase_limit_exceeded
-                state: 'on'
-          - type: tile
-            entity: binary_sensor.hbc_phase_circuit_limit_exceeded
-            name: Battery circuit overloaded
-            icon: mdi:alert-circle-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_alert_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
-                    border: none !important;
-                    --tile-color: var(--error-color) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
-                state: 'on'
-          - type: markdown
-            text_only: true
-            content: >-
-              {% set circ =
-              states('input_number.house_battery_phase_circuit_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">The batteries on {%
-              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
-              draw more than {{ circ | int }} W. Check that only one battery per
-              phase runs (Enforce).</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_alert_info
-                state: 'on'
-              - condition: state
-                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
-                state: 'on'
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set mode =
-              states('input_select.house_battery_phase_guard_mode') -%}
-
-              {%- set sharing =
-              states('input_select.house_battery_phase_sharing') -%}
-
-              {%- set f = states('sensor.hbc_phase_findings') | int(0) -%}
-
-              {%- set ns = namespace(w=[]) -%}
-
-              {%- for ph in ['L1', 'L2', 'L3'] -%}
-                {%- set w = (state_attr('sensor.hbc_phase_' ~ (ph | lower) ~ '_active', 'would') or 'ok') | string -%}
-                {%- if w not in ['ok', 'guard off'] -%}{%- set ns.w = ns.w + ['<b>' ~ ph ~ '</b>: ' ~ w] -%}{%- endif -%}
-              {%- endfor -%}
-
-              {%- if mode == 'Off' -%}
-
-              <ha-alert alert-type="info" title="Phase guard is off"><br>No
-              phase rules: the batteries follow the strategy. Set <b>Guard</b>
-              to Monitor or Enforce under Phase guard settings.</ha-alert>
-
-              {%- elif mode == 'Enforce' and ns.w -%}
-
-              <ha-alert alert-type="warning" title="HBC+ is keeping a phase
-              within its limits"><br>{{ ns.w | join('<br>') }}</ha-alert>
-
-              {%- elif mode == 'Monitor' and (f > 0 or ns.w) -%}
-
-              <ha-alert alert-type="warning" title="{{ f }} finding{{ 's' if f
-              != 1 }} Enforce would correct"><br>{{ (ns.w | join('<br>') ~
-              '<br>') if ns.w }}Monitor only reports. Switch <b>Guard</b> to
-              Enforce under Phase guard settings once the phase map is
-              right.</ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="success" title="All phases within
-              limits"><br><b>Guard mode:</b> <font color="grey">{{ mode
-              }}</font><br><b>Batteries per phase:</b> <font color="grey">{{
-              'one' if sharing == 'One battery per phase' else 'shared headroom'
-              }}</font><br><b>Findings:</b> <font color="grey">{{ f }}</font>{{
-              '<br>Monitor only reports, it does not correct.' if mode ==
-              'Monitor' }}</ha-alert>
-
-              {%- endif -%}
-            visibility:
-              - condition: state
-                entity: binary_sensor.hbc_phase_limit_exceeded
-                state: 'off'
-              - condition: state
-                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
-                state: 'off'
-      - type: grid
         cards:
           - type: heading
             heading: L1
@@ -11741,20 +11718,20 @@ views:
 
 
 
-                      **Reading the bars.** The centre is 0 W. Right of it is
-                      import from the grid or charging, always in red; left of
-                      it is export or discharging: green up to 95 % of the
-                      limit, amber from 95 %, red from 100 %. For example, 3500
-                      W export against a 3680 W fuse is 95 %: amber. *Grid vs
-                      fuse* is the house and batteries together against *Grid
+                      **Reading the bars.** <br>The centre is 0 W. Right of it
+                      is import from the grid or charging, always in red; left
+                      of it is export or discharging: green up to 95% of the
+                      limit, amber from 95%, red from 100%. <br><br>For example,
+                      3500 W export against a 3680 W fuse is 95 %: amber. *Grid
+                      vs fuse* is the house and batteries together against *Grid
                       fuse per phase*; *Batteries vs circuit* is only the
                       batteries against *Battery circuit per phase*.
 
 
 
-                      **Battery roles.** *active*: the battery HBC+ uses on this
-                      phase now. *waiting*: on standby, takes over when needed.
-                      *idle*: not needed right now.
+                      **Battery roles.** <br>*active*: the battery HBC+ uses on
+                      this phase now. <br>*waiting*: on standby, takes over when
+                      needed. <br>*idle*: not needed right now.
 
 
                       [More in the user
@@ -11986,20 +11963,20 @@ views:
 
 
 
-                      **Reading the bars.** The centre is 0 W. Right of it is
-                      import from the grid or charging, always in red; left of
-                      it is export or discharging: green up to 95 % of the
-                      limit, amber from 95 %, red from 100 %. For example, 3500
-                      W export against a 3680 W fuse is 95 %: amber. *Grid vs
-                      fuse* is the house and batteries together against *Grid
+                      **Reading the bars.** <br>The centre is 0 W. Right of it
+                      is import from the grid or charging, always in red; left
+                      of it is export or discharging: green up to 95% of the
+                      limit, amber from 95%, red from 100%. <br><br>For example,
+                      3500 W export against a 3680 W fuse is 95 %: amber. *Grid
+                      vs fuse* is the house and batteries together against *Grid
                       fuse per phase*; *Batteries vs circuit* is only the
                       batteries against *Battery circuit per phase*.
 
 
 
-                      **Battery roles.** *active*: the battery HBC+ uses on this
-                      phase now. *waiting*: on standby, takes over when needed.
-                      *idle*: not needed right now.
+                      **Battery roles.** <br>*active*: the battery HBC+ uses on
+                      this phase now. <br>*waiting*: on standby, takes over when
+                      needed. <br>*idle*: not needed right now.
 
 
                       [More in the user
@@ -12231,20 +12208,20 @@ views:
 
 
 
-                      **Reading the bars.** The centre is 0 W. Right of it is
-                      import from the grid or charging, always in red; left of
-                      it is export or discharging: green up to 95 % of the
-                      limit, amber from 95 %, red from 100 %. For example, 3500
-                      W export against a 3680 W fuse is 95 %: amber. *Grid vs
-                      fuse* is the house and batteries together against *Grid
+                      **Reading the bars.** <br>The centre is 0 W. Right of it
+                      is import from the grid or charging, always in red; left
+                      of it is export or discharging: green up to 95% of the
+                      limit, amber from 95%, red from 100%. <br><br>For example,
+                      3500 W export against a 3680 W fuse is 95 %: amber. *Grid
+                      vs fuse* is the house and batteries together against *Grid
                       fuse per phase*; *Batteries vs circuit* is only the
                       batteries against *Battery circuit per phase*.
 
 
 
-                      **Battery roles.** *active*: the battery HBC+ uses on this
-                      phase now. *waiting*: on standby, takes over when needed.
-                      *idle*: not needed right now.
+                      **Battery roles.** <br>*active*: the battery HBC+ uses on
+                      this phase now. <br>*waiting*: on standby, takes over when
+                      needed. <br>*idle*: not needed right now.
 
 
                       [More in the user
@@ -12421,25 +12398,323 @@ views:
       - type: grid
         cards:
           - type: heading
-            icon: mdi:transmission-tower
-            heading: Grid power limits & peak shaving
+            heading: Phase guard settings
             heading_style: title
-            grid_options:
-              rows: 1
-              columns: 24
-        column_span: 3
-      - type: grid
-        cards:
+            icon: mdi:sine-wave
           - type: heading
-            icon: mdi:transmission-tower-import
-            heading: Grid power limit during import from grid (capacity tariff)
+            icon: mdi:information
+            heading: Limits and battery selection per phase
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Grid power limit during import from grid
+                  title: Limits and battery selection per phase
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **The phase guard settings.**
+
+
+                      - **Guard mode**: *Off*, *Monitor* (only shows what it
+                      would do) or *Enforce* (acts).
+
+                      - **Grid fuse per phase**: house and batteries together;
+                      **Battery circuit per phase**: only the batteries.
+
+                      - **Limit margin**: kept free under both limits.
+
+                      - **Sharing** and **battery selection**: which battery
+                      works when two share a phase.
+
+
+                      Start on *Monitor* and switch to *Enforce* once the phase
+                      map is right.
+
+
+                      Fuse in W = amps × 230 V: 3 × 16 A → 3680 W (default), 3 ×
+                      25 A → 5750 W, 3 × 32 A → 7360 W. Margin default 200 W;
+                      with a 3680 W fuse the guard then steps in at 3480 W.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#settings)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: tile
+            entity: binary_sensor.hbc_phase_limit_exceeded
+            name: Phase fuse overloaded
+            icon: mdi:alert-circle-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--error-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_phase_limit_exceeded
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              {% set lim = states('input_number.house_battery_phase_limit_w') |
+              float(3680) %} <ha-alert alert-type="error">Grid power on {% for i
+              in [1, 2, 3] if states('sensor.p1_meter_power_phase_' ~ i) |
+              float(0) | abs > lim %}L{{ i }} {% endfor %} is above {{
+              ('{:,}'.format(lim | int) | replace(',', '.')) }} W. Check house
+              load and the active batteries below.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_phase_limit_exceeded
+                state: 'on'
+          - type: tile
+            entity: binary_sensor.hbc_phase_circuit_limit_exceeded
+            name: Battery circuit overloaded
+            icon: mdi:alert-circle-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--error-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              {% set circ =
+              states('input_number.house_battery_phase_circuit_limit_w') |
+              float(3680) %} <ha-alert alert-type="error">The batteries on {%
+              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
+              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
+              draw more than {{ ('{:,}'.format(circ | int) | replace(',', '.'))
+              }} W. Check that only one battery per phase runs
+              (Enforce).</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_phase_circuit_limit_exceeded
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set mode =
+              states('input_select.house_battery_phase_guard_mode') -%}
+
+              {%- set shared =
+              is_state('input_select.house_battery_phase_sharing', 'Shared
+              headroom') -%}
+
+              {%- set f = states('sensor.hbc_phase_findings') | int(0) -%}
+
+              {%- set fuse = states('input_number.house_battery_phase_limit_w')
+              | int(0) -%}
+
+              {%- set circ =
+              states('input_number.house_battery_phase_circuit_limit_w') |
+              int(0) -%}
+
+              {%- set marg = states('input_number.house_battery_phase_margin_w')
+              | int(0) -%}
+
+              {%- set over = is_state('binary_sensor.hbc_phase_limit_exceeded',
+              'on') or
+              is_state('binary_sensor.hbc_phase_circuit_limit_exceeded', 'on')
+              -%}
+
+              {%- set ns = namespace(w=[]) -%}
+
+              {%- for ph in ['L1', 'L2', 'L3'] -%}{%- set w =
+              (state_attr('sensor.hbc_phase_' ~ (ph | lower) ~ '_active',
+              'would') or 'ok') | string -%}{%- if w not in ['ok', 'guard off']
+              -%}{%- set ns.w = ns.w + ['<b>' ~ ph ~ '</b>: ' ~ w] -%}{%- endif
+              -%}{%- endfor -%}
+
+              {%- set limits = '<b>Grid fuse:</b> <font color="grey">' ~
+              ('{:,}'.format(fuse) | replace(',', '.')) ~ ' W (' ~ (fuse / 230)
+              | round(0) | int ~ ' A)</font><br><b>Battery fuse:</b> <font
+              color="grey">' ~ ('{:,}'.format(circ) | replace(',', '.')) ~ ' W
+              (' ~ (circ / 230) | round(0) | int ~ ' A)</font><br><b>Margin:</b>
+              <font color="grey">' ~ ('{:,}'.format(marg) | replace(',', '.')) ~
+              ' W</font>' -%}
+
+              {%- if mode == 'Off' -%}
+
+              <ha-alert alert-type="info" title="Phase guard is off"><br>No
+              phase rules: the batteries follow the strategy. Set <b>Guard
+              mode</b> below to Monitor or Enforce.<br><br>{{ limits
+              }}</ha-alert>
+
+              {%- elif over -%}
+
+              <ha-alert alert-type="info" title="{{ mode }} · {{ 'shared
+              headroom' if shared else 'one battery per phase' }}"><br>{{ limits
+              }}</ha-alert>
+
+              {%- elif mode == 'Enforce' and ns.w -%}
+
+              <ha-alert alert-type="warning" title="HBC+ is keeping a phase
+              within its limits"><br>{{ ns.w | join('<br>') }}<br><br>{{ limits
+              }}</ha-alert>
+
+              {%- elif mode == 'Monitor' and (f > 0 or ns.w) -%}
+
+              <ha-alert alert-type="warning" title="{{ f }} finding{{ 's' if f
+              != 1 }} Enforce would correct"><br>{{ (ns.w | join('<br>') ~
+              '<br>') if ns.w }}Monitor only reports. Switch <b>Guard mode</b>
+              below to Enforce once the phase map is right.<br><br>{{ limits
+              }}</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="success" title="All phases within
+              limits"><br><b>Guard mode:</b> <font color="grey">{{ mode
+              }}</font><br><b>Batteries per phase:</b> <font color="grey">{{
+              'shared headroom' if shared else 'one'
+              }}</font><br><b>Findings:</b> <font color="grey">{{ f
+              }}</font><br>{{ limits }}{{ '<br><br>Monitor only reports, it does
+              not correct.' if mode == 'Monitor' }}</ha-alert>
+
+              {%- endif -%}
+
+              {%- if mode != 'Off' and marg == 0 %}
+
+
+
+              <ha-alert alert-type="warning" title="Margin is 0 W"><br>A meter
+              error or a load step can briefly push a phase past its fuse. 200 W
+              is the default; change it under <b>Limits</b>.</ha-alert>
+
+              {%- endif -%}
+          - type: entities
+            entities:
+              - entity: input_select.house_battery_phase_guard_mode
+                name: Guard mode
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Limits
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_number.house_battery_phase_limit_w
+                    name: Grid fuse per phase
+                  - entity: input_number.house_battery_phase_circuit_limit_w
+                    name: Battery circuit
+                  - entity: input_number.house_battery_phase_margin_w
+                    name: Margin
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Battery choice
+                open: false
+                padding: 0
+                entities:
+                  - entity: input_select.house_battery_phase_sharing
+                    name: Sharing
+                  - entity: input_select.house_battery_phase_selection
+                    name: Active battery
+                  - entity: input_number.house_battery_phase_switch_soc_delta
+                    name: Swap at SoC gap
+                  - entity: input_number.house_battery_phase_min_dwell
+                    name: Minimum time active
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Planners
+                open: false
+                padding: 0
+                entities:
+                  - entity: sensor.house_battery_installed_max_charge_power
+                    name: Installed max charge
+                  - entity: input_number.house_battery_total_max_charge_power
+                    name: Reported to planners
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
+            icon: mdi:transmission-tower
+            heading: Grid power limits & peak shaving
+            heading_style: title
+          - type: heading
+            icon: mdi:transmission-tower-import
+            heading: Grid power import limit
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Grid power import limit
                   content:
                     type: markdown
                     card_mod:
@@ -12531,6 +12806,15 @@ views:
               states('input_number.house_battery_control_power_limit_import_base')
               | int(0) -%}
 
+              {%- set pk_s = 'sensor.p1_meter_peak_demand_current_month' -%}
+
+              {%- set pk = (states(pk_s) | float(0) * (1000 if state_attr(pk_s,
+              'unit_of_measurement') == 'kW' else 1)) | round(0) | int -%}
+
+              {%- set imax =
+              state_attr('input_number.house_battery_control_power_limit_import',
+              'max') | int(25000) -%}
+
               {%- if not on -%}
 
               <ha-alert alert-type="info" title="Import peak shaving is
@@ -12553,37 +12837,47 @@ views:
 
               <ha-alert alert-type="{{ 'error' if not ok or used >= 100 else
               'warning' if (a.forecast_w | default(0)) > (a.target_w |
-              default(0)) else 'success' }}" title="Quarter budget {{ a.target_w
-              | default('—') }} W on average"><br><b>Allowed now:</b> <font
-              color="grey">{{ a.allowed_w | default('—') }} W</font><br><b>This
-              quarter:</b> <font color="grey">{{ used }} % of {{ a.budget_wh |
-              default('—') }} Wh{{ ', ends ' ~ (ends |
+              default(0)) else 'success' }}" title="Quarter budget {{
+              ('{:,}'.format(a.target_w | int) | replace(',', '.')) if
+              a.target_w is number else '—' }} W on average"><br><b>Allowed
+              now:</b> <font color="grey">{{ ('{:,}'.format(a.allowed_w | int) |
+              replace(',', '.')) if a.allowed_w is number else '—' }}
+              W</font><br><b>This quarter:</b> <font color="grey">{{ used }} %
+              of {{ ('{:,}'.format(a.budget_wh | int) | replace(',', '.')) if
+              a.budget_wh is number else '—' }} Wh{{ ', ends ' ~ (ends |
               timestamp_custom('%H:%M')) if ends }}</font><br><b>Last
-              quarter:</b> <font color="grey">{{ lq ~ ' W' if lq not in
-              ['unknown', 'unavailable'] else '—' }}</font><br><b>Source:</b>
-              <font color="grey">{{ {'Meter': 'meter quarter average',
-              'Calculated': 'calculated from P1'}.get(a.source, '—') }}{{ ' · no
-              P1 data: instant limit in use' if a.status | default('') ==
-              'no_grid_power' }}</font><br><b>Settings:</b> <font
-              color="grey">{{ lim }} W · minimum {{
-              states('input_number.hbc_captar_minimum_peak') | int(0) }} W ·
-              margin {{ states('input_number.hbc_captar_margin') | int(0) }}
-              %</font>{{ '<br><b>Raised to:</b> <font color="grey">' ~ lim ~ ' W
-              (month peak), back to ' ~ base ~ ' W on the 1st</font>' if raised
-              not in ['', 'unknown', 'unavailable'] }}</ha-alert>
+              quarter:</b> <font color="grey">{{ ('{:,}'.format(lq | float(0) |
+              round(0) | int) | replace(',', '.')) ~ ' W' if lq not in
+              ['unknown', 'unavailable'] else '—' }}</font><br><b>This
+              month:</b> <font color="grey">{{ ('{:,}'.format(pk) | replace(',',
+              '.')) if pk > 0 else '—' }} W (month peak){{ ', back to ' ~
+              ('{:,}'.format(base) | replace(',', '.')) ~ ' W on the 1st' if
+              raised not in ['', 'unknown', 'unavailable']
+              }}</font><br><b>Source:</b> <font color="grey">{{ {'Meter': 'meter
+              quarter average', 'Calculated': 'calculated from
+              P1'}.get(a.source, '—') }}{{ ' · no P1 data: instant limit in use'
+              if a.status | default('') == 'no_grid_power'
+              }}</font><br><b>Settings:</b> <font color="grey">max {{
+              ('{:,}'.format(imax) | replace(',', '.')) }} W · min {{
+              ('{:,}'.format(states('input_number.hbc_captar_minimum_peak') |
+              int(0)) | replace(',', '.')) }} W · margin {{
+              states('input_number.hbc_captar_margin') | int(0) }}
+              %</font></ha-alert>
 
               {%- elif raised not in ['', 'unknown', 'unavailable'] -%}
 
-              <ha-alert alert-type="info" title="Raised to {{ lim }} W (month
-              peak)"><br>Back to {{ base }} W on the 1st.<br>Charge stays within
-              the limit.</ha-alert>
+              <ha-alert alert-type="info" title="Raised to {{
+              ('{:,}'.format(lim) | replace(',', '.')) }} W (month
+              peak)"><br>Back to {{ ('{:,}'.format(base) | replace(',', '.')) }}
+              W on the 1st.<br>Charge stays within the limit.</ha-alert>
 
               {%- else -%}
 
-              <ha-alert alert-type="success" title="Import limit {{ lim }}
-              W"><br>The batteries keep grid import below it.{{ '<br>Follows the
-              month peak above ' ~ (lim + band) ~ ' W.' if follow }}<br>Charge
-              stays within this limit.</ha-alert>
+              <ha-alert alert-type="success" title="Import limit {{
+              ('{:,}'.format(lim) | replace(',', '.')) }} W"><br>The batteries
+              keep grid import below it.{{ '<br>Follows the month peak above ' ~
+              ('{:,}'.format((lim + band)) | replace(',', '.')) ~ ' W.' if
+              follow }}<br>Charge stays within this limit.</ha-alert>
 
               {%- endif -%}
             grid_options:
@@ -12599,6 +12893,7 @@ views:
                     state: 'on'
                 row:
                   entity: input_select.hbc_captar_limit_type
+                  name: Limit type
               - type: conditional
                 conditions:
                   - entity: input_boolean.house_battery_control_has_power_limit_import
@@ -12621,6 +12916,7 @@ views:
                       row:
                         type: input-number-entity
                         entity: input_number.hbc_captar_minimum_peak
+                        name: Minimum billed peak
                     - type: conditional
                       conditions:
                         - entity: input_select.hbc_captar_limit_type
@@ -12628,6 +12924,7 @@ views:
                       row:
                         type: input-number-entity
                         entity: input_number.hbc_captar_margin
+                        name: Safety margin
               - type: conditional
                 conditions:
                   - entity: input_boolean.house_battery_control_has_power_limit_import
@@ -12640,6 +12937,9 @@ views:
                   open: false
                   padding: 0
                   entities:
+                    - entity: sensor.p1_meter_peak_demand_current_month
+                      name: Month peak (15 min)
+                      icon: mdi:chart-bell-curve
                     - entity: input_boolean.house_battery_control_power_limit_import_follow_peak
                     - type: conditional
                       conditions:
@@ -12648,14 +12948,6 @@ views:
                       row:
                         type: input-number-entity
                         entity: input_number.house_battery_control_power_limit_import_follow_band
-              - type: conditional
-                conditions:
-                  - entity: input_boolean.house_battery_control_has_power_limit_import
-                    state: 'on'
-                row:
-                  entity: sensor.p1_meter_peak_demand_current_month
-                  name: Month peak (15 min)
-                  icon: mdi:chart-bell-curve
             card_mod:
               style: |
                 ha-card {
@@ -12665,15 +12957,18 @@ views:
       - type: grid
         cards:
           - type: heading
+            icon: ''
+            heading_style: title
+          - type: heading
             icon: mdi:transmission-tower-export
-            heading: Grid power limit during export to grid
+            heading: Grid power export limit
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Grid power limit during export to grid
+                  title: Grid power export limit
                   content:
                     type: markdown
                     card_mod:
@@ -12726,9 +13021,10 @@ views:
 
               {%- else -%}
 
-              <ha-alert alert-type="success" title="Export limit {{ lim }}
-              W"><br>The batteries keep grid export below it.<br>Sell discharges
-              within this limit.</ha-alert>
+              <ha-alert alert-type="success" title="Export limit {{
+              ('{:,}'.format(lim) | replace(',', '.')) }} W"><br>The batteries
+              keep grid export below it.<br>Sell discharges within this
+              limit.</ha-alert>
 
               {%- endif -%}
             grid_options:
@@ -12820,83 +13116,282 @@ views:
                   box-shadow: none !important;
                 }
           - type: markdown
-            grid_options:
-              columns: 4
             content: >-
-              {%- set v = states('sensor.hbc_savings_today') | float(none) -%}
+              {%- macro f(x, d=1) -%}{{ '{:,.{}f}'.format(x, d) | replace(',',
+              '#') | replace('.', ',') | replace('#', '.') }}{%- endmacro -%}
 
-              <font color="grey">Today</font>
+              {%- macro eur(v) -%}{{ '−' if v < -0.005 else '' }}€{{ f(v | abs,
+              2) }}{%- endmacro -%}
 
-              {%- if v is none %}
+              {%- set cw = states('sensor.hbc_cost_with_battery_today') |
+              float(0) -%}
 
-              ## —
+              {%- set cwo = states('sensor.hbc_cost_without_battery_today') |
+              float(0) -%}
 
-              {%- else %}
+              {%- set m = state_attr('sensor.hbc_savings_total',
+              'quarters_missing') | int(0) -%}
 
-              ## <font color="{{ '#f44336' if v < -0.005 else '#4caf50' }}">{{
-              '−' if v < -0.005 else '' }}€{{ '%.2f' | format(v | abs) }}</font>
+              <table width="100%"><tr>{%- set v =
+              states('sensor.hbc_savings_today') | float(none) -%}<td
+              align="center" width="33%"><font color="grey">Today</font><h2>{%
+              if v is none %}—{% else %}<font color="{{ '#f44336' if v < -0.005
+              else '#4caf50' }}">{{ eur(v) }}</font>{% endif %}</h2><font
+              color="grey">{{ 'cost more' if (v or 0) < -0.005 else 'saved'
+              }}</font></td>{%- set v = states('sensor.hbc_savings_month') |
+              float(none) -%}<td align="center" width="33%"><font
+              color="grey">This month</font><h2>{% if v is none %}—{% else
+              %}<font color="{{ '#f44336' if v < -0.005 else '#4caf50' }}">{{
+              eur(v) }}</font>{% endif %}</h2><font color="grey">{{ 'cost more'
+              if (v or 0) < -0.005 else 'saved' }}</font></td>{%- set v =
+              states('sensor.hbc_savings_year') | float(none) -%}<td
+              align="center" width="33%"><font color="grey">This
+              year</font><h2>{% if v is none %}—{% else %}<font color="{{
+              '#f44336' if v < -0.005 else '#4caf50' }}">{{ eur(v) }}</font>{%
+              endif %}</h2><font color="grey">{{ 'cost more' if (v or 0) <
+              -0.005 else 'saved' }}</font></td></tr></table>
 
-              {%- endif %}
 
-              <font color="grey"><small>with €{{ '%.2f' |
-              format(states('sensor.hbc_cost_with_battery_today') | float(0)) }}
-              · without €{{ '%.2f' |
-              format(states('sensor.hbc_cost_without_battery_today') | float(0))
-              }}</small></font>
+              Energy cost today: <b>{{ eur(cw) }}</b> with batteries · <b>{{
+              eur(cwo) }}</b> without{%- if m > 0 %}<br><font color="grey">{{ m
+              }} quarter{{ 's' if m != 1 }} could not be valued.</font>{% endif
+              %}
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                ha-markdown$: >
+                  font[color="grey"] { color: var(--secondary-text-color)
+                  !important; }
+
+                  table, tr, td { border: none !important; background: none
+                  !important; }
+
+                  td { padding: 0 4px !important; vertical-align: top; }
+
+                  h2 { margin: 4px 0 2px 0 !important; font-size: 1.6em; }
+          - type: heading
+            heading: Saving per day, last 30 days
+            heading_style: title
+            icon: mdi:chart-bar
+          - type: heading
+            icon: mdi:information
+            heading: How to read the chart
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: How to read the chart
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **One bar per day: what the batteries saved or cost.**
+
+
+                      A green bar is a day the batteries saved money. A red bar,
+                      below zero, is a day they cost more, for example when they
+                      charged from the grid at 22 ct and the stored energy was
+                      later used when the price was only 20 ct.
+
+
+                      Days before HBC+ counted savings stay empty. Tap a bar for
+                      the amount in euros.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#savings-and-round-trip-efficiency)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: custom:apexcharts-card
+            graph_span: 30d
+            span:
+              end: day
+            stacked: true
+            header:
+              show: true
+              title: Last 30 days
+              show_states: true
+              colorize_states: false
+            apex_config:
+              legend:
+                show: true
+                position: top
+                horizontalAlign: left
+                fontSize: 13px
+                labels:
+                  colors: var(--secondary-text-color)
+                markers:
+                  shape: square
+              yaxis:
+                forceNiceScale: true
+                tickAmount: 4
+                labels:
+                  formatter: >-
+                    EVAL:function (v) { const a = Math.abs(v); return (v < 0 ?
+                    '−' : '') + '€' + a.toLocaleString('nl-NL',
+                    {maximumFractionDigits: (a % 1 ? 1 : 0)}); }
+              xaxis:
+                labels:
+                  datetimeUTC: false
+                  format: d MMM
+              tooltip:
+                x:
+                  format: d MMM
+            series:
+              - entity: sensor.hbc_savings_total
+                name: Saved
+                type: column
+                color: '#4caf50'
+                float_precision: 2
+                show:
+                  in_header: false
+                  legend_value: false
+                statistics:
+                  type: change
+                  period: day
+                  align: start
+                transform: 'return x >= 0 ? x : null;'
+              - entity: sensor.hbc_savings_total
+                name: Cost more
+                type: column
+                color: '#f44336'
+                float_precision: 2
+                show:
+                  in_header: false
+                  legend_value: false
+                statistics:
+                  type: change
+                  period: day
+                  align: start
+                transform: 'return x < 0 ? x : null;'
+              - entity: sensor.hbc_savings_total
+                name: Net
+                unit: €
+                float_precision: 2
+                show:
+                  in_chart: false
+                  in_header: true
+                statistics:
+                  type: change
+                  period: day
+                  align: start
+                group_by:
+                  func: sum
+                  duration: 30d
+            grid_options:
+              columns: full
+              rows: 5
             card_mod:
               style: |
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
-          - type: markdown
-            grid_options:
-              columns: 4
-            content: >-
-              {%- set v = states('sensor.hbc_savings_month') | float(none) -%}
+      - type: grid
+        cards:
+          - type: heading
+            heading: Charged per month
+            heading_style: title
+            icon: mdi:solar-power-variant
+          - type: heading
+            icon: mdi:information
+            heading: Stored PV and charged from the grid
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Stored PV and charged from the grid
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Where the energy in your batteries came from.**
 
-              <font color="grey">This month</font>
 
-              {%- if v is none %}
+                      Green is solar energy that would otherwise have gone to
+                      the grid. Orange is energy bought from the grid. For
+                      example: 120 kWh charged, of which 90 kWh stored PV, is 75
+                      % from your solar.
 
-              ## —
 
-              {%- else %}
+                      The chart header shows this month, the bars the last 12
+                      months. Months before HBC+ counted this stay empty.
 
-              ## <font color="{{ '#f44336' if v < -0.005 else '#4caf50' }}">{{
-              '−' if v < -0.005 else '' }}€{{ '%.2f' | format(v | abs) }}</font>
 
-              {%- endif %}
-
-              <font color="grey"><small>{{ 'cost more' if
-              (states('sensor.hbc_savings_month') | float(0)) < -0.005 else
-              'saved' }}</small></font>
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#savings-and-round-trip-efficiency)
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
                 }
-          - type: markdown
+          - type: custom:apexcharts-card
+            graph_span: 365d
+            span:
+              end: month
+            stacked: true
+            header:
+              show: true
+              show_states: true
+              title: This month · last 12 months
+            apex_config:
+              legend:
+                show: false
+              yaxis:
+                decimalsInFloat: 0
+                title:
+                  text: kWh
+              xaxis:
+                labels:
+                  datetimeUTC: false
+                  format: MMM
+            series:
+              - entity: sensor.hbc_pv_stored_energy_total
+                name: Stored PV
+                type: column
+                color: '#4caf50'
+                float_precision: 1
+                show:
+                  legend_value: false
+                statistics:
+                  type: change
+                  period: month
+                  align: start
+              - entity: sensor.hbc_grid_charged_energy_total
+                name: Charged from the grid
+                type: column
+                color: '#ff9800'
+                float_precision: 1
+                show:
+                  legend_value: false
+                statistics:
+                  type: change
+                  period: month
+                  align: start
             grid_options:
-              columns: 4
-            content: >-
-              {%- set v = states('sensor.hbc_savings_year') | float(none) -%}
-
-              <font color="grey">This year</font>
-
-              {%- if v is none %}
-
-              ## —
-
-              {%- else %}
-
-              ## <font color="{{ '#f44336' if v < -0.005 else '#4caf50' }}">{{
-              '−' if v < -0.005 else '' }}€{{ '%.2f' | format(v | abs) }}</font>
-
-              {%- endif %}
-
-              <font color="grey"><small>{{ 'cost more' if
-              (states('sensor.hbc_savings_year') | float(0)) < -0.005 else
-              'saved' }}</small></font>
+              columns: full
+              rows: 5
             card_mod:
               style: |
                 ha-card {
@@ -12987,7 +13482,7 @@ views:
               {%- set due = (now() + timedelta(days=8 - n)).strftime('%-d %b')
               -%}
 
-              <ha-alert alert-type="warning" title="Measuring round-trip
+              <ha-alert alert-type="info" title="Measuring round-trip
               efficiency"><br>{{ n }} of 8 daily snapshots<br>{{ bar(n, 8)
               }}<br>First value {{ due }} at 00:05<br>Minimum spread now {{ cur
               | int }} ct; a suggestion follows with the first value.</ha-alert>
@@ -13014,6 +13509,11 @@ views:
               == cur | int else '' }}.{% endif %}</ha-alert>
 
               {%- endif -%}
+            card_mod:
+              style:
+                ha-markdown$: >
+                  font[color="grey"] { color: var(--secondary-text-color)
+                  !important; }
           - type: tile
             entity: sensor.hbc_suggested_minimum_spread
             name: Use the suggested Minimum spread
@@ -13051,6 +13551,9 @@ views:
                   attribute: settings
                   name: Settings
                   icon: mdi:cog-outline
+                  card_mod:
+                    style: |
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -13058,240 +13561,6 @@ views:
                     name: Wear cost (default)
                   - entity: sensor.hbc_battery_fleet_wear_cost
                     name: Wear cost (fleet, weighted)
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-      - type: grid
-        cards:
-          - type: heading
-            heading: Saving per day, last 30 days
-            heading_style: title
-            icon: mdi:chart-bar
-          - type: heading
-            icon: mdi:information
-            heading: How to read the chart
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: How to read the chart
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **One bar per day: what the batteries saved or cost.**
-
-
-                      A green bar is a day the batteries saved money. A red bar,
-                      below zero, is a day they cost more, for example when they
-                      charged from the grid at 22 ct and the stored energy was
-                      later used when the price was only 20 ct.
-
-
-                      Days before HBC+ counted savings stay empty. Tap a bar for
-                      the amount in euros.
-
-
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#savings-and-round-trip-efficiency)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: custom:apexcharts-card
-            graph_span: 30d
-            span:
-              end: day
-            stacked: true
-            apex_config:
-              legend:
-                show: true
-              yaxis:
-                decimalsInFloat: 2
-                title:
-                  text: EUR
-              xaxis:
-                labels:
-                  datetimeUTC: false
-                  format: d MMM
-              tooltip:
-                x:
-                  format: d MMM
-            series:
-              - entity: sensor.hbc_savings_total
-                name: Saved
-                type: column
-                color: '#4caf50'
-                float_precision: 2
-                show:
-                  legend_value: false
-                statistics:
-                  type: change
-                  period: day
-                  align: start
-                transform: 'return x >= 0 ? x : null;'
-              - entity: sensor.hbc_savings_total
-                name: Cost more
-                type: column
-                color: '#f44336'
-                float_precision: 2
-                show:
-                  legend_value: false
-                statistics:
-                  type: change
-                  period: day
-                  align: start
-                transform: 'return x < 0 ? x : null;'
-            grid_options:
-              columns: full
-              rows: 5
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: heading
-            heading: Charged per month
-            heading_style: title
-            icon: mdi:solar-power-variant
-            grid_options:
-              rows: 1
-          - type: heading
-            icon: mdi:information
-            heading: Stored PV and charged from the grid
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: Stored PV and charged from the grid
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **Where the energy in your batteries came from.**
-
-
-                      Green is solar energy that would otherwise have gone to
-                      the grid. Orange is energy bought from the grid. For
-                      example: 120 kWh charged, of which 90 kWh stored PV, is 75
-                      % from your solar.
-
-
-                      The bar shows this month, the chart below the last 12
-                      months. Months before HBC+ counted this stay empty.
-
-
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#savings-and-round-trip-efficiency)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: markdown
-            content: >-
-              {%- set pv = states('sensor.hbc_pv_stored_energy_month') |
-              float(0) -%}
-
-              {%- set gr = states('sensor.hbc_grid_charged_energy_month') |
-              float(0) -%}
-
-              {%- set tot = pv + gr -%}
-
-              {%- set cells = 24 -%}
-
-              {%- set k = ((pv / tot) * cells) | round(0) | int if tot > 0 else
-              0 -%}
-
-              <font color="grey">{{ now().strftime('%B') }}</font>
-
-              {%- if tot > 0 %}
-
-              ### {{ tot | round(1) }} kWh <font color="grey">· {{ (pv / tot *
-              100) | round(0) | int }} % from your solar</font>
-
-              <font color="#4caf50">{{ '▬' * k }}</font><font color="#ff9800">{{
-              '▬' * (cells - k) }}</font><br><font color="grey"><small><font
-              color="#4caf50">■</font> stored PV {{ pv | round(1) }} kWh · <font
-              color="#ff9800">■</font> charged from the grid {{ gr | round(1) }}
-              kWh</small></font>
-
-              {%- else %}
-
-              ### — <font color="grey">· nothing charged yet this month</font>
-
-              <font color="#5f6368">{{ '━' * cells }}</font>
-
-              {%- endif %}
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: custom:apexcharts-card
-            graph_span: 365d
-            span:
-              end: month
-            stacked: true
-            header:
-              show: true
-              title: Last 12 months
-            apex_config:
-              legend:
-                show: true
-              yaxis:
-                decimalsInFloat: 0
-                title:
-                  text: kWh
-              xaxis:
-                labels:
-                  datetimeUTC: false
-                  format: MMM
-            series:
-              - entity: sensor.hbc_pv_stored_energy_total
-                name: Stored PV
-                type: column
-                color: '#4caf50'
-                float_precision: 1
-                show:
-                  legend_value: false
-                statistics:
-                  type: change
-                  period: month
-                  align: start
-              - entity: sensor.hbc_grid_charged_energy_total
-                name: Charged from the grid
-                type: column
-                color: '#ff9800'
-                float_precision: 1
-                show:
-                  legend_value: false
-                statistics:
-                  type: change
-                  period: month
-                  align: start
-            grid_options:
-              columns: full
-              rows: 5
             card_mod:
               style: |
                 ha-card {
@@ -13357,6 +13626,9 @@ views:
           - type: markdown
             text_only: true
             content: >-
+              {%- macro f(x, d=1) -%}{{ '{:,.{}f}'.format(x, d) | replace(',',
+              '#') | replace('.', ',') | replace('#', '.') }}{%- endmacro -%}
+
               {%- set p = 'sensor.hbc_load_profile' -%}
 
               {%- set dwd = (state_attr(p, 'n_wd') | int(0)) / 96 -%}
@@ -13387,88 +13659,75 @@ views:
 
               {%- if not learned -%}
 
-              <ha-alert alert-type="warning" title="Still learning your
+              <ha-alert alert-type="info" title="Still learning your
               use"><br>Working days&nbsp;&nbsp;{{ bar(dwd, 7) }}&nbsp;&nbsp;{{
-              dwd | round(1) }} of 7<br>Weekend days&nbsp;&nbsp;{{ bar(dwe, 4)
-              }}&nbsp;&nbsp;{{ dwe | round(1) }} of 4<br>Price can use the
-              forecast once both are complete. Until then it charges as without
-              the forecast.</ha-alert>
+              f(dwd) }} of 7<br>Weekend days&nbsp;&nbsp;{{ bar(dwe, 4)
+              }}&nbsp;&nbsp;{{ f(dwe) }} of 4<br>Price can use the forecast once
+              both are complete. Until then it charges as without the
+              forecast.</ha-alert>
 
-              {%- elif on -%}
+              {%- elif not on -%}
 
-              <ha-alert alert-type="success" title="Ready · Price charges only
-              what the expensive quarters need"><br>
-
-              {%- if lf.used -%}Price keeps {{ lf.low_kept }} cheap quarter{{
-              's' if lf.low_kept != 1 }} and skips {{ lf.low_dropped }}: the
-              expensive quarters need {{ lf.need_kwh }} kWh, {{ lf.stored_kwh }}
-              kWh is stored.
-
-              {%- elif lf.reason -%}Not used in this run: {{ lf.reason }}. Price
-              charges as without the forecast.
-
-              {%- else -%}Waiting for the next Price run (every quarter).{%-
-              endif -%}
-
-              {%- if ex is not none %}<br><b>Expensive quarters:</b> <font
-              color="grey">{{ ex | round(1) }} kWh, with {{ margin }} % margin
-              {{ (ex * (1 + margin / 100)) | round(1) }} kWh</font>{% endif -%}
-
-              </ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="info" title="Ready, but switched
+              <ha-alert alert-type="info" title="Forecast ready, but switched
               off"><br>Turn on <b>Price uses load forecast</b> below to charge
               only what the expensive quarters need.</ha-alert>
 
+              {%- elif lf.used -%}
+
+              <ha-alert alert-type="success" title="Price charges only what the
+              expensive quarters need"><br>Keeps {{ lf.low_kept }} cheap
+              quarter{{ 's' if lf.low_kept != 1 }}, skips {{ lf.low_dropped
+              }}.<br><b>Needed:</b> <font color="grey">{{ f(lf.need_kwh |
+              float(0)) }} kWh</font><br><b>Stored:</b> <font color="grey">{{
+              f(lf.stored_kwh | float(0)) }} kWh</font>{{ '<br><b>With ' ~
+              margin ~ ' % margin:</b> <font color="grey">' ~ f(ex * (1 + margin
+              / 100)) ~ ' kWh</font>' if ex is not none }}</ha-alert>
+
+              {%- elif lf.reason -%}
+
+              <ha-alert alert-type="info" title="Forecast ready · not
+              used"><br>{{ lf.reason[0] | upper }}{{ lf.reason[1:] }}.<br>Price
+              charges as without the forecast.</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="info" title="Forecast ready"><br>Waiting for
+              the next Price run (every quarter).</ha-alert>
+
               {%- endif -%}
-          - type: tile
-            entity: sensor.hbc_load_forecast
-            name: Expected use, next 24 h
-            icon: mdi:home-lightning-bolt-outline
-            vertical: false
-            grid_options:
-              columns: 6
-              rows: 1
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: tile
-            entity: sensor.hbc_load_forecast_expensive
-            name: In expensive quarters
-            icon: mdi:cash-clock
-            vertical: false
-            grid_options:
-              columns: 6
-              rows: 1
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                ha-markdown$: >
+                  font[color="grey"] { color: var(--secondary-text-color)
+                  !important; }
           - type: custom:apexcharts-card
             header:
               show: true
               title: Expected use per quarter
+              show_states: true
+              colorize_states: false
             graph_span: 24h
             span:
               start: minute
             stacked: true
-            now:
-              show: true
-              label: Now
             yaxis:
               - min: 0
-                decimals: 0
+                decimals: 1
                 apex_config:
+                  forceNiceScale: true
+                  tickAmount: 4
                   title:
-                    text: W
+                    text: kW
             apex_config:
               legend:
                 show: true
+                position: top
+                horizontalAlign: left
+                fontSize: 13px
+                labels:
+                  colors: var(--secondary-text-color)
+                markers:
+                  shape: square
               xaxis:
                 labels:
                   datetimeUTC: false
@@ -13478,10 +13737,25 @@ views:
                   columnWidth: 90%
             series:
               - entity: sensor.hbc_load_forecast
+                name: Next 24 h
+                float_precision: 1
+                show:
+                  in_chart: false
+                  in_header: raw
+              - entity: sensor.hbc_load_forecast_expensive
+                name: Expensive quarters
+                float_precision: 1
+                show:
+                  in_chart: false
+                  in_header: raw
+              - entity: sensor.hbc_load_forecast
                 name: Expensive
                 type: column
                 color: '#f44336'
+                unit: kW
+                float_precision: 2
                 show:
+                  in_header: false
                   legend_value: false
                 data_generator: >
                   const f = entity.attributes.forecast || [];
@@ -13498,12 +13772,15 @@ views:
                   const isHigh = (t) => high.some(([a, z]) => t >= a && t < z);
 
                   return f.map((w, k) => { const t = t0 + k * 900000; return [t,
-                  (typeof w === 'number' && isHigh(t)) ? w : null]; });
+                  (typeof w === 'number' && isHigh(t)) ? w / 1000 : null]; });
               - entity: sensor.hbc_load_forecast
                 name: Other quarters
                 type: column
-                color: '#9e9e9e'
+                color: '#5b8fc7'
+                unit: kW
+                float_precision: 2
                 show:
+                  in_header: false
                   legend_value: false
                 data_generator: >
                   const f = entity.attributes.forecast || [];
@@ -13520,13 +13797,16 @@ views:
                   const isHigh = (t) => high.some(([a, z]) => t >= a && t < z);
 
                   return f.map((w, k) => { const t = t0 + k * 900000; return [t,
-                  (typeof w === 'number' && !isHigh(t)) ? w : null]; });
+                  (typeof w === 'number' && !isHigh(t)) ? w / 1000 : null]; });
               - entity: sensor.hbc_load_forecast
                 name: Not learned yet
                 type: column
-                color: '#5c6bc0'
-                opacity: 0.6
+                color: '#9e9e9e'
+                opacity: 0.5
+                unit: kW
+                float_precision: 2
                 show:
+                  in_header: false
                   legend_value: false
                 data_generator: >
                   const f = entity.attributes.forecast || [];
@@ -13539,7 +13819,7 @@ views:
                   known.length : 0;
 
                   return f.map((w, k) => [t0 + k * 900000, typeof w === 'number'
-                  ? null : Math.round(avg)]);
+                  ? null : avg / 1000]);
             card_mod:
               style: |
                 ha-card {
@@ -13556,6 +13836,9 @@ views:
                   attribute: settings
                   name: Settings
                   icon: mdi:cog-outline
+                  card_mod:
+                    style: |
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -13572,6 +13855,7 @@ views:
                         text: >-
                           Forget everything HBC+ learned about your house use?
                           Learning then starts again and takes about two weeks.
+            show_header_toggle: false
             card_mod:
               style: |
                 ha-card {
@@ -14228,8 +14512,7 @@ views:
           ### Settings
 
 
-          **Setup**, **phase guard**, **price guard**, **notifications** and
-          **EV stop trigger**.
+          **Setup**, **Price guard**, **Notifications** and **EV stop trigger**.
     sections:
       - type: grid
         cards:
@@ -14365,8 +14648,8 @@ views:
               title="Solar Power Sensor"
               alert-type="success"><br><b>Configured:</b> <font
               color="grey"><code>{{ id }}</code></font><br><b>Now:</b> <font
-              color="grey">{{ states(id) | float(0) | round(0) | int }}
-              W</font></ha-alert> {%- endif -%}
+              color="grey">{{ ('{:,}'.format(states(id) | float(0) | round(0) |
+              int) | replace(',', '.')) }} W</font></ha-alert> {%- endif -%}
             card_mod:
               style: |
                 ha-card {
@@ -15246,161 +15529,6 @@ views:
                 secondary_info: none
               - entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
                 name: When the car charges
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-      - type: grid
-        cards:
-          - type: heading
-            heading: Phase guard settings
-            heading_style: title
-            icon: mdi:sine-wave
-          - type: heading
-            icon: mdi:information
-            heading: Limits and battery selection per phase
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: Limits and battery selection per phase
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **The phase guard settings.**
-
-
-                      - **Guard mode**: *Off*, *Monitor* (only shows what it
-                      would do) or *Enforce* (acts).
-
-                      - **Grid fuse per phase**: house and batteries together;
-                      **Battery circuit per phase**: only the batteries.
-
-                      - **Limit margin**: kept free under both limits.
-
-                      - **Sharing** and **battery selection**: which battery
-                      works when two share a phase.
-
-
-                      Start on *Monitor* and switch to *Enforce* once the phase
-                      map is right.
-
-
-                      Fuse in W = amps × 230 V: 3 × 16 A → 3680 W (default), 3 ×
-                      25 A → 5750 W, 3 × 32 A → 7360 W. Margin default 200 W;
-                      with a 3680 W fuse the guard then steps in at 3480 W.
-
-
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#settings)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set mode =
-              states('input_select.house_battery_phase_guard_mode') -%}
-
-              {%- set fuse = states('input_number.house_battery_phase_limit_w')
-              | int(0) -%}
-
-              {%- set circ =
-              states('input_number.house_battery_phase_circuit_limit_w') |
-              int(0) -%}
-
-              {%- set marg = states('input_number.house_battery_phase_margin_w')
-              | int(0) -%}
-
-              {%- set shared =
-              is_state('input_select.house_battery_phase_sharing', 'Shared
-              headroom') -%}
-
-              {%- set limits = '<b>Grid fuse:</b> <font color="grey">' ~ fuse ~
-              ' W (' ~ (fuse / 230) | round(0) | int ~ ' A)</font><br><b>Battery
-              circuit:</b> <font color="grey">' ~ circ ~ ' W (' ~ (circ / 230) |
-              round(0) | int ~ ' A)</font><br><b>Margin:</b> <font
-              color="grey">' ~ marg ~ ' W</font>' -%}
-
-              {%- if mode == 'Off' -%}
-
-              <ha-alert alert-type="info" title="Phase guard is off"><br>HBC+
-              controls the batteries without phase rules.<br>{{ limits
-              }}</ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="{{ 'success' if mode == 'Enforce' else
-              'info' }}" title="{{ mode }} · {{ 'shared headroom' if shared else
-              'one battery per phase' }}"><br>{{ limits }}{{ '<br>Monitor only
-              shows what it would do: switch to Enforce once the phase map is
-              right.' if mode == 'Monitor' }}</ha-alert>
-
-              {%- endif -%}
-
-              {%- if mode != 'Off' and marg == 0 %}
-
-
-              <ha-alert alert-type="warning" title="Margin is 0 W"><br>A meter
-              error or a load step can briefly push a phase past its fuse. 200 W
-              is the default; change it under <b>Limits</b>.</ha-alert>
-
-              {%- endif -%}
-          - type: entities
-            entities:
-              - entity: input_select.house_battery_phase_guard_mode
-                name: Guard mode
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Limits
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_number.house_battery_phase_limit_w
-                    name: Grid fuse per phase
-                  - entity: input_number.house_battery_phase_circuit_limit_w
-                    name: Battery circuit
-                  - entity: input_number.house_battery_phase_margin_w
-                    name: Margin
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Battery choice
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_select.house_battery_phase_sharing
-                    name: Sharing
-                  - entity: input_select.house_battery_phase_selection
-                    name: Active battery
-                  - entity: input_number.house_battery_phase_switch_soc_delta
-                    name: Swap at SoC gap
-                  - entity: input_number.house_battery_phase_min_dwell
-                    name: Minimum time active
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Planners
-                open: false
-                padding: 0
-                entities:
-                  - entity: sensor.house_battery_installed_max_charge_power
-                    name: Installed max charge
-                  - entity: input_number.house_battery_total_max_charge_power
-                    name: Reported to planners
             card_mod:
               style: |
                 ha-card {

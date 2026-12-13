@@ -22,7 +22,8 @@
 # A quarter with a gap (HA down for more than 20 minutes, no price, counter reset) is skipped and counted
 # in quarters_missing. Fixed costs are left out: they are the same with and without batteries.
 #
-# F2: once a day (00:05) the battery energy counters and the stored energy are snapshotted (8 days kept).
+# F2: once a day (00:05) the battery energy counters and the stored energy are snapshotted (8 days kept, in
+#   sensor.hbc_round_trip_efficiency_snapshots so they survive a restart).
 #   efficiency = (dE_discharge + dE_stored) / dE_charge over 7 days, measured on the AC side.
 #   suggested Minimum spread = (1 - efficiency) * p_high + wear cost, rounded up to whole cents.
 # The suggestion is never applied automatically: use the button on the Savings view.
@@ -260,7 +261,13 @@ template:
         id: start
     action:
       - variables:
-          prev: "{{ state_attr('sensor.hbc_round_trip_efficiency', 'days') or [] }}"
+          # v2.0 2026-12-11: the snapshots live in sensor.hbc_round_trip_efficiency_snapshots, whose state is always a
+          # number (the count). Home Assistant only restores a trigger template sensor whose last state was not
+          # unknown, and the efficiency is unknown for the first 8 days, so the list kept there was lost at every
+          # restart. The old attribute is read once as a fallback, so an install that updates keeps what it has.
+          prev: >-
+            {{ state_attr('sensor.hbc_round_trip_efficiency_snapshots', 'days')
+               or state_attr('sensor.hbc_round_trip_efficiency', 'days') or [] }}
           today: >-
             {{ {'d': now().date() | string,
                 'ch': states('sensor.hbc_battery_charge_energy') | float(none),
@@ -301,6 +308,15 @@ template:
           days: "{{ days }}"
           # v1.3 2026-11-30: one-line summary for the folded Settings row on the Savings view.
           settings: "wear cost {{ states('input_number.house_battery_wear_cost') | float(0) | round(1) | string | replace('.0', '') }} ct/kWh"
+      # v2.0 2026-12-11: the store for the daily snapshots (see prev above). State = number of snapshots kept (0-8),
+      # never unknown, so the list survives a restart; a restart in the middle of the 8 days carries on from there.
+      - name: "HBC round trip efficiency snapshots"
+        unique_id: hbc_round_trip_efficiency_snapshots
+        icon: mdi:battery-sync-outline
+        state: "{{ days | count }}"
+        attributes:
+          days: "{{ days }}"
+          last_snapshot: "{{ (days | last).d if days | count > 0 else none }}"
 
   - sensor:
       - name: "HBC suggested minimum spread"

@@ -252,14 +252,16 @@ template:
               {%- endfor -%}
               {{ ('period ' ~ ns.p | upper) if ns.p else 'outside the periods' }}
             {%- elif eff == 'Dynamic' -%}
-              {%- set ns = namespace(m=none) -%}
+              {#- A regular quarter has mark null, so 'found' (not the mark) tells whether the quarter has a price. -#}
+              {%- set ns = namespace(m=none, found=false) -%}
               {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
                 {%- if iv.start is defined and iv.end is defined
                        and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
                   {%- set ns.m = iv.get('mark') -%}
+                  {%- set ns.found = true -%}
                 {%- endif -%}
               {%- endfor -%}
-              {{ {'low': 'cheap price', 'high': 'expensive price'}.get(ns.m, 'regular price' if ns.m is not none else 'no price yet') }}
+              {{ {'low': 'cheap price', 'high': 'expensive price'}.get(ns.m, 'regular price' if ns.found else 'no price yet') }}
             {%- elif eff == 'Helios' -%}
               HELIOS plan
             {%- else -%}
@@ -796,6 +798,12 @@ automation:
     triggers:
       - trigger: state
         entity_id: input_text.hbc_strategy_arbiter
+      # v1.3 2026-12-13: also on the strategy itself. The arbiter state can be saved just before or just after the
+      # strategy changes; following only the saved copy let a stale copy flip the control mode back and forth.
+      - trigger: state
+        entity_id: input_select.house_battery_strategy
+        not_from: [unknown, unavailable]
+        not_to: [unknown, unavailable]
       - trigger: state
         entity_id: switch.batterijplan_live
         from: ["on", "off"]
@@ -827,6 +835,17 @@ automation:
             {{ j.get('b') or states('input_select.house_battery_strategy') }}
           live: "{{ is_state('switch.batterijplan_live', 'on') }}"
           live_off: "{{ trigger.id == 'batterijplan' and not live }}"
+          # v1.3 2026-12-13: the saved arbiter state lags the strategy. Without an active hold the base must equal the
+          # strategy that runs; when it does not, the saved copy is stale (the next save or strategy change brings
+          # them together) and this run changes nothing. Without this check a stale copy set Price, 'apply' wrote
+          # Dynamic, the next stale copy set External, 'apply' wrote Helios, and so on: the dashboard kept flipping.
+          stale: >-
+            {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+            {%- set j = s | from_json if s.startswith('{') else {} -%}
+            {%- set h = j.get('h') if j.get('h') is mapping else {} -%}
+            {%- set held = h.values() | select('mapping') | selectattr('a', 'eq', true) | list | count > 0 -%}
+            {{ not held and j.get('b') not in [none, '']
+               and j.get('b') != states('input_select.house_battery_strategy') }}
           # External + Batterijplan already chosen and base Dynamic: keep it (Live is switched on just after the
           # strategy, or Batterijplan is not installed and HBC+ runs Dynamic on its own).
           # v1.3 2026-12-05: also base Full stop while binary_sensor.hbc_batterijplan_issue is on (HBC+ stops the
@@ -861,7 +880,7 @@ automation:
               option: No controller
       # Any other Live-off (HBC+ itself turned it off on a new choice) changes nothing here.
       - condition: template
-        value_template: "{{ not live_off and control_mode != '' }}"
+        value_template: "{{ not live_off and not stale and control_mode != '' }}"
       # Mode and controller first, then control mode: so "apply" never sees the new control mode with an old choice.
       - if: "{{ mode != '' and not is_state('input_select.hbc_manual_mode', mode) }}"
         then:

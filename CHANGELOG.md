@@ -64,6 +64,9 @@ user guide; a migration script copies your settings.
 ### Fixed
 - *Battery circuit overloaded* names the overloaded phase again (it read `sensor.hbc_phase_lN_power`, which v2.0 renamed to `sensor.hbc_phase_lN_battery_power`).
 - The Overview shows a phase overload as *Override* only with the phase guard on *Enforce*. On *Monitor* nothing changes, so the line no longer says HBC+ runs another strategy for now.
+- The round-trip efficiency no longer starts counting again after a restart of Home Assistant. Its daily snapshots are
+  now kept in `sensor.hbc_round_trip_efficiency_snapshots`, which Home Assistant restores; the efficiency sensor is
+  *unknown* while it collects, and Home Assistant does not restore a template sensor that was *unknown*.
 
 ### Moved to v2.1
 - Native Zendure and Anker SOLIX drivers (without a bridge package per slot).
@@ -426,7 +429,41 @@ Includes everything in 1.2.1 and 1.2.2.
   that still calls the release *planned*; `tools/set-version.py --released YYYY-MM-DD` fixes both on release day.
 - Manual *Charge*, *Charge deadline* and *Sell* open the *Strategies* column with the running strategy framed in blue.
 
+- **Savings view in three columns** — money (one card with today, this month and this year side by side, and
+  today's energy cost with and without batteries; *Last 30 days* with the net total in its header and a € axis),
+  energy (*Charged per month* with this month in the chart header, round-trip efficiency) and the load forecast (its
+  chart in kW with the next 24 hours and the expensive quarters in its header; the two separate tiles are gone).
+  No *N/A* in chart headers any more, one legend line per chart, and numbers with a dot for thousands and a comma for
+  decimals. *Measuring round-trip efficiency* and *Forecast ready · not used* are blue (information), no longer amber
+  or green. Dashboard only.
+- **Phase guard settings on the Phase guard view** — moved from the Settings view, after L1 · L2 · L3. Its overload
+  alerts and status are one card: *All phases within limits* with the guard mode, batteries per phase, findings,
+  grid fuse, *Battery fuse* (was *Battery circuit*) and margin. The import and export cards are *Grid power import
+  limit* and *Grid power export limit*; *Month peak (15 min)* is in the *Month peak* fold. With *Quarter budget* the
+  status box shows *This month* (the month peak, and when a raised limit goes back) after *Last quarter*, and
+  *Settings: max 25.000 W · min 2.500 W · margin 5 %*. Dashboard only.
+- **Thousands separator** — W and Wh values in the green, red and blue status boxes use a dot as thousands separator
+  (*22.081 W*). Dashboard only.
+- **Price marks list shows the active plan** — the *Plan* column (was *Mark*) shows Batterijplan's or HELIOS's plan per
+  quarter when one steers, with its colour legend, otherwise HBC+'s own marks. The table fills the column, the
+  current quarter has a frame and opens in view, only the rows scroll under a fixed header, and the plan, range and
+  legend lines are easier to read. Dashboard only.
+- **Smaller details** — the *Settings* folds under *Battery calibration*, *Price uses measured efficiency* and *Price
+  uses load forecast* show only *Settings*; *HELIOS has no plan · batteries stop* folds its explanation open in the same
+  card; *HBC+ logged a problem* shows the time of the latest message (*Latest at 10:53*). Dashboard only.
+
 ### Fixed
+- **Control mode kept flipping between External and Price** — the automation that keeps the Control mode buttons in
+  step with the strategy read the Strategy arbiter's saved state, which can be one change behind. After a quick
+  change (for example External → HELIOS right after Batterijplan off and on) a stale copy set Price, the next copy
+  set External again, and so on every second. It now ignores a saved state that does not match the running strategy
+  (unless a hold is active) and also follows the strategy itself. In `hbc_dashboard.yaml`: copy it again and reload
+  the automations; turn *HBC+ control mode: follow the chosen strategy* back on if you had switched it off.
+- **Self-consumption: "Invalid value for input_number.house_battery_control_error_signal"** — the PID step could write
+  an error signal outside the helper's range (target minus grid power can pass ±15000 W), or a non-number when grid
+  power or the target was briefly unknown. The error-signal helper now runs ±40000 W, the PID step clamps the error
+  signal and P/I/D terms to their helper ranges, and a tick with an unknown grid power or target is skipped (the
+  batteries keep their last setpoint). Node-RED and `hbc_control.yaml`.
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
   feed still starts at yesterday 00:00, and the *Today and tomorrow per interval* list read the price list by
   position: *Today* showed yesterday and *Tomorrow* showed today (also the current-quarter highlight, Range and

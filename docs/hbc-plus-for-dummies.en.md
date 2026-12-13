@@ -119,7 +119,7 @@ Open the dashboard and go to the **Settings** view (cog icon). Work through the 
 Then:
 
 - **Phase of each battery** — on the **Batteries** view, open *Settings* under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
-- **Fuses** — on the **Settings** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
+- **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
 - **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`) and press **Test**. You should get a message.
 - **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Run full test**. Each battery charges briefly at 800 W, one at a time; HBC+ checks everything and measures the phases. Green *All checks passed* is what you want.
 
@@ -127,7 +127,7 @@ Then:
 
 On the **Overview**, under *Controller*, press **HBC+**. Under *Control mode* choose **Manual** and then **Self-consumption**. HBC+ is now steering.
 
-Leave the phase guard on **Monitor** for a few days (it only watches and tells you what it would do). When everything looks right, switch it to **Enforce** on the Settings view.
+Leave the phase guard on **Monitor** for a few days (it only watches and tells you what it would do). When everything looks right, switch it to **Enforce** on the Phase guard view.
 
 Full details: [New installation](user-guide.en.md#new-installation).
 
