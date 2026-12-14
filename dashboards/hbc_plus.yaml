@@ -6383,16 +6383,17 @@ views:
                       - <font color="#94a3b8"><ha-icon icon="mdi:square"></ha-icon></font> **Solar only**: the batteries charge only from surplus solar.
 
                       **HELIOS**
-                      - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: charge from the grid at the power HELIOS planned.
-                      - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: charge from the grid, optionally together with solar.
-                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar** (also *Charge Limit*): charge with solar only, without discharging.
-                      - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: sell energy from the batteries to the grid at the power HELIOS planned.
-                      - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: discharge the batteries (HELIOS pairs it with *Sell*).
-                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (*NOM-A*, *NOM-B*, *NOM-BZ*): self-consumption, the batteries prevent import from and export to the grid.
-                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (*NOM-CS*, *NOM-CN*, *NOM-CZ*) and <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (*NOM-D*, *NOM-DZ*): HELIOS's other self-consumption variants.
-                      - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: the batteries stand by and, with peak shaving on, prevent power peaks.
-                      - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: before the start of the HELIOS plan, not planned.
-                      - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Red**: a name HBC+ does not know.
+                      - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: buy at a low price for a profit, charging the batteries from the grid.
+                      - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: charge because the batteries are below their minimum SoC.
+                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar**: charge with solar only, never from the grid. **Charge Limit**: the same, but below the maximum charge power even with enough solar.
+                      - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: sell at a high price for a profit, discharging the batteries to the grid.
+                      - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: discharge because the batteries are above their maximum SoC.
+                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (self-consumption): prevents import/export.
+                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (zero export): the batteries are empty, so they do not discharge.
+                      - <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (zero import): the batteries are full, so they do not charge.
+                      - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: no grid activity; peak shaving may apply.
+                      - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: an interval in the past, no strategy.
+                      - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Red**: *Unknown* (HELIOS has not determined a strategy yet) or a name HBC+ does not know.
 
                       Close the list by tapping the highlighted **Prices** badge again.
 
