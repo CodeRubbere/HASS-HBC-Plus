@@ -531,10 +531,11 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 *In development — release planned for January 2027. A major release: entity names change, so read [Updating from v1.3](#updating-from-v13) before you update.*
 
-- **A battery type per slot.** HBC+ is no longer only for Marstek. Each of the six battery slots, **B1** to **B6**, has its own type: *Marstek Venus E (Modbus)* or *Marstek Venus E (RS-485)* (as before), *Zendure*, *Anker Solix*, *Sessy*, *Hoymiles*, *Generic* (any other battery Home Assistant can steer), *Measure only* (counted, never steered) or *Not used*. You choose it on the *Batteries* view (*Settings* per battery) or in *Setup*, *Step 1*, and press *Apply*; that only works in strategy *Full stop*, so no battery changes driver while it runs. Run the self-test afterwards.
+- **A battery type per slot.** HBC+ is no longer only for Marstek. Each of the six battery slots, **B1** to **B6**, has its own type: *Marstek Venus E (Modbus)* or *Marstek Venus E (RS-485)* (as before), one of some 40 batteries by name through HomePower's drivers, *Generic* (any other battery Home Assistant can steer, also through a ready bridge package), *Measure only* (counted, never steered) or *Not used*. You choose it on the *Batteries* view (*Settings* per battery) or in *Setup*, *Step 1*, and press *Apply*; that only works in strategy *Full stop*, so no battery changes driver while it runs. Run the self-test afterwards.
 - **A driver layer.** Strategies, PID, load distribution, the phase guard and the self-test now read one neutral model per slot (`sensor.hbc_bN_power`, `_soc`, `_capacity`, `_max_charge_power`, `_max_discharge_power`, `_energy`, `_status`, `binary_sensor.hbc_bN_available`, `binary_sensor.hbc_bN_controlled`), whatever the brand. A new Node-RED node, *Battery driver*, turns each command into what the battery's type needs. For Marstek that is the v1.3 write logic, unchanged. On the Home Assistant side each driver has a package file of its own: `packages/hbc_plus/modbus/hbc_driver_marstek.yaml` for Marstek; Zendure and Anker will get theirs in v2.1.
-- **Zendure, Anker Solix, Sessy and Hoymiles.** `examples/batteries/` has a ready bridge package per brand: Zendure SolarFlow (local HTTP), Anker SOLIX Solarbank (Modbus TCP), Sessy (local HTTP) and Hoymiles (MQTT). Copy it to `/config/packages/hbc_plus/batteries/` as `hbc_b<nr>_….yaml` (keep that folder when you update), follow the steps in its header (IP address, slot number), restart Home Assistant and set the slot to that type. The package reads the battery directly, turns its signs into HBC+'s (+ = charging), and hands the battery back to its own control on *Firmware control* (Zendure: idle at 0 W; switch HEMS back on in the Zendure app yourself). These packages have not been tested on real batteries yet: test one with the steps in `examples/batteries/README.md` before HBC+ steers it.
+- **Bridge packages for Zendure, Anker Solix, Sessy and Hoymiles.** These four are in the battery type list by name, through HomePower's drivers, without a package. As an alternative, `examples/batteries/` has a ready bridge package per brand: Zendure SolarFlow (local HTTP), Anker SOLIX Solarbank (Modbus TCP), Sessy (local HTTP) and Hoymiles (MQTT). Copy it to `/config/packages/hbc_plus/batteries/` as `hbc_b<nr>_….yaml` (keep that folder when you update), follow the steps in its header (IP address, slot number), restart Home Assistant and set the slot to type *Generic*. The package reads the battery directly, turns its signs into HBC+'s (+ = charging), and hands the battery back to its own control on *Firmware control* (Zendure: idle at 0 W; switch HEMS back on in the Zendure app yourself). These packages have not been tested on real batteries yet: test one with the steps in `examples/batteries/README.md` before HBC+ steers it.
 - **Generic batteries.** Give HBC+ the values of a battery of another brand under fixed names (`sensor.hbc_bN_src_*`) and a script `script.hbc_bN_set` that HBC+ calls with a mode and a power. Option D in `packages/hbc_config.yaml` has a ready example. HBC+ writes only when the power moves more than 50 W, at most every 2 s, and repeats the command every 60 s.
+- **HomePower battery drivers.** The battery type list offers some 40 more batteries by name (Huawei, Sungrow, SolaX, FoxESS, Sigenergy, AlphaESS, SolarEdge, Victron, EcoFlow, Tesla Powerwall, Indevolt, APsystems, HomeWizard and more) through the drivers of [HomePower](https://github.com/raymondjstone/HomePower), shipped as the integration `custom_components/hbc_plus_drivers` with the brand chosen per slot on the *Batteries* view (extras in option E of `packages/hbc_config.yaml`). Every battery starts monitor only. See [HomePower battery drivers](#homepower-battery-drivers).
 - **Measure only.** A battery HBC+ should count but not steer, for example one under its own app control. It counts in the fleet energy sensors, never in the planning.
 - **Derived battery count.** You no longer set the number of batteries: `sensor.hbc_battery_count` counts the slots in use (attribute `controllable`). `input_number.house_battery_count` follows it, for flows of others that still read it.
 - **Fleet sensors** for other projects such as HELIOS and Batterijplan: `sensor.hbc_battery_fleet_available_energy`, `_max_energy`, `_controllable_available_energy`, `_controllable_max_energy`, `_controllable_usable_soc`, `_max_charge_power` and `_max_discharge_power`. With the phase guard on *Enforce* the max powers respect the headroom per phase, and with *One battery per phase* count one battery per phase (attribute `per_phase`).
@@ -911,7 +912,7 @@ HBC+ is a complete, standalone installation: every package, flow and the dashboa
 - **Node-RED**: Add-on or standalone, with `node-red-contrib-home-assistant-websocket` 0.80 or newer. Runs the control loop.
 - **Node-RED palette**: `node-red-contrib-time-range-switch`. Used by the Timed tab (fallback path).
 - **MQTT**: MQTT integration in HA with a broker. Used for the phase monitor status (`hbc/phase/*`), the HBC+ heartbeat (`hbc/heartbeat`) and HBC+ health (`hbc/health`).
-- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP). HBC+ reads SoC, power, limits and RS485 mode per battery. Other brands: *Zendure*, *Anker Solix*, *Sessy* and *Hoymiles* with a bridge package from `examples/batteries/`, any other as *Generic* (`sensor.hbc_bN_src_*` and `script.hbc_bN_set`), or *Measure only*.
+- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP). HBC+ reads SoC, power, limits and RS485 mode per battery. Other brands: some 40 batteries by name through HomePower's drivers in `custom_components/hbc_plus_drivers` (see [HomePower battery drivers](#homepower-battery-drivers)), any other as *Generic* (`sensor.hbc_bN_src_*` and `script.hbc_bN_set`, your own or a bridge package from `examples/batteries/`), or *Measure only*.
 - **Grid meter**: Total power `sensor.p1_meter_power` **and** per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import. The fuse room is computed per phase from P1.
 - **Dashboard URL**: `home-battery-control-plus`. The buttons that open other views link to that address; the dashboard name itself does not matter (see [Step 4](#step-4--dashboard)).
 - **Dashboard**: `custom:apexcharts-card` (2.3 or newer), `card-mod`, `custom:fold-entity-row` and `browser_mod` (all Marketplace). apexcharts-card draws the price and history charts; card-mod styles the dashboard (chart frames, the *Health* badge border); fold-entity-row folds the *Details* under *Tariff data source* (with Grid Clock: zone, supplier and grid operator); browser_mod opens the info popups behind the grey headings.
@@ -1058,7 +1059,7 @@ On the **Batteries** view, open *Settings* under each *B1…B6* and set *Connect
 ### Step 6 — First start
 
 1. **Setup.** The **Settings** view has the *Setup* checklist; until you finish it, the Overview shows how many steps are done, with a link to it. Choose a **Battery type** for each battery (B1…B6) and press *Apply* (strategy *Full stop*); the number of batteries follows (`sensor.hbc_battery_count`). Check that *Grid Power Sensor* shows *Configured* and *Node-RED* shows *Configured and script deployed* (the Start flow turns `input_boolean.house_battery_control_has_node_red` on). Optionally enter your solar power sensor (step 3) for *Home power*. When all is done, *Show/Hide onboarding* folds the checklist away; *Setup is finished* then lists the steps, and the same button brings the checklist back.
-2. **Battery entities.** A Marstek battery needs its device entities (`marstek_mN_*`, or the name you set in *Marstek device*); a Zendure, Anker Solix, Sessy or Hoymiles battery needs its bridge package from `examples/batteries/`; a Generic battery needs `sensor.hbc_bN_src_*` and `script.hbc_bN_set` (option D in `hbc_config.yaml`); Measure only needs power, SoC and capacity. Check on the Overview, under *Batteries*, that each battery shows SoC and power.
+2. **Battery entities.** A Marstek battery needs its device entities (`marstek_mN_*`, or the name you set in *Marstek device*); a HomePower battery needs its brand and IP address under the slot (extras in option E of `hbc_config.yaml`); a Generic battery needs `sensor.hbc_bN_src_*` and `script.hbc_bN_set` (a bridge package from `examples/batteries/`, or option D in `hbc_config.yaml`); Measure only needs power, SoC and capacity. Check on the Overview, under *Batteries*, that each battery shows SoC and power.
 3. **PID preset.** On the PID Control view, choose *Safe* (see *Self-consumption and PID tuning*).
 4. **Control mode.** On the Overview, choose *Control mode* **Manual** and the mode **Self-consumption** or **Solar only**: a safe start. *Schedule*, *Price* and *External* come later.
 5. **Master mode.** Press **HBC+** under *Controller* on the Overview (*Master Battery Mode* = **Full control**). Only now does HBC+ steer the batteries. To hand them back to their own firmware, press *Battery* (*Firmware control*).
@@ -1073,6 +1074,66 @@ On the **Batteries** view, open *Settings* under each *B1…B6* and set *Connect
 | `packages/hbc_plus/hbc_battery.yaml`, automation *notify when a phase guard safety setting changes* | Someone or something changed guard mode, sharing, a fuse limit, the margin or the phase map |
 | `packages/hbc_plus/hbc_battery.yaml`, automation *Full stop when a phase stays overloaded by the batteries* | A phase stayed overloaded for 10 s with the batteries part of the cause, and HBC+ switched to *Full stop* (on *Monitor*: what it would have done, nothing changed) |
 | `packages/hbc_plus/hbc_battery.yaml`, script *HBC+: run the setup self-test* | The self-test is finished, with the result |
+
+### HomePower battery drivers
+
+HBC+ v2.0 can drive some 30 kinds of home battery through the drivers of [HomePower](https://github.com/raymondjstone/HomePower) by Raymond Stone (MIT licence). They ship with HBC+ as a small integration, `custom_components/hbc_plus_drivers`. It talks to the battery itself (Modbus TCP, local HTTP, MQTT or a cloud API) and gives HBC+ the same names as a bridge package: `sensor.hbc_bN_src_power`, `_soc`, `_capacity`, `_max_charge_power`, `_max_discharge_power` and `binary_sensor.hbc_bN_src_controlled`. You choose the battery per slot in its battery type list on the *Batteries* view, and HBC+ sends its commands to the action `hbc_plus_drivers.set`. HomePower plans nothing here: HBC+ decides, the driver only reads and writes.
+
+1. **Copy the integration.** Copy the folder `custom_components/hbc_plus_drivers` from the release to `/config/custom_components/` (create that folder if it is not there) and restart Home Assistant.
+2. **Add it.** *Settings* → *Devices & services* → *Add integration* → **HBC+ battery drivers**. There is nothing to fill in.
+3. **Choose the battery.** With the strategy on *Full stop*, open the slot's battery type list on the *Batteries* view (or in *Setup*, *Step 1*): after the HBC+ types it lists every HomePower battery by name (the table below). Choose yours and press *Apply*; the slot becomes type HomePower with that battery. Then fill in its **IP address** under the slot. The heading above the battery card shows the battery's name. A battery that needs more than an address (a password, API keys, another port, the Marstek model) gets the rest in option E of `packages/hbc_config.yaml`; use `!secret` there.
+4. **Check the readings**: `sensor.hbc_bN_src_power` (+ = charging) and `_soc`, and *HomePower status* under the slot. Capacity and power limits come from the battery where it reports them; when it does not, *HomePower status* and the log say which value to add in option E (`capacity_wh`, `max_charge_w`, `max_discharge_w`). Run the self-test.
+5. **Test control.** Switch on **HBC+ may control** under the slot and, with the strategy still on *Full stop*, run *Developer tools* → *Actions* → `hbc_plus_drivers.set` with `slot`, `mode: charge` and `power_w: 300`. `sensor.hbc_bN_src_power` must go positive. Then `discharge` (negative), `stop` and `firmware` (the battery's own control again).
+6. **Hand it to HBC+.** Pick your strategy. HBC+ steers the battery like any other slot; *Firmware control* and the heartbeat fallback give it back to its own control.
+
+| Profile | Battery | Connection | Needs | Note |
+| --- | --- | --- | --- | --- |
+| `anker_solarbank_max_ac` | Anker SOLIX Solarbank Max AC | Modbus TCP | `host` | — |
+| `anker_solarbank_max` | Anker SOLIX Solarbank Max | Modbus TCP | `host` | — |
+| `anker_xe_ac` | Anker SOLIX XE AC | Modbus TCP | `host` | — |
+| `anker_xe` | Anker SOLIX XE | Modbus TCP | `host` | — |
+| `anker_e5000_pro` | Anker SOLIX Solarbank 4 E5000 Pro | Modbus TCP | `host` | — |
+| `anker_x1` | Anker SOLIX X1 | Modbus TCP | `host` | — |
+| `ecoflow_stream_ac` | EcoFlow STREAM AC | EcoFlow cloud API | `region`, `access_key`, `secret_key`, `sn` | charges at its own rate; no discharge |
+| `ecoflow_stream_pro` | EcoFlow STREAM Pro | EcoFlow cloud API | `region`, `access_key`, `secret_key`, `sn` | charges at its own rate; no discharge |
+| `ecoflow_stream_ultra` | EcoFlow STREAM Ultra | EcoFlow cloud API | `region`, `access_key`, `secret_key`, `sn` | charges at its own rate; no discharge |
+| `ecoflow_stream_ultra_x` | EcoFlow STREAM Ultra X | EcoFlow cloud API | `region`, `access_key`, `secret_key`, `sn` | charges at its own rate; no discharge |
+| `ecoflow_stream_max` | EcoFlow STREAM Max | EcoFlow cloud API | `region`, `access_key`, `secret_key`, `sn` | charges at its own rate; no discharge |
+| `ecoflow_stream_ac_5000` | EcoFlow STREAM AC 5000 / ES5000 (model to confirm) | EcoFlow cloud API | `region`, `access_key`, `secret_key`, `sn` | charges at its own rate; no discharge |
+| `ecoflow_stream_5000_local` | EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus | Modbus TCP | `host` | — |
+| `apsystems_ezhi` | APsystems EZHI | local HTTP | `host` | firmware = stop (no own mode) |
+| `anker_solarbank_cloud` | Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration) | entities | `entities` (soc, power, mode, set_power) | no grid charging |
+| `homewizard_plugin_battery` | HomeWizard Plug-In Battery | local HTTPS (P1 meter) | `host` | charges at its own rate; no discharge; pairing: press the P1 meter's button (tried every read) |
+| `tesla_powerwall` | Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry) | entities | `entities` (soc, power, reserve) | charges at its own rate; no discharge |
+| `indevolt` | Indevolt SolidFlex / PowerFlex | local HTTP | `host` | firmware = stop |
+| `zendure_solarflow` | Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API) | local HTTP | `host` | — |
+| `zendure_ha` | Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA) | entities | `entities` (soc, charge, discharge, ac_mode, input_limit, output_limit) | a Hub or AIO cannot charge from the grid |
+| `marstek_venus` | Marstek Venus E / A / D | Modbus TCP | `host`, `model` | — |
+| `sessy` | Sessy home battery | local HTTP | `host`, `username`, `password` | — |
+| `hoymiles_ms_a2` | Hoymiles MS-A2 | MQTT | `device_id` | — |
+| `hoymiles_hibattery` | Hoymiles HiBattery 1920 AC / 4020 AC / X | MQTT | `device_id` | — |
+| `huawei_luna2000` | Huawei SUN2000 with LUNA2000 | Modbus TCP (Smart Dongle) | `host` | — |
+| `foxess_h1` | FoxESS H1 / AC1 / AIO-H1 | Modbus TCP | `host`, `model` | — |
+| `foxess_h3` | FoxESS H3 / AC3 / AIO-H3 | Modbus TCP | `host`, `model` | — |
+| `sungrow_sh` | Sungrow SH hybrid (SH-RS / SH-RT) | Modbus TCP | `host` | — |
+| `solax_hybrid` | SolaX hybrid (X1 / X3 Hybrid G4, Gen5) | Modbus TCP | `host` | — |
+| `goodwe` | GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration) | entities | `entities` (soc, power, mode, set_power) | power as % of the inverter |
+| `victron_gx_ess` | Victron GX with ESS (control) | Modbus TCP (GX) | `host`, `phases` | — |
+| `sigenergy` | Sigenergy SigenStor / Sigen hybrid | Modbus TCP | `host` | — |
+| `solaredge_storedge` | SolarEdge StorEdge / Home Battery | Modbus TCP | `host` | stop still charges from solar |
+| `alphaess` | AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...) | Modbus TCP | `host` | — |
+| `solis_hybrid` | Solis hybrid (RHI / S5 / S6) | Modbus TCP (gateway) | `host` | no stop: stop = its own mode |
+| `zonneplan_nexus` | Zonneplan Nexus (Solis hybrid) | Modbus TCP (gateway) | `host` | no stop; switch off Zonneplan's own steering |
+| `sunsynk_hybrid` | Sunsynk / Deye hybrid inverter (single- or three-phase LV) | Modbus TCP (gateway) | `host`, `model` | charges to the cutoff via program slots |
+| `victron_gx` | Victron GX system (read-only) | Modbus TCP (register map) | `host` | read only: use type Measure only |
+| `modbus_map` | Other battery via Modbus register map (advanced) | Modbus TCP (register map) | `host`, `map` | control only with setpoint and mode registers |
+| `custom` | Other battery (use Home Assistant entities) | entities | `entities` (soc, power, mode, set_power) | — |
+
+- **Monitor only first.** With *HBC+ may control* off (the default) nothing is ever written to the battery, also when HBC+ asks: HomePower starts every battery that way, because sending commands has only been tested against simulators. HomePower has checked readings on real hardware for an Anker E5000 Pro, an EcoFlow STREAM Ultra X and an ES5000.
+- **Safety net.** While the battery charges or discharges, the integration hands it back to its own control when HBC+ sends no command for `command_timeout` seconds (default 180), and when Home Assistant stops. Commands that run out on the battery's side (Huawei, AlphaESS, SolaX, Solis) are renewed while HBC+ holds the battery.
+- **One controller per battery.** Do not let a bridge package, option D, HBC+'s own Marstek driver or HomePower itself talk to the same battery: an Anker accepts one Modbus client, and two controllers undo each other.
+- **HBC+'s cutoffs** (`input_number.hbc_bN_charging_cutoff`, `_discharging_cutoff`) go with a command, the charge cutoff with a charge and the discharge cutoff with a discharge, for the batteries that charge to a target or keep a reserve (EcoFlow, Powerwall, Sunsynk, AlphaESS, Indevolt, SolaX).
+- **Updating the drivers.** `tools/sync-homepower.py <HomePower checkout>` copies a newer HomePower version unchanged into `custom_components/hbc_plus_drivers/homepower/`; `VENDORED.md` there names the upstream commit. The tests in `tests/hbc_plus_drivers/` run every profile and a Modbus battery through Home Assistant.
 
 ### Securing your setup
 
@@ -1207,6 +1268,7 @@ Dashboard: URL home-battery                         → new dashboard, URL home-
 | `hbc_plus/hbc_prices.yaml` | Prices: the Grid Clock feed (zone, supplier and grid-operator choice, feed status, sell price now), the price guard (mode, thresholds, price state, signals for a PV limiter, shared-phase check) and the Batterijplan indicator (`binary_sensor.hbc_managed_by_batterijplan`, display only) |
 | `hbc_plus/hbc_deadline_charge.yaml` | Charge Deadline helpers and sensors: target, deadline, plan and cheap windows |
 | `hbc_plus/hbc_battery.yaml` | Batteries: the phase guard (settings, phase map B1–B6, per-phase power and fuse headroom, overload alarm, MQTT status sensors, the defaults script and the notification when a safety setting changes), the setup self-test (`script.hbc_selftest_run`, `_abort`, `_apply_phase_map` and the result sensors) and battery calibration (settings, last full per battery, plan, start and finish automations) |
+| `hbc_plus/drivers/hbc_driver_homepower.yaml` | The HomePower driver's helpers (v2.0): per slot the brand (HomePower's battery list), IP address and *HBC+ may control* that the HBC+ battery drivers integration reads, and `sensor.hbc_bN_battery_name` for the headings. Written by `tools/sync-homepower.py` |
 | `hbc_plus/modbus/hbc_driver_marstek.yaml` | The Marstek driver (v2.0): maps the Marstek Modbus entities of each Marstek slot on the neutral model (`sensor.hbc_bN_marstek_*`, `binary_sensor.hbc_bN_marstek_controlled` / `_fresh`), the device name per slot (`input_text.hbc_bN_device`) and `script.hbc_marstek_command` (stop, control, firmware hand-over). It does not set up Modbus itself |
 | `hbc_plus/hbc_savings.yaml` | Savings and round-trip efficiency (split power, energy counters, quarterly settlement, utility meters, efficiency and suggested spread) and the load forecast (learned profile per quarter, forecast sensors, switch and margin for Price, reset script) |
 | `hbc_plus/hbc_dashboard.yaml` | Dashboard helpers: *Control mode* and mode with their sync to the strategy, `sensor.hbc_control_state`, `sensor.hbc_steered_by`, *Dashboard mode*, the switches behind the *Batteries*, *Prices* and *Strategies* badges, and the automation that folds unfolded details away after 5 minutes (the info popups themselves are in the dashboard) |
@@ -1243,6 +1305,14 @@ Until v1.3 these were sixteen files directly in `packages/`; each part now has a
 | `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v2.0 | Sole writer of the strategy selection; chooses between your own choice, flows of your own and the Oscillation Guard |
 | `README.md` | — | Overview of the Node-RED files and installation |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | Example of the shared price fetch; not part of the all-flows file |
+
+**custom_components/hbc_plus_drivers/** — the HBC+ battery drivers integration (v2.0, battery type *HomePower*); copy the folder into `/config/custom_components/` of Home Assistant when you use it.
+
+| File | Contents |
+| --- | --- |
+| `__init__.py`, `config_flow.py`, `slot.py`, `sensor.py`, `binary_sensor.py`, `entity.py`, `store.py`, `const.py` | HBC+'s own code: adding it under Devices & services, the brand per slot from the Batteries view and option E, one driver per slot, the `hbc_bN_src_*` sensors, `binary_sensor.hbc_bN_src_controlled`, the action `hbc_plus_drivers.set`, the safety net and `sensor.hbc_version_hbc_plus_drivers` |
+| `homepower/` | HomePower's battery drivers, copied unchanged (MIT licence in `LICENSE.HomePower`, source commit in `VENDORED.md`); `tools/sync-homepower.py` updates them |
+| `manifest.json`, `services.yaml`, `strings.json`, `translations/` | The integration's manifest (its version is part `hbc_plus_drivers` in `versions.json`) and the description of `hbc_plus_drivers.set` |
 
 **www/hbc-plus/** — copy into the `www/` folder of Home Assistant.
 

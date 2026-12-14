@@ -1,0 +1,2 @@
+# Tests of custom_components/hbc_plus_drivers (HBC+ v2.0): Home Assistant and its test harness for custom integrations.
+pytest-homeassistant-custom-component

@@ -1,0 +1,426 @@
+# yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v2.0 - HomePower driver: the battery type HomePower, chosen on the Batteries view
+#
+# Written by tools/sync-homepower.py: do not edit by hand (the brand list is HomePower's battery catalogue).
+# The HBC+ battery drivers integration (custom_components/hbc_plus_drivers) reads these helpers per slot BN:
+#   input_select.hbc_bN_homepower_brand     the brand; (hbc_config.yaml) = none here (from hbc_config.yaml, option E).
+#                                           Set by script.hbc_battery_type_apply: the battery type list on the
+#                                           Batteries view (input_select.hbc_bN_type_pending) ends with these
+#                                           batteries, and choosing one there means type HomePower with that brand
+#   input_text.hbc_bN_homepower_host        its IP address (the battery's, its dongle's or its gateway's)
+#   input_boolean.hbc_bN_homepower_control  off = monitor only: nothing is written to the battery
+# A slot runs when its type is HomePower and a brand is chosen, or when hbc_config.yaml has it under
+# hbc_plus_drivers. The brand, the address and the switch here win; hbc_config.yaml adds what this view cannot
+# hold (passwords, API keys, ports, the Marstek model, limits the battery does not report).
+# Also sensor.hbc_bN_battery_name: what the battery is (the brand for HomePower, the type otherwise), for the
+# dashboard headings.
+###########################################################################################################
+
+input_select:
+  hbc_b1_homepower_brand:
+    name: B1 HomePower brand
+    icon: mdi:battery-sync
+    options:
+      - "(hbc_config.yaml)"
+      - "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)"
+      - "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)"
+      - "Anker SOLIX Solarbank 4 E5000 Pro"
+      - "Anker SOLIX Solarbank Max"
+      - "Anker SOLIX Solarbank Max AC"
+      - "Anker SOLIX X1"
+      - "Anker SOLIX XE"
+      - "Anker SOLIX XE AC"
+      - "APsystems EZHI"
+      - "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus"
+      - "EcoFlow STREAM AC"
+      - "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)"
+      - "EcoFlow STREAM Max"
+      - "EcoFlow STREAM Pro"
+      - "EcoFlow STREAM Ultra"
+      - "EcoFlow STREAM Ultra X"
+      - "FoxESS H1 / AC1 / AIO-H1"
+      - "FoxESS H3 / AC3 / AIO-H3"
+      - "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)"
+      - "HomeWizard Plug-In Battery"
+      - "Hoymiles HiBattery 1920 AC / 4020 AC / X"
+      - "Hoymiles MS-A2"
+      - "Huawei SUN2000 with LUNA2000"
+      - "Indevolt SolidFlex / PowerFlex"
+      - "Marstek Venus E / A / D"
+      - "Other battery (use Home Assistant entities)"
+      - "Other battery via Modbus register map (advanced)"
+      - "Sessy home battery"
+      - "Sigenergy SigenStor / Sigen hybrid"
+      - "SolarEdge StorEdge / Home Battery"
+      - "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)"
+      - "Solis hybrid (RHI / S5 / S6)"
+      - "Sungrow SH hybrid (SH-RS / SH-RT)"
+      - "Sunsynk / Deye hybrid inverter (single- or three-phase LV)"
+      - "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)"
+      - "Victron GX system (read-only)"
+      - "Victron GX with ESS (control)"
+      - "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)"
+      - "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)"
+      - "Zonneplan Nexus (Solis hybrid)"
+  hbc_b2_homepower_brand:
+    name: B2 HomePower brand
+    icon: mdi:battery-sync
+    options:
+      - "(hbc_config.yaml)"
+      - "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)"
+      - "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)"
+      - "Anker SOLIX Solarbank 4 E5000 Pro"
+      - "Anker SOLIX Solarbank Max"
+      - "Anker SOLIX Solarbank Max AC"
+      - "Anker SOLIX X1"
+      - "Anker SOLIX XE"
+      - "Anker SOLIX XE AC"
+      - "APsystems EZHI"
+      - "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus"
+      - "EcoFlow STREAM AC"
+      - "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)"
+      - "EcoFlow STREAM Max"
+      - "EcoFlow STREAM Pro"
+      - "EcoFlow STREAM Ultra"
+      - "EcoFlow STREAM Ultra X"
+      - "FoxESS H1 / AC1 / AIO-H1"
+      - "FoxESS H3 / AC3 / AIO-H3"
+      - "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)"
+      - "HomeWizard Plug-In Battery"
+      - "Hoymiles HiBattery 1920 AC / 4020 AC / X"
+      - "Hoymiles MS-A2"
+      - "Huawei SUN2000 with LUNA2000"
+      - "Indevolt SolidFlex / PowerFlex"
+      - "Marstek Venus E / A / D"
+      - "Other battery (use Home Assistant entities)"
+      - "Other battery via Modbus register map (advanced)"
+      - "Sessy home battery"
+      - "Sigenergy SigenStor / Sigen hybrid"
+      - "SolarEdge StorEdge / Home Battery"
+      - "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)"
+      - "Solis hybrid (RHI / S5 / S6)"
+      - "Sungrow SH hybrid (SH-RS / SH-RT)"
+      - "Sunsynk / Deye hybrid inverter (single- or three-phase LV)"
+      - "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)"
+      - "Victron GX system (read-only)"
+      - "Victron GX with ESS (control)"
+      - "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)"
+      - "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)"
+      - "Zonneplan Nexus (Solis hybrid)"
+  hbc_b3_homepower_brand:
+    name: B3 HomePower brand
+    icon: mdi:battery-sync
+    options:
+      - "(hbc_config.yaml)"
+      - "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)"
+      - "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)"
+      - "Anker SOLIX Solarbank 4 E5000 Pro"
+      - "Anker SOLIX Solarbank Max"
+      - "Anker SOLIX Solarbank Max AC"
+      - "Anker SOLIX X1"
+      - "Anker SOLIX XE"
+      - "Anker SOLIX XE AC"
+      - "APsystems EZHI"
+      - "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus"
+      - "EcoFlow STREAM AC"
+      - "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)"
+      - "EcoFlow STREAM Max"
+      - "EcoFlow STREAM Pro"
+      - "EcoFlow STREAM Ultra"
+      - "EcoFlow STREAM Ultra X"
+      - "FoxESS H1 / AC1 / AIO-H1"
+      - "FoxESS H3 / AC3 / AIO-H3"
+      - "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)"
+      - "HomeWizard Plug-In Battery"
+      - "Hoymiles HiBattery 1920 AC / 4020 AC / X"
+      - "Hoymiles MS-A2"
+      - "Huawei SUN2000 with LUNA2000"
+      - "Indevolt SolidFlex / PowerFlex"
+      - "Marstek Venus E / A / D"
+      - "Other battery (use Home Assistant entities)"
+      - "Other battery via Modbus register map (advanced)"
+      - "Sessy home battery"
+      - "Sigenergy SigenStor / Sigen hybrid"
+      - "SolarEdge StorEdge / Home Battery"
+      - "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)"
+      - "Solis hybrid (RHI / S5 / S6)"
+      - "Sungrow SH hybrid (SH-RS / SH-RT)"
+      - "Sunsynk / Deye hybrid inverter (single- or three-phase LV)"
+      - "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)"
+      - "Victron GX system (read-only)"
+      - "Victron GX with ESS (control)"
+      - "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)"
+      - "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)"
+      - "Zonneplan Nexus (Solis hybrid)"
+  hbc_b4_homepower_brand:
+    name: B4 HomePower brand
+    icon: mdi:battery-sync
+    options:
+      - "(hbc_config.yaml)"
+      - "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)"
+      - "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)"
+      - "Anker SOLIX Solarbank 4 E5000 Pro"
+      - "Anker SOLIX Solarbank Max"
+      - "Anker SOLIX Solarbank Max AC"
+      - "Anker SOLIX X1"
+      - "Anker SOLIX XE"
+      - "Anker SOLIX XE AC"
+      - "APsystems EZHI"
+      - "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus"
+      - "EcoFlow STREAM AC"
+      - "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)"
+      - "EcoFlow STREAM Max"
+      - "EcoFlow STREAM Pro"
+      - "EcoFlow STREAM Ultra"
+      - "EcoFlow STREAM Ultra X"
+      - "FoxESS H1 / AC1 / AIO-H1"
+      - "FoxESS H3 / AC3 / AIO-H3"
+      - "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)"
+      - "HomeWizard Plug-In Battery"
+      - "Hoymiles HiBattery 1920 AC / 4020 AC / X"
+      - "Hoymiles MS-A2"
+      - "Huawei SUN2000 with LUNA2000"
+      - "Indevolt SolidFlex / PowerFlex"
+      - "Marstek Venus E / A / D"
+      - "Other battery (use Home Assistant entities)"
+      - "Other battery via Modbus register map (advanced)"
+      - "Sessy home battery"
+      - "Sigenergy SigenStor / Sigen hybrid"
+      - "SolarEdge StorEdge / Home Battery"
+      - "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)"
+      - "Solis hybrid (RHI / S5 / S6)"
+      - "Sungrow SH hybrid (SH-RS / SH-RT)"
+      - "Sunsynk / Deye hybrid inverter (single- or three-phase LV)"
+      - "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)"
+      - "Victron GX system (read-only)"
+      - "Victron GX with ESS (control)"
+      - "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)"
+      - "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)"
+      - "Zonneplan Nexus (Solis hybrid)"
+  hbc_b5_homepower_brand:
+    name: B5 HomePower brand
+    icon: mdi:battery-sync
+    options:
+      - "(hbc_config.yaml)"
+      - "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)"
+      - "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)"
+      - "Anker SOLIX Solarbank 4 E5000 Pro"
+      - "Anker SOLIX Solarbank Max"
+      - "Anker SOLIX Solarbank Max AC"
+      - "Anker SOLIX X1"
+      - "Anker SOLIX XE"
+      - "Anker SOLIX XE AC"
+      - "APsystems EZHI"
+      - "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus"
+      - "EcoFlow STREAM AC"
+      - "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)"
+      - "EcoFlow STREAM Max"
+      - "EcoFlow STREAM Pro"
+      - "EcoFlow STREAM Ultra"
+      - "EcoFlow STREAM Ultra X"
+      - "FoxESS H1 / AC1 / AIO-H1"
+      - "FoxESS H3 / AC3 / AIO-H3"
+      - "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)"
+      - "HomeWizard Plug-In Battery"
+      - "Hoymiles HiBattery 1920 AC / 4020 AC / X"
+      - "Hoymiles MS-A2"
+      - "Huawei SUN2000 with LUNA2000"
+      - "Indevolt SolidFlex / PowerFlex"
+      - "Marstek Venus E / A / D"
+      - "Other battery (use Home Assistant entities)"
+      - "Other battery via Modbus register map (advanced)"
+      - "Sessy home battery"
+      - "Sigenergy SigenStor / Sigen hybrid"
+      - "SolarEdge StorEdge / Home Battery"
+      - "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)"
+      - "Solis hybrid (RHI / S5 / S6)"
+      - "Sungrow SH hybrid (SH-RS / SH-RT)"
+      - "Sunsynk / Deye hybrid inverter (single- or three-phase LV)"
+      - "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)"
+      - "Victron GX system (read-only)"
+      - "Victron GX with ESS (control)"
+      - "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)"
+      - "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)"
+      - "Zonneplan Nexus (Solis hybrid)"
+  hbc_b6_homepower_brand:
+    name: B6 HomePower brand
+    icon: mdi:battery-sync
+    options:
+      - "(hbc_config.yaml)"
+      - "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)"
+      - "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)"
+      - "Anker SOLIX Solarbank 4 E5000 Pro"
+      - "Anker SOLIX Solarbank Max"
+      - "Anker SOLIX Solarbank Max AC"
+      - "Anker SOLIX X1"
+      - "Anker SOLIX XE"
+      - "Anker SOLIX XE AC"
+      - "APsystems EZHI"
+      - "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus"
+      - "EcoFlow STREAM AC"
+      - "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)"
+      - "EcoFlow STREAM Max"
+      - "EcoFlow STREAM Pro"
+      - "EcoFlow STREAM Ultra"
+      - "EcoFlow STREAM Ultra X"
+      - "FoxESS H1 / AC1 / AIO-H1"
+      - "FoxESS H3 / AC3 / AIO-H3"
+      - "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)"
+      - "HomeWizard Plug-In Battery"
+      - "Hoymiles HiBattery 1920 AC / 4020 AC / X"
+      - "Hoymiles MS-A2"
+      - "Huawei SUN2000 with LUNA2000"
+      - "Indevolt SolidFlex / PowerFlex"
+      - "Marstek Venus E / A / D"
+      - "Other battery (use Home Assistant entities)"
+      - "Other battery via Modbus register map (advanced)"
+      - "Sessy home battery"
+      - "Sigenergy SigenStor / Sigen hybrid"
+      - "SolarEdge StorEdge / Home Battery"
+      - "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)"
+      - "Solis hybrid (RHI / S5 / S6)"
+      - "Sungrow SH hybrid (SH-RS / SH-RT)"
+      - "Sunsynk / Deye hybrid inverter (single- or three-phase LV)"
+      - "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)"
+      - "Victron GX system (read-only)"
+      - "Victron GX with ESS (control)"
+      - "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)"
+      - "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)"
+      - "Zonneplan Nexus (Solis hybrid)"
+
+input_text:
+  hbc_b1_homepower_host:
+    name: B1 HomePower IP address
+    icon: mdi:ip-network
+    max: 64
+  hbc_b2_homepower_host:
+    name: B2 HomePower IP address
+    icon: mdi:ip-network
+    max: 64
+  hbc_b3_homepower_host:
+    name: B3 HomePower IP address
+    icon: mdi:ip-network
+    max: 64
+  hbc_b4_homepower_host:
+    name: B4 HomePower IP address
+    icon: mdi:ip-network
+    max: 64
+  hbc_b5_homepower_host:
+    name: B5 HomePower IP address
+    icon: mdi:ip-network
+    max: 64
+  hbc_b6_homepower_host:
+    name: B6 HomePower IP address
+    icon: mdi:ip-network
+    max: 64
+
+input_boolean:
+  hbc_b1_homepower_control:
+    name: B1 HBC+ may control (HomePower)
+    icon: mdi:remote
+  hbc_b2_homepower_control:
+    name: B2 HBC+ may control (HomePower)
+    icon: mdi:remote
+  hbc_b3_homepower_control:
+    name: B3 HBC+ may control (HomePower)
+    icon: mdi:remote
+  hbc_b4_homepower_control:
+    name: B4 HBC+ may control (HomePower)
+    icon: mdi:remote
+  hbc_b5_homepower_control:
+    name: B5 HBC+ may control (HomePower)
+    icon: mdi:remote
+  hbc_b6_homepower_control:
+    name: B6 HBC+ may control (HomePower)
+    icon: mdi:remote
+
+template:
+  # Every package file has a version (HBC+ health compares it with the flows; tools/set-version.py sets it).
+  - sensor:
+      - name: "HBC version hbc_driver_homepower"
+        unique_id: hbc_version_hbc_driver_homepower
+        icon: mdi:tag-outline
+        state: "2.0.0"
+
+  # What each battery is: the brand of a HomePower slot (from this view, else what the integration runs), the
+  # battery type of any other slot. For the headings above the battery cards.
+  - sensor:
+      - name: "HBC B1 battery name"
+        unique_id: hbc_b1_battery_name
+        icon: mdi:battery
+        state: >-
+          {%- set t = states('input_select.hbc_b1_type') -%}
+          {%- set b = states('input_select.hbc_b1_homepower_brand') -%}
+          {%- if t == 'HomePower' -%}
+            {{ b if b not in ['(hbc_config.yaml)', 'unknown', 'unavailable', ''] else (state_attr('sensor.hbc_b1_src_power', 'battery') or 'HomePower') }}
+          {%- elif t in ['unknown', 'unavailable', ''] -%}
+            Not used
+          {%- else -%}
+            {{ t }}
+          {%- endif -%}
+      - name: "HBC B2 battery name"
+        unique_id: hbc_b2_battery_name
+        icon: mdi:battery
+        state: >-
+          {%- set t = states('input_select.hbc_b2_type') -%}
+          {%- set b = states('input_select.hbc_b2_homepower_brand') -%}
+          {%- if t == 'HomePower' -%}
+            {{ b if b not in ['(hbc_config.yaml)', 'unknown', 'unavailable', ''] else (state_attr('sensor.hbc_b2_src_power', 'battery') or 'HomePower') }}
+          {%- elif t in ['unknown', 'unavailable', ''] -%}
+            Not used
+          {%- else -%}
+            {{ t }}
+          {%- endif -%}
+      - name: "HBC B3 battery name"
+        unique_id: hbc_b3_battery_name
+        icon: mdi:battery
+        state: >-
+          {%- set t = states('input_select.hbc_b3_type') -%}
+          {%- set b = states('input_select.hbc_b3_homepower_brand') -%}
+          {%- if t == 'HomePower' -%}
+            {{ b if b not in ['(hbc_config.yaml)', 'unknown', 'unavailable', ''] else (state_attr('sensor.hbc_b3_src_power', 'battery') or 'HomePower') }}
+          {%- elif t in ['unknown', 'unavailable', ''] -%}
+            Not used
+          {%- else -%}
+            {{ t }}
+          {%- endif -%}
+      - name: "HBC B4 battery name"
+        unique_id: hbc_b4_battery_name
+        icon: mdi:battery
+        state: >-
+          {%- set t = states('input_select.hbc_b4_type') -%}
+          {%- set b = states('input_select.hbc_b4_homepower_brand') -%}
+          {%- if t == 'HomePower' -%}
+            {{ b if b not in ['(hbc_config.yaml)', 'unknown', 'unavailable', ''] else (state_attr('sensor.hbc_b4_src_power', 'battery') or 'HomePower') }}
+          {%- elif t in ['unknown', 'unavailable', ''] -%}
+            Not used
+          {%- else -%}
+            {{ t }}
+          {%- endif -%}
+      - name: "HBC B5 battery name"
+        unique_id: hbc_b5_battery_name
+        icon: mdi:battery
+        state: >-
+          {%- set t = states('input_select.hbc_b5_type') -%}
+          {%- set b = states('input_select.hbc_b5_homepower_brand') -%}
+          {%- if t == 'HomePower' -%}
+            {{ b if b not in ['(hbc_config.yaml)', 'unknown', 'unavailable', ''] else (state_attr('sensor.hbc_b5_src_power', 'battery') or 'HomePower') }}
+          {%- elif t in ['unknown', 'unavailable', ''] -%}
+            Not used
+          {%- else -%}
+            {{ t }}
+          {%- endif -%}
+      - name: "HBC B6 battery name"
+        unique_id: hbc_b6_battery_name
+        icon: mdi:battery
+        state: >-
+          {%- set t = states('input_select.hbc_b6_type') -%}
+          {%- set b = states('input_select.hbc_b6_homepower_brand') -%}
+          {%- if t == 'HomePower' -%}
+            {{ b if b not in ['(hbc_config.yaml)', 'unknown', 'unavailable', ''] else (state_attr('sensor.hbc_b6_src_power', 'battery') or 'HomePower') }}
+          {%- elif t in ['unknown', 'unavailable', ''] -%}
+            Not used
+          {%- else -%}
+            {{ t }}
+          {%- endif -%}

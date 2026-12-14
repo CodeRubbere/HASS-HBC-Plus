@@ -1,0 +1,24 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HBC+ battery drivers",
+        "description": "Adds HomePower's battery drivers to HBC+. Then choose each battery on HBC+'s Batteries view: battery type HomePower, the brand and its IP address. Passwords, API keys and other extras go under hbc_plus_drivers in packages/hbc_config.yaml (option E)."
+      }
+    },
+    "abort": {
+      "already_configured": "HBC+ battery drivers is already added."
+    }
+  },
+  "services": {
+    "set": {
+      "name": "Set battery (HBC+ Driver-API v1)",
+      "description": "Send one HBC+ command to the battery of a HomePower slot. HBC+ calls this itself; call it by hand only to test, with the strategy on Full stop.",
+      "fields": {
+        "slot": {"name": "Slot", "description": "HBC+ slot number (1-6)"},
+        "mode": {"name": "Mode", "description": "stop = hold (no charge, no discharge); firmware = hand back to the battery's own control"},
+        "power_w": {"name": "Power", "description": "Charge or discharge power in W (ignored for stop and firmware)"}
+      }
+    }
+  }
+}

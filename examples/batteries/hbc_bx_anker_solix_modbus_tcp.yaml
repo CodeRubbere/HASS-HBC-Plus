@@ -1,5 +1,5 @@
 ###########################################################################################################
-# HBC+ v2.0 - Anker SOLIX Solarbank (Modbus TCP) as battery type "Anker Solix" (slot BX)    EXAMPLE, NOT TESTED
+# HBC+ v2.0 - Anker SOLIX Solarbank (Modbus TCP) for battery type "Generic" (slot BX)    EXAMPLE, NOT TESTED
 #
 # What this file does
 #   Reads and steers an Anker SOLIX Solarbank over Modbus TCP and gives HBC+ the names of option D:
@@ -38,7 +38,7 @@
 #   3. Every name in this file must exist once. "Setup of package ... failed: integration 'script' has
 #      duplicate key 'alias'" means script.hbc_bN_set is defined twice: remove the other one (option D in
 #      hbc_config.yaml, or the Generic wrappers of a test simulator) for this slot.
-#   4. Restart Home Assistant. Batteries view: slot BX type Anker Solix (in Full stop), Apply, run the self-test.
+#   4. Restart Home Assistant. Batteries view: slot BX type Generic (in Full stop), Apply, run the self-test.
 #   5. Optional: input_select.hbc_bx_anker_firmware_mode = the app mode to return to on a firmware hand-over.
 #
 # How control works

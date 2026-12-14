@@ -20,6 +20,8 @@ What it changes:
              Overview heading 'Status & control (vX.Y.Z)', and the numbers in
              the visibility conditions of the version card and the update card (incl. the
              'exactly this release' range above: N-1 / below: N+1)
+  drivers    custom_components/hbc_plus_drivers: "version" in manifest.json and VERSION in const.py (part
+             name hbc_plus_drivers)
   manifest   versions.json, written from all of the above
 
 --released YYYY-MM-DD (release day, for the release in versions.json): the README 'Current version' line
@@ -33,7 +35,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hbc_versions import (planned_leftovers, release_rules, manifest, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
+from hbc_versions import (planned_leftovers, release_rules, manifest, CONST_PY_RE, DRIVERS_DIR, DRIVERS_PART, MANIFEST_VER_RE, drivers_versions, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
                           dump_flows, flow_files, full_num, load_flows, manifest_text, mm, num, package_names,
                           package_path, package_re, package_rel, read, strings, tab_labels, write)
 
@@ -78,9 +80,10 @@ def main():
         sys.exit(__doc__)
     new, parts = args[0], [p[:-5] if p.endswith('.yaml') else p for p in args[1:]] or ['all']
     pk = package_names(root)
+    extra = [DRIVERS_PART] if drivers_versions(root) else []
     for p in parts:
-        if p not in pk + ['flows', 'dashboard', 'all']:
-            sys.exit(f'Unknown part: {p}. Parts: flows, dashboard, all, ' + ', '.join(pk))
+        if p not in pk + ['flows', 'dashboard', 'all'] + extra:
+            sys.exit(f'Unknown part: {p}. Parts: flows, dashboard, all, ' + ', '.join(pk + extra))
     cur = collect(root)
     current = max([x for x in cur['packages'].values() if x] +
                   [x for k, x in cur['flows'].items() if 'VERSION' in k] +
@@ -90,7 +93,7 @@ def main():
     if minor and parts != ['all']:
         print(f'{current} -> {new} is a new minor version: setting every part.')
     if minor or 'all' in parts:
-        parts = pk + ['flows', 'dashboard']
+        parts = pk + ['flows', 'dashboard'] + extra
     changed = []
     # packages
     for name in pk:
@@ -151,6 +154,15 @@ def main():
             s = HEADING_RE.sub(lambda m: m.group(1) + new + m.group(3), s)
             write(p, s)
             changed.append('dashboards/' + d)
+    # the HBC+ battery drivers integration
+    if DRIVERS_PART in parts:
+        for f, rx in (('manifest.json', MANIFEST_VER_RE), ('const.py', CONST_PY_RE)):
+            p = os.path.join(root, DRIVERS_DIR, f)
+            s, n = rx.subn(lambda m: m.group(1) + new + m.group(3), read(p), count=1)
+            if n != 1:
+                sys.exit(f'{p}: no version found')
+            write(p, s)
+            changed.append(os.path.join(DRIVERS_DIR, f).replace(os.sep, '/'))
     write(os.path.join(root, 'versions.json'), manifest_text(root))
     changed.append('versions.json')
     print(f'Set {new} in:\n  ' + '\n  '.join(changed))

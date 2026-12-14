@@ -1,0 +1,28 @@
+set:
+  name: Set battery (HBC+ Driver-API v1)
+  description: >-
+    Send one HBC+ command to the battery of a slot configured under hbc_plus_drivers. HBC+ calls this for a slot of
+    battery type HomePower; you only call it yourself to test, with the strategy on Full stop.
+  fields:
+    slot:
+      name: Slot
+      description: HBC+ slot number (1-6)
+      required: true
+      example: 2
+      selector:
+        number: {min: 1, max: 6, mode: box}
+    mode:
+      name: Mode
+      description: stop = hold (no charge, no discharge); firmware = hand back to the battery's own control
+      required: true
+      example: charge
+      selector:
+        select:
+          options: [stop, charge, discharge, firmware]
+    power_w:
+      name: Power
+      description: Charge or discharge power in W (ignored for stop and firmware)
+      example: 300
+      default: 0
+      selector:
+        number: {min: 0, max: 50000, unit_of_measurement: W, mode: box}

@@ -1269,7 +1269,7 @@ template:
         unique_id: hbc_package_version
         icon: mdi:tag-outline
         state: >
-          {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
+          {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_homepower", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
           {%- set ns = namespace(k=[]) -%}
           {%- set vals = hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list -%}
           {%- set fl = state_attr('sensor.hbc_health', 'flows_version') -%}
@@ -1280,7 +1280,7 @@ template:
           {{ ns.k | join('.') if ns.k else 'unknown' }}
         attributes:
           files: >
-            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_homepower", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
             {%- set ns = namespace(d={}) -%}
             {%- for n in hbc_packages if states('sensor.hbc_version_' ~ n) not in ['unknown', 'unavailable'] -%}
               {%- set ns.d = dict(ns.d, **{n: states('sensor.hbc_version_' ~ n)}) -%}
@@ -1288,7 +1288,7 @@ template:
             {{ ns.d }}
           flows: "{{ state_attr('sensor.hbc_health', 'flows_version') }}"
           mixed: >
-            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
+            {%- set hbc_packages = ["hbc_battery", "hbc_control", "hbc_dashboard", "hbc_deadline_charge", "hbc_driver_homepower", "hbc_driver_marstek", "hbc_history", "hbc_prices", "hbc_savings"] -%}
             {%- set vals = (hbc_packages | map('regex_replace', '^', 'sensor.hbc_version_') | map('states') | list)
                            + [state_attr('sensor.hbc_health', 'flows_version') | string] -%}
             {{ vals | select('match', '^\d+\.\d+') | map('regex_replace', '^(\d+\.\d+).*$', '\\1')
@@ -1308,6 +1308,8 @@ template:
 
   # HBC+ v1.3: parts that are older than the latest release (from the manifest above), when that release is of
   # the same major.minor as what is installed. State: how many; attribute parts: "file: have → release".
+  # v2.0: the HBC+ battery drivers integration (part hbc_plus_drivers) only counts where it is installed: its
+  # version is sensor.hbc_version_hbc_plus_drivers, made by the integration itself.
   # The dashboard checks itself against the manifest (sensor.hbc_release_dashboard_number).
   - sensor:
       - name: "HBC outdated parts"
@@ -1323,13 +1325,14 @@ template:
           {%- if rel is match('^\d+\.\d+') and inst is match('^\d+\.\d+')
                 and rel.split('.')[:2] == inst.split('.')[:2] -%}
             {%- for part, want in m.items() if part != 'dashboard'
-                  and not (part == 'flows' and not fl) and not (part != 'flows' and not files) -%}
-              {%- set have = fl if part == 'flows' else files.get(part) -%}
+                  and not (part == 'flows' and not fl) and not (part != 'flows' and not files)
+                  and not (part == 'hbc_plus_drivers' and not has_value('sensor.hbc_version_hbc_plus_drivers')) -%}
+              {%- set have = fl if part == 'flows' else (states('sensor.hbc_version_hbc_plus_drivers') if part == 'hbc_plus_drivers' else files.get(part)) -%}
               {%- set w = ((want.split('.') | map('int') | list) + [0, 0, 0])[:3] -%}
               {%- set h = (((have | string).split('.') | map('int') | list) + [0, 0, 0])[:3]
                           if (have | string) is match('^\d+(\.\d+)*$') else [0, 0, 0] -%}
               {%- if h < w -%}
-                {%- set ns.out = ns.out + [('Node-RED flows' if part == 'flows' else part ~ '.yaml')
+                {%- set ns.out = ns.out + [('Node-RED flows' if part == 'flows' else ('custom_components/hbc_plus_drivers' if part == 'hbc_plus_drivers' else part ~ '.yaml'))
                                            ~ ': ' ~ (have or 'missing') ~ ' → ' ~ want] -%}
               {%- endif -%}
             {%- endfor -%}
@@ -1346,13 +1349,14 @@ template:
             {%- if rel is match('^\d+\.\d+') and inst is match('^\d+\.\d+')
                   and rel.split('.')[:2] == inst.split('.')[:2] -%}
               {%- for part, want in m.items() if part != 'dashboard'
-                    and not (part == 'flows' and not fl) and not (part != 'flows' and not files) -%}
-                {%- set have = fl if part == 'flows' else files.get(part) -%}
+                    and not (part == 'flows' and not fl) and not (part != 'flows' and not files)
+                    and not (part == 'hbc_plus_drivers' and not has_value('sensor.hbc_version_hbc_plus_drivers')) -%}
+                {%- set have = fl if part == 'flows' else (states('sensor.hbc_version_hbc_plus_drivers') if part == 'hbc_plus_drivers' else files.get(part)) -%}
                 {%- set w = ((want.split('.') | map('int') | list) + [0, 0, 0])[:3] -%}
                 {%- set h = (((have | string).split('.') | map('int') | list) + [0, 0, 0])[:3]
                             if (have | string) is match('^\d+(\.\d+)*$') else [0, 0, 0] -%}
                 {%- if h < w -%}
-                  {%- set ns.out = ns.out + [('Node-RED flows' if part == 'flows' else part ~ '.yaml')
+                  {%- set ns.out = ns.out + [('Node-RED flows' if part == 'flows' else ('custom_components/hbc_plus_drivers' if part == 'hbc_plus_drivers' else part ~ '.yaml'))
                                              ~ ': ' ~ (have or 'missing') ~ ' → ' ~ want] -%}
                 {%- endif -%}
               {%- endfor -%}

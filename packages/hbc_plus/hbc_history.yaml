@@ -398,7 +398,7 @@ template:
               {%- if t not in ['Not used', 'unknown', 'unavailable'] -%}
                 {%- set ns.types = ns.types + ['B' ~ i ~ ' ' ~ t] -%}
               {%- endif -%}
-              {%- if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
+              {%- if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
                 {%- set c = states('sensor.hbc_b' ~ i ~ '_capacity') -%}
                 {%- set mc = states('sensor.hbc_b' ~ i ~ '_max_charge_power') -%}
                 {%- set md = states('sensor.hbc_b' ~ i ~ '_max_discharge_power') -%}

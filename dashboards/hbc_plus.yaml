@@ -5431,14 +5431,14 @@ views:
             icon: mdi:flash
           - type: heading
             icon: mdi:information
-            heading: Energy and battery use
+            heading: Energy & battery use
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Energy and battery use
+                  title: Energy & battery use
                   content:
                     type: markdown
                     card_mod:
@@ -5888,38 +5888,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b1_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Zendure"
-            heading_style: subtitle
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B1 - {{ states('sensor.hbc_b1_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b1_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Anker Solix"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b1_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Sessy"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b1_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Hoymiles"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b1_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--secondary-text-color); font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B1 - Generic"
@@ -6003,38 +5982,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b2_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Zendure"
-            heading_style: subtitle
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B2 - {{ states('sensor.hbc_b2_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b2_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Anker Solix"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b2_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Sessy"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b2_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Hoymiles"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b2_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--secondary-text-color); font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B2 - Generic"
@@ -6128,38 +6086,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b3_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Zendure"
-            heading_style: subtitle
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B3 - {{ states('sensor.hbc_b3_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b3_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Anker Solix"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b3_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Sessy"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b3_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Hoymiles"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b3_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--secondary-text-color); font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B3 - Generic"
@@ -6253,38 +6190,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b4_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Zendure"
-            heading_style: subtitle
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B4 - {{ states('sensor.hbc_b4_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b4_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Anker Solix"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b4_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Sessy"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b4_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Hoymiles"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b4_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--secondary-text-color); font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B4 - Generic"
@@ -6378,38 +6294,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b5_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Zendure"
-            heading_style: subtitle
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B5 - {{ states('sensor.hbc_b5_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b5_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Anker Solix"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b5_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Sessy"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b5_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Hoymiles"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b5_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--secondary-text-color); font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B5 - Generic"
@@ -6503,38 +6398,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b6_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Zendure"
-            heading_style: subtitle
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B6 - {{ states('sensor.hbc_b6_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b6_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Anker Solix"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b6_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Sessy"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b6_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Hoymiles"
-            heading_style: subtitle
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b6_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--secondary-text-color); font-size: var(--ha-font-size-m, 14px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B6 - Generic"
@@ -6655,35 +6529,53 @@ views:
             icon: mdi:chart-bar
           - type: heading
             icon: mdi:format-list-bulleted
-            heading: Today and tomorrow per interval
+            heading: Today & tomorrow per interval
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Today and tomorrow per interval
+                  title: Today & tomorrow per interval
                   content:
                     type: markdown
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: >-
+                    content: |-
                       **The price list.**
 
+                      Per interval: today's and tomorrow's price in ct/kWh, the plan and the trend. Tomorrow's prices fill in once they are published, usually in the afternoon.
 
-                      Per interval: today's and tomorrow's price in ct/kWh,
-                      HBC+'s mark (cheap, regular or expensive) and the trend.
-                      Tomorrow's prices fill in once they are published, usually
-                      in the afternoon.
+                      **The Plan columns.** The *Plan* line above the list says whose plan they show: HBC+'s own price marks, Batterijplan (control mode *External* with *Batterijplan*) or HELIOS (*External* with *HELIOS*). A — means there is no plan for that interval.
 
+                      **HBC+ price marks**
+                      - 🟢 **Cheap**: one of the cheap intervals of the day.
+                      - 🔴 **Expensive**: one of the expensive intervals of the day.
+                      - — **Regular**: neither cheap nor expensive.
 
-                      Close the list by tapping the highlighted **Prices** badge
-                      again.
+                      **Batterijplan**
+                      - <font color="#3b82f6"><ha-icon icon="mdi:square"></ha-icon></font> **Charge from grid**: the batteries charge from the grid.
+                      - <font color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: the batteries supply the house.
+                      - <font color="#f59e0b"><ha-icon icon="mdi:square"></ha-icon></font> **Hold**: the batteries keep their charge and stay idle.
+                      - <font color="#ec4899"><ha-icon icon="mdi:square"></ha-icon></font> **Feed in**: the batteries sell energy to the grid.
+                      - <font color="#94a3b8"><ha-icon icon="mdi:square"></ha-icon></font> **Solar only**: the batteries charge only from surplus solar.
 
+                      **HELIOS**
+                      - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: charge from the grid at the power HELIOS planned.
+                      - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: charge from the grid, optionally together with solar.
+                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar** (also *Charge Limit*): charge with solar only, without discharging.
+                      - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: sell energy from the batteries to the grid at the power HELIOS planned.
+                      - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: discharge the batteries (HELIOS pairs it with *Sell*).
+                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (*NOM-A*, *NOM-B*, *NOM-BZ*): self-consumption, the batteries prevent import from and export to the grid.
+                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (*NOM-CS*, *NOM-CN*, *NOM-CZ*) and <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (*NOM-D*, *NOM-DZ*): HELIOS's other self-consumption variants.
+                      - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: the batteries stand by and, with peak shaving on, prevent power peaks.
+                      - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: before the start of the HELIOS plan, not planned.
+                      - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Red**: a name HBC+ does not know.
 
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
+                      Close the list by tapping the highlighted **Prices** badge again.
+
+                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -10239,38 +10131,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b1_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Zendure"
-            heading_style: title
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B1 - {{ states('sensor.hbc_b1_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b1_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Anker Solix"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b1_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Sessy"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b1_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B1 - Hoymiles"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b1_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--primary-text-color); font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B1 - Generic"
@@ -10395,12 +10266,11 @@ views:
                               Apply the chosen battery types?
                               Only works in strategy Full stop; run the self-test afterwards.
                               Put appropriate battery files in the 'packages/hbc_plus/batteries/' folder.
-                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp', 'Zendure': 'zendure_solarflow', 'Anker Solix': 'anker_solix_modbus_tcp',
-                                               'Sessy': 'sessy_local_api', 'Hoymiles': 'hoymiles_mqtt'} -%}
+                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp'} -%}
                               {%- set ns = namespace(l=[]) -%}
                               {%- for n in range(1, 7) -%}
                                 {%- set t = states('input_select.hbc_b' ~ n ~ '_type_pending') -%}
-                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> No file needed'] -%}{%- endif -%}
+                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HBC+ driver)'] -%}{%- elif t == 'HomePower' -%}{%- set ns.l = ns.l + ['<b>HomePower:</b> no file; B' ~ n ~ ' is named in hbc_config.yaml (option E)'] -%}{%- elif t in (state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or []) -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HomePower) add/verify IP address of B' ~ n ~ ' after applying.'] -%}{%- endif -%}
                               {%- endfor -%}
                               {%- if ns.l %}<br><br>Expected files:<br>{{ ns.l | join('<br>') }}{% endif %}
                           right_button: Apply
@@ -10414,6 +10284,41 @@ views:
                     row:
                       entity: input_text.hbc_b1_device
                       name: Marstek device (empty = marstek_m1)
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b1_type
+                        state: "HomePower"
+                    row:
+                      entity: input_text.hbc_b1_homepower_host
+                      name: IP address
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b1_type
+                        state: "HomePower"
+                    row:
+                      entity: input_boolean.hbc_b1_homepower_control
+                      name: HBC+ may control
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b1_type
+                        state: "HomePower"
+                    row:
+                      type: attribute
+                      entity: binary_sensor.hbc_b1_src_controlled
+                      attribute: reason
+                      name: HomePower status
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
                   - entity: sensor.hbc_b1_status
                     name: Status
                   - entity: binary_sensor.hbc_b1_available
@@ -10455,38 +10360,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b2_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Zendure"
-            heading_style: title
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B2 - {{ states('sensor.hbc_b2_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b2_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Anker Solix"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b2_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Sessy"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b2_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B2 - Hoymiles"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b2_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--primary-text-color); font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B2 - Generic"
@@ -10611,12 +10495,11 @@ views:
                               Apply the chosen battery types?
                               Only works in strategy Full stop; run the self-test afterwards.
                               Put appropriate battery files in the 'packages/hbc_plus/batteries/' folder.
-                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp', 'Zendure': 'zendure_solarflow', 'Anker Solix': 'anker_solix_modbus_tcp',
-                                               'Sessy': 'sessy_local_api', 'Hoymiles': 'hoymiles_mqtt'} -%}
+                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp'} -%}
                               {%- set ns = namespace(l=[]) -%}
                               {%- for n in range(1, 7) -%}
                                 {%- set t = states('input_select.hbc_b' ~ n ~ '_type_pending') -%}
-                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> No file needed'] -%}{%- endif -%}
+                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HBC+ driver)'] -%}{%- elif t == 'HomePower' -%}{%- set ns.l = ns.l + ['<b>HomePower:</b> no file; B' ~ n ~ ' is named in hbc_config.yaml (option E)'] -%}{%- elif t in (state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or []) -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HomePower) add/verify IP address of B' ~ n ~ ' after applying.'] -%}{%- endif -%}
                               {%- endfor -%}
                               {%- if ns.l %}<br><br>Expected files:<br>{{ ns.l | join('<br>') }}{% endif %}
                           right_button: Apply
@@ -10630,6 +10513,41 @@ views:
                     row:
                       entity: input_text.hbc_b2_device
                       name: Marstek device (empty = marstek_m2)
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b2_type
+                        state: "HomePower"
+                    row:
+                      entity: input_text.hbc_b2_homepower_host
+                      name: IP address
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b2_type
+                        state: "HomePower"
+                    row:
+                      entity: input_boolean.hbc_b2_homepower_control
+                      name: HBC+ may control
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b2_type
+                        state: "HomePower"
+                    row:
+                      type: attribute
+                      entity: binary_sensor.hbc_b2_src_controlled
+                      attribute: reason
+                      name: HomePower status
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
                   - entity: sensor.hbc_b2_status
                     name: Status
                   - entity: binary_sensor.hbc_b2_available
@@ -10675,38 +10593,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b3_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Zendure"
-            heading_style: title
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B3 - {{ states('sensor.hbc_b3_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b3_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Anker Solix"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b3_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Sessy"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b3_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B3 - Hoymiles"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b3_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--primary-text-color); font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B3 - Generic"
@@ -10831,12 +10728,11 @@ views:
                               Apply the chosen battery types?
                               Only works in strategy Full stop; run the self-test afterwards.
                               Put appropriate battery files in the 'packages/hbc_plus/batteries/' folder.
-                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp', 'Zendure': 'zendure_solarflow', 'Anker Solix': 'anker_solix_modbus_tcp',
-                                               'Sessy': 'sessy_local_api', 'Hoymiles': 'hoymiles_mqtt'} -%}
+                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp'} -%}
                               {%- set ns = namespace(l=[]) -%}
                               {%- for n in range(1, 7) -%}
                                 {%- set t = states('input_select.hbc_b' ~ n ~ '_type_pending') -%}
-                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> No file needed'] -%}{%- endif -%}
+                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HBC+ driver)'] -%}{%- elif t == 'HomePower' -%}{%- set ns.l = ns.l + ['<b>HomePower:</b> no file; B' ~ n ~ ' is named in hbc_config.yaml (option E)'] -%}{%- elif t in (state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or []) -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HomePower) add/verify IP address of B' ~ n ~ ' after applying.'] -%}{%- endif -%}
                               {%- endfor -%}
                               {%- if ns.l %}<br><br>Expected files:<br>{{ ns.l | join('<br>') }}{% endif %}
                           right_button: Apply
@@ -10850,6 +10746,41 @@ views:
                     row:
                       entity: input_text.hbc_b3_device
                       name: Marstek device (empty = marstek_m3)
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b3_type
+                        state: "HomePower"
+                    row:
+                      entity: input_text.hbc_b3_homepower_host
+                      name: IP address
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b3_type
+                        state: "HomePower"
+                    row:
+                      entity: input_boolean.hbc_b3_homepower_control
+                      name: HBC+ may control
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b3_type
+                        state: "HomePower"
+                    row:
+                      type: attribute
+                      entity: binary_sensor.hbc_b3_src_controlled
+                      attribute: reason
+                      name: HomePower status
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
                   - entity: sensor.hbc_b3_status
                     name: Status
                   - entity: binary_sensor.hbc_b3_available
@@ -10895,38 +10826,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b4_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Zendure"
-            heading_style: title
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B4 - {{ states('sensor.hbc_b4_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b4_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Anker Solix"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b4_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Sessy"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b4_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B4 - Hoymiles"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b4_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--primary-text-color); font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B4 - Generic"
@@ -11051,12 +10961,11 @@ views:
                               Apply the chosen battery types?
                               Only works in strategy Full stop; run the self-test afterwards.
                               Put appropriate battery files in the 'packages/hbc_plus/batteries/' folder.
-                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp', 'Zendure': 'zendure_solarflow', 'Anker Solix': 'anker_solix_modbus_tcp',
-                                               'Sessy': 'sessy_local_api', 'Hoymiles': 'hoymiles_mqtt'} -%}
+                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp'} -%}
                               {%- set ns = namespace(l=[]) -%}
                               {%- for n in range(1, 7) -%}
                                 {%- set t = states('input_select.hbc_b' ~ n ~ '_type_pending') -%}
-                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> No file needed'] -%}{%- endif -%}
+                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HBC+ driver)'] -%}{%- elif t == 'HomePower' -%}{%- set ns.l = ns.l + ['<b>HomePower:</b> no file; B' ~ n ~ ' is named in hbc_config.yaml (option E)'] -%}{%- elif t in (state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or []) -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HomePower) add/verify IP address of B' ~ n ~ ' after applying.'] -%}{%- endif -%}
                               {%- endfor -%}
                               {%- if ns.l %}<br><br>Expected files:<br>{{ ns.l | join('<br>') }}{% endif %}
                           right_button: Apply
@@ -11070,6 +10979,41 @@ views:
                     row:
                       entity: input_text.hbc_b4_device
                       name: Marstek device (empty = marstek_m4)
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b4_type
+                        state: "HomePower"
+                    row:
+                      entity: input_text.hbc_b4_homepower_host
+                      name: IP address
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b4_type
+                        state: "HomePower"
+                    row:
+                      entity: input_boolean.hbc_b4_homepower_control
+                      name: HBC+ may control
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b4_type
+                        state: "HomePower"
+                    row:
+                      type: attribute
+                      entity: binary_sensor.hbc_b4_src_controlled
+                      attribute: reason
+                      name: HomePower status
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
                   - entity: sensor.hbc_b4_status
                     name: Status
                   - entity: binary_sensor.hbc_b4_available
@@ -11115,38 +11059,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b5_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Zendure"
-            heading_style: title
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B5 - {{ states('sensor.hbc_b5_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b5_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Anker Solix"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b5_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Sessy"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b5_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B5 - Hoymiles"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b5_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--primary-text-color); font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B5 - Generic"
@@ -11271,12 +11194,11 @@ views:
                               Apply the chosen battery types?
                               Only works in strategy Full stop; run the self-test afterwards.
                               Put appropriate battery files in the 'packages/hbc_plus/batteries/' folder.
-                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp', 'Zendure': 'zendure_solarflow', 'Anker Solix': 'anker_solix_modbus_tcp',
-                                               'Sessy': 'sessy_local_api', 'Hoymiles': 'hoymiles_mqtt'} -%}
+                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp'} -%}
                               {%- set ns = namespace(l=[]) -%}
                               {%- for n in range(1, 7) -%}
                                 {%- set t = states('input_select.hbc_b' ~ n ~ '_type_pending') -%}
-                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> No file needed'] -%}{%- endif -%}
+                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HBC+ driver)'] -%}{%- elif t == 'HomePower' -%}{%- set ns.l = ns.l + ['<b>HomePower:</b> no file; B' ~ n ~ ' is named in hbc_config.yaml (option E)'] -%}{%- elif t in (state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or []) -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HomePower) add/verify IP address of B' ~ n ~ ' after applying.'] -%}{%- endif -%}
                               {%- endfor -%}
                               {%- if ns.l %}<br><br>Expected files:<br>{{ ns.l | join('<br>') }}{% endif %}
                           right_button: Apply
@@ -11290,6 +11212,41 @@ views:
                     row:
                       entity: input_text.hbc_b5_device
                       name: Marstek device (empty = marstek_m5)
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b5_type
+                        state: "HomePower"
+                    row:
+                      entity: input_text.hbc_b5_homepower_host
+                      name: IP address
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b5_type
+                        state: "HomePower"
+                    row:
+                      entity: input_boolean.hbc_b5_homepower_control
+                      name: HBC+ may control
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b5_type
+                        state: "HomePower"
+                    row:
+                      type: attribute
+                      entity: binary_sensor.hbc_b5_src_controlled
+                      attribute: reason
+                      name: HomePower status
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
                   - entity: sensor.hbc_b5_status
                     name: Status
                   - entity: binary_sensor.hbc_b5_available
@@ -11335,38 +11292,17 @@ views:
               - condition: state
                 entity: input_select.hbc_b6_type
                 state: "Marstek Venus E (RS-485)"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Zendure"
-            heading_style: title
+          - type: markdown
+            content: "<ha-icon icon='mdi:power-plug-battery'></ha-icon> B6 - {{ states('sensor.hbc_b6_battery_name') }}"
             visibility:
               - condition: state
                 entity: input_select.hbc_b6_type
-                state: "Zendure"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Anker Solix"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b6_type
-                state: "Anker Solix"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Sessy"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b6_type
-                state: "Sessy"
-          - type: heading
-            icon: mdi:power-plug-battery
-            heading: "B6 - Hoymiles"
-            heading_style: title
-            visibility:
-              - condition: state
-                entity: input_select.hbc_b6_type
-                state: "Hoymiles"
+                state: "HomePower"
+            card_mod:
+              style: |
+                ha-card { background: none !important; border: none !important; box-shadow: none !important; }
+                ha-markdown { padding: 2px 4px !important; color: var(--primary-text-color); font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-normal, 400); line-height: 24px; }
+                ha-markdown ha-icon { --mdc-icon-size: 18px; margin-right: 6px; vertical-align: -2px; }
           - type: heading
             icon: mdi:power-plug-battery
             heading: "B6 - Generic"
@@ -11491,12 +11427,11 @@ views:
                               Apply the chosen battery types?
                               Only works in strategy Full stop; run the self-test afterwards.
                               Put appropriate battery files in the 'packages/hbc_plus/batteries/' folder.
-                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp', 'Zendure': 'zendure_solarflow', 'Anker Solix': 'anker_solix_modbus_tcp',
-                                               'Sessy': 'sessy_local_api', 'Hoymiles': 'hoymiles_mqtt'} -%}
+                              {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp'} -%}
                               {%- set ns = namespace(l=[]) -%}
                               {%- for n in range(1, 7) -%}
                                 {%- set t = states('input_select.hbc_b' ~ n ~ '_type_pending') -%}
-                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> No file needed'] -%}{%- endif -%}
+                                {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HBC+ driver)'] -%}{%- elif t == 'HomePower' -%}{%- set ns.l = ns.l + ['<b>HomePower:</b> no file; B' ~ n ~ ' is named in hbc_config.yaml (option E)'] -%}{%- elif t in (state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or []) -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HomePower) add/verify IP address of B' ~ n ~ ' after applying.'] -%}{%- endif -%}
                               {%- endfor -%}
                               {%- if ns.l %}<br><br>Expected files:<br>{{ ns.l | join('<br>') }}{% endif %}
                           right_button: Apply
@@ -11510,6 +11445,41 @@ views:
                     row:
                       entity: input_text.hbc_b6_device
                       name: Marstek device (empty = marstek_m6)
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b6_type
+                        state: "HomePower"
+                    row:
+                      entity: input_text.hbc_b6_homepower_host
+                      name: IP address
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b6_type
+                        state: "HomePower"
+                    row:
+                      entity: input_boolean.hbc_b6_homepower_control
+                      name: HBC+ may control
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.hbc_b6_type
+                        state: "HomePower"
+                    row:
+                      type: attribute
+                      entity: binary_sensor.hbc_b6_src_controlled
+                      attribute: reason
+                      name: HomePower status
+                      card_mod:
+                        style: |
+                          :host { display: block; padding-left: 40px; }
                   - entity: sensor.hbc_b6_status
                     name: Status
                   - entity: binary_sensor.hbc_b6_available
@@ -14986,16 +14956,76 @@ views:
                 name: Batteries in use
               - entity: input_select.hbc_b1_type_pending
                 name: B1
+              - type: conditional
+                conditions:
+                  - entity: input_select.hbc_b1_type
+                    state: "HomePower"
+                row:
+                  entity: input_text.hbc_b1_homepower_host
+                  name: B1 IP address
+                  card_mod:
+                    style: |
+                      :host { display: block; padding-left: 40px; }
               - entity: input_select.hbc_b2_type_pending
                 name: B2
+              - type: conditional
+                conditions:
+                  - entity: input_select.hbc_b2_type
+                    state: "HomePower"
+                row:
+                  entity: input_text.hbc_b2_homepower_host
+                  name: B2 IP address
+                  card_mod:
+                    style: |
+                      :host { display: block; padding-left: 40px; }
               - entity: input_select.hbc_b3_type_pending
                 name: B3
+              - type: conditional
+                conditions:
+                  - entity: input_select.hbc_b3_type
+                    state: "HomePower"
+                row:
+                  entity: input_text.hbc_b3_homepower_host
+                  name: B3 IP address
+                  card_mod:
+                    style: |
+                      :host { display: block; padding-left: 40px; }
               - entity: input_select.hbc_b4_type_pending
                 name: B4
+              - type: conditional
+                conditions:
+                  - entity: input_select.hbc_b4_type
+                    state: "HomePower"
+                row:
+                  entity: input_text.hbc_b4_homepower_host
+                  name: B4 IP address
+                  card_mod:
+                    style: |
+                      :host { display: block; padding-left: 40px; }
               - entity: input_select.hbc_b5_type_pending
                 name: B5
+              - type: conditional
+                conditions:
+                  - entity: input_select.hbc_b5_type
+                    state: "HomePower"
+                row:
+                  entity: input_text.hbc_b5_homepower_host
+                  name: B5 IP address
+                  card_mod:
+                    style: |
+                      :host { display: block; padding-left: 40px; }
               - entity: input_select.hbc_b6_type_pending
                 name: B6
+              - type: conditional
+                conditions:
+                  - entity: input_select.hbc_b6_type
+                    state: "HomePower"
+                row:
+                  entity: input_text.hbc_b6_homepower_host
+                  name: B6 IP address
+                  card_mod:
+                    style: |
+                      :host { display: block; padding-left: 40px; }
               - type: button
                 name: Apply type
                 icon: mdi:battery-sync
@@ -15012,12 +15042,11 @@ views:
                           Apply the chosen battery types?
                           Only works in strategy Full stop; run the self-test afterwards.
                           Put appropriate battery files in the 'packages/hbc_plus/batteries/' folder.
-                          {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp', 'Zendure': 'zendure_solarflow', 'Anker Solix': 'anker_solix_modbus_tcp',
-                                           'Sessy': 'sessy_local_api', 'Hoymiles': 'hoymiles_mqtt'} -%}
+                          {%- set files = {'Marstek Venus E (Modbus)': 'marstek_modbus_tcp'} -%}
                           {%- set ns = namespace(l=[]) -%}
                           {%- for n in range(1, 7) -%}
                             {%- set t = states('input_select.hbc_b' ~ n ~ '_type_pending') -%}
-                            {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> No file needed'] -%}{%- endif -%}
+                            {%- if t in files -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> hbc_b' ~ n ~ '_' ~ files[t] ~ '.yaml'] -%}{%- elif t == 'Marstek Venus E (RS-485)' -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HBC+ driver)'] -%}{%- elif t == 'HomePower' -%}{%- set ns.l = ns.l + ['<b>HomePower:</b> no file; B' ~ n ~ ' is named in hbc_config.yaml (option E)'] -%}{%- elif t in (state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or []) -%}{%- set ns.l = ns.l + ['<b>' ~ t ~ ':</b> (HomePower) add/verify IP address of B' ~ n ~ ' after applying.'] -%}{%- endif -%}
                           {%- endfor -%}
                           {%- if ns.l %}<br><br>Expected files:<br>{{ ns.l | join('<br>') }}{% endif %}
                       right_button: Apply

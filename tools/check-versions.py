@@ -81,6 +81,15 @@ def check(root, tag=None):
                               f'above {num(dash) - 1} / below {num(dash) + 1}')
             if k.startswith('update card') and x != full_num(dash):
                 errors.append(f'dashboard: {k} = {x}, should be {full_num(dash)}')
+    # the HBC+ battery drivers integration (v2.0): manifest.json and const.py the same
+    dr = v.get('drivers') or {}
+    if dr:
+        if None in dr.values():
+            errors += [f'{k}: no version found' for k, x in dr.items() if x is None]
+        elif len(set(dr.values())) > 1:
+            errors.append('hbc_plus_drivers: version differs: ' + ', '.join(f'{k} = {x}' for k, x in dr.items()))
+        else:
+            parts['hbc_plus_drivers'] = next(iter(dr.values()))
     # across parts
     if parts:
         mms = sorted({mm(x) for x in parts.values()}, key=key)

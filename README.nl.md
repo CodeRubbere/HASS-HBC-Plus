@@ -31,6 +31,8 @@ Batterijpackages bijgedragen door de community:
 - [Jos1958](https://github.com/Jos1958) — Anker SolarBank 3 Pro (cloud bridge)
 - [@wouterbouvy](https://github.com/wouterbouvy) — Anker SOLIX Solarbank Max AC / Solarbank 4 (lokale Modbus TCP)
 
+De batterijdrivers achter batterijtype *HomePower* zijn die van [HomePower](https://github.com/raymondjstone/HomePower) van Raymond Stone (MIT-licentie), ongewijzigd gekopieerd naar `custom_components/hbc_plus_drivers/homepower/`.
+
 ## Wat HBC+ toevoegt
 
 - **Fasebewaking** — een fasekaart voor maximaal 6 batterijen (M1–M6), standaard één actieve batterij per fase, en per fase ruimte onder zowel de netzekering als de batterijgroep, elke tick berekend uit de P1-meter. Optioneel de modus *Shared headroom*.
@@ -47,7 +49,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 
 **Komt in v2.0** (in ontwikkeling, gepland voor januari 2027; een major release met nieuwe helpernamen en een migratiescript):
 
-- **Batterijen van meer dan één merk** — elk slot B1–B6 krijgt een type: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, *Zendure*, *Anker Solix*, *Sessy* of *Hoymiles* (elk met een kant-en-klaar bridge-package in `examples/batteries/`, nog niet op echte batterijen getest), *Generic* (elke andere batterij die Home Assistant kan sturen, via een klein script) of *Measure only* (telt mee, wordt nooit gestuurd).
+- **Batterijen van meer dan één merk** — elk slot B1–B6 krijgt een type: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, een van zo'n 40 batterijen met naam via de drivers van [HomePower](https://github.com/raymondjstone/HomePower) (de integratie `custom_components/hbc_plus_drivers`), *Generic* (elke andere batterij die Home Assistant kan sturen, via een klein script of een kant-en-klaar bridge-package voor Zendure, Anker Solix, Sessy of Hoymiles in `examples/batteries/`) of *Measure only* (telt mee, wordt nooit gestuurd).
 - **Vlootsensors** voor HELIOS, Batterijplan en je eigen automatiseringen, met max.-vermogens die de phase guard respecteren.
 - **Veiliger** — een watchdog stopt een batterij als de regellus vastloopt, en verouderde Marstek-metingen tellen als niet beschikbaar.
 - **Per batterij** — energietellers, slijtagekosten en een zelftest met checks per type.
@@ -84,13 +86,14 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 | `packages/` | Home Assistant-packages: de map `hbc_plus/` met zes bestanden — `hbc_control.yaml` (basis-helpers, Strategy arbiter, de fasebewuste heartbeat-fallback, meldingen), `hbc_prices.yaml` (Grid Clock-feed, prijsbewaking, Batterijplan-indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (fasebewaking, zelftest, batterijkalibratie), `hbc_savings.yaml` (besparing, voorspelling huisverbruik) en `hbc_dashboard.yaml` (dashboardhelpers) — en je eigen `hbc_config.yaml` |
 | `dashboards/hbc_plus.yaml` | Het dashboard *Home Battery Control Plus* (Engels): Overview, Batteries, PID Control, **Phase guard**, Savings, Settings en Logging |
 | `dashboards/hbc_plus.nl.yaml` | Hetzelfde dashboard in het Nederlands (gebruik een van de twee) |
+| `custom_components/hbc_plus_drivers/` | v2.0: de integratie HBC+-batterijdrivers (batterijtype *HomePower*) met de drivers van HomePower in `homepower/`; kopieer hem naar de map `custom_components/` van HA als je hem gebruikt |
 | `www/hbc-plus/` | Het dashboardlogo; kopieer het naar de map `www/` van HA |
 | `assets/logo/` | Het HBC+-logo als SVG en PNG: op licht, op donker, in één kleur, app-icoon, GitHub-socialpreview |
 | `node-red/hbc-plus-all-flows.json` | Alle 16 HBC+-tabbladen voor Node-RED in één importbestand |
 | `node-red/*.json` | Dezelfde tabbladen als losse bestanden |
 | `node-red/README.md` | Per tabblad wat HBC+ verandert (Engels) |
 | `node-red/examples/` | Voorbeeldtabblad voor de gedeelde prijsophaling |
-| `tools/` | Voor beheerders: `set-version.py` zet de versie van een release en schrijft `versions.json`; `check-versions.py` (versies, gelijke flowbestanden, de lijsten met packages, `versions.json`), `check-docs.py` (Engelse en Nederlandse handleiding gelijk, CHANGELOG-regel) en `release-files.py` (wat er sinds de laatste tag veranderd is, en dat elk gewijzigd onderdeel een nieuwe versie heeft). `hooks/pre-commit` draait de eerste twee vóór elke commit (`git config core.hooksPath tools/hooks`). De GitHub Action in `.github/workflows/` draait ze bij elke push en maakt bij een tag een concept-release met de zip |
+| `tools/` | Voor beheerders: `set-version.py` zet de versie van een release en schrijft `versions.json`; `check-versions.py` (versies, gelijke flowbestanden, de lijsten met packages, `versions.json`), `check-docs.py` (Engelse en Nederlandse handleiding gelijk, CHANGELOG-regel) en `release-files.py` (wat er sinds de laatste tag veranderd is, en dat elk gewijzigd onderdeel een nieuwe versie heeft). `hooks/pre-commit` draait de eerste twee vóór elke commit (`git config core.hooksPath tools/hooks`). `sync-homepower.py` kopieert een nieuwere HomePower naar `custom_components/hbc_plus_drivers/homepower/`. De GitHub Action in `.github/workflows/` draait ze, en de tests in `tests/hbc_plus_drivers/`, bij elke push en maakt bij een tag een concept-release met de zip |
 | `versions.json` | Het release-manifest: elk onderdeel en zijn versie. Home Assistant leest het bij de release-tag om te zeggen welke onderdelen ouder zijn dan de release |
 | `docs/` | Handleiding in het Engels en Nederlands, en de release notes per versie (Engels en Nederlands) |
 
@@ -100,7 +103,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Node-RED** (add-on of los) met `node-red-contrib-home-assistant-websocket` 0.80 of nieuwer.
 - **Node-RED-palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: de MQTT-integratie in HA met een broker.
-- **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP). Vanaf v2.0 ook Zendure, Anker Solix, Sessy en Hoymiles, andere merken als *Generic* of *Measure only*, en de Marstek-apparaatnaam per slot is vrij.
+- **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP). Vanaf v2.0 ook zo'n 40 meer via de drivers van HomePower (met naam gekozen), andere merken als *Generic* of *Measure only*, en de Marstek-apparaatnaam per slot is vrij.
 - **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname.
 - **Dashboard-URL**: `home-battery-control-plus`, zodat de knoppen die andere views openen werken. De naam maakt niet uit; de URL kun je later niet meer wijzigen.
 - **Dashboard**: `apexcharts-card` (2.3 of nieuwer), `card-mod`, `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).

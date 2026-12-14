@@ -21,10 +21,23 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   `input_text.hbc_bN_device` en `script.hbc_marstek_command`. Een zevende packagebestand; de versiecheck kent het.
 - **Generic-driver** — `sensor.hbc_bN_src_*` plus `script.hbc_bN_set` (optie D in `hbc_config.yaml`); deadband
   50 W, hooguit elke 2 s, keepalive 60 s.
-- **Zendure, Anker Solix, Sessy en Hoymiles** — batterijtypes die de Generic-driver gebruiken met een kant-en-klaar
+- **Bridge-packages voor Zendure, Anker Solix, Sessy en Hoymiles** — voor batterijtype Generic: een kant-en-klaar
   bridge-package per slot in `examples/batteries/` (Zendure SolarFlow lokale HTTP, Anker SOLIX Modbus TCP, Sessy
   lokale HTTP, Hoymiles MQTT), met een echte overdracht aan de firmware waar het apparaat die heeft. De zelftest
-  controleert het package en stelt het type voor. Protocolkennis uit Omnibattery (GPL-3.0). Nog niet op hardware getest.
+  controleert het package en stelt type Generic voor. Dezelfde batterijen staan met naam in de lijst met batterijtypes via HomePower. Protocolkennis uit Omnibattery (GPL-3.0). Nog niet op hardware getest.
+- **HomePower-batterijdrivers** — batterijtype *HomePower*: de nieuwe integratie `custom_components/hbc_plus_drivers`
+  draait de batterijdrivers van HomePower (raymondjstone/HomePower, MIT, ongewijzigd gekopieerd door
+  `tools/sync-homepower.py`) voor zo'n 30 batterijen (Anker SOLIX, EcoFlow STREAM, Huawei LUNA2000, Sungrow SH, SolaX,
+  FoxESS, Sigenergy, AlphaESS, SolarEdge, Solis, Sunsynk/Deye, Victron ESS, Marstek, Zendure, Sessy, Hoymiles, Indevolt,
+  APsystems, HomeWizard, Tesla Powerwall, GoodWe). Toegevoegd via Apparaten & diensten; per slot wordt de batterij met naam
+  gekozen in de lijst met batterijtypes (die eindigt met de batterijen van HomePower; *Toepassen* zet type HomePower en het
+  merk), IP-adres en *HBC+ mag sturen* in de view Batterijen (nieuw package `drivers/hbc_driver_homepower.yaml`,
+  `sensor.hbc_bN_battery_name` in de koppen van de kaarten), extra's zoals wachtwoorden in optie E van `hbc_config.yaml`. Maakt de sensors
+  `hbc_bN_src_*` en `binary_sensor.hbc_bN_src_controlled`, en HBC+ (Node-RED *Battery driver*, `script.hbc_battery_command`)
+  stuurt zijn commando's naar `hbc_plus_drivers.set`. Alleen meten tot *HBC+ mag sturen* aan staat; geeft de batterij terug als HBC+
+  180 s geen commando stuurt en als Home Assistant stopt. Zelftest, typemelding, dashboards en de updatecheck (onderdeel
+  `hbc_plus_drivers`, `sensor.hbc_version_hbc_plus_drivers`) kennen het type. Tests in `tests/hbc_plus_drivers/`.
+  Sturen nog niet op hardware getest.
 - **Measure only** — telt mee in de vlootsensors, wordt nooit gestuurd, de fasedetectie slaat hem over.
 - **Vlootsensors** — `sensor.hbc_battery_fleet_*` (beschikbare en max. energie, bestuurbare bruikbare SoC, max.
   laad- en ontlaadvermogen binnen de ruimte van de phase guard) en `sensor.hbc_battery_count`.
@@ -502,7 +515,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   foutsignaal en de P/I/D-termen op het bereik van hun helpers, en een tik met onbekend netvermogen of doel wordt
   overgeslagen (de batterijen houden hun laatste setpoint). Node-RED en `hbc_control.yaml`.
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
-  Clock-feed nog op gisteren 00:00, en de lijst *Vandaag en morgen per interval* las de prijslijst op positie:
+  Clock-feed nog op gisteren 00:00, en de lijst *Vandaag & morgen per interval* las de prijslijst op positie:
   *Vandaag* toonde gisteren en *Morgen* toonde vandaag (ook de markering van het huidige kwartier, Bereik en
   Spreiding). *Grid Clock feed parse* laat de prijslijst nu beginnen om middernacht vandaag. In de Price-flow.
 - **Heartbeat-fallback kon de batterijen niet teruggeven** — de automatiseringen die de batterijen teruggeven aan de

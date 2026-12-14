@@ -1,5 +1,5 @@
 ###########################################################################################################
-# HBC+ v2.0 - Sessy home battery as battery type "Sessy" (slot B2)                    EXAMPLE, NOT TESTED
+# HBC+ v2.0 - Sessy home battery for battery type "Generic" (slot B2)                    EXAMPLE, NOT TESTED
 #
 # What this file does
 #   Talks to the Sessy dongle over its local HTTP API (basic auth) and gives HBC+ the names of option D:
@@ -36,7 +36,7 @@
 #      input_number.hbc_b2_sessy_capacity to your capacity (a standard Sessy is 5 kWh).
 #   5. Optional: input_select.hbc_b2_sessy_firmware_strategy = the Sessy strategy to return to on a firmware
 #      hand-over (default NOM, zero on the meter).
-#   6. Batteries view: slot B2 type Sessy (in Full stop), Apply, run the self-test.
+#   6. Batteries view: slot B2 type Generic (in Full stop), Apply, run the self-test.
 #
 # How control works
 #   GET  /api/v1/power/status           sessy.state_of_charge (0..1), sessy.power (W, + = delivering to the grid)

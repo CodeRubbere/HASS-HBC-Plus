@@ -131,58 +131,59 @@ input_select:
   # ---- hbc_battery_model ----
   # HBC+ v2.0: battery type per slot B1..B6. Each type has a driver that maps it on the neutral model below
   # (sensor.hbc_bN_*). v2.0 types: Marstek Venus E (Modbus) and Marstek Venus E (RS-485), both on the Marstek driver; the bridge types Zendure, Anker Solix, Sessy and Hoymiles
-  # (a ready bridge package per slot from examples/batteries/) and Generic (your own entities, Option D in
+  # (a ready bridge package per slot from examples/batteries/), HomePower (one of HomePower's 30+ battery drivers through
+  # the HBC+ battery drivers integration, Option E in hbc_config.yaml) and Generic (your own entities, Option D in
   # hbc_config.yaml); Measure only (counted, never steered); Not used.
   # Change a type with the dashboard (hbc_bN_type_pending + script.hbc_battery_type_apply, only in Full stop),
   # not here: the apply script checks the strategy and asks for a self-test afterwards.
   hbc_b1_type:
     name: B1 battery type
     icon: mdi:battery-unknown
-    options: ["Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only", "Not used"]
+    options: ["Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "HomePower", "Generic", "Measure only", "Not used"]
   hbc_b1_type_pending:
     name: B1 battery type (chosen)
     icon: mdi:battery-sync-outline
-    options: ["Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only", "Not used"]
+    options: ["Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)", "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)", "Anker SOLIX Solarbank 4 E5000 Pro", "Anker SOLIX Solarbank Max", "Anker SOLIX Solarbank Max AC", "Anker SOLIX X1", "Anker SOLIX XE", "Anker SOLIX XE AC", "APsystems EZHI", "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus", "EcoFlow STREAM AC", "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)", "EcoFlow STREAM Max", "EcoFlow STREAM Pro", "EcoFlow STREAM Ultra", "EcoFlow STREAM Ultra X", "FoxESS H1 / AC1 / AIO-H1", "FoxESS H3 / AC3 / AIO-H3", "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)", "HomeWizard Plug-In Battery", "Hoymiles HiBattery 1920 AC / 4020 AC / X", "Hoymiles MS-A2", "Huawei SUN2000 with LUNA2000", "Indevolt SolidFlex / PowerFlex", "Marstek Venus E / A / D", "Other battery (use Home Assistant entities)", "Other battery via Modbus register map (advanced)", "Sessy home battery", "Sigenergy SigenStor / Sigen hybrid", "SolarEdge StorEdge / Home Battery", "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)", "Solis hybrid (RHI / S5 / S6)", "Sungrow SH hybrid (SH-RS / SH-RT)", "Sunsynk / Deye hybrid inverter (single- or three-phase LV)", "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)", "Victron GX system (read-only)", "Victron GX with ESS (control)", "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)", "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)", "Zonneplan Nexus (Solis hybrid)", "Generic", "Measure only", "Not used"]
   hbc_b2_type:
     name: B2 battery type
     icon: mdi:battery-unknown
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "HomePower", "Generic", "Measure only"]
   hbc_b2_type_pending:
     name: B2 battery type (chosen)
     icon: mdi:battery-sync-outline
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)", "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)", "Anker SOLIX Solarbank 4 E5000 Pro", "Anker SOLIX Solarbank Max", "Anker SOLIX Solarbank Max AC", "Anker SOLIX X1", "Anker SOLIX XE", "Anker SOLIX XE AC", "APsystems EZHI", "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus", "EcoFlow STREAM AC", "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)", "EcoFlow STREAM Max", "EcoFlow STREAM Pro", "EcoFlow STREAM Ultra", "EcoFlow STREAM Ultra X", "FoxESS H1 / AC1 / AIO-H1", "FoxESS H3 / AC3 / AIO-H3", "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)", "HomeWizard Plug-In Battery", "Hoymiles HiBattery 1920 AC / 4020 AC / X", "Hoymiles MS-A2", "Huawei SUN2000 with LUNA2000", "Indevolt SolidFlex / PowerFlex", "Marstek Venus E / A / D", "Other battery (use Home Assistant entities)", "Other battery via Modbus register map (advanced)", "Sessy home battery", "Sigenergy SigenStor / Sigen hybrid", "SolarEdge StorEdge / Home Battery", "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)", "Solis hybrid (RHI / S5 / S6)", "Sungrow SH hybrid (SH-RS / SH-RT)", "Sunsynk / Deye hybrid inverter (single- or three-phase LV)", "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)", "Victron GX system (read-only)", "Victron GX with ESS (control)", "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)", "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)", "Zonneplan Nexus (Solis hybrid)", "Generic", "Measure only"]
   hbc_b3_type:
     name: B3 battery type
     icon: mdi:battery-unknown
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "HomePower", "Generic", "Measure only"]
   hbc_b3_type_pending:
     name: B3 battery type (chosen)
     icon: mdi:battery-sync-outline
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)", "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)", "Anker SOLIX Solarbank 4 E5000 Pro", "Anker SOLIX Solarbank Max", "Anker SOLIX Solarbank Max AC", "Anker SOLIX X1", "Anker SOLIX XE", "Anker SOLIX XE AC", "APsystems EZHI", "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus", "EcoFlow STREAM AC", "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)", "EcoFlow STREAM Max", "EcoFlow STREAM Pro", "EcoFlow STREAM Ultra", "EcoFlow STREAM Ultra X", "FoxESS H1 / AC1 / AIO-H1", "FoxESS H3 / AC3 / AIO-H3", "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)", "HomeWizard Plug-In Battery", "Hoymiles HiBattery 1920 AC / 4020 AC / X", "Hoymiles MS-A2", "Huawei SUN2000 with LUNA2000", "Indevolt SolidFlex / PowerFlex", "Marstek Venus E / A / D", "Other battery (use Home Assistant entities)", "Other battery via Modbus register map (advanced)", "Sessy home battery", "Sigenergy SigenStor / Sigen hybrid", "SolarEdge StorEdge / Home Battery", "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)", "Solis hybrid (RHI / S5 / S6)", "Sungrow SH hybrid (SH-RS / SH-RT)", "Sunsynk / Deye hybrid inverter (single- or three-phase LV)", "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)", "Victron GX system (read-only)", "Victron GX with ESS (control)", "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)", "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)", "Zonneplan Nexus (Solis hybrid)", "Generic", "Measure only"]
   hbc_b4_type:
     name: B4 battery type
     icon: mdi:battery-unknown
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "HomePower", "Generic", "Measure only"]
   hbc_b4_type_pending:
     name: B4 battery type (chosen)
     icon: mdi:battery-sync-outline
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)", "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)", "Anker SOLIX Solarbank 4 E5000 Pro", "Anker SOLIX Solarbank Max", "Anker SOLIX Solarbank Max AC", "Anker SOLIX X1", "Anker SOLIX XE", "Anker SOLIX XE AC", "APsystems EZHI", "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus", "EcoFlow STREAM AC", "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)", "EcoFlow STREAM Max", "EcoFlow STREAM Pro", "EcoFlow STREAM Ultra", "EcoFlow STREAM Ultra X", "FoxESS H1 / AC1 / AIO-H1", "FoxESS H3 / AC3 / AIO-H3", "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)", "HomeWizard Plug-In Battery", "Hoymiles HiBattery 1920 AC / 4020 AC / X", "Hoymiles MS-A2", "Huawei SUN2000 with LUNA2000", "Indevolt SolidFlex / PowerFlex", "Marstek Venus E / A / D", "Other battery (use Home Assistant entities)", "Other battery via Modbus register map (advanced)", "Sessy home battery", "Sigenergy SigenStor / Sigen hybrid", "SolarEdge StorEdge / Home Battery", "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)", "Solis hybrid (RHI / S5 / S6)", "Sungrow SH hybrid (SH-RS / SH-RT)", "Sunsynk / Deye hybrid inverter (single- or three-phase LV)", "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)", "Victron GX system (read-only)", "Victron GX with ESS (control)", "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)", "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)", "Zonneplan Nexus (Solis hybrid)", "Generic", "Measure only"]
   hbc_b5_type:
     name: B5 battery type
     icon: mdi:battery-unknown
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "HomePower", "Generic", "Measure only"]
   hbc_b5_type_pending:
     name: B5 battery type (chosen)
     icon: mdi:battery-sync-outline
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)", "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)", "Anker SOLIX Solarbank 4 E5000 Pro", "Anker SOLIX Solarbank Max", "Anker SOLIX Solarbank Max AC", "Anker SOLIX X1", "Anker SOLIX XE", "Anker SOLIX XE AC", "APsystems EZHI", "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus", "EcoFlow STREAM AC", "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)", "EcoFlow STREAM Max", "EcoFlow STREAM Pro", "EcoFlow STREAM Ultra", "EcoFlow STREAM Ultra X", "FoxESS H1 / AC1 / AIO-H1", "FoxESS H3 / AC3 / AIO-H3", "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)", "HomeWizard Plug-In Battery", "Hoymiles HiBattery 1920 AC / 4020 AC / X", "Hoymiles MS-A2", "Huawei SUN2000 with LUNA2000", "Indevolt SolidFlex / PowerFlex", "Marstek Venus E / A / D", "Other battery (use Home Assistant entities)", "Other battery via Modbus register map (advanced)", "Sessy home battery", "Sigenergy SigenStor / Sigen hybrid", "SolarEdge StorEdge / Home Battery", "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)", "Solis hybrid (RHI / S5 / S6)", "Sungrow SH hybrid (SH-RS / SH-RT)", "Sunsynk / Deye hybrid inverter (single- or three-phase LV)", "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)", "Victron GX system (read-only)", "Victron GX with ESS (control)", "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)", "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)", "Zonneplan Nexus (Solis hybrid)", "Generic", "Measure only"]
   hbc_b6_type:
     name: B6 battery type
     icon: mdi:battery-unknown
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "HomePower", "Generic", "Measure only"]
   hbc_b6_type_pending:
     name: B6 battery type (chosen)
     icon: mdi:battery-sync-outline
-    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "Zendure", "Anker Solix", "Sessy", "Hoymiles", "Generic", "Measure only"]
+    options: ["Not used", "Marstek Venus E (Modbus)", "Marstek Venus E (RS-485)", "AlphaESS SMILE (SMILE5, SMILE-G3, Hi5...)", "Anker SOLIX Solarbank 2 / 3 (through the Anker Solix integration)", "Anker SOLIX Solarbank 4 E5000 Pro", "Anker SOLIX Solarbank Max", "Anker SOLIX Solarbank Max AC", "Anker SOLIX X1", "Anker SOLIX XE", "Anker SOLIX XE AC", "APsystems EZHI", "EcoFlow STREAM 5000 / AC 5000 (ES5000) - local Modbus", "EcoFlow STREAM AC", "EcoFlow STREAM AC 5000 / ES5000 (model to confirm)", "EcoFlow STREAM Max", "EcoFlow STREAM Pro", "EcoFlow STREAM Ultra", "EcoFlow STREAM Ultra X", "FoxESS H1 / AC1 / AIO-H1", "FoxESS H3 / AC3 / AIO-H3", "GoodWe ET / EH / BT / BH hybrid (through the GoodWe integration)", "HomeWizard Plug-In Battery", "Hoymiles HiBattery 1920 AC / 4020 AC / X", "Hoymiles MS-A2", "Huawei SUN2000 with LUNA2000", "Indevolt SolidFlex / PowerFlex", "Marstek Venus E / A / D", "Other battery (use Home Assistant entities)", "Other battery via Modbus register map (advanced)", "Sessy home battery", "Sigenergy SigenStor / Sigen hybrid", "SolarEdge StorEdge / Home Battery", "SolaX hybrid (X1 / X3 Hybrid G4, Gen5)", "Solis hybrid (RHI / S5 / S6)", "Sungrow SH hybrid (SH-RS / SH-RT)", "Sunsynk / Deye hybrid inverter (single- or three-phase LV)", "Tesla Powerwall 2 / 3 (through Tesla Fleet or Teslemetry)", "Victron GX system (read-only)", "Victron GX with ESS (control)", "Zendure Hub 1200 / 2000, Hyper 2000, ACE 1500, AIO 2400 (through Zendure-HA)", "Zendure SolarFlow (800 / 1600 / 2400 / Mix, local API)", "Zonneplan Nexus (Solis hybrid)", "Generic", "Measure only"]
 
   # ---- hbc_migrate_v2 ----
   # v1.x phase map, kept in v2.0 only so script.hbc_migrate_v2 can read it. Removed in v2.1.
@@ -913,8 +914,9 @@ template:
   # ---- hbc_battery_model ----
   # HBC+ v2.0 neutral battery model (Driver-API v1). Everything in HBC+ reads these, never a brand's own entities.
   #   Marstek Venus E (Modbus / RS-485): sensor.hbc_bN_marstek_* from the Marstek driver (hbc_driver_marstek.yaml).
-  #   Bridge types (Zendure, Anker Solix, Sessy, Hoymiles, Generic) and Measure only: sensor.hbc_bN_src_* from
-  #   the bridge package of the slot (examples/batteries/) or your own (Option D in hbc_config.yaml).
+  #   Bridge types (Zendure, Anker Solix, Sessy, Hoymiles, HomePower, Generic) and Measure only: sensor.hbc_bN_src_* from
+  #   the bridge package of the slot (examples/batteries/), the HBC+ battery drivers integration (HomePower, Option E)
+  #   or your own (Option D in hbc_config.yaml).
   # Signs: sensor.hbc_bN_power > 0 = charging (AC side). SoC is the battery's own (gross) SoC; usable SoC
   # uses the cutoffs input_number.hbc_bN_charging_cutoff / _discharging_cutoff.
   # v2.0 additions to Driver-API v1 (optional, additive): sensor.hbc_bN_energy (kWh left in the battery),
@@ -928,11 +930,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B1 SoC"
         unique_id: hbc_b1_soc
@@ -941,11 +943,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ '%.1f' | format(states(e) | float(0)) }}
       - name: "HBC B1 capacity"
         unique_id: hbc_b1_capacity
@@ -953,11 +955,11 @@ template:
         device_class: energy_storage
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B1 max charge power"
         unique_id: hbc_b1_max_charge_power
@@ -965,11 +967,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B1 max discharge power"
         unique_id: hbc_b1_max_discharge_power
@@ -977,11 +979,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B1 energy"
         unique_id: hbc_b1_energy
@@ -990,11 +992,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) and (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] or has_value('sensor.hbc_b1_capacity')) }}
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b1_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (states(e) | float(0) * states('sensor.hbc_b1_capacity') | float(0) / 100) | round(3) }}
       # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
       # dashboard showed); bridge types and Measure only: from the power (more than 20 W either way).
@@ -1004,7 +1006,7 @@ template:
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
           {{ (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] and has_value('sensor.hbc_b1_marstek_mode'))
-             or (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] and has_value('sensor.hbc_b1_power')) }}
+             or (t in ['HomePower', 'Generic', 'Measure only'] and has_value('sensor.hbc_b1_power')) }}
         state: >-
           {%- if is_state('input_select.hbc_b1_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
             {{ states('sensor.hbc_b1_marstek_mode') }}
@@ -1017,7 +1019,7 @@ template:
         icon: mdi:information-outline
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'sensor.hbc_b1_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b1_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ (states(e) if has_value(e) else 'unavailable') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else t | lower }}
       - name: "HBC B1 charging power"
         unique_id: hbc_b1_charging_power
@@ -1046,24 +1048,24 @@ template:
           age_s: "{{ state_attr('binary_sensor.hbc_b1_marstek_fresh', 'age_s') if is_state('input_select.hbc_b1_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) else none }}"
           driver: >-
             {%- set t = states('input_select.hbc_b1_type') -%}
-            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'Zendure': 'zendure', 'Anker Solix': 'anker', 'Sessy': 'sessy', 'Hoymiles': 'hoymiles', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
+            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'HomePower': 'homepower', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
           driver_version: "2.0.0"
           driver_api: "1"
           capabilities: >-
             {%- set t = states('input_select.hbc_b1_type') -%}
-            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
-            {{ dict(c, firmware_handover=true) if t in ['Anker Solix', 'Sessy', 'Hoymiles'] else c }}
+            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['HomePower', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
+            {{ dict(c, firmware_handover=true) if t in ['HomePower'] else c }}
       - name: "HBC B1 controlled"
         unique_id: hbc_b1_controlled
         icon: mdi:remote
         availability: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'binary_sensor.hbc_b1_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b1_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
+          {%- set e = 'binary_sensor.hbc_b1_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b1_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ t in ['HomePower', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
         state: >-
           {%- set t = states('input_select.hbc_b1_type') -%}
-          {%- set e = 'binary_sensor.hbc_b1_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b1_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] and not is_state(e, 'off')) }}
+          {%- set e = 'binary_sensor.hbc_b1_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b1_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['HomePower', 'Generic'] and not is_state(e, 'off')) }}
   - sensor:
       - name: "HBC B2 power"
         unique_id: hbc_b2_power
@@ -1072,11 +1074,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B2 SoC"
         unique_id: hbc_b2_soc
@@ -1085,11 +1087,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ '%.1f' | format(states(e) | float(0)) }}
       - name: "HBC B2 capacity"
         unique_id: hbc_b2_capacity
@@ -1097,11 +1099,11 @@ template:
         device_class: energy_storage
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B2 max charge power"
         unique_id: hbc_b2_max_charge_power
@@ -1109,11 +1111,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B2 max discharge power"
         unique_id: hbc_b2_max_discharge_power
@@ -1121,11 +1123,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B2 energy"
         unique_id: hbc_b2_energy
@@ -1134,11 +1136,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) and (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] or has_value('sensor.hbc_b2_capacity')) }}
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b2_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (states(e) | float(0) * states('sensor.hbc_b2_capacity') | float(0) / 100) | round(3) }}
       # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
       # dashboard showed); bridge types and Measure only: from the power (more than 20 W either way).
@@ -1148,7 +1150,7 @@ template:
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
           {{ (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] and has_value('sensor.hbc_b2_marstek_mode'))
-             or (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] and has_value('sensor.hbc_b2_power')) }}
+             or (t in ['HomePower', 'Generic', 'Measure only'] and has_value('sensor.hbc_b2_power')) }}
         state: >-
           {%- if is_state('input_select.hbc_b2_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
             {{ states('sensor.hbc_b2_marstek_mode') }}
@@ -1161,7 +1163,7 @@ template:
         icon: mdi:information-outline
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'sensor.hbc_b2_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b2_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ (states(e) if has_value(e) else 'unavailable') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else t | lower }}
       - name: "HBC B2 charging power"
         unique_id: hbc_b2_charging_power
@@ -1190,24 +1192,24 @@ template:
           age_s: "{{ state_attr('binary_sensor.hbc_b2_marstek_fresh', 'age_s') if is_state('input_select.hbc_b2_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) else none }}"
           driver: >-
             {%- set t = states('input_select.hbc_b2_type') -%}
-            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'Zendure': 'zendure', 'Anker Solix': 'anker', 'Sessy': 'sessy', 'Hoymiles': 'hoymiles', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
+            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'HomePower': 'homepower', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
           driver_version: "2.0.0"
           driver_api: "1"
           capabilities: >-
             {%- set t = states('input_select.hbc_b2_type') -%}
-            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
-            {{ dict(c, firmware_handover=true) if t in ['Anker Solix', 'Sessy', 'Hoymiles'] else c }}
+            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['HomePower', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
+            {{ dict(c, firmware_handover=true) if t in ['HomePower'] else c }}
       - name: "HBC B2 controlled"
         unique_id: hbc_b2_controlled
         icon: mdi:remote
         availability: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'binary_sensor.hbc_b2_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b2_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
+          {%- set e = 'binary_sensor.hbc_b2_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b2_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ t in ['HomePower', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
         state: >-
           {%- set t = states('input_select.hbc_b2_type') -%}
-          {%- set e = 'binary_sensor.hbc_b2_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b2_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] and not is_state(e, 'off')) }}
+          {%- set e = 'binary_sensor.hbc_b2_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b2_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['HomePower', 'Generic'] and not is_state(e, 'off')) }}
   - sensor:
       - name: "HBC B3 power"
         unique_id: hbc_b3_power
@@ -1216,11 +1218,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B3 SoC"
         unique_id: hbc_b3_soc
@@ -1229,11 +1231,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ '%.1f' | format(states(e) | float(0)) }}
       - name: "HBC B3 capacity"
         unique_id: hbc_b3_capacity
@@ -1241,11 +1243,11 @@ template:
         device_class: energy_storage
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B3 max charge power"
         unique_id: hbc_b3_max_charge_power
@@ -1253,11 +1255,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B3 max discharge power"
         unique_id: hbc_b3_max_discharge_power
@@ -1265,11 +1267,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B3 energy"
         unique_id: hbc_b3_energy
@@ -1278,11 +1280,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) and (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] or has_value('sensor.hbc_b3_capacity')) }}
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b3_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (states(e) | float(0) * states('sensor.hbc_b3_capacity') | float(0) / 100) | round(3) }}
       # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
       # dashboard showed); bridge types and Measure only: from the power (more than 20 W either way).
@@ -1292,7 +1294,7 @@ template:
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
           {{ (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] and has_value('sensor.hbc_b3_marstek_mode'))
-             or (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] and has_value('sensor.hbc_b3_power')) }}
+             or (t in ['HomePower', 'Generic', 'Measure only'] and has_value('sensor.hbc_b3_power')) }}
         state: >-
           {%- if is_state('input_select.hbc_b3_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
             {{ states('sensor.hbc_b3_marstek_mode') }}
@@ -1305,7 +1307,7 @@ template:
         icon: mdi:information-outline
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'sensor.hbc_b3_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b3_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ (states(e) if has_value(e) else 'unavailable') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else t | lower }}
       - name: "HBC B3 charging power"
         unique_id: hbc_b3_charging_power
@@ -1334,24 +1336,24 @@ template:
           age_s: "{{ state_attr('binary_sensor.hbc_b3_marstek_fresh', 'age_s') if is_state('input_select.hbc_b3_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) else none }}"
           driver: >-
             {%- set t = states('input_select.hbc_b3_type') -%}
-            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'Zendure': 'zendure', 'Anker Solix': 'anker', 'Sessy': 'sessy', 'Hoymiles': 'hoymiles', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
+            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'HomePower': 'homepower', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
           driver_version: "2.0.0"
           driver_api: "1"
           capabilities: >-
             {%- set t = states('input_select.hbc_b3_type') -%}
-            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
-            {{ dict(c, firmware_handover=true) if t in ['Anker Solix', 'Sessy', 'Hoymiles'] else c }}
+            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['HomePower', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
+            {{ dict(c, firmware_handover=true) if t in ['HomePower'] else c }}
       - name: "HBC B3 controlled"
         unique_id: hbc_b3_controlled
         icon: mdi:remote
         availability: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'binary_sensor.hbc_b3_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b3_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
+          {%- set e = 'binary_sensor.hbc_b3_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b3_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ t in ['HomePower', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
         state: >-
           {%- set t = states('input_select.hbc_b3_type') -%}
-          {%- set e = 'binary_sensor.hbc_b3_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b3_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] and not is_state(e, 'off')) }}
+          {%- set e = 'binary_sensor.hbc_b3_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b3_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['HomePower', 'Generic'] and not is_state(e, 'off')) }}
   - sensor:
       - name: "HBC B4 power"
         unique_id: hbc_b4_power
@@ -1360,11 +1362,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B4 SoC"
         unique_id: hbc_b4_soc
@@ -1373,11 +1375,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ '%.1f' | format(states(e) | float(0)) }}
       - name: "HBC B4 capacity"
         unique_id: hbc_b4_capacity
@@ -1385,11 +1387,11 @@ template:
         device_class: energy_storage
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B4 max charge power"
         unique_id: hbc_b4_max_charge_power
@@ -1397,11 +1399,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B4 max discharge power"
         unique_id: hbc_b4_max_discharge_power
@@ -1409,11 +1411,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B4 energy"
         unique_id: hbc_b4_energy
@@ -1422,11 +1424,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) and (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] or has_value('sensor.hbc_b4_capacity')) }}
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b4_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (states(e) | float(0) * states('sensor.hbc_b4_capacity') | float(0) / 100) | round(3) }}
       # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
       # dashboard showed); bridge types and Measure only: from the power (more than 20 W either way).
@@ -1436,7 +1438,7 @@ template:
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
           {{ (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] and has_value('sensor.hbc_b4_marstek_mode'))
-             or (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] and has_value('sensor.hbc_b4_power')) }}
+             or (t in ['HomePower', 'Generic', 'Measure only'] and has_value('sensor.hbc_b4_power')) }}
         state: >-
           {%- if is_state('input_select.hbc_b4_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
             {{ states('sensor.hbc_b4_marstek_mode') }}
@@ -1449,7 +1451,7 @@ template:
         icon: mdi:information-outline
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'sensor.hbc_b4_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b4_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ (states(e) if has_value(e) else 'unavailable') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else t | lower }}
       - name: "HBC B4 charging power"
         unique_id: hbc_b4_charging_power
@@ -1478,24 +1480,24 @@ template:
           age_s: "{{ state_attr('binary_sensor.hbc_b4_marstek_fresh', 'age_s') if is_state('input_select.hbc_b4_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) else none }}"
           driver: >-
             {%- set t = states('input_select.hbc_b4_type') -%}
-            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'Zendure': 'zendure', 'Anker Solix': 'anker', 'Sessy': 'sessy', 'Hoymiles': 'hoymiles', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
+            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'HomePower': 'homepower', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
           driver_version: "2.0.0"
           driver_api: "1"
           capabilities: >-
             {%- set t = states('input_select.hbc_b4_type') -%}
-            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
-            {{ dict(c, firmware_handover=true) if t in ['Anker Solix', 'Sessy', 'Hoymiles'] else c }}
+            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['HomePower', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
+            {{ dict(c, firmware_handover=true) if t in ['HomePower'] else c }}
       - name: "HBC B4 controlled"
         unique_id: hbc_b4_controlled
         icon: mdi:remote
         availability: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'binary_sensor.hbc_b4_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b4_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
+          {%- set e = 'binary_sensor.hbc_b4_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b4_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ t in ['HomePower', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
         state: >-
           {%- set t = states('input_select.hbc_b4_type') -%}
-          {%- set e = 'binary_sensor.hbc_b4_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b4_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] and not is_state(e, 'off')) }}
+          {%- set e = 'binary_sensor.hbc_b4_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b4_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['HomePower', 'Generic'] and not is_state(e, 'off')) }}
   - sensor:
       - name: "HBC B5 power"
         unique_id: hbc_b5_power
@@ -1504,11 +1506,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B5 SoC"
         unique_id: hbc_b5_soc
@@ -1517,11 +1519,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ '%.1f' | format(states(e) | float(0)) }}
       - name: "HBC B5 capacity"
         unique_id: hbc_b5_capacity
@@ -1529,11 +1531,11 @@ template:
         device_class: energy_storage
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B5 max charge power"
         unique_id: hbc_b5_max_charge_power
@@ -1541,11 +1543,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B5 max discharge power"
         unique_id: hbc_b5_max_discharge_power
@@ -1553,11 +1555,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B5 energy"
         unique_id: hbc_b5_energy
@@ -1566,11 +1568,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) and (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] or has_value('sensor.hbc_b5_capacity')) }}
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b5_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (states(e) | float(0) * states('sensor.hbc_b5_capacity') | float(0) / 100) | round(3) }}
       # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
       # dashboard showed); bridge types and Measure only: from the power (more than 20 W either way).
@@ -1580,7 +1582,7 @@ template:
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
           {{ (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] and has_value('sensor.hbc_b5_marstek_mode'))
-             or (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] and has_value('sensor.hbc_b5_power')) }}
+             or (t in ['HomePower', 'Generic', 'Measure only'] and has_value('sensor.hbc_b5_power')) }}
         state: >-
           {%- if is_state('input_select.hbc_b5_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
             {{ states('sensor.hbc_b5_marstek_mode') }}
@@ -1593,7 +1595,7 @@ template:
         icon: mdi:information-outline
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'sensor.hbc_b5_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b5_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ (states(e) if has_value(e) else 'unavailable') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else t | lower }}
       - name: "HBC B5 charging power"
         unique_id: hbc_b5_charging_power
@@ -1622,24 +1624,24 @@ template:
           age_s: "{{ state_attr('binary_sensor.hbc_b5_marstek_fresh', 'age_s') if is_state('input_select.hbc_b5_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) else none }}"
           driver: >-
             {%- set t = states('input_select.hbc_b5_type') -%}
-            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'Zendure': 'zendure', 'Anker Solix': 'anker', 'Sessy': 'sessy', 'Hoymiles': 'hoymiles', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
+            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'HomePower': 'homepower', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
           driver_version: "2.0.0"
           driver_api: "1"
           capabilities: >-
             {%- set t = states('input_select.hbc_b5_type') -%}
-            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
-            {{ dict(c, firmware_handover=true) if t in ['Anker Solix', 'Sessy', 'Hoymiles'] else c }}
+            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['HomePower', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
+            {{ dict(c, firmware_handover=true) if t in ['HomePower'] else c }}
       - name: "HBC B5 controlled"
         unique_id: hbc_b5_controlled
         icon: mdi:remote
         availability: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'binary_sensor.hbc_b5_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b5_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
+          {%- set e = 'binary_sensor.hbc_b5_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b5_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ t in ['HomePower', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
         state: >-
           {%- set t = states('input_select.hbc_b5_type') -%}
-          {%- set e = 'binary_sensor.hbc_b5_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b5_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] and not is_state(e, 'off')) }}
+          {%- set e = 'binary_sensor.hbc_b5_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b5_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['HomePower', 'Generic'] and not is_state(e, 'off')) }}
   - sensor:
       - name: "HBC B6 power"
         unique_id: hbc_b6_power
@@ -1648,11 +1650,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B6 SoC"
         unique_id: hbc_b6_soc
@@ -1661,11 +1663,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_soc' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ '%.1f' | format(states(e) | float(0)) }}
       - name: "HBC B6 capacity"
         unique_id: hbc_b6_capacity
@@ -1673,11 +1675,11 @@ template:
         device_class: energy_storage
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_capacity' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_capacity' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_capacity' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B6 max charge power"
         unique_id: hbc_b6_max_charge_power
@@ -1685,11 +1687,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_charge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_max_charge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_charge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B6 max discharge power"
         unique_id: hbc_b6_max_discharge_power
@@ -1697,11 +1699,11 @@ template:
         device_class: power
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) }}
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_discharge_power' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_max_discharge_power' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_src_max_discharge_power' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) }}
       - name: "HBC B6 energy"
         unique_id: hbc_b6_energy
@@ -1710,11 +1712,11 @@ template:
         state_class: measurement
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ e != '' and has_value(e) and (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] or has_value('sensor.hbc_b6_capacity')) }}
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_soc' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_energy' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('sensor.hbc_b6_soc' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ states(e) if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (states(e) | float(0) * states('sensor.hbc_b6_capacity') | float(0) / 100) | round(3) }}
       # v2.0: what the battery does now: charge, discharge or stop. Marstek: the forcible mode HBC+ set (as the v1.3
       # dashboard showed); bridge types and Measure only: from the power (more than 20 W either way).
@@ -1724,7 +1726,7 @@ template:
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
           {{ (t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] and has_value('sensor.hbc_b6_marstek_mode'))
-             or (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] and has_value('sensor.hbc_b6_power')) }}
+             or (t in ['HomePower', 'Generic', 'Measure only'] and has_value('sensor.hbc_b6_power')) }}
         state: >-
           {%- if is_state('input_select.hbc_b6_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
             {{ states('sensor.hbc_b6_marstek_mode') }}
@@ -1737,7 +1739,7 @@ template:
         icon: mdi:information-outline
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'sensor.hbc_b6_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
+          {%- set e = 'sensor.hbc_b6_marstek_status' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
           {{ (states(e) if has_value(e) else 'unavailable') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else t | lower }}
       - name: "HBC B6 charging power"
         unique_id: hbc_b6_charging_power
@@ -1766,24 +1768,24 @@ template:
           age_s: "{{ state_attr('binary_sensor.hbc_b6_marstek_fresh', 'age_s') if is_state('input_select.hbc_b6_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) else none }}"
           driver: >-
             {%- set t = states('input_select.hbc_b6_type') -%}
-            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'Zendure': 'zendure', 'Anker Solix': 'anker', 'Sessy': 'sessy', 'Hoymiles': 'hoymiles', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
+            {{ {'Marstek Venus E (Modbus)': 'marstek', 'Marstek Venus E (RS-485)': 'marstek', 'HomePower': 'homepower', 'Generic': 'generic', 'Measure only': 'measure'}.get(t, 'none') }}
           driver_version: "2.0.0"
           driver_api: "1"
           capabilities: >-
             {%- set t = states('input_select.hbc_b6_type') -%}
-            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
-            {{ dict(c, firmware_handover=true) if t in ['Anker Solix', 'Sessy', 'Hoymiles'] else c }}
+            {%- set c = ('{"setpoint": true, "firmware_handover": true, "cutoff_write": true, "max_power_read": true, "calibration": true, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 1, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('{"setpoint": true, "firmware_handover": false, "cutoff_write": false, "max_power_read": true, "calibration": false, "phase_detect": true, "energy_counters": "integrated", "experimental": false, "timing": {"deadband_w": 50, "min_write_interval_s": 2, "keepalive_s": 60, "readback_grace_s": 20, "stale_s": 30, "watchdog_s": 120}}' if t in ['HomePower', 'Generic'] else ('{"setpoint": false, "firmware_handover": false, "cutoff_write": false, "max_power_read": false, "calibration": false, "phase_detect": false, "energy_counters": "integrated", "experimental": false, "timing": {"stale_s": 30}}' if t == 'Measure only' else '{}'))) | from_json -%}
+            {{ dict(c, firmware_handover=true) if t in ['HomePower'] else c }}
       - name: "HBC B6 controlled"
         unique_id: hbc_b6_controlled
         icon: mdi:remote
         availability: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'binary_sensor.hbc_b6_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b6_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
+          {%- set e = 'binary_sensor.hbc_b6_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b6_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ t in ['HomePower', 'Generic', 'Measure only'] or (e != '' and has_value(e)) }}
         state: >-
           {%- set t = states('input_select.hbc_b6_type') -%}
-          {%- set e = 'binary_sensor.hbc_b6_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b6_src_controlled' if t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] else '') -%}
-          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] and not is_state(e, 'off')) }}
+          {%- set e = 'binary_sensor.hbc_b6_marstek_controlled' if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else ('binary_sensor.hbc_b6_src_controlled' if t in ['HomePower', 'Generic', 'Measure only'] else '') -%}
+          {{ is_state(e, 'on') if t in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)'] else (t in ['HomePower', 'Generic'] and not is_state(e, 'off')) }}
   # ---- hbc_battery_model: battery count and fleet ----
   # v2.0: the battery count follows the types. sensor.hbc_battery_count = slots in use; attribute last_slot = the
   # highest slot in use, which automation hbc_battery_count_sync copies into input_number.house_battery_count
@@ -1807,7 +1809,7 @@ template:
             {{ ns.n }}
           controllable: >-
             {%- set ns = namespace(n=0) -%}
-            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
+            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
               {%- set ns.n = ns.n + 1 -%}
             {%- endfor -%}
             {{ ns.n }}
@@ -1820,7 +1822,7 @@ template:
         state_class: measurement
         state: >-
           {%- set ns = namespace(v=0) -%}
-          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] -%}
+          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic', 'Measure only'] -%}
             {%- set cap = states('sensor.hbc_b' ~ i ~ '_capacity') | float(0) -%}
             {%- set lo = states('input_number.hbc_b' ~ i ~ '_discharging_cutoff') | float(11) -%}
             {%- set ns.v = ns.v + [0, states('sensor.hbc_b' ~ i ~ '_energy') | float(0) - cap * lo / 100] | max -%}
@@ -1833,7 +1835,7 @@ template:
         state_class: measurement
         state: >-
           {%- set ns = namespace(v=0) -%}
-          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
+          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
             {%- set cap = states('sensor.hbc_b' ~ i ~ '_capacity') | float(0) -%}
             {%- set lo = states('input_number.hbc_b' ~ i ~ '_discharging_cutoff') | float(11) -%}
             {%- set ns.v = ns.v + [0, states('sensor.hbc_b' ~ i ~ '_energy') | float(0) - cap * lo / 100] | max -%}
@@ -1846,7 +1848,7 @@ template:
         state_class: measurement
         state: >-
           {%- set ns = namespace(v=0) -%}
-          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic', 'Measure only'] -%}
+          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic', 'Measure only'] -%}
             {%- set cap = states('sensor.hbc_b' ~ i ~ '_capacity') | float(0) -%}
             {%- set lo = states('input_number.hbc_b' ~ i ~ '_discharging_cutoff') | float(11) -%}
             {%- set hi = states('input_number.hbc_b' ~ i ~ '_charging_cutoff') | float(100) -%}
@@ -1860,7 +1862,7 @@ template:
         state_class: measurement
         state: >-
           {%- set ns = namespace(v=0) -%}
-          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
+          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
             {%- set cap = states('sensor.hbc_b' ~ i ~ '_capacity') | float(0) -%}
             {%- set lo = states('input_number.hbc_b' ~ i ~ '_discharging_cutoff') | float(11) -%}
             {%- set hi = states('input_number.hbc_b' ~ i ~ '_charging_cutoff') | float(100) -%}
@@ -1891,7 +1893,7 @@ template:
           {%- set enf = is_state('input_select.house_battery_phase_guard_mode', 'Enforce') -%}
           {%- set one = is_state('input_select.house_battery_phase_sharing', 'One battery per phase') -%}
           {%- set ns = namespace(own=0, l1=[], l2=[], l3=[]) -%}
-          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic']
+          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic']
                                     and is_state('binary_sensor.hbc_b' ~ i ~ '_controlled', 'on')
                                     and is_state('binary_sensor.hbc_b' ~ i ~ '_available', 'on') -%}
             {%- set w = states('sensor.hbc_b' ~ i ~ '_max_charge_power') | float(0) -%}
@@ -1918,7 +1920,7 @@ template:
             {%- set enf = is_state('input_select.house_battery_phase_guard_mode', 'Enforce') -%}
             {%- set one = is_state('input_select.house_battery_phase_sharing', 'One battery per phase') -%}
             {%- set ns = namespace(own=0, l1=[], l2=[], l3=[]) -%}
-            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic']
+            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic']
                                       and is_state('binary_sensor.hbc_b' ~ i ~ '_controlled', 'on')
                                       and is_state('binary_sensor.hbc_b' ~ i ~ '_available', 'on') -%}
               {%- set w = states('sensor.hbc_b' ~ i ~ '_max_charge_power') | float(0) -%}
@@ -1949,7 +1951,7 @@ template:
           {%- set enf = is_state('input_select.house_battery_phase_guard_mode', 'Enforce') -%}
           {%- set one = is_state('input_select.house_battery_phase_sharing', 'One battery per phase') -%}
           {%- set ns = namespace(own=0, l1=[], l2=[], l3=[]) -%}
-          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic']
+          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic']
                                     and is_state('binary_sensor.hbc_b' ~ i ~ '_controlled', 'on')
                                     and is_state('binary_sensor.hbc_b' ~ i ~ '_available', 'on') -%}
             {%- set w = states('sensor.hbc_b' ~ i ~ '_max_discharge_power') | float(0) -%}
@@ -1976,7 +1978,7 @@ template:
             {%- set enf = is_state('input_select.house_battery_phase_guard_mode', 'Enforce') -%}
             {%- set one = is_state('input_select.house_battery_phase_sharing', 'One battery per phase') -%}
             {%- set ns = namespace(own=0, l1=[], l2=[], l3=[]) -%}
-            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic']
+            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic']
                                       and is_state('binary_sensor.hbc_b' ~ i ~ '_controlled', 'on')
                                       and is_state('binary_sensor.hbc_b' ~ i ~ '_available', 'on') -%}
               {%- set w = states('sensor.hbc_b' ~ i ~ '_max_discharge_power') | float(0) -%}
@@ -2005,7 +2007,7 @@ template:
         state: >-
           {%- set dflt = states('input_number.house_battery_wear_cost') | float(0) -%}
           {%- set ns = namespace(w=0, c=0) -%}
-          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
+          {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
             {%- set own = states('input_number.hbc_b' ~ i ~ '_wear_cost') | float(0) -%}
             {%- set cap = states('sensor.hbc_b' ~ i ~ '_capacity') | float(0) -%}
             {%- set cap = cap if cap > 0 else 1 -%}
@@ -2017,7 +2019,7 @@ template:
           per_battery: >-
             {%- set dflt = states('input_number.house_battery_wear_cost') | float(0) -%}
             {%- set ns = namespace(d={}) -%}
-            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
+            {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
               {%- set own = states('input_number.hbc_b' ~ i ~ '_wear_cost') | float(0) -%}
               {%- set ns.d = dict(ns.d, **{'B' ~ i: own if own > 0 else dflt}) -%}
             {%- endfor -%}
@@ -2205,18 +2207,18 @@ script:
               {%- endfor -%}
               {%- set has_set = states('script.' ~ b ~ '_set') != 'unknown' -%}
               {%- set guess = dev if dev else 'marstek_m' ~ i -%}
-              {#- bridge packages (examples/batteries/): a helper only that brand's file creates, and the file name -#}
+              {#- bridge packages (examples/batteries/, battery type Generic): a helper only that brand's file creates -#}
               {%- set bmark = {'Zendure': 'input_text.' ~ b ~ '_zendure_ip', 'Anker Solix': 'input_select.' ~ b ~ '_anker_firmware_mode',
                                'Sessy': 'input_select.' ~ b ~ '_sessy_firmware_strategy', 'Hoymiles': 'input_text.' ~ b ~ '_hoymiles_last'} -%}
-              {%- set bfile = {'Zendure': 'hbc_b2_zendure_solarflow.yaml', 'Anker Solix': 'hbc_bx_anker_solix_modbus_tcp.yaml',
-                               'Sessy': 'hbc_b2_sessy_local_api.yaml', 'Hoymiles': 'hbc_b2_hoymiles_mqtt.yaml'} -%}
               {%- set bf = namespace(l=[]) -%}
               {%- for k, e in bmark.items() if has_value(e) -%}{%- set bf.l = bf.l + [k] -%}{%- endfor -%}
               {%- set bfound = bf.l -%}
               {%- set mk_found = states('select.' ~ guess ~ '_rs485_control_mode') != 'unknown' -%}
               {%- if t == 'Not used' or t in bad -%}
-                {%- if bfound | count > 0 -%}
-                  {%- set nb.sugg = nb.sugg + ['B' ~ i ~ ': ' ~ bfound[0] ~ ' bridge package found, type ' ~ bfound[0] ~ '?'] -%}
+                {%- if ('sensor.' ~ b ~ '_src_power') in integration_entities('hbc_plus_drivers') and has_value('sensor.' ~ b ~ '_src_power') -%}
+                  {%- set nb.sugg = nb.sugg + ['B' ~ i ~ ': slot ' ~ i ~ ' found under hbc_plus_drivers, type HomePower?'] -%}
+                {%- elif bfound | count > 0 -%}
+                  {%- set nb.sugg = nb.sugg + ['B' ~ i ~ ': ' ~ bfound[0] ~ ' bridge package found, type Generic?'] -%}
                 {%- elif sn.ok == 5 and has_set -%}
                   {%- set nb.sugg = nb.sugg + ['B' ~ i ~ ': ' ~ b ~ '_src_* sensors and script.' ~ b ~ '_set found, type Generic?'] -%}
                 {%- elif sn.ok >= 2 -%}
@@ -2244,14 +2246,25 @@ script:
                   {%- if not mn.miss and not is_state('binary_sensor.' ~ b ~ '_controlled', 'on') -%}
                     {%- set mn.warn = mn.warn + ['RS485 control is off: HBC+ turns it on in Full control'] -%}
                   {%- endif -%}
-                {%- elif t in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}
-                  {%- if t in bmark and not has_value(bmark[t]) -%}
-                    {%- set mn.miss = mn.miss + ['the ' ~ t ~ ' bridge package (examples/batteries/' ~ bfile[t] ~ ', copied for slot B' ~ i ~ ')'] -%}
-                  {%- elif t == 'Zendure' and states(bmark[t]) | trim == '' -%}
-                    {%- set mn.miss = mn.miss + [bmark[t] ~ ' is empty (the IP address of the SolarFlow)'] -%}
+                {%- elif t == 'HomePower' -%}
+                  {%- set brand = states('input_select.' ~ b ~ '_homepower_brand') -%}
+                  {%- if not has_value('sensor.hbc_version_hbc_plus_drivers') -%}
+                    {%- set mn.miss = mn.miss + ['the HBC+ battery drivers integration (copy custom_components/hbc_plus_drivers, restart, then Settings > Devices & services > Add integration)'] -%}
+                  {%- elif ('sensor.' ~ b ~ '_src_power') not in integration_entities('hbc_plus_drivers') or not has_value('sensor.' ~ b ~ '_src_power') and state_attr('binary_sensor.' ~ b ~ '_src_controlled', 'reason') == 'no brand chosen (Batteries view, type HomePower)' -%}
+                    {%- set mn.miss = mn.miss + ['which battery B' ~ i ~ ' is (choose it by name in its battery type list on the Batteries view and apply, or name it under hbc_plus_drivers in packages/hbc_config.yaml)'] -%}
+                  {%- else -%}
+                    {%- set mn.miss = mn.miss + sn.miss -%}
+                    {%- if not mn.miss and not is_state('binary_sensor.' ~ b ~ '_controlled', 'on') -%}
+                      {%- set mn.warn = mn.warn + ['not driven by HBC+: ' ~ (state_attr('binary_sensor.' ~ b ~ '_src_controlled', 'reason') or 'binary_sensor.' ~ b ~ '_src_controlled is off')] -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- elif t == 'Generic' -%}
+                  {#- a bridge package from examples/batteries/ or your own (option D) -#}
+                  {%- if 'Zendure' in bfound and states(bmark['Zendure']) | trim == '' -%}
+                    {%- set mn.miss = mn.miss + [bmark['Zendure'] ~ ' is empty (the IP address of the SolarFlow)'] -%}
                   {%- endif -%}
                   {%- set mn.miss = mn.miss + sn.miss -%}
-                  {%- if not has_set -%}{%- set mn.miss = mn.miss + ['script.' ~ b ~ '_set (' ~ ('see packages/hbc_config.yaml, option D' if t == 'Generic' else 'from the bridge package') ~ ')'] -%}{%- endif -%}
+                  {%- if not has_set -%}{%- set mn.miss = mn.miss + ['script.' ~ b ~ '_set (' ~ ('from the ' ~ bfound[0] ~ ' bridge package' if bfound else 'a bridge package from examples/batteries/, or packages/hbc_config.yaml option D') ~ ')'] -%}{%- endif -%}
                   {%- if not mn.miss and not is_state('binary_sensor.' ~ b ~ '_controlled', 'on') -%}
                     {%- set mn.warn = mn.warn + ['binary_sensor.' ~ b ~ '_src_controlled is off: HBC+ does not drive this battery'] -%}
                   {%- endif -%}
@@ -2677,7 +2690,7 @@ script:
   #          control  = hand the battery to HBC+ (Master mode Full control; Marstek: RS485 on)
   #          firmware = back to the battery's own control (Marstek: forcible stop, user work mode, RS485 off;
   #                     bridge types (Zendure, Anker Solix, Sessy, Hoymiles, Generic): script.hbc_bN_set
-  #                     with mode firmware);
+  #                     with mode firmware; HomePower: hbc_plus_drivers.set with mode firmware);
   #                     a type without firmware hand-over gets stop
   #   work_mode: Marstek only, the user work mode to set on a firmware hand-over (manual, anti-feed, ai);
   #              empty = leave the work mode as it is
@@ -2708,13 +2721,28 @@ script:
           for_each: >-
             {%- set ns = namespace(l=[]) -%}
             {%- for i in (slots if slots is list else [slots]) | map('int') -%}
-              {%- if states('input_select.hbc_b' ~ i ~ '_type') in ['Zendure', 'Anker Solix', 'Sessy', 'Hoymiles', 'Generic'] -%}{%- set ns.l = ns.l + [i] -%}{%- endif -%}
+              {%- if states('input_select.hbc_b' ~ i ~ '_type') in ['Generic'] -%}{%- set ns.l = ns.l + [i] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l if mode != 'control' else [] }}
           sequence:
             - action: "script.hbc_b{{ repeat.item }}_set"
               continue_on_error: true
               data:
+                mode: "{{ mode }}"
+                power_w: 0
+      # HomePower: the HBC+ battery drivers integration (custom_components/hbc_plus_drivers, Option E in hbc_config.yaml)
+      - repeat:
+          for_each: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in (slots if slots is list else [slots]) | map('int') -%}
+              {%- if is_state('input_select.hbc_b' ~ i ~ '_type', 'HomePower') -%}{%- set ns.l = ns.l + [i] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.l if mode != 'control' else [] }}
+          sequence:
+            - action: hbc_plus_drivers.set
+              continue_on_error: true
+              data:
+                slot: "{{ repeat.item }}"
                 mode: "{{ mode }}"
                 power_w: 0
       # Marstek: the Marstek driver (hbc_driver_marstek.yaml)
@@ -2736,12 +2764,23 @@ script:
     mode: single
     sequence:
       - variables:
+          # A HomePower battery chosen by name in the chosen-type list is type HomePower with that brand
+          # (input_select.hbc_bN_homepower_brand). to = the type, brand = the brand to set ('' = leave it),
+          # shown = what the list shows.
           changes: >-
             {%- set ns = namespace(l=[]) -%}
             {%- for i in range(1, 7) -%}
               {%- set want = states('input_select.hbc_b' ~ i ~ '_type_pending') -%}
-              {%- if want not in ['unknown', 'unavailable'] and want != states('input_select.hbc_b' ~ i ~ '_type') -%}
-                {%- set ns.l = ns.l + [{'n': i, 'from': states('input_select.hbc_b' ~ i ~ '_type'), 'to': want}] -%}
+              {%- set brands = state_attr('input_select.hbc_b' ~ i ~ '_homepower_brand', 'options') or [] -%}
+              {%- set yaml_brand = brands[0] if brands | count > 0 else '' -%}
+              {%- set cur = states('input_select.hbc_b' ~ i ~ '_type') -%}
+              {%- set cur_brand = states('input_select.hbc_b' ~ i ~ '_homepower_brand') -%}
+              {%- set shown = cur_brand if cur == 'HomePower' and cur_brand in brands and cur_brand != yaml_brand else cur -%}
+              {%- set is_brand = want in brands and want != yaml_brand -%}
+              {%- if want not in ['unknown', 'unavailable'] and want != shown -%}
+                {%- set ns.l = ns.l + [{'n': i, 'from': shown, 'to': 'HomePower' if is_brand else want,
+                                        'brand': want if is_brand else (yaml_brand if want == 'HomePower' else ''),
+                                        'shown': want}] -%}
               {%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
@@ -2762,11 +2801,21 @@ script:
               notification_id: hbc_battery_type_apply
               title: "HBC+: battery type not changed"
               message: >-
-                Set the strategy to Full stop first. Waiting: {% for c in changes %}B{{ c.n }} {{ c.from }} -> {{ c.to }}{{ ', ' if not loop.last }}{% endfor %}.
+                Set the strategy to Full stop first. Waiting: {% for c in changes %}B{{ c.n }} {{ c.from }} -> {{ c.shown }}{{ ', ' if not loop.last }}{% endfor %}.
           - stop: "Not in Full stop"
       - repeat:
           for_each: "{{ changes }}"
           sequence:
+            # the brand first: the HBC+ battery drivers integration starts the slot when type and brand are both set
+            - if:
+                - condition: template
+                  value_template: "{{ repeat.item.brand != '' }}"
+              then:
+                - action: input_select.select_option
+                  target:
+                    entity_id: "input_select.hbc_b{{ repeat.item.n }}_homepower_brand"
+                  data:
+                    option: "{{ repeat.item.brand }}"
             - action: input_select.select_option
               target:
                 entity_id: "input_select.hbc_b{{ repeat.item.n }}_type"
@@ -2775,23 +2824,21 @@ script:
       - action: logbook.log
         data:
           name: HBC+ battery types
-          message: "{% for c in changes %}B{{ c.n }} {{ c.from }} -> {{ c.to }}{{ ', ' if not loop.last }}{% endfor %}"
+          message: "{% for c in changes %}B{{ c.n }} {{ c.from }} -> {{ c.shown }}{{ ', ' if not loop.last }}{% endfor %}"
       - action: persistent_notification.create
         data:
           notification_id: hbc_battery_type_apply
           title: "HBC+: battery types changed"
           message: |-
-            {%- set files = {'Marstek Venus E (Modbus)': ['hbc_bx_marstek_modbus_tcp', 'marstek_mx', 'sensor.marstek_mN_battery_power'],
-                             'Zendure': ['hbc_b2_zendure_solarflow', 'hbc_b2', 'input_text.hbc_bN_zendure_ip'],
-                             'Anker Solix': ['hbc_bx_anker_solix_modbus_tcp', 'hbc_bx', 'input_select.hbc_bN_anker_firmware_mode'],
-                             'Sessy': ['hbc_b2_sessy_local_api', 'hbc_b2', 'input_select.hbc_bN_sessy_firmware_strategy'],
-                             'Hoymiles': ['hbc_b2_hoymiles_mqtt', 'hbc_b2', 'input_text.hbc_bN_hoymiles_last']} -%}
+            {%- set files = {'Marstek Venus E (Modbus)': ['hbc_bx_marstek_modbus_tcp', 'marstek_mx', 'sensor.marstek_mN_battery_power']} -%}
             {%- for c in changes %}
-            - B{{ c.n }}: {{ c.from }} -> {{ c.to }}
-            {%- if c.to in files -%}
-            {%- set f = files[c.to] -%}
+            - B{{ c.n }}: {{ c.from }} -> {{ c.shown }}
+            {%- if c.to in files or c.to == 'HomePower' -%}
+            {%- set f = files.get(c.to, ['', '', 'sensor.hbc_bN_src_power']) -%}
             {%- set mark = f[2] | replace('hbc_bN', 'hbc_b' ~ c.n) | replace('marstek_mN', 'marstek_m' ~ c.n) %}
-            {%- if c.to == 'Marstek Venus E (Modbus)' %}
+            {%- if c.to == 'HomePower' %}
+              Through HomePower's driver: requires the HBC+ battery drivers integration (custom_components/hbc_plus_drivers, added under Settings > Devices & services) and the IP address under B{{ c.n }} on the Batteries view ({{ 'brand, passwords and API keys' if c.shown == 'HomePower' else 'passwords and API keys, where needed' }}: hbc_plus_drivers in packages/hbc_config.yaml, option E). Switch on 'HBC+ may control' once the readings are right. {{ '**Not found yet:** the integration is not added.' if not has_value('sensor.hbc_version_hbc_plus_drivers') else '**Next:** fill in the IP address of B' ~ c.n ~ ' and check HomePower status there.' }}
+            {%- elif c.to == 'Marstek Venus E (Modbus)' %}
             {%- set dev = states('input_text.hbc_b' ~ c.n ~ '_device') | trim -%}
             {%- set dev = dev if dev and dev not in ['unknown', 'unavailable'] else 'marstek_m' ~ c.n %}
               Requires the {{ c.to }} file '{{ f[0] }}' in packages/hbc_plus/batteries/: copy it from examples/batteries/ as hbc_b{{ c.n }}_marstek_modbus_tcp.yaml, replace marstek_mx with {{ dev }}, Marstek mx with {{ dev | replace('_', ' ') | replace('marstek', 'Marstek') }} and marstekvenusx with marstekvenus{{ c.n }}, then restart Home Assistant. {{ '**Found:** the file is loaded.' if ('sensor.' ~ dev ~ '_battery_power') in integration_entities('modbus') else '**Not found yet:** HBC+ cannot use B' ~ c.n ~ ' until it is loaded.' }}
@@ -3331,20 +3378,42 @@ automation:
           entity_id: input_number.house_battery_count
         data:
           value: "{{ state_attr('sensor.hbc_battery_count', 'last_slot') | int(1) }}"
-  # The chosen type (dashboard) starts equal to the type, also after the migration or an apply.
+  # The chosen type (dashboard) starts equal to the type, also after the migration or an apply. A HomePower slot
+  # shows its battery by name (input_select.hbc_bN_homepower_brand), or 'HomePower' when hbc_config.yaml names it.
   - id: hbc_battery_type_pending_follow
     alias: "HBC+: chosen battery type follows the applied type"
     mode: queued
     triggers:
       - trigger: state
         entity_id: [input_select.hbc_b1_type, input_select.hbc_b2_type, input_select.hbc_b3_type,
-                    input_select.hbc_b4_type, input_select.hbc_b5_type, input_select.hbc_b6_type]
+                    input_select.hbc_b4_type, input_select.hbc_b5_type, input_select.hbc_b6_type,
+                    input_select.hbc_b1_homepower_brand, input_select.hbc_b2_homepower_brand,
+                    input_select.hbc_b3_homepower_brand, input_select.hbc_b4_homepower_brand,
+                    input_select.hbc_b5_homepower_brand, input_select.hbc_b6_homepower_brand]
+    variables:
+      n: "{{ trigger.entity_id | regex_findall_index('hbc_b(\\d)_') }}"
+      t: "{{ states('input_select.hbc_b' ~ n ~ '_type') }}"
+      b: "{{ states('input_select.hbc_b' ~ n ~ '_homepower_brand') }}"
+      brands: "{{ state_attr('input_select.hbc_b' ~ n ~ '_homepower_brand', 'options') or [] }}"
+      # a HomePower slot named only in hbc_config.yaml: the battery the integration runs, by name
+      shown: >-
+        {%- set yb = brands[0] if brands | count > 0 else '' -%}
+        {%- if t != 'HomePower' -%}{{ t }}
+        {%- elif b in brands and b != yb -%}{{ b }}
+        {%- else -%}{{ state_attr('sensor.hbc_b' ~ n ~ '_src_power', 'battery') or '' }}
+        {%- endif -%}
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ shown not in ['unknown', 'unavailable', '']
+             and shown in (state_attr('input_select.hbc_b' ~ n ~ '_type_pending', 'options') or [])
+             and shown != states('input_select.hbc_b' ~ n ~ '_type_pending') }}
     actions:
       - action: input_select.select_option
         target:
-          entity_id: "{{ trigger.entity_id ~ '_pending' }}"
+          entity_id: "input_select.hbc_b{{ n }}_type_pending"
         data:
-          option: "{{ trigger.to_state.state }}"
+          option: "{{ shown }}"
 
 sensor:
   # ---- hbc_battery_model ----

@@ -1,5 +1,5 @@
 ###########################################################################################################
-# HBC+ v2.0 - Zendure SolarFlow as battery type "Zendure" (slot B2)                    EXAMPLE, NOT TESTED
+# HBC+ v2.0 - Zendure SolarFlow for battery type "Generic" (slot B2)                    EXAMPLE, NOT TESTED
 #
 # What this file does
 #   Talks to a Zendure SolarFlow over its local HTTP API (zenSDK) and gives HBC+ the names of option D:
@@ -32,7 +32,7 @@
 #      hbc_config.yaml, or the Generic wrappers of a test simulator) for this slot.
 #   3. Restart Home Assistant. Set input_text.hbc_b2_zendure_ip to the IP address (no http://, no slash).
 #   4. Optional: input_number.hbc_b2_zendure_capacity, your capacity in kWh. 0 = read it from the packs.
-#   5. Batteries view: slot B2 type Zendure (in Full stop), Apply, run the self-test.
+#   5. Batteries view: slot B2 type Generic (in Full stop), Apply, run the self-test.
 #
 # How control works (zenSDK, POST /properties/write with {"sn": ..., "properties": {...}})
 #   charge     acMode 1 (input), inputLimit = power_w,  smartMode 1

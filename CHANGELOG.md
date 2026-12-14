@@ -20,10 +20,23 @@ user guide; a migration script copies your settings.
   `input_text.hbc_bN_device` and `script.hbc_marstek_command`. A seventh package file; the version check knows it.
 - **Generic driver** — `sensor.hbc_bN_src_*` plus `script.hbc_bN_set` (option D in `hbc_config.yaml`); deadband
   50 W, at most every 2 s, keepalive 60 s.
-- **Zendure, Anker Solix, Sessy and Hoymiles** — battery types that use the Generic driver with a ready bridge
+- **Bridge packages for Zendure, Anker Solix, Sessy and Hoymiles** — for battery type Generic: a ready bridge
   package per slot in `examples/batteries/` (Zendure SolarFlow local HTTP, Anker SOLIX Modbus TCP, Sessy local
   HTTP, Hoymiles MQTT), with a real firmware hand-over where the device has one. The self-test checks the package
-  and suggests the type. Protocol knowledge from Omnibattery (GPL-3.0). Not yet tested on hardware.
+  and suggests type Generic. The same batteries are in the battery type list by name through HomePower. Protocol knowledge from Omnibattery (GPL-3.0). Not yet tested on hardware.
+- **HomePower battery drivers** — battery type *HomePower*: the new integration `custom_components/hbc_plus_drivers`
+  runs the battery drivers of HomePower (raymondjstone/HomePower, MIT, copied unchanged by `tools/sync-homepower.py`)
+  for some 30 batteries (Anker SOLIX, EcoFlow STREAM, Huawei LUNA2000, Sungrow SH, SolaX, FoxESS, Sigenergy, AlphaESS,
+  SolarEdge, Solis, Sunsynk/Deye, Victron ESS, Marstek, Zendure, Sessy, Hoymiles, Indevolt, APsystems, HomeWizard,
+  Tesla Powerwall, GoodWe). Added under Devices & services; per slot the battery is chosen by name in the battery type
+  list (it ends with HomePower's batteries; *Apply* sets type HomePower and the brand), the IP address and *HBC+ may
+  control* on the Batteries view (new package `drivers/hbc_driver_homepower.yaml`, `sensor.hbc_bN_battery_name` in
+  the card headings), extras such as passwords in option E of `hbc_config.yaml`. It creates the `hbc_bN_src_*` sensors and
+  `binary_sensor.hbc_bN_src_controlled`, and HBC+ (Node-RED *Battery driver*, `script.hbc_battery_command`) sends its
+  commands to `hbc_plus_drivers.set`. Monitor only until *HBC+ may control* is on; hands the battery back when HBC+ sends no
+  command for 180 s and when Home Assistant stops. Self-test, type notification, dashboards and the update check
+  (part `hbc_plus_drivers`, `sensor.hbc_version_hbc_plus_drivers`) know the type. Tests in `tests/hbc_plus_drivers/`.
+  Control not yet tested on hardware.
 - **Measure only** — counted in the fleet sensors, never steered, skipped by phase detection.
 - **Fleet sensors** — `sensor.hbc_battery_fleet_*` (available and max energy, controllable usable SoC, max charge
   and discharge power within the phase guard headroom) and `sensor.hbc_battery_count`.
@@ -469,7 +482,7 @@ Includes everything in 1.2.1 and 1.2.2.
   signal and P/I/D terms to their helper ranges, and a tick with an unknown grid power or target is skipped (the
   batteries keep their last setpoint). Node-RED and `hbc_control.yaml`.
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
-  feed still starts at yesterday 00:00, and the *Today and tomorrow per interval* list read the price list by
+  feed still starts at yesterday 00:00, and the *Today & tomorrow per interval* list read the price list by
   position: *Today* showed yesterday and *Tomorrow* showed today (also the current-quarter highlight, Range and
   Spread). The Grid Clock feed parse now starts the price list at today's midnight. In the Price flow.
 - **Heartbeat fallback could not hand the batteries back** — the automations that give the batteries back to the

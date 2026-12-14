@@ -1,5 +1,5 @@
 ###########################################################################################################
-# HBC+ v2.0 - Hoymiles battery (MQTT) as battery type "Hoymiles" (slot B2)               EXAMPLE, NOT TESTED
+# HBC+ v2.0 - Hoymiles battery (MQTT) for battery type "Generic" (slot B2)               EXAMPLE, NOT TESTED
 #
 # What this file does
 #   Reads and steers a Hoymiles battery through its MQTT Service (via the MQTT broker Home Assistant already uses)
@@ -34,7 +34,7 @@
 #      hbc_config.yaml, or the Generic wrappers of a test simulator) for this slot.
 #   3. Restart Home Assistant. Set input_number.hbc_b2_hoymiles_capacity: MS-A2 2.24 kWh per unit,
 #      HiBattery 1920 AC 1.92 kWh per unit, HiBattery 4020 X / 4020 AC 4.02 kWh per pack.
-#   4. Batteries view: slot B2 type Hoymiles (in Full stop), Apply, run the self-test.
+#   4. Batteries view: slot B2 type Generic (in Full stop), Apply, run the self-test.
 #   The battery publishes quick/state every second. If that fills your recorder, exclude the sensors you do not
 #   need (not sensor.hbc_b2_src_power: HBC+ uses its history).
 #

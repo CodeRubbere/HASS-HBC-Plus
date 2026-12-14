@@ -126,8 +126,8 @@
 # END option C
 
 # ---- Option D: a battery of another brand (battery type Generic or Measure only, HBC+ v2.0) ------------
-# Zendure, Anker Solix, Sessy or Hoymiles? Use the battery type of that name and its ready bridge package from
-# examples/batteries/ instead of this option.
+# Zendure, Anker Solix, Sessy or Hoymiles? Choose it by name in the battery type list (HomePower, option E), or use
+# its ready bridge package from examples/batteries/ with type Generic instead of writing this yourself.
 # Set the type of the slot (B1..B6) to Generic or Measure only on the Batteries view, then give HBC+ that
 # battery's values under fixed names: sensor.hbc_bN_src_* (N = the slot). The example is for slot B2; for another
 # slot copy the block and replace every b2. Power in W, + = charging, - = discharging (AC side); SoC in %;
@@ -193,6 +193,37 @@
 #             data:
 #               value: 0
 # END option D
+
+# ---- Option E: extras for a battery of type HomePower (HomePower's drivers, HBC+ v2.0) --------------------------
+# HBC+ ships HomePower's battery drivers (github.com/raymondjstone/HomePower, MIT) as a small integration:
+# custom_components/hbc_plus_drivers. Copy that folder to /config/custom_components/, restart, and add it under
+# Settings > Devices & services > Add integration > HBC+ battery drivers. Then choose each battery by name in its
+# battery type list on the Batteries view (in Full stop, Apply), fill in its IP address and, once the readings are
+# right, switch on 'HBC+ may control'.
+# This option is only for what the view cannot hold. Per slot, the brand, the IP address and the switch on the view
+# win; this adds the rest:
+#   connection     port, unit_id; username/password (Sessy); region/access_key/secret_key/sn (EcoFlow cloud);
+#                  model for Marstek (e_v12, e_v3, a, d; default e_v12), FoxESS (h1, h3) and Sunsynk (auto, single,
+#                  three); phases for Victron (1, 3); device_id for Hoymiles; host for a slot without the view
+#   profile        the brand by its profile name (list in the user guide), when you do not choose it on the view
+#   capacity_wh, max_charge_w, max_discharge_w, min_soc
+#                  only when the battery does not report them (HomePower status under the slot says so)
+#   entities, mode_map, invert_power
+#                  for the brands that drive another integration's entities (Tesla Powerwall, Zendure Hub/Hyper/ACE/AIO,
+#                  GoodWe, Anker Solarbank 2/3, Other battery)
+# Use !secret for passwords and API keys. scan_interval (s, default 10) and command_timeout (s, default 180: no
+# command from HBC+ for this long while charging or discharging = back to the battery's own control) are optional.
+# BEGIN option E
+# hbc_plus_drivers:
+#   batteries:
+#     - slot: 2                             # brand Sessy and its IP address chosen on the Batteries view
+#       connection:
+#         username: !secret sessy_user      # << the login printed on the Sessy dongle
+#         password: !secret sessy_password
+#     - slot: 3                             # brand Marstek Venus E / A / D chosen on the Batteries view
+#       connection:
+#         model: e_v3                       # << Venus E v3 (default e_v12: Venus E v1/v2 through an RS485 bridge)
+# END option E
 
 # ---------------------------------------------------------------------------------------------------------
 # Refresh HBC's price data when the data BEHIND the selected tariff source changes

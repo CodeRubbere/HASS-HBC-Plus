@@ -15,6 +15,9 @@ Where HBC+ keeps its version, per part:
                                              sensor.hbc_release_dashboard_number (major x 10000 +
                                              minor x 100 + patch); a card shown for exactly this
                                              release uses the range above: N-1 / below: N+1
+  drivers    custom_components/hbc_plus_drivers/   "version" in manifest.json and VERSION = "X.Y.Z" in
+                                             its const.py (v2.0: HomePower's battery drivers; the vendored homepower/
+                                             folder has no HBC+ version of its own)
   manifest   versions.json                   every part and its version; Home Assistant reads it from
                                              GitHub at the release tag (update check)
 Only the Python standard library is used, so the scripts also run in a GitHub Action.
@@ -86,6 +89,25 @@ def package_re(name):
                       r'\n(?:[ \t]+[^\n]*\n)*?[ \t]+state: ")(' + VER + r')(")')
 
 
+DRIVERS_DIR = os.path.join('custom_components', 'hbc_plus_drivers')   # v2.0: the HBC+ battery drivers integration
+DRIVERS_PART = 'hbc_plus_drivers'
+MANIFEST_VER_RE = re.compile(r'("version":\s*")(' + VER + r')(")')
+CONST_PY_RE = re.compile(r'^(VERSION = ")(' + VER + r')(")', re.M)
+
+
+def drivers_versions(root):
+    """{place: version} of the HBC+ battery drivers integration; {} when the repository has none."""
+    d = os.path.join(root, DRIVERS_DIR)
+    if not os.path.isdir(d):
+        return {}
+    out = {}
+    for f, rx in (('manifest.json', MANIFEST_VER_RE), ('const.py', CONST_PY_RE)):
+        p = os.path.join(d, f)
+        m = rx.search(read(p)) if os.path.exists(p) else None
+        out[f'{DRIVERS_DIR}/{f}'.replace(os.sep, '/')] = m.group(2) if m else None
+    return out
+
+
 def flow_files(root):
     d = os.path.join(root, 'node-red')
     return sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith('.json'))
@@ -132,7 +154,7 @@ def tab_labels(data):
 
 def collect(root):
     """Every version HBC+ carries, as {part: {place: version}}."""
-    out = {'packages': {}, 'flows': {}, 'dashboard': {}}
+    out = {'packages': {}, 'flows': {}, 'dashboard': {}, 'drivers': drivers_versions(root)}
     for name in package_names(root):
         m = package_re(name).search(read(package_path(root, name)))
         out['packages'][name] = m.group(2) if m else None
@@ -188,6 +210,9 @@ def parts(root):
     da = {x for k, x in v['dashboard'].items() if k.startswith('dash')}
     out['dashboard'] = da.pop() if len(da) == 1 else None
     out.update(v['packages'])
+    if v['drivers']:
+        dv = set(v['drivers'].values())
+        out[DRIVERS_PART] = dv.pop() if len(dv) == 1 and None not in dv else None
     return out
 
 
@@ -255,6 +280,8 @@ def part_of(path):
         return 'dashboard'
     if path.startswith('www/hbc-plus/'):
         return 'www'
+    if path.startswith('custom_components/hbc_plus_drivers/'):
+        return DRIVERS_PART
     return None
 
 

@@ -11,3 +11,4 @@ secrets.yaml
 
 # Python (tools/)
 __pycache__/
+.pytest_cache/

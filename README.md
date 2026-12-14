@@ -31,6 +31,8 @@ Battery packages contributed by the community:
 - [Jos1958](https://github.com/Jos1958) — Anker SolarBank 3 Pro (cloud bridge)
 - [@wouterbouvy](https://github.com/wouterbouvy) — Anker SOLIX Solarbank Max AC / Solarbank 4 (local Modbus TCP)
 
+The battery drivers behind battery type *HomePower* are those of [HomePower](https://github.com/raymondjstone/HomePower) by Raymond Stone (MIT licence), copied unchanged into `custom_components/hbc_plus_drivers/homepower/`.
+
 ## What HBC+ adds
 
 - **Phase guard** — a phase map for up to 6 batteries (M1–M6), one active battery per phase by default, and per-phase headroom under both the grid fuse and the battery circuit, computed from the P1 meter every tick. Optional *Shared headroom* mode.
@@ -47,7 +49,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 
 **Coming in v2.0** (in development, planned for January 2027; a major release with renamed helpers and a migration script):
 
-- **Batteries of more than one brand** — each slot B1–B6 gets a type: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, *Zendure*, *Anker Solix*, *Sessy* or *Hoymiles* (each with a ready bridge package in `examples/batteries/`, not yet tested on real batteries), *Generic* (any other battery Home Assistant can steer, through a small script) or *Measure only* (counted, never steered).
+- **Batteries of more than one brand** — each slot B1–B6 gets a type: *Marstek Venus E (Modbus)*, *Marstek Venus E (RS-485)*, one of some 40 batteries by name through [HomePower](https://github.com/raymondjstone/HomePower)'s drivers (the integration `custom_components/hbc_plus_drivers`), *Generic* (any other battery Home Assistant can steer, through a small script or a ready bridge package for Zendure, Anker Solix, Sessy or Hoymiles in `examples/batteries/`) or *Measure only* (counted, never steered).
 - **Fleet sensors** for HELIOS, Batterijplan and your own automations, with max powers that respect the phase guard.
 - **Safer** — a watchdog stops a battery when the control loop stalls, and stale Marstek readings count as unavailable.
 - **Per battery** — energy counters, wear cost, and a self-test with checks per type.
@@ -84,13 +86,14 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 | `packages/` | Home Assistant packages: the folder `hbc_plus/` with six files — `hbc_control.yaml` (core helpers, Strategy arbiter, the phase-aware heartbeat fallback, notifications), `hbc_prices.yaml` (Grid Clock feed, price guard, Batterijplan indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, setup self-test, battery calibration), `hbc_savings.yaml` (savings, load forecast) and `hbc_dashboard.yaml` (dashboard helpers) — and your own `hbc_config.yaml` |
 | `dashboards/hbc_plus.yaml` | The *Home Battery Control Plus* dashboard: Overview, Batteries, PID Control, **Phase guard**, Savings, Settings and Logging |
 | `dashboards/hbc_plus.nl.yaml` | The same dashboard in Dutch (use one of the two) |
+| `custom_components/hbc_plus_drivers/` | v2.0: the HBC+ battery drivers integration (battery type *HomePower*) with HomePower's drivers in `homepower/`; copy it into your HA `custom_components/` folder when you use it |
 | `www/hbc-plus/` | The dashboard logo; copy it into your HA `www/` folder |
 | `assets/logo/` | The HBC+ logo as SVG and PNG: on light, on dark, one colour, app icon, GitHub social preview |
 | `node-red/hbc-plus-all-flows.json` | All 16 HBC+ Node-RED tabs in one import file |
 | `node-red/*.json` | The same tabs as separate files |
 | `node-red/README.md` | Per-tab overview of what HBC+ changes |
 | `node-red/examples/` | Example tab for the shared price fetch |
-| `tools/` | For maintainers: `set-version.py` sets the version of a release and writes `versions.json`; `check-versions.py` (versions, identical flow files, the package lists, `versions.json`), `check-docs.py` (English and Dutch guide in step, CHANGELOG entry) and `release-files.py` (what changed since the last tag, and that every changed part has a new version). `hooks/pre-commit` runs the first two before each commit (`git config core.hooksPath tools/hooks`). The GitHub Action in `.github/workflows/` runs them on every push and makes a draft release with the zip on a tag |
+| `tools/` | For maintainers: `set-version.py` sets the version of a release and writes `versions.json`; `check-versions.py` (versions, identical flow files, the package lists, `versions.json`), `check-docs.py` (English and Dutch guide in step, CHANGELOG entry) and `release-files.py` (what changed since the last tag, and that every changed part has a new version). `hooks/pre-commit` runs the first two before each commit (`git config core.hooksPath tools/hooks`). `sync-homepower.py` copies a newer HomePower into `custom_components/hbc_plus_drivers/homepower/`. The GitHub Action in `.github/workflows/` runs them, and the tests in `tests/hbc_plus_drivers/`, on every push and makes a draft release with the zip on a tag |
 | `versions.json` | The release manifest: every part and its version. Home Assistant reads it at the release tag to say which parts are older than the release |
 | `docs/` | User guide in English and Dutch, and the release notes per version (English and Dutch) |
 
@@ -100,7 +103,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Node-RED** (add-on or standalone) with `node-red-contrib-home-assistant-websocket` 0.80 or newer.
 - **Node-RED palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: the MQTT integration in HA with a broker.
-- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP). From v2.0 also Zendure, Anker Solix, Sessy and Hoymiles, other brands as *Generic* or *Measure only*, and the Marstek device name per slot is free.
+- **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP). From v2.0 also some 40 more through HomePower's drivers (chosen by name), other brands as *Generic* or *Measure only*, and the Marstek device name per slot is free.
 - **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import.
 - **Dashboard URL**: `home-battery-control-plus`, so the buttons that open other views work. The name does not matter; the URL cannot be changed later.
 - **Dashboard**: `apexcharts-card` (2.3 or newer), `card-mod`, `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
