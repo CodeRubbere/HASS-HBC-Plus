@@ -201,9 +201,10 @@ views:
         card_mod:
           style:
             .: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
@@ -211,9 +212,10 @@ views:
                 --ha-card-border-width: 2px;
               }
             ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
@@ -6415,10 +6417,16 @@ views:
                                and bp_pts | count > 0 -%}
               {%- set he_on  = is_state('input_select.house_battery_strategy',
               'Helios') and h_ts | count > 0 -%} {%- set mode   = 'bp' if bp_on
-              else ('helios' if he_on else 'hbc') -%} {#- HBC+ v1.3: Batterijplan chosen but no plan points: say so, do not fall back to HBC+ marks -#} {%- set bp_sel = is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') or (is_state('input_select.hbc_control_mode', 'External') and is_state('input_select.hbc_external_controller', 'Batterijplan')) -%} {%- set mode = 'bp_none' if (mode != 'bp' and bp_sel) else mode -%} {%- set bp_t0  =
-              (bp_pts[0][0] | int) if bp_pts else 0 -%} {%- set h_t0   =
-              (as_timestamp(h_ts[0] | string, 0) | int) if h_ts else 0 -%} {%-
-              set h_step =
+              else ('helios' if he_on else 'hbc') -%} {#- HBC+ v1.3:
+              Batterijplan chosen but no plan points: say so, do not fall back
+              to HBC+ marks -#} {%- set bp_sel =
+              is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') or
+              (is_state('input_select.hbc_control_mode', 'External') and
+              is_state('input_select.hbc_external_controller', 'Batterijplan'))
+              -%} {%- set mode = 'bp_none' if (mode != 'bp' and bp_sel) else
+              mode -%} {%- set bp_t0  = (bp_pts[0][0] | int) if bp_pts else 0
+              -%} {%- set h_t0   = (as_timestamp(h_ts[0] | string, 0) | int) if
+              h_ts else 0 -%} {%- set h_step =
               (state_attr('input_number.helios_optimizer_energy_plan',
               'step_size') | int(15)) * 60 -%} {#- Batterijplan plan colours
               (its plan chart legend) -#} {%- set bp_col = {'L': '#3b82f6', 'O':
@@ -6435,7 +6443,8 @@ views:
               **Plan:** Batterijplan {%- elif mode == 'bp_none' %}
 
 
-              **Plan:** Batterijplan — no plan received {%- elif mode == 'helios' %}
+              **Plan:** Batterijplan — no plan received {%- elif mode ==
+              'helios' %}
 
 
               **Plan:** HELIOS {%- else %}
@@ -6448,7 +6457,9 @@ views:
               ¢  •  **Spread:** {{ "%0.1f"|format(rng) }} ¢
 
 
-              <small>{% if mode == 'bp_none' -%} Batterijplan has not shared a plan (yet); the Plan columns stay empty until it does. {%- elif mode == 'bp' -%} <font color="#3b82f6"><ha-icon
+              <small>{% if mode == 'bp_none' -%} Batterijplan has not shared a
+              plan (yet); the Plan columns stay empty until it does. {%- elif
+              mode == 'bp' -%} <font color="#3b82f6"><ha-icon
               icon="mdi:square"></ha-icon></font> charge from grid  <font
               color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font>
               discharge <font color="#f59e0b"><ha-icon
@@ -8606,9 +8617,10 @@ views:
         card_mod:
           style:
             .: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
@@ -8616,9 +8628,10 @@ views:
                 --ha-card-border-width: 2px;
               }
             ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
@@ -8868,9 +8881,10 @@ views:
         card_mod:
           style:
             .: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
@@ -8878,9 +8892,10 @@ views:
                 --ha-card-border-width: 2px;
               }
             ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
@@ -10762,9 +10777,10 @@ views:
         card_mod:
           style:
             .: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
@@ -10772,9 +10788,10 @@ views:
                 --ha-card-border-width: 2px;
               }
             ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
@@ -13223,9 +13240,10 @@ views:
         card_mod:
           style:
             .: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
@@ -13233,9 +13251,10 @@ views:
                 --ha-card-border-width: 2px;
               }
             ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
@@ -13488,9 +13507,10 @@ views:
         card_mod:
           style:
             .: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
@@ -13498,9 +13518,10 @@ views:
                 --ha-card-border-width: 2px;
               }
             ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
@@ -13535,9 +13556,8 @@ views:
       card:
         type: markdown
         text_only: true
-        content: >
+        content: |
           ### Settings
-
 
           **Setup**, **Price guard**, **Notifications** and **EV stop trigger**.
     sections:
@@ -15053,9 +15073,10 @@ views:
         card_mod:
           style:
             .: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
@@ -15063,9 +15084,10 @@ views:
                 --ha-card-border-width: 2px;
               }
             ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
+              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
+              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
+              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
+              u >= 100
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               .badge {
