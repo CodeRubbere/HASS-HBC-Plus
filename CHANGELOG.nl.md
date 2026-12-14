@@ -422,7 +422,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   klapt de uitleg open in dezelfde kaart; *HBC+ logged a problem* toont de tijd van het laatste bericht (*Laatste om
   10:53*); de view *Batterijen* begint met de batterijkaarten *Marstek M1…M6*. Alleen het dashboard.
 - **Prijsmarkeringen met Batterijplan** — met control mode *External* + *Batterijplan* en geen plan van Batterijplan
-  zegt de lijst *Vandaag en morgen per interval* *Batterijplan — geen plan ontvangen* en blijven de kolommen *Plan*
+  zegt de lijst *Vandaag & morgen per interval* *Batterijplan — geen plan ontvangen* en blijven de kolommen *Plan*
   leeg, in plaats van dat stil HBC+'s eigen markeringen verschijnen. Alleen het dashboard.
 
 ### Opgelost
@@ -442,7 +442,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   `[tijd, waarde]`. De drie prijsgrafieken geven dat terug, en de staafkleuren komen uit `apex_config.fill.colors`.
   ApexCharts Card **2.3 of nieuwer is nu nodig**; met 2.2.x blijven de prijsgrafieken leeg. Alleen dashboard.
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
-  Clock-feed nog op gisteren 00:00, en de lijst *Vandaag en morgen per interval* las de prijslijst op positie:
+  Clock-feed nog op gisteren 00:00, en de lijst *Vandaag & morgen per interval* las de prijslijst op positie:
   *Vandaag* toonde gisteren en *Morgen* toonde vandaag (ook de markering van het huidige kwartier, Bereik en
   Spreiding). *Grid Clock feed parse* laat de prijslijst nu beginnen om middernacht vandaag. In de Price-flow.
 - **Heartbeat-fallback kon de batterijen niet teruggeven** — de automatiseringen die de batterijen teruggeven aan de

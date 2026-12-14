@@ -5454,14 +5454,14 @@ views:
             icon: mdi:flash
           - type: heading
             icon: mdi:information
-            heading: Energie- en batterijgebruik
+            heading: Energie & batterijgebruik
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Energie- en batterijgebruik
+                  title: Energie & batterijgebruik
                   content:
                     type: markdown
                     card_mod:
@@ -6371,35 +6371,53 @@ views:
             icon: mdi:chart-bar
           - type: heading
             icon: mdi:format-list-bulleted
-            heading: Vandaag en morgen per interval
+            heading: Vandaag & morgen per interval
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Vandaag en morgen per interval
+                  title: Vandaag & morgen per interval
                   content:
                     type: markdown
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: >-
+                    content: |-
                       **De prijslijst.**
 
+                      Per interval: de prijs van vandaag en morgen in ct/kWh, het plan en de trend. De prijzen van morgen verschijnen zodra ze gepubliceerd zijn, meestal 's middags.
 
-                      Per interval: de prijs van vandaag en morgen in ct/kWh, de
-                      markering van HBC+ (goedkoop, gewoon of duur) en de trend.
-                      De prijzen van morgen verschijnen zodra ze gepubliceerd
-                      zijn, meestal 's middags.
+                      **De kolommen Plan.** De regel *Plan* boven de lijst zegt wiens plan ze tonen: de eigen prijsmarkering van HBC+, Batterijplan (regelmodus *Extern* met *Batterijplan*) of HELIOS (*Extern* met *HELIOS*). Een — betekent dat er voor dat interval geen plan is.
 
+                      **Prijsmarkering van HBC+**
+                      - 🟢 **Goedkoop**: een van de goedkope intervallen van de dag.
+                      - 🔴 **Duur**: een van de dure intervallen van de dag.
+                      - — **Gewoon**: niet goedkoop en niet duur.
 
-                      Sluit de lijst door nog eens op de gemarkeerde badge
-                      **Prijzen** te tikken.
+                      **Batterijplan**
+                      - <font color="#3b82f6"><ha-icon icon="mdi:square"></ha-icon></font> **Laden van het net**: de batterijen laden van het net.
+                      - <font color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font> **Ontladen**: de batterijen leveren aan het huis.
+                      - <font color="#f59e0b"><ha-icon icon="mdi:square"></ha-icon></font> **Vasthouden**: de batterijen houden hun lading vast en staan stil.
+                      - <font color="#ec4899"><ha-icon icon="mdi:square"></ha-icon></font> **Terugleveren**: de batterijen leveren energie terug aan het net.
+                      - <font color="#94a3b8"><ha-icon icon="mdi:square"></ha-icon></font> **Alleen zon**: de batterijen laden alleen met zonne-overschot.
 
+                      **HELIOS**
+                      - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: laden van het net met het vermogen dat HELIOS plande.
+                      - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: laden van het net, eventueel samen met zon.
+                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar** (ook *Charge Limit*): laden met alleen zon, zonder te ontladen.
+                      - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: energie uit de batterijen verkopen aan het net met het vermogen dat HELIOS plande.
+                      - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: de batterijen ontladen (HELIOS koppelt het aan *Sell*).
+                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (*NOM-A*, *NOM-B*, *NOM-BZ*): zelfverbruik, de batterijen voorkomen afname van en teruglevering aan het net.
+                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (*NOM-CS*, *NOM-CN*, *NOM-CZ*) en <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (*NOM-D*, *NOM-DZ*): de andere zelfverbruik-varianten van HELIOS.
+                      - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: de batterijen staan stand-by en voorkomen, met peak shaving aan, vermogenspieken.
+                      - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: vóór de start van het HELIOS-plan, niet gepland.
+                      - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Rood**: een naam die HBC+ niet kent.
 
-                      [Meer in de
-                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#price)
+                      Sluit de lijst door nog eens op de gemarkeerde badge **Prijzen** te tikken.
+
+                      [Meer in de gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#price)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,

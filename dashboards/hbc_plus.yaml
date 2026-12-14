@@ -5434,14 +5434,14 @@ views:
             icon: mdi:flash
           - type: heading
             icon: mdi:information
-            heading: Energy and battery use
+            heading: Energy & battery use
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Energy and battery use
+                  title: Energy & battery use
                   content:
                     type: markdown
                     card_mod:
@@ -6350,35 +6350,53 @@ views:
             icon: mdi:chart-bar
           - type: heading
             icon: mdi:format-list-bulleted
-            heading: Today and tomorrow per interval
+            heading: Today & tomorrow per interval
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Today and tomorrow per interval
+                  title: Today & tomorrow per interval
                   content:
                     type: markdown
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: >-
+                    content: |-
                       **The price list.**
 
+                      Per interval: today's and tomorrow's price in ct/kWh, the plan and the trend. Tomorrow's prices fill in once they are published, usually in the afternoon.
 
-                      Per interval: today's and tomorrow's price in ct/kWh,
-                      HBC+'s mark (cheap, regular or expensive) and the trend.
-                      Tomorrow's prices fill in once they are published, usually
-                      in the afternoon.
+                      **The Plan columns.** The *Plan* line above the list says whose plan they show: HBC+'s own price marks, Batterijplan (control mode *External* with *Batterijplan*) or HELIOS (*External* with *HELIOS*). A — means there is no plan for that interval.
 
+                      **HBC+ price marks**
+                      - 🟢 **Cheap**: one of the cheap intervals of the day.
+                      - 🔴 **Expensive**: one of the expensive intervals of the day.
+                      - — **Regular**: neither cheap nor expensive.
 
-                      Close the list by tapping the highlighted **Prices** badge
-                      again.
+                      **Batterijplan**
+                      - <font color="#3b82f6"><ha-icon icon="mdi:square"></ha-icon></font> **Charge from grid**: the batteries charge from the grid.
+                      - <font color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: the batteries supply the house.
+                      - <font color="#f59e0b"><ha-icon icon="mdi:square"></ha-icon></font> **Hold**: the batteries keep their charge and stay idle.
+                      - <font color="#ec4899"><ha-icon icon="mdi:square"></ha-icon></font> **Feed in**: the batteries sell energy to the grid.
+                      - <font color="#94a3b8"><ha-icon icon="mdi:square"></ha-icon></font> **Solar only**: the batteries charge only from surplus solar.
 
+                      **HELIOS**
+                      - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: charge from the grid at the power HELIOS planned.
+                      - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: charge from the grid, optionally together with solar.
+                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar** (also *Charge Limit*): charge with solar only, without discharging.
+                      - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: sell energy from the batteries to the grid at the power HELIOS planned.
+                      - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: discharge the batteries (HELIOS pairs it with *Sell*).
+                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (*NOM-A*, *NOM-B*, *NOM-BZ*): self-consumption, the batteries prevent import from and export to the grid.
+                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (*NOM-CS*, *NOM-CN*, *NOM-CZ*) and <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (*NOM-D*, *NOM-DZ*): HELIOS's other self-consumption variants.
+                      - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: the batteries stand by and, with peak shaving on, prevent power peaks.
+                      - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: before the start of the HELIOS plan, not planned.
+                      - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Red**: a name HBC+ does not know.
 
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
+                      Close the list by tapping the highlighted **Prices** badge again.
+
+                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,

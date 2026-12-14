@@ -392,7 +392,7 @@ Includes everything in 1.2.1 and 1.2.2.
   card; *HBC+ logged a problem* shows the time of the latest message (*Latest at 10:53*); the *Batteries* view starts with the
   battery cards *Marstek M1…M6*. Dashboard only.
 - **Price marks list with Batterijplan** — with control mode *External* + *Batterijplan* and no plan from Batterijplan,
-  the *Today and tomorrow per interval* list says *Batterijplan — no plan received* and leaves its *Plan* columns empty,
+  the *Today & tomorrow per interval* list says *Batterijplan — no plan received* and leaves its *Plan* columns empty,
   instead of silently showing HBC+'s own marks. Dashboard only.
 
 ### Fixed
@@ -411,7 +411,7 @@ Includes everything in 1.2.1 and 1.2.2.
   `[time, value]`. The three price charts return that, and the bar colours come from `apex_config.fill.colors`.
   ApexCharts Card **2.3 or newer is now required**; on 2.2.x the price charts stay empty. Dashboard only.
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
-  feed still starts at yesterday 00:00, and the *Today and tomorrow per interval* list read the price list by
+  feed still starts at yesterday 00:00, and the *Today & tomorrow per interval* list read the price list by
   position: *Today* showed yesterday and *Tomorrow* showed today (also the current-quarter highlight, Range and
   Spread). The Grid Clock feed parse now starts the price list at today's midnight. In the Price flow.
 - **Heartbeat fallback could not hand the batteries back** — the automations that give the batteries back to the
