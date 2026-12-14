@@ -14616,72 +14616,115 @@ views:
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
       - type: grid
+        column_span: 4
         cards:
           - type: heading
-            heading: Last quarter
+            heading: Table A - per quarter
             heading_style: title
             icon: mdi:table-clock
           - type: markdown
+            grid_options:
+              columns: full
             content: |-
               {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
-              {%- set r = state_attr('sensor.hbc_history_quarter', 'row') or {} -%}
-              {%- if not r.get('ts_utc') %}
-              No quarter written yet: the first row comes at the second quarter after a restart.
+              {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
+              {%- set rows = (state_attr('sensor.hbc_history_quarter', 'recent') or []) | selectattr('ts_utc', 'defined') | list | reverse | list -%}
+              {%- if rows | count == 0 %}
+              No quarter written yet: the first row comes at the second quarter after HA starts.
               {%- else %}
-              <font color="grey">{{ as_timestamp(r.ts_utc) | timestamp_custom('%d-%m %H:%M') }} – {{ (as_timestamp(r.ts_utc) + 900) | timestamp_custom('%H:%M') }} · Strategy {{ r.strategy }}{{ ' / ' ~ r.sub_strategy if r.sub_strategy not in [none, '', 'unknown'] }}</font>
+              <font color="grey"><small>`hbc_history_quarter`: last {{ rows | count }} quarters, newest first. Times are local; energy in kWh, prices in ct/kWh. Scroll sideways for all fields.</small></font>
 
-              | | |
-              |:--|--:|
-              | Buy / sell price | {{ v(r.price_import) }} / {{ v(r.price_export) }} ct/kWh |
-              | Grid import / export | {{ v(r.grid_import_kwh) }} / {{ v(r.grid_export_kwh) }} kWh |
-              | Home / PV | {{ v(r.home_kwh) }} / {{ v(r.pv_kwh) }} kWh |
-              | PV forecast / load forecast | {{ v(r.pv_forecast_kwh) }} / {{ v(r.load_forecast_kwh) }} kWh |
-              | Battery charge / discharge | {{ v(r.bat_charge_kwh) }} / {{ v(r.bat_discharge_kwh) }} kWh |
-              | EV charge / connected | {{ v(r.ev_charge_kwh) }} / {{ v(r.ev_connected_min) }} kWh / min |
+              | Quarter | Buy ct/kWh | Sell ct/kWh | Market ct/kWh | Day ahead prices | Import kWh | Export kWh | Import peak kW | Export peak kW | Home kWh | Heat pump kWh | EV charge kWh | EV discharge kWh | EV connected min | EV SoC % | PV kWh | PV forecast kWh | Load forecast kWh | Battery SoC % | Battery energy kWh | Battery charge kWh | Battery discharge kWh | Strategy | Sub-strategy | Steered by | Quality |
+              |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|
+              {%- for r in rows %}
+              | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.heatpump_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.steered_by) }} | {{ v(r.quality) }} |
+              {%- endfor %}
 
-              {%- set q = r.quality | int(0) -%}
-              {%- set names = ['counter missing', 'price missing', 'PV missing', 'PV forecast missing', 'load forecast missing', 'PV forecast taken late', 'home not computable'] -%}
-              {%- set ns = namespace(l=[]) -%}
-              {%- for i in range(names | count) if q // (2 ** i) % 2 == 1 -%}{%- set ns.l = ns.l + [names[i]] -%}{%- endfor %}
-
-              <small><font color="grey">Quality: {{ 'complete' if q == 0 else ns.l | join(', ') }}</font></small>
+              <small><font color="grey">quality: 0 = complete; 1 counter, 2 price, 4 PV, 8 PV forecast, 16 load forecast, 32 late forecast, 64 home missing (added up).</font></small>
               {%- endif %}
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                  ha-markdown {
+                    display: block;
+                    overflow-x: auto;
+                  }
+                ha-markdown$: |
+                  table {
+                    white-space: nowrap;
+                    font-size: 12px;
+                  }
+      - type: grid
+        column_span: 4
+        cards:
           - type: heading
-            heading: Settings in force
+            heading: Table B - settings
             heading_style: title
             icon: mdi:table-cog
           - type: markdown
+            grid_options:
+              columns: full
             content: |-
-              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(2) if x is number else x) }}{%- endmacro -%}
-              {%- set c = state_attr('sensor.hbc_history_config', 'row') or {} -%}
-              {%- if c.get('valid_from_utc') %}
-              <font color="grey">since {{ as_timestamp(c.valid_from_utc) | timestamp_custom('%d-%m-%Y %H:%M') }}</font>
+              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
+              {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
+              {%- set rows = (state_attr('sensor.hbc_history_config', 'recent') or []) | selectattr('valid_from_utc', 'defined') | list | reverse | list -%}
+              {%- set cur = state_attr('sensor.hbc_history_config', 'row') or {} -%}
+              {%- if rows | count == 0 and cur.get('valid_from_utc') %}{%- set rows = [cur] %}{%- endif %}
+              {%- if rows | count == 0 %}
+              No settings row yet. HBC+ writes one as soon as every controlled battery reports its capacity and maximum power.
+              {%- set ns = namespace(l=[]) -%}
+              {%- for i in range(1, 7) -%}
+              {%- set ty = states('input_select.hbc_b' ~ i ~ '_type') -%}
+              {%- if ty in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
+              {%- for s in ['capacity', 'max_charge_power', 'max_discharge_power'] if not is_number(states('sensor.hbc_b' ~ i ~ '_' ~ s)) -%}
+              {%- set ns.l = ns.l + ['sensor.hbc_b' ~ i ~ '_' ~ s] -%}
+              {%- endfor -%}
+              {%- endif -%}
+              {%- endfor %}
+
+              <small><font color="grey">{{ 'Not reporting yet: ' ~ ns.l | join(', ') if ns.l else 'All batteries report; the row comes within 5 minutes.' }}</font></small>
+              {%- else %}
+              <font color="grey"><small>`hbc_history_config`: last {{ rows | count }} rows, newest first (top row is in force). Times are local. Scroll sideways for all fields.</small></font>
+
+              | Valid from | Batteries | Battery types | Max charge W | Max discharge W | Usable capacity kWh | Energy below cutoff kWh | Round-trip eff. % | Wear cost ct/kWh | Import limit kW | Export limit kW | Capacity tariff limit | Contract | Contract type | Markup import ct/kWh | Markup export ct/kWh | Net metering | Strategy | EV max charge W | EV min charge W | EV max discharge W | EV efficiency % | Changed |
+              |:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|--:|:--|--:|--:|--:|--:|:--|
+              {%- for r in rows %}
+              | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} | {{ v(r.import_capacity_kw) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.net_metering) }} | {{ v(r.strategy_default) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} | {{ v(r.changed_fields) }} |
+              {%- endfor %}
+              {%- set sp = cur.get('strategy_params') %}
+              {%- if sp is mapping %}
+
+              <details><summary>Strategy settings</summary>
 
               | | |
-              |:--|--:|
-              | Batteries | {{ v(c.battery_types) }} |
-              | Max charge / discharge (W) | {{ v(c.bat_max_charge_w) }} / {{ v(c.bat_max_discharge_w) }} |
-              | Usable capacity (kWh) | {{ v(c.bat_capacity_kwh) }} |
-              | Round-trip efficiency (%) | {{ v(c.rte_pct) }} |
-              | Import / export limit (kW) | {{ v(c.import_capacity_kw) }} / {{ v(c.export_capacity_kw) }} |
-              | Contract | {{ v(c.contract_name) }} |
-              | Strategy | {{ v(c.strategy_default) }} |
-              | Changed | {{ v(c.changed_fields) }} |
-              {%- else %}
-              —
+              |:--|:--|
+              {%- for k2, v2 in sp.items() %}
+              | {{ k2 }} | {{ v(v2) }} |
+              {%- endfor %}
+
+              </details>
+              {%- endif %}
               {%- endif %}
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                  ha-markdown {
+                    display: block;
+                    overflow-x: auto;
+                  }
+                ha-markdown$: |
+                  table {
+                    white-space: nowrap;
+                    font-size: 12px;
+                  }
     dense_section_placement: true
-    max_columns: 3
+    max_columns: 4
     cards: []
   - type: sections
     title: Settings

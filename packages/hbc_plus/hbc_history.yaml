@@ -30,7 +30,7 @@
 # Table A 'quality' is a bitmask, 0 = complete:
 #   1 grid or battery counter missing   2 price missing        4 PV missing (no PV sensor)   8 PV forecast missing
 #   16 load forecast missing            32 PV forecast taken after the prices were published (first day)
-#   64 home energy not computable (needs grid, battery and PV)
+#   64 home energy missing (no sensor.hbc_home_energy and grid, battery or PV missing)
 ###########################################################################################################
 
 input_text:
@@ -129,6 +129,31 @@ input_boolean:
     name: Net metering (salderen)
     icon: mdi:swap-vertical-circle-outline
 
+# Home and PV energy from HBC+'s own power sensors (sensor.hbc_home_power = P1 + batteries + PV,
+# sensor.hbc_pv_power = the solar sensor from Setup). Table A takes home_kwh and pv_kwh from these;
+# home is only computed from the balance when sensor.hbc_home_energy has no value.
+sensor:
+  - platform: integration
+    source: sensor.hbc_home_power
+    name: HBC home energy
+    unique_id: hbc_home_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 4
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_pv_power
+    name: HBC PV energy
+    unique_id: hbc_pv_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 4
+    max_sub_interval:
+      minutes: 1
+
 template:
   # Version of this package file (HBC+ version check: 'HBC+ health' in Node-RED compares every
   # package with the flows; tools/set-version.py sets it on a release).
@@ -179,6 +204,9 @@ template:
             {%- set e = states('input_text.hbc_pv_power_entity_id') | trim -%}
             {%- set w = states(e) | float(0) if e else 0 -%}
             {{ ((this.attributes.get('pv_kwh', 0) | float(0)) + [w, 0] | max / 60000) | round(6) }}
+          home_kwh: >-
+            {%- set w = states('sensor.hbc_home_power') | float(0) -%}
+            {{ ((this.attributes.get('home_kwh', 0) | float(0)) + [w, 0] | max / 60000) | round(6) }}
           ev_min: >-
             {%- set e = states('input_text.hbc_ev_connected_entity_id') | trim -%}
             {%- set on = e != '' and states(e) | lower in ['on', 'true', 'connected', 'plugged_in', 'charging', 'home'] -%}
@@ -201,7 +229,7 @@ template:
           has_tomorrow: >-
             {{ marks | map(attribute='start') | map('as_timestamp', 0) | map('timestamp_custom', '%Y-%m-%d')
                | select('eq', tomorrow) | list | count > 0 }}
-          old: "{{ this.attributes.get('days', {}) if this.attributes is defined else {} }}"
+          old: "{{ state_attr('sensor.hbc_history_day_ahead', 'days') or {} }}"
           kept: >-
             {%- set ns = namespace(d={}) -%}
             {%- for k, v in old.items() if k >= yesterday -%}
@@ -295,8 +323,11 @@ template:
                 'exp': states('sensor.hbc_grid_export_energy') | float(none) if has_value('sensor.hbc_grid_export_energy') else none,
                 'ch': states('sensor.hbc_battery_charge_energy') | float(none) if has_value('sensor.hbc_battery_charge_energy') else none,
                 'dis': states('sensor.hbc_battery_discharge_energy') | float(none) if has_value('sensor.hbc_battery_discharge_energy') else none,
-                'pv': (states(ent_pv) | float(none) if ent_pv and is_number(states(ent_pv)) else none) if ent_pv
-                      else (state_attr('sensor.hbc_history_minute', 'pv_kwh') | float(none) if ent_pvw else none),
+                'pv': states(ent_pv) | float(none) if ent_pv and is_number(states(ent_pv)) else none,
+                'pvi': states('sensor.hbc_pv_energy') | float(none) if has_value('sensor.hbc_pv_energy') else none,
+                'pvm': state_attr('sensor.hbc_history_minute', 'pv_kwh') | float(none) if ent_pvw else none,
+                'home': states('sensor.hbc_home_energy') | float(none) if has_value('sensor.hbc_home_energy') else none,
+                'homem': state_attr('sensor.hbc_history_minute', 'home_kwh') | float(none),
                 'hp': states(ent_hp) | float(none) if ent_hp and is_number(states(ent_hp)) else none,
                 'evc': states(ent_evc) | float(none) if ent_evc and is_number(states(ent_evc)) else none,
                 'evd': states(ent_evd) | float(none) if ent_evd and is_number(states(ent_evd)) else none,
@@ -311,19 +342,26 @@ template:
                 'strat': states('input_select.house_battery_strategy'),
                 'sub': states('input_text.house_battery_strategy_active_sub_strategy'),
                 'by': states('sensor.hbc_steered_by')} }}
-          snap: "{{ this.attributes.get('snap', {}) if this.attributes is defined else {} }}"
+          snap: "{{ state_attr('sensor.hbc_history_quarter', 'snap') or {} }}"
           row: >-
             {%- if snap.get('ts') is number and cur.ts - snap.ts == 900 -%}
               {%- set di = cur.imp - snap.imp if cur.imp is number and snap.get('imp') is number and cur.imp >= snap.imp else none -%}
               {%- set de = cur.exp - snap.exp if cur.exp is number and snap.get('exp') is number and cur.exp >= snap.exp else none -%}
               {%- set dc = cur.ch - snap.ch if cur.ch is number and snap.get('ch') is number and cur.ch >= snap.ch else none -%}
               {%- set dd = cur.dis - snap.dis if cur.dis is number and snap.get('dis') is number and cur.dis >= snap.dis else none -%}
-              {%- set dp = cur.pv - snap.pv if cur.pv is number and snap.get('pv') is number and cur.pv >= snap.pv else none -%}
+              {%- set ns = namespace(dp=none) -%}
+              {%- for k in ['pv', 'pvi', 'pvm'] if ns.dp is none and cur.get(k) is number and snap.get(k) is number and cur[k] >= snap[k] -%}
+                {%- set ns.dp = cur[k] - snap[k] -%}
+              {%- endfor -%}
+              {%- set dp = ns.dp -%}
               {%- set dh = cur.hp - snap.hp if cur.hp is number and snap.get('hp') is number and cur.hp >= snap.hp else none -%}
               {%- set dec = cur.evc - snap.evc if cur.evc is number and snap.get('evc') is number and cur.evc >= snap.evc else none -%}
               {%- set ded = cur.evd - snap.evd if cur.evd is number and snap.get('evd') is number and cur.evd >= snap.evd else none -%}
               {%- set dm = [cur.evm - snap.evm, 15] | min if cur.evm is number and snap.get('evm') is number and cur.evm >= snap.evm else none -%}
-              {%- set home = di - de + dp + dd - dc if di is number and de is number and dp is number and dc is number and dd is number else none -%}
+              {%- set dho = cur.home - snap.home if cur.home is number and snap.get('home') is number and cur.home >= snap.home else none -%}
+              {%- set dhm = cur.homem - snap.homem if cur.homem is number and snap.get('homem') is number and cur.homem >= snap.homem else none -%}
+              {%- set dho = dho if dho is number else dhm -%}
+              {%- set home = dho if dho is number else (di - de + dp + dd - dc if di is number and de is number and dp is number and dc is number and dd is number else none) -%}
               {%- set q = (1 if none in [di, de, dc, dd] else 0) + (2 if snap.pin is not number or snap.pout is not number else 0)
                         + (4 if dp is none else 0) + (8 if snap.pvfc is not number else 0) + (16 if snap.loadfc is not number else 0)
                         + (32 if snap.late else 0) + (64 if home is none else 0) -%}
@@ -447,7 +485,7 @@ template:
                 'ev_min_charge_w': states('input_number.hbc_ev_min_charge_power') | float(0),
                 'ev_max_discharge_w': states('input_number.hbc_ev_max_discharge_power') | float(0),
                 'ev_efficiency_pct': states('input_number.hbc_ev_efficiency') | float(0)} }}
-          old: "{{ this.attributes.get('row', {}) if this.attributes is defined else {} }}"
+          old: "{{ state_attr('sensor.hbc_history_config', 'row') or {} }}"
           diff: >-
             {%- set ns = namespace(l=[]) -%}
             {%- for k, v in vals.items() if old.get(k, 'missing') != v -%}
@@ -464,3 +502,6 @@ template:
           row: >-
             {{ dict({'valid_from_utc': now_utc, 'changed_fields': diff | join(',')}, **vals) if diff | count > 0
                else (this.attributes.get('row', {}) if this.attributes is defined else {}) }}
+          recent: >-
+            {%- set r = this.attributes.get('recent', []) if this.attributes is defined else [] -%}
+            {{ (r + [dict({'valid_from_utc': now_utc, 'changed_fields': diff | join(',')}, **vals)])[-10:] if diff | count > 0 else r }}

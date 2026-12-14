@@ -134,9 +134,8 @@ template:
         device_class: power
         state_class: measurement
         state: >-
-          {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
           {%- set ns = namespace(w=0) -%}
-          {%- for i in range(1, n + 1) -%}
+          {%- for i in range(1, 7) -%}
             {%- set ns.w = ns.w + [states('sensor.hbc_b' ~ i ~ '_power') | float(0), 0] | max -%}
           {%- endfor -%}
           {{ ns.w | round(0) }}
@@ -146,9 +145,8 @@ template:
         device_class: power
         state_class: measurement
         state: >-
-          {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
           {%- set ns = namespace(w=0) -%}
-          {%- for i in range(1, n + 1) -%}
+          {%- for i in range(1, 7) -%}
             {%- set ns.w = ns.w + [-(states('sensor.hbc_b' ~ i ~ '_power') | float(0)), 0] | max -%}
           {%- endfor -%}
           {{ ns.w | round(0) }}

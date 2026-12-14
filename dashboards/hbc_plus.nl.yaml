@@ -14659,72 +14659,115 @@
                     border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                   }
         - type: grid
+          column_span: 4
           cards:
             - type: heading
-              heading: Laatste kwartier
+              heading: Tabel A - per kwartier
               heading_style: title
               icon: mdi:table-clock
             - type: markdown
+              grid_options:
+                columns: full
               content: |-
                 {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
-                {%- set r = state_attr('sensor.hbc_history_quarter', 'row') or {} -%}
-                {%- if not r.get('ts_utc') %}
-                Nog geen kwartier geschreven: de eerste rij komt bij het tweede kwartier na een herstart.
+                {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
+                {%- set rows = (state_attr('sensor.hbc_history_quarter', 'recent') or []) | selectattr('ts_utc', 'defined') | list | reverse | list -%}
+                {%- if rows | count == 0 %}
+                Nog geen kwartier geschreven: de eerste rij komt bij het tweede kwartier na de start van HA.
                 {%- else %}
-                <font color="grey">{{ as_timestamp(r.ts_utc) | timestamp_custom('%d-%m %H:%M') }} – {{ (as_timestamp(r.ts_utc) + 900) | timestamp_custom('%H:%M') }} · Strategie {{ r.strategy }}{{ ' / ' ~ r.sub_strategy if r.sub_strategy not in [none, '', 'unknown'] }}</font>
+                <font color="grey"><small>`hbc_history_quarter`: laatste {{ rows | count }} kwartieren, nieuwste bovenaan. Tijden lokaal; energie in kWh, prijzen in ct/kWh. Scroll opzij voor alle velden.</small></font>
 
-                | | |
-                |:--|--:|
-                | Afname- / injectieprijs | {{ v(r.price_import) }} / {{ v(r.price_export) }} ct/kWh |
-                | Afname / injectie | {{ v(r.grid_import_kwh) }} / {{ v(r.grid_export_kwh) }} kWh |
-                | Huis / PV | {{ v(r.home_kwh) }} / {{ v(r.pv_kwh) }} kWh |
-                | PV-forecast / verbruiksverwachting | {{ v(r.pv_forecast_kwh) }} / {{ v(r.load_forecast_kwh) }} kWh |
-                | Batterij laden / ontladen | {{ v(r.bat_charge_kwh) }} / {{ v(r.bat_discharge_kwh) }} kWh |
-                | EV laden / aangesloten | {{ v(r.ev_charge_kwh) }} / {{ v(r.ev_connected_min) }} kWh / min |
+                | Kwartier | Afname ct/kWh | Injectie ct/kWh | Markt ct/kWh | Day-ahead prijzen | Afname kWh | Injectie kWh | Afnamepiek kW | Injectiepiek kW | Huis kWh | Warmtepomp kWh | EV laden kWh | EV ontladen kWh | EV aangesloten min | EV SoC % | PV kWh | PV-forecast kWh | Verbruiksverwachting kWh | Batterij SoC % | Batterij energie kWh | Batterij laden kWh | Batterij ontladen kWh | Strategie | Substrategie | Gestuurd door | Kwaliteit |
+                |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|
+                {%- for r in rows %}
+                | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.heatpump_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.steered_by) }} | {{ v(r.quality) }} |
+                {%- endfor %}
 
-                {%- set q = r.quality | int(0) -%}
-                {%- set names = ['teller ontbreekt', 'prijs ontbreekt', 'PV ontbreekt', 'PV-forecast ontbreekt', 'verbruiksverwachting ontbreekt', 'PV-forecast te laat genomen', 'huis niet te berekenen'] -%}
-                {%- set ns = namespace(l=[]) -%}
-                {%- for i in range(names | count) if q // (2 ** i) % 2 == 1 -%}{%- set ns.l = ns.l + [names[i]] -%}{%- endfor %}
-
-                <small><font color="grey">Kwaliteit: {{ 'compleet' if q == 0 else ns.l | join(', ') }}</font></small>
+                <small><font color="grey">quality: 0 = compleet; 1 teller, 2 prijs, 4 PV, 8 PV-forecast, 16 verbruiksverwachting, 32 forecast te laat, 64 huis ontbreekt (opgeteld).</font></small>
                 {%- endif %}
               card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
+                style:
+                  .: |
+                    ha-card {
+                      border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                    }
+                    ha-markdown {
+                      display: block;
+                      overflow-x: auto;
+                    }
+                  ha-markdown$: |
+                    table {
+                      white-space: nowrap;
+                      font-size: 12px;
+                    }
+        - type: grid
+          column_span: 4
+          cards:
             - type: heading
-              heading: Geldende instellingen
+              heading: Tabel B - instellingen
               heading_style: title
               icon: mdi:table-cog
             - type: markdown
+              grid_options:
+                columns: full
               content: |-
-                {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(2) if x is number else x) }}{%- endmacro -%}
-                {%- set c = state_attr('sensor.hbc_history_config', 'row') or {} -%}
-                {%- if c.get('valid_from_utc') %}
-                <font color="grey">sinds {{ as_timestamp(c.valid_from_utc) | timestamp_custom('%d-%m-%Y %H:%M') }}</font>
+                {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
+                {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
+                {%- set rows = (state_attr('sensor.hbc_history_config', 'recent') or []) | selectattr('valid_from_utc', 'defined') | list | reverse | list -%}
+                {%- set cur = state_attr('sensor.hbc_history_config', 'row') or {} -%}
+                {%- if rows | count == 0 and cur.get('valid_from_utc') %}{%- set rows = [cur] %}{%- endif %}
+                {%- if rows | count == 0 %}
+                Nog geen instellingenrij. HBC+ schrijft er een zodra elke aangestuurde batterij zijn capaciteit en maximaal vermogen meldt.
+                {%- set ns = namespace(l=[]) -%}
+                {%- for i in range(1, 7) -%}
+                {%- set ty = states('input_select.hbc_b' ~ i ~ '_type') -%}
+                {%- if ty in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
+                {%- for s in ['capacity', 'max_charge_power', 'max_discharge_power'] if not is_number(states('sensor.hbc_b' ~ i ~ '_' ~ s)) -%}
+                {%- set ns.l = ns.l + ['sensor.hbc_b' ~ i ~ '_' ~ s] -%}
+                {%- endfor -%}
+                {%- endif -%}
+                {%- endfor %}
+
+                <small><font color="grey">{{ 'Meldt nog niet: ' ~ ns.l | join(', ') if ns.l else 'Alle batterijen melden; de rij komt binnen 5 minuten.' }}</font></small>
+                {%- else %}
+                <font color="grey"><small>`hbc_history_config`: laatste {{ rows | count }} rijen, nieuwste bovenaan (bovenste rij geldt nu). Tijden lokaal. Scroll opzij voor alle velden.</small></font>
+
+                | Geldig vanaf | Batterijen | Batterijtypes | Max. laden W | Max. ontladen W | Bruikbare capaciteit kWh | Energie onder ondergrens kWh | Rendement % | Slijtagekosten ct/kWh | Importgrens kW | Exportgrens kW | Capaciteitstarief-grens | Contract | Contracttype | Opslag afname ct/kWh | Opslag injectie ct/kWh | Salderen | Strategie | EV max. laden W | EV min. laden W | EV max. ontladen W | EV-rendement % | Gewijzigd |
+                |:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|--:|:--|--:|--:|--:|--:|:--|
+                {%- for r in rows %}
+                | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} | {{ v(r.import_capacity_kw) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.net_metering) }} | {{ v(r.strategy_default) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} | {{ v(r.changed_fields) }} |
+                {%- endfor %}
+                {%- set sp = cur.get('strategy_params') %}
+                {%- if sp is mapping %}
+
+                <details><summary>Strategie-instellingen</summary>
 
                 | | |
-                |:--|--:|
-                | Batterijen | {{ v(c.battery_types) }} |
-                | Max. laden / ontladen (W) | {{ v(c.bat_max_charge_w) }} / {{ v(c.bat_max_discharge_w) }} |
-                | Bruikbare capaciteit (kWh) | {{ v(c.bat_capacity_kwh) }} |
-                | Rendement (%) | {{ v(c.rte_pct) }} |
-                | Import- / exportgrens (kW) | {{ v(c.import_capacity_kw) }} / {{ v(c.export_capacity_kw) }} |
-                | Contract | {{ v(c.contract_name) }} |
-                | Strategie | {{ v(c.strategy_default) }} |
-                | Gewijzigd | {{ v(c.changed_fields) }} |
-                {%- else %}
-                —
+                |:--|:--|
+                {%- for k2, v2 in sp.items() %}
+                | {{ k2 }} | {{ v(v2) }} |
+                {%- endfor %}
+
+                </details>
+                {%- endif %}
                 {%- endif %}
               card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
+                style:
+                  .: |
+                    ha-card {
+                      border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                    }
+                    ha-markdown {
+                      display: block;
+                      overflow-x: auto;
+                    }
+                  ha-markdown$: |
+                    table {
+                      white-space: nowrap;
+                      font-size: 12px;
+                    }
       dense_section_placement: true
-      max_columns: 3
+      max_columns: 4
       cards: []
     - type: sections
       title: Instellingen
