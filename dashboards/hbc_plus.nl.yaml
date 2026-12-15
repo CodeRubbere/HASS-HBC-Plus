@@ -2387,7 +2387,7 @@ views:
                   'marks') or [] -%} {%- set negs = marks | selectattr('neg',
                   'defined') | map(attribute='neg') | select | list -%} {%- set
                   items = [('Cheap', '#4caf50', 'Goedkoop'), ('Regular',
-                  '#9e9e9e', 'Gewoon'), ('Expensive', '#ff9800', 'Duur')] -%} {%
+                  '#9e9e9e', 'Gewoon'), ('Expensive', '#f44336', 'Duur')] -%} {%
                   for k, c, t in items -%} <font color="{{ c }}">■</font> {% if
                   k == m %}**{{ t }}** (nu){% else %}{{ t }}{% endif %} · {%
                   endfor -%} {%- if 'export' in negs %}<font
@@ -2488,7 +2488,7 @@ views:
 
                       const marks = entity.attributes.marks || [];
 
-                      const colours = { high: '#ff9800', low: '#4caf50' };
+                      const colours = { high: '#f44336', low: '#4caf50' };
 
                       const negColours = { export: '#9c27b0', import: '#4a148c'
                       };
@@ -6538,6 +6538,9 @@ views:
                   {%- set minute    = (i % pph) * step -%}
                   {%- set t_mark    = marks[i].mark if (marks | length) > i else none -%}
                   {%- set tom_mark  = marks[t_idx].mark if (marks | length) > t_idx else none -%}
+                  {#- HBC+ v1.3: same colours as the HBC+ price graph -#}
+                  {%- set t_col   = ({'export': '#9c27b0', 'import': '#4a148c'}.get(marks[i].get('neg')) or {'high': '#f44336', 'low': '#4caf50'}.get(t_mark, '#9e9e9e')) if (marks | length) > i else '#9e9e9e' -%}
+                  {%- set tom_col = ({'export': '#9c27b0', 'import': '#4a148c'}.get(marks[t_idx].get('neg')) or {'high': '#f44336', 'low': '#4caf50'}.get(tom_mark, '#9e9e9e')) if (marks | length) > t_idx else '#9e9e9e' -%}
                   {%- set t_bar     = bars[((t_price - pmin) / rng * 7) | round(0) | int] if rng > 0 else bars[0] -%}
                   {%- set tom_bar   = (bars[((tom_price - pmin) / rng * 7) | round(0) | int] if (tom_price is not none and rng > 0) else (bars[0] if tom_price is not none else '-')) -%}
                   {%- set ns = namespace(m=[]) -%}
@@ -6561,7 +6564,7 @@ views:
                     {%- endif -%}
                     {%- set ns.m = ns.m + [cell] -%}
                   {%- endfor -%}
-                  | {% if i == current_idx %}<b>{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}</b>{% else %}{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}{% endif %} | {% if t_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(t_price) }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(t_price) }}</font>{% else %}{{ "%0.1f"|format(t_price) }}{% endif %} | {{ ns.m[0] }} | {% if t_mark == 'high' %}<font color="orange">{{ t_bar }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ t_bar }}</font>{% else %}{{ t_bar }}{% endif %} | {% if tom_price is not none %}{% if tom_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(tom_price) }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(tom_price) }}</font>{% else %}{{ "%0.1f"|format(tom_price) }}{% endif %}{% else %}-{% endif %} | {{ ns.m[1] }} | {% if tom_mark == 'high' %}<font color="orange">{{ tom_bar }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ tom_bar }}</font>{% else %}{{ tom_bar }}{% endif %} |
+                  | {% if i == current_idx %}<b>{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}</b>{% else %}{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}{% endif %} | <font color="{{ t_col }}">{{ "%0.1f"|format(t_price) }}</font> | {{ ns.m[0] }} | <font color="{{ t_col }}">{{ t_bar }}</font> | {% if tom_price is not none %}<font color="{{ tom_col }}">{{ "%0.1f"|format(tom_price) }}</font>{% else %}-{% endif %} | {{ ns.m[1] }} | <font color="{{ tom_col }}">{{ tom_bar }}</font> |
                 {% endfor %}
               {%- else -%}
                 | - | *Onvoldoende gegevens beschikbaar...* | - | - | - | - | - |
