@@ -9,16 +9,40 @@ views:
         show_name: true
         show_state: true
         show_icon: true
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        entity: sensor.hbc_health
+        show_name: true
+        show_state: true
+        show_icon: true
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -169,19 +193,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -207,17 +225,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_time
@@ -2377,7 +2391,7 @@ views:
                   'marks') or [] -%} {%- set negs = marks | selectattr('neg',
                   'defined') | map(attribute='neg') | select | list -%} {%- set
                   items = [('Cheap', '#4caf50'), ('Regular', '#9e9e9e'),
-                  ('Expensive', '#ff9800')] -%} {% for t, c in items -%} <font
+                  ('Expensive', '#f44336')] -%} {% for t, c in items -%} <font
                   color="{{ c }}">■</font> {% if t == m %}**{{ t }}** (now){%
                   else %}{{ t }}{% endif %} · {% endfor -%} {%- if 'export' in
                   negs %}<font color="#9c27b0">■</font> Feed-in costs money · {%
@@ -2479,7 +2493,7 @@ views:
 
                       const marks = entity.attributes.marks || [];
 
-                      const colours = { high: '#ff9800', low: '#4caf50' };
+                      const colours = { high: '#f44336', low: '#4caf50' };
 
                       const negColours = { export: '#9c27b0', import: '#4a148c'
                       };
@@ -2512,20 +2526,26 @@ views:
                         planAt = (s) => ACT[plan[s]] || null;
                         managed = true;
                       } else if (helios) {
-                        // HELIOS: plan.timestamp[i] (local time) + plan.hbc_sub_strat[i], step_size in minutes;
-                        // a quarter gets the sub-strategy of the HELIOS step it falls in
+                        // HELIOS: plan.timestamp[i] (local time) + plan.strategy[i], step_size in minutes;
+                        // a quarter gets the HELIOS strategy of the step it falls in (HELIOS colours); SUB colours the past (what ran)
                         const SUB = { 'Sell': ['#ff9800', 'Sell'], 'Charge': ['#4caf50', 'Charge'],
                                       'Charge PV': ['#cddc39', 'Charge PV'], 'Self-consumption': ['#00bcd4', 'Self-consumption'],
                                       'Zero import': ['#3f51b5', 'Zero import'], 'Standby / peak shave': ['#9e9e9e', 'Standby / peak shave'],
                                       'Full stop': ['#e53935', 'Full stop'] };
+                        const HE = { 'Sell': ['#ff9800', 'Sell'], 'Discharge': ['#9c27b0', 'Discharge'], 'NOM-A': ['#00bcd4', 'NOM-A (NOM)'],
+                                      'Buy': ['#4caf50', 'Buy'], 'Charge': ['#8bc34a', 'Charge'], 'Charge Limit': ['#cdaa39', 'Charge Limit'],
+                                      'Charge Solar': ['#cddc39', 'Charge Solar'], 'NOM-B': ['#00bcd4', 'NOM-B (NOM)'],
+                                      'NOM-CS': ['#009688', 'NOM-CS (NOM-C)'], 'NOM-CN': ['#009688', 'NOM-CN (NOM-C)'], 'NOM-D': ['#3f51b5', 'NOM-D'],
+                                      'Standby': ['#9e9e9e', 'Standby'], 'NOM-CZ': ['#009688', 'NOM-CZ (NOM-C)'], 'NOM-DZ': ['#3f51b5', 'NOM-DZ (NOM-D)'],
+                                      'NOM-Z': ['#00bcd4', 'NOM-Z (NOM)'], 'Skipped': ['#e0e0e0', 'Skipped'] };
                         const hp = hass.states['input_number.helios_optimizer_energy_plan']?.attributes || {};
                         const p = hp.plan || {};
                         const ts = (p.timestamp || []).map(t => new Date(String(t).replace(' ', 'T')).getTime());
-                        const sub = p.hbc_sub_strat || [];
+                        const sub = p.strategy || [];
                         const step = (Number(hp.step_size) || 15) * 60000;
                         planAt = (s) => {
                           for (let i = ts.length - 1; i >= 0; i--) {
-                            if (ts[i] <= s) return (s < ts[i] + step && SUB[sub[i]]) ? SUB[sub[i]] : null;
+                            if (ts[i] <= s) return (s < ts[i] + step && sub[i]) ? (HE[sub[i]] || ['#ff0000', sub[i] + ' (unknown)']) : null;
                           }
                           return null;
                         };
@@ -2642,12 +2662,7 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set a =
-                  states('input_select.helios_optimizer_hbc_sub_strategy') -%}
-                  {%- set items = [('Charge', '#4caf50'), ('Charge PV',
-                  '#cddc39'), ('Self-consumption', '#00bcd4'), ('Zero import',
-                  '#3f51b5'), ('Sell', '#ff9800'), ('Standby / peak shave',
-                  '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
                   -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
                   (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
                   color="#616161">■</font> No data · faded: HELIOS not running
@@ -2811,20 +2826,26 @@ views:
                         managed = true;
                         actMap = ACT;
                       } else if (helios) {
-                        // HELIOS: plan.timestamp[i] (local time) + plan.hbc_sub_strat[i], step_size in minutes;
-                        // a quarter gets the sub-strategy of the HELIOS step it falls in
+                        // HELIOS: plan.timestamp[i] (local time) + plan.strategy[i], step_size in minutes;
+                        // a quarter gets the HELIOS strategy of the step it falls in (HELIOS colours); SUB colours the past (what ran)
                         const SUB = { 'Sell': ['#ff9800', 'Sell'], 'Charge': ['#4caf50', 'Charge'],
                                       'Charge PV': ['#cddc39', 'Charge PV'], 'Self-consumption': ['#00bcd4', 'Self-consumption'],
                                       'Zero import': ['#3f51b5', 'Zero import'], 'Standby / peak shave': ['#9e9e9e', 'Standby / peak shave'],
                                       'Full stop': ['#e53935', 'Full stop'] };
+                        const HE = { 'Sell': ['#ff9800', 'Sell'], 'Discharge': ['#9c27b0', 'Discharge'], 'NOM-A': ['#00bcd4', 'NOM-A (NOM)'],
+                                      'Buy': ['#4caf50', 'Buy'], 'Charge': ['#8bc34a', 'Charge'], 'Charge Limit': ['#cdaa39', 'Charge Limit'],
+                                      'Charge Solar': ['#cddc39', 'Charge Solar'], 'NOM-B': ['#00bcd4', 'NOM-B (NOM)'],
+                                      'NOM-CS': ['#009688', 'NOM-CS (NOM-C)'], 'NOM-CN': ['#009688', 'NOM-CN (NOM-C)'], 'NOM-D': ['#3f51b5', 'NOM-D'],
+                                      'Standby': ['#9e9e9e', 'Standby'], 'NOM-CZ': ['#009688', 'NOM-CZ (NOM-C)'], 'NOM-DZ': ['#3f51b5', 'NOM-DZ (NOM-D)'],
+                                      'NOM-Z': ['#00bcd4', 'NOM-Z (NOM)'], 'Skipped': ['#e0e0e0', 'Skipped'] };
                         const hp = hass.states['input_number.helios_optimizer_energy_plan']?.attributes || {};
                         const p = hp.plan || {};
                         const ts = (p.timestamp || []).map(t => new Date(String(t).replace(' ', 'T')).getTime());
-                        const sub = p.hbc_sub_strat || [];
+                        const sub = p.strategy || [];
                         const step = (Number(hp.step_size) || 15) * 60000;
                         planAt = (s) => {
                           for (let i = ts.length - 1; i >= 0; i--) {
-                            if (ts[i] <= s) return (s < ts[i] + step && SUB[sub[i]]) ? SUB[sub[i]] : null;
+                            if (ts[i] <= s) return (s < ts[i] + step && sub[i]) ? (HE[sub[i]] || ['#ff0000', sub[i] + ' (unknown)']) : null;
                           }
                           return null;
                         };
@@ -5093,12 +5114,7 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set a =
-                  states('input_select.helios_optimizer_hbc_sub_strategy') -%}
-                  {%- set items = [('Charge', '#4caf50'), ('Charge PV',
-                  '#cddc39'), ('Self-consumption', '#00bcd4'), ('Zero import',
-                  '#3f51b5'), ('Sell', '#ff9800'), ('Standby / peak shave',
-                  '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
                   -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
                   (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
                   color="#616161">■</font> No data · faded: HELIOS not running
@@ -5262,20 +5278,26 @@ views:
                         managed = true;
                         actMap = ACT;
                       } else if (helios) {
-                        // HELIOS: plan.timestamp[i] (local time) + plan.hbc_sub_strat[i], step_size in minutes;
-                        // a quarter gets the sub-strategy of the HELIOS step it falls in
+                        // HELIOS: plan.timestamp[i] (local time) + plan.strategy[i], step_size in minutes;
+                        // a quarter gets the HELIOS strategy of the step it falls in (HELIOS colours); SUB colours the past (what ran)
                         const SUB = { 'Sell': ['#ff9800', 'Sell'], 'Charge': ['#4caf50', 'Charge'],
                                       'Charge PV': ['#cddc39', 'Charge PV'], 'Self-consumption': ['#00bcd4', 'Self-consumption'],
                                       'Zero import': ['#3f51b5', 'Zero import'], 'Standby / peak shave': ['#9e9e9e', 'Standby / peak shave'],
                                       'Full stop': ['#e53935', 'Full stop'] };
+                        const HE = { 'Sell': ['#ff9800', 'Sell'], 'Discharge': ['#9c27b0', 'Discharge'], 'NOM-A': ['#00bcd4', 'NOM-A (NOM)'],
+                                      'Buy': ['#4caf50', 'Buy'], 'Charge': ['#8bc34a', 'Charge'], 'Charge Limit': ['#cdaa39', 'Charge Limit'],
+                                      'Charge Solar': ['#cddc39', 'Charge Solar'], 'NOM-B': ['#00bcd4', 'NOM-B (NOM)'],
+                                      'NOM-CS': ['#009688', 'NOM-CS (NOM-C)'], 'NOM-CN': ['#009688', 'NOM-CN (NOM-C)'], 'NOM-D': ['#3f51b5', 'NOM-D'],
+                                      'Standby': ['#9e9e9e', 'Standby'], 'NOM-CZ': ['#009688', 'NOM-CZ (NOM-C)'], 'NOM-DZ': ['#3f51b5', 'NOM-DZ (NOM-D)'],
+                                      'NOM-Z': ['#00bcd4', 'NOM-Z (NOM)'], 'Skipped': ['#e0e0e0', 'Skipped'] };
                         const hp = hass.states['input_number.helios_optimizer_energy_plan']?.attributes || {};
                         const p = hp.plan || {};
                         const ts = (p.timestamp || []).map(t => new Date(String(t).replace(' ', 'T')).getTime());
-                        const sub = p.hbc_sub_strat || [];
+                        const sub = p.strategy || [];
                         const step = (Number(hp.step_size) || 15) * 60000;
                         planAt = (s) => {
                           for (let i = ts.length - 1; i >= 0; i--) {
-                            if (ts[i] <= s) return (s < ts[i] + step && SUB[sub[i]]) ? SUB[sub[i]] : null;
+                            if (ts[i] <= s) return (s < ts[i] + step && sub[i]) ? (HE[sub[i]] || ['#ff0000', sub[i] + ' (unknown)']) : null;
                           }
                           return null;
                         };
@@ -6564,12 +6586,13 @@ views:
                       **HELIOS**
                       - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: buy at a low price for a profit, charging the batteries from the grid.
                       - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: charge because the batteries are below their minimum SoC.
-                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar**: charge with solar only, never from the grid. **Charge Limit**: the same, but below the maximum charge power even with enough solar.
+                      - <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Limit**: charge with solar only, but below the maximum charge power even with enough solar.
+                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar**: charge with solar only, never from the grid.
                       - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: sell at a high price for a profit, discharging the batteries to the grid.
                       - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: discharge because the batteries are above their maximum SoC.
-                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (self-consumption): prevents import/export.
-                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (zero export): the batteries are empty, so they do not discharge.
-                      - <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (zero import): the batteries are full, so they do not charge.
+                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (self-consumption; NOM-A, NOM-B, NOM-Z): prevents import/export.
+                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (zero export; NOM-CS, NOM-CN, NOM-CZ): the batteries are empty, so they do not discharge.
+                      - <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (zero import; NOM-D, NOM-DZ): the batteries are full, so they do not charge.
                       - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: no grid activity; peak shaving may apply.
                       - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: an interval in the past, no strategy.
                       - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Red**: *Unknown* (HELIOS has not determined a strategy yet) or a name HBC+ does not know.
@@ -6624,11 +6647,7 @@ views:
               (its plan chart legend) -#} {%- set bp_col = {'L': '#3b82f6', 'O':
               '#22c55e', 'H': '#f59e0b', 'V': '#ec4899', 'Z': '#94a3b8'} -%} {#-
               HELIOS strategy colours (its dashboard legend) -#} {%- set he_col
-              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge':
-              '#9c27b0', 'NOM-A': '#00bcd4',
-                                'Buy': '#4caf50', 'Charge': '#8bc34a', 'Charge Limit': '#cddc39', 'Charge Solar': '#cddc39',
-                                'NOM-B': '#00bcd4', 'NOM-BZ': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688',
-                                'NOM-CZ': '#009688', 'NOM-D': '#3f51b5', 'NOM-DZ': '#3f51b5', 'Standby': '#9e9e9e'} -%}
+              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge': '#9c27b0', 'NOM-A': '#00bcd4', 'Buy': '#4caf50', 'Charge': '#8bc34a', 'Charge Limit': '#cdaa39', 'Charge Solar': '#cddc39', 'NOM-B': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688', 'NOM-D': '#3f51b5', 'Standby': '#9e9e9e', 'NOM-CZ': '#009688', 'NOM-DZ': '#3f51b5', 'NOM-Z': '#00bcd4'} -%}
               {%- if mode == 'bp' %}
 
 
@@ -6656,7 +6675,7 @@ views:
               mode == 'helios' -%} <font color="#4caf50"><ha-icon
               icon="mdi:square"></ha-icon></font> Buy  <font
               color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font>
-              Charge <font color="#cddc39"><ha-icon
+              Charge <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> Charge Limit  <font color="#cddc39"><ha-icon
               icon="mdi:square"></ha-icon></font> Charge Solar  <font
               color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> Sell
               <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font>
@@ -6684,6 +6703,9 @@ views:
                   {%- set minute    = (i % pph) * step -%}
                   {%- set t_mark    = marks[i].mark if (marks | length) > i else none -%}
                   {%- set tom_mark  = marks[t_idx].mark if (marks | length) > t_idx else none -%}
+                  {#- HBC+ v1.3: same colours as the HBC+ price graph -#}
+                  {%- set t_col   = ({'export': '#9c27b0', 'import': '#4a148c'}.get(marks[i].get('neg')) or {'high': '#f44336', 'low': '#4caf50'}.get(t_mark, '#9e9e9e')) if (marks | length) > i else '#9e9e9e' -%}
+                  {%- set tom_col = ({'export': '#9c27b0', 'import': '#4a148c'}.get(marks[t_idx].get('neg')) or {'high': '#f44336', 'low': '#4caf50'}.get(tom_mark, '#9e9e9e')) if (marks | length) > t_idx else '#9e9e9e' -%}
                   {%- set t_bar     = bars[((t_price - pmin) / rng * 7) | round(0) | int] if rng > 0 else bars[0] -%}
                   {%- set tom_bar   = (bars[((tom_price - pmin) / rng * 7) | round(0) | int] if (tom_price is not none and rng > 0) else (bars[0] if tom_price is not none else '-')) -%}
                   {%- set ns = namespace(m=[]) -%}
@@ -6705,7 +6727,7 @@ views:
                     {%- endif -%}
                     {%- set ns.m = ns.m + [cell] -%}
                   {%- endfor -%}
-                  | {% if i == current_idx %}<b>{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}</b>{% else %}{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}{% endif %} | {% if t_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(t_price) }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(t_price) }}</font>{% else %}{{ "%0.1f"|format(t_price) }}{% endif %} | {{ ns.m[0] }} | {% if t_mark == 'high' %}<font color="orange">{{ t_bar }}</font>{% elif t_mark == 'low' %}<font color="#4caf50">{{ t_bar }}</font>{% else %}{{ t_bar }}{% endif %} | {% if tom_price is not none %}{% if tom_mark == 'high' %}<font color="orange">{{ "%0.1f"|format(tom_price) }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ "%0.1f"|format(tom_price) }}</font>{% else %}{{ "%0.1f"|format(tom_price) }}{% endif %}{% else %}-{% endif %} | {{ ns.m[1] }} | {% if tom_mark == 'high' %}<font color="orange">{{ tom_bar }}</font>{% elif tom_mark == 'low' %}<font color="#4caf50">{{ tom_bar }}</font>{% else %}{{ tom_bar }}{% endif %} |
+                  | {% if i == current_idx %}<b>{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}</b>{% else %}{{ "%02d"|format(hour) }}:{{ "%02d"|format(minute) }}{% endif %} | <font color="{{ t_col }}">{{ "%0.1f"|format(t_price) }}</font> | {{ ns.m[0] }} | <font color="{{ t_col }}">{{ t_bar }}</font> | {% if tom_price is not none %}<font color="{{ tom_col }}">{{ "%0.1f"|format(tom_price) }}</font>{% else %}-{% endif %} | {{ ns.m[1] }} | <font color="{{ tom_col }}">{{ tom_bar }}</font> |
                 {% endfor %}
               {%- else -%}
                 | - | *Insufficient data available...* | - | - | - | - | - |
@@ -6784,17 +6806,19 @@ views:
                     scroll-margin-top: 2.5em;
                   }
 
+                  /* Frame drawn inside the cells (inset shadows): a collapsed border sits half
+                  outside the table and Edge on Windows clips its right edge at the scroll box */
+
                   tbody tr:has(td b) td {
-                    border-top: 1.5px solid var(--primary-text-color);
-                    border-bottom: 1.5px solid var(--primary-text-color);
+                    box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color);
                   }
 
                   tbody tr:has(td b) td:first-child {
-                    border-left: 1.5px solid var(--primary-text-color);
+                    box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color), inset 1.5px 0 0 var(--primary-text-color);
                   }
 
                   tbody tr:has(td b) td:last-child {
-                    border-right: 1.5px solid var(--primary-text-color);
+                    box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color), inset -1.5px 0 0 var(--primary-text-color);
                   }
 
                   /* Strategy squares as big as the HBC+ emoji balls */
@@ -8610,16 +8634,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -8770,19 +8821,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -8808,17 +8853,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -8872,16 +8913,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -9032,19 +9100,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -9070,17 +9132,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -11522,16 +11580,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -11682,19 +11767,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -11720,17 +11799,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -13985,16 +14060,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -14145,19 +14247,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -14183,17 +14279,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -14249,16 +14341,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -14409,19 +14528,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -14447,17 +14560,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -14482,6 +14591,117 @@ views:
                 border: 2px solid var(--primary-color) !important;
               }
     sections:
+      - type: grid
+        column_span: 4
+        cards:
+          - type: heading
+            heading: Table A - per quarter
+            heading_style: title
+            icon: mdi:table-clock
+          - type: markdown
+            grid_options:
+              columns: full
+            content: |-
+              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
+              {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
+              {%- set xs = namespace(l=[]) -%}{%- for i in range(1, 6) -%}{%- set e = states('input_text.hbc_history_extra_' ~ i ~ '_entity') | trim -%}{%- if e.count('.') == 1 -%}{%- set lb = states('input_text.hbc_history_extra_' ~ i ~ '_label') | trim -%}{%- set xs.l = xs.l + [{'n': i, 'l': lb if lb not in ['', 'unknown', 'unavailable'] else (state_attr(e, 'friendly_name') or e)}] -%}{%- endif -%}{%- endfor -%}
+              {%- set dq = state_attr('sensor.hbc_history_db_quarter', 'cols') -%}{%- if dq is not none -%}{%- set dn = namespace(l=[]) -%}{%- for x in state_attr('sensor.hbc_history_db_quarter', 'rows') or [] -%}{%- set dn.l = dn.l + [dict(zip(dq, x))] -%}{%- endfor -%}{%- set rows = dn.l -%}{%- else -%}{%- set rows = (state_attr('sensor.hbc_history_quarter', 'recent') or []) | selectattr('ts_utc', 'defined') | list | reverse | list -%}{%- endif -%}
+              {%- if rows | count == 0 %}
+              No quarter written yet: the first row comes at the second quarter after HA starts.
+              {%- else %}
+              <font color="grey"><small>`hbc_history_quarter`{{ ' (database)' if dq is not none else ' (Home Assistant, until the first database read)' }}: last {{ rows | count }} quarters, newest first. Each row is the quarter starting at that time: prices for that quarter, energy that flowed in it, SoC, battery energy and strategy at its end. Times are local; energy in kWh, prices in ct/kWh. Scroll sideways for all fields.</small></font>
+
+              | Quarter | Buy ct/kWh | Sell ct/kWh | Market ct/kWh | Day ahead prices | Import kWh | Export kWh | Import peak kW | Export peak kW | Import limit kW | Home kWh | Battery SoC % | Battery energy kWh | Battery charge kWh | Battery discharge kWh | EV charge kWh | EV discharge kWh | EV connected min | EV SoC % | PV kWh | PV forecast kWh | Load forecast kWh | Strategy | Sub-strategy | Sell until | Sell until SoC % | Sell keep in reserve kWh | Charge until | Charge until SoC % | Charge until reserve kWh | Solar reserved for house kWh | Steered by | Quality |{%- for s in xs.l %} {{ s.l }} |{%- endfor %}
+              |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|:--|--:|--:|--:|:--|--:|{%- for s in xs.l %}--:|{%- endfor %}
+              {%- for r in rows %}
+              | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.import_limit_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.sell_goal) }} | {{ v(r.sell_target_soc_pct) }} | {{ v(r.sell_reserve_kwh) }} | {{ v(r.charge_goal) }} | {{ v(r.charge_target_soc_pct) }} | {{ v(r.charge_reserve_kwh) }} | {{ v(r.solar_reserved_house_kwh) }} | {{ v(r.steered_by) }} | {{ v(r.quality) }} |{%- for s in xs.l %} {{ v(r.get('extra_' ~ s.n)) }} |{%- endfor %}
+              {%- endfor %}
+
+              <small><font color="grey">quality: 0 = complete; 1 counter, 2 price, 4 PV, 8 PV forecast, 16 load forecast, 32 late forecast, 64 home missing (added up).</font></small>
+              {%- endif %}
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                  ha-markdown {
+                    display: block;
+                    overflow-x: auto;
+                  }
+                ha-markdown$: |
+                  table {
+                    white-space: nowrap;
+                    font-size: 12px;
+                  }
+      - type: grid
+        column_span: 4
+        cards:
+          - type: heading
+            heading: Table B - settings
+            heading_style: title
+            icon: mdi:table-cog
+          - type: markdown
+            grid_options:
+              columns: full
+            content: |-
+              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
+              {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
+              {%- set bs = namespace(l=[]) -%}{%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') not in ['Not used', 'unknown', 'unavailable'] -%}{%- set bs.l = bs.l + ['b' ~ i] -%}{%- endfor -%}
+              {%- set dc = state_attr('sensor.hbc_history_db_config', 'cols') -%}{%- if dc is not none -%}{%- set dn = namespace(l=[]) -%}{%- for x in state_attr('sensor.hbc_history_db_config', 'rows') or [] -%}{%- set dn.l = dn.l + [dict(zip(dc, x))] -%}{%- endfor -%}{%- set rows = dn.l -%}{%- else -%}{%- set rows = (state_attr('sensor.hbc_history_config', 'recent') or []) | selectattr('valid_from_utc', 'defined') | list | reverse | list -%}{%- endif -%}
+              {%- set rows = rows[:8] -%}{%- set cur = state_attr('sensor.hbc_history_config', 'row') or {} -%}
+              {%- if dc is none and rows | count == 0 and cur.get('valid_from_utc') %}{%- set rows = [cur] %}{%- endif %}
+              {%- if rows | count == 0 %}
+              No settings row yet. HBC+ writes one as soon as every controlled battery reports its capacity and maximum power.
+              {%- set ns = namespace(l=[]) -%}
+              {%- for i in range(1, 7) -%}
+              {%- set ty = states('input_select.hbc_b' ~ i ~ '_type') -%}
+              {%- if ty in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
+              {%- for s in ['capacity', 'max_charge_power', 'max_discharge_power'] if not is_number(states('sensor.hbc_b' ~ i ~ '_' ~ s)) -%}
+              {%- set ns.l = ns.l + ['sensor.hbc_b' ~ i ~ '_' ~ s] -%}
+              {%- endfor -%}
+              {%- endif -%}
+              {%- endfor %}
+
+              <small><font color="grey">{{ 'Not reporting yet: ' ~ ns.l | join(', ') if ns.l else 'All batteries report; the row comes within 5 minutes.' }}</font></small>
+              {%- else %}
+              <font color="grey"><small>`hbc_history_config`{{ ' (database)' if dc is not none else ' (Home Assistant, until the first database read)' }}: last {{ rows | count }} rows, newest first (top row is in force). Times are local. Scroll sideways for all fields.</small></font>
+
+              | Valid from | Batteries | Battery types | Max charge W | Max discharge W | Usable capacity kWh | Energy below cutoff kWh | Round-trip eff. % | Wear cost ct/kWh |{%- for b in bs.l %} {{ b | upper }} Type | {{ b | upper }} Phase | {{ b | upper }} Capacity kWh | {{ b | upper }} Max charge W | {{ b | upper }} Max discharge W | {{ b | upper }} Charge cutoff % | {{ b | upper }} Discharge cutoff % | {{ b | upper }} Wear cost ct/kWh |{%- endfor %} Mode | Sharing | Battery selection | Grid fuse per phase W | Battery circuit per phase W | Margin W | Swap SoC delta % | Swap min. dwell min | Priority change | Export limit kW | Capacity tariff limit | Limit follows peak | Kp | Ki | Kd | Hysteresis W | Idle time | Output dampening | Error dampening | Calibration | Calibrate after d | Contract | Contract type | Markup import ct/kWh | Markup export ct/kWh | Net metering | Strategy | Price uses efficiency | Price uses load forecast | Price guard | Price guard import threshold ct/kWh | Price guard export threshold ct/kWh | EV max charge W | EV min charge W | EV max discharge W | EV efficiency % |
+              |:--|--:|:--|--:|--:|--:|--:|--:|--:|{%- for b in bs.l %}:--|:--|--:|--:|--:|--:|--:|--:|{%- endfor %}:--|:--|:--|--:|--:|--:|--:|--:|:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|--:|:--|:--|--:|--:|--:|:--|--:|--:|:--|--:|--:|--:|--:|--:|--:|
+              | | **Fleet** | | | | | | | |{%- for b in bs.l %} **{{ b | upper }}** | | | | | | | |{%- endfor %} **Phase guard** | | | | | | | | | **Grid** | | | **Control** | | | | | | | **Calibration** | | **Contract** | | | | | **Strategy** | | | | | | **EV** | | | |
+              {%- for r in rows %}
+              | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} |{%- for b in bs.l %} {{ v(r.get(b ~ '_type')) }} | {{ v(r.get(b ~ '_phase')) }} | {{ v(r.get(b ~ '_capacity_kwh')) }} | {{ v(r.get(b ~ '_max_charge_w')) }} | {{ v(r.get(b ~ '_max_discharge_w')) }} | {{ v(r.get(b ~ '_charge_cutoff_pct')) }} | {{ v(r.get(b ~ '_discharge_cutoff_pct')) }} | {{ v(r.get(b ~ '_wear_cost_ct_kwh')) }} |{%- endfor %} {{ v(r.phase_guard_mode) }} | {{ v(r.phase_sharing) }} | {{ v(r.phase_selection) }} | {{ v(r.phase_fuse_w) }} | {{ v(r.phase_circuit_w) }} | {{ v(r.phase_margin_w) }} | {{ v(r.phase_swap_soc_delta_pct) }} | {{ v(r.phase_swap_dwell_min) }} |  {{ v(r.priority_change_interval) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.import_limit_follow_peak) }} | {{ v(r.pid_kp) }} | {{ v(r.pid_ki) }} | {{ v(r.pid_kd) }} | {{ v(r.hysteresis_w) }} | {{ v(r.idle_time) }} | {{ v(r.pid_output_dampening) }} | {{ v(r.error_signal_dampening) }} | {{ v(r.calibration_mode) }} | {{ v(r.calibration_days) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.net_metering) }} | {{ v(r.strategy_default) }} | {{ v(r.price_use_efficiency) }} | {{ v(r.price_use_load_forecast) }} | {{ v(r.price_guard_mode) }} | {{ v(r.price_guard_import_ct) }} | {{ v(r.price_guard_export_ct) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} |
+              {%- endfor %}
+              {%- set sp = cur.get('strategy_params') %}
+              {%- if sp is mapping %}
+
+              <details><summary>Strategy settings</summary>
+
+              | | |
+              |:--|:--|
+              {%- for k2, v2 in sp.items() %}
+              | {{ k2 }} | {{ v(v2) }} |
+              {%- endfor %}
+
+              </details>
+              {%- endif %}
+              {%- endif %}
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                  ha-markdown {
+                    display: block;
+                    overflow-x: auto;
+                  }
+                ha-markdown$: |
+                  table {
+                    white-space: nowrap;
+                    font-size: 12px;
+                  }
       - type: grid
         cards:
           - type: heading
@@ -14564,165 +14784,55 @@ views:
               - type: custom:fold-entity-row
                 head:
                   type: section
-                  label: Contract
+                  label: Additional quarter fields
                 open: false
                 padding: 0
                 entities:
-                  - entity: input_select.hbc_contract_type
-                    name: Contract type
-                  - entity: input_number.hbc_contract_markup_import
-                    name: Markup on buy price
-                  - entity: input_number.hbc_contract_markup_export
-                    name: Cost on sell price
-                  - entity: input_boolean.hbc_contract_net_metering
-                    name: Net metering
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: EV
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_text.hbc_ev_connected_entity_id
-                    name: EV connected (entity)
-                  - entity: input_text.hbc_ev_charge_energy_entity_id
-                    name: EV charge counter (entity)
-                  - entity: input_text.hbc_ev_discharge_energy_entity_id
-                    name: EV discharge counter (entity)
-                  - entity: input_text.hbc_ev_soc_entity_id
-                    name: EV state of charge (entity)
-                  - entity: input_number.hbc_ev_max_charge_power
-                    name: Max charge power
-                  - entity: input_number.hbc_ev_min_charge_power
-                    name: Min charge power
-                  - entity: input_number.hbc_ev_max_discharge_power
-                    name: Max discharge power (V2H)
-                  - entity: input_number.hbc_ev_efficiency
-                    name: Charge efficiency
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Energy counters
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_text.hbc_pv_energy_entity_id
-                    name: Solar energy counter (entity)
-                  - entity: input_text.hbc_heatpump_energy_entity_id
-                    name: Heat pump energy counter (entity)
+                  - type: custom:fold-entity-row
+                    head:
+                      entity: input_text.hbc_history_extra_1_label
+                      name: Label 1
+                    open: true
+                    entities:
+                      - entity: input_text.hbc_history_extra_1_entity
+                        name: Sensor
+                  - type: custom:fold-entity-row
+                    head:
+                      entity: input_text.hbc_history_extra_2_label
+                      name: Label 2
+                    open: true
+                    entities:
+                      - entity: input_text.hbc_history_extra_2_entity
+                        name: Sensor
+                  - type: custom:fold-entity-row
+                    head:
+                      entity: input_text.hbc_history_extra_3_label
+                      name: Label 3
+                    open: true
+                    entities:
+                      - entity: input_text.hbc_history_extra_3_entity
+                        name: Sensor
+                  - type: custom:fold-entity-row
+                    head:
+                      entity: input_text.hbc_history_extra_4_label
+                      name: Label 4
+                    open: true
+                    entities:
+                      - entity: input_text.hbc_history_extra_4_entity
+                        name: Sensor
+                  - type: custom:fold-entity-row
+                    head:
+                      entity: input_text.hbc_history_extra_5_label
+                      name: Label 5
+                    open: true
+                    entities:
+                      - entity: input_text.hbc_history_extra_5_entity
+                        name: Sensor
             card_mod:
               style: |
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
-      - type: grid
-        column_span: 4
-        cards:
-          - type: heading
-            heading: Table A - per quarter
-            heading_style: title
-            icon: mdi:table-clock
-          - type: markdown
-            grid_options:
-              columns: full
-            content: |-
-              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
-              {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
-              {%- set rows = (state_attr('sensor.hbc_history_quarter', 'recent') or []) | selectattr('ts_utc', 'defined') | list | reverse | list -%}
-              {%- if rows | count == 0 %}
-              No quarter written yet: the first row comes at the second quarter after HA starts.
-              {%- else %}
-              <font color="grey"><small>`hbc_history_quarter`: last {{ rows | count }} quarters, newest first. Times are local; energy in kWh, prices in ct/kWh. Scroll sideways for all fields.</small></font>
-
-              | Quarter | Buy ct/kWh | Sell ct/kWh | Market ct/kWh | Day ahead prices | Import kWh | Export kWh | Import peak kW | Export peak kW | Home kWh | Heat pump kWh | EV charge kWh | EV discharge kWh | EV connected min | EV SoC % | PV kWh | PV forecast kWh | Load forecast kWh | Battery SoC % | Battery energy kWh | Battery charge kWh | Battery discharge kWh | Strategy | Sub-strategy | Steered by | Quality |
-              |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|
-              {%- for r in rows %}
-              | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.heatpump_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.steered_by) }} | {{ v(r.quality) }} |
-              {%- endfor %}
-
-              <small><font color="grey">quality: 0 = complete; 1 counter, 2 price, 4 PV, 8 PV forecast, 16 load forecast, 32 late forecast, 64 home missing (added up).</font></small>
-              {%- endif %}
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-                  ha-markdown {
-                    display: block;
-                    overflow-x: auto;
-                  }
-                ha-markdown$: |
-                  table {
-                    white-space: nowrap;
-                    font-size: 12px;
-                  }
-      - type: grid
-        column_span: 4
-        cards:
-          - type: heading
-            heading: Table B - settings
-            heading_style: title
-            icon: mdi:table-cog
-          - type: markdown
-            grid_options:
-              columns: full
-            content: |-
-              {%- macro v(x) -%}{{ '—' if x is not defined or x is none or x == '' else (x | round(3) if x is number else x) }}{%- endmacro -%}
-              {%- macro t(x) -%}{{ as_timestamp(x, 0) | timestamp_custom('%Y-%m-%d %H:%M') if x else '—' }}{%- endmacro -%}
-              {%- set rows = (state_attr('sensor.hbc_history_config', 'recent') or []) | selectattr('valid_from_utc', 'defined') | list | reverse | list -%}
-              {%- set cur = state_attr('sensor.hbc_history_config', 'row') or {} -%}
-              {%- if rows | count == 0 and cur.get('valid_from_utc') %}{%- set rows = [cur] %}{%- endif %}
-              {%- if rows | count == 0 %}
-              No settings row yet. HBC+ writes one as soon as every controlled battery reports its capacity and maximum power.
-              {%- set ns = namespace(l=[]) -%}
-              {%- for i in range(1, 7) -%}
-              {%- set ty = states('input_select.hbc_b' ~ i ~ '_type') -%}
-              {%- if ty in ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)', 'HomePower', 'Generic'] -%}
-              {%- for s in ['capacity', 'max_charge_power', 'max_discharge_power'] if not is_number(states('sensor.hbc_b' ~ i ~ '_' ~ s)) -%}
-              {%- set ns.l = ns.l + ['sensor.hbc_b' ~ i ~ '_' ~ s] -%}
-              {%- endfor -%}
-              {%- endif -%}
-              {%- endfor %}
-
-              <small><font color="grey">{{ 'Not reporting yet: ' ~ ns.l | join(', ') if ns.l else 'All batteries report; the row comes within 5 minutes.' }}</font></small>
-              {%- else %}
-              <font color="grey"><small>`hbc_history_config`: last {{ rows | count }} rows, newest first (top row is in force). Times are local. Scroll sideways for all fields.</small></font>
-
-              | Valid from | Batteries | Battery types | Max charge W | Max discharge W | Usable capacity kWh | Energy below cutoff kWh | Round-trip eff. % | Wear cost ct/kWh | Import limit kW | Export limit kW | Capacity tariff limit | Contract | Contract type | Markup import ct/kWh | Markup export ct/kWh | Net metering | Strategy | EV max charge W | EV min charge W | EV max discharge W | EV efficiency % | Changed |
-              |:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|--:|:--|--:|--:|--:|--:|:--|
-              {%- for r in rows %}
-              | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} | {{ v(r.import_capacity_kw) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.net_metering) }} | {{ v(r.strategy_default) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} | {{ v(r.changed_fields) }} |
-              {%- endfor %}
-              {%- set sp = cur.get('strategy_params') %}
-              {%- if sp is mapping %}
-
-              <details><summary>Strategy settings</summary>
-
-              | | |
-              |:--|:--|
-              {%- for k2, v2 in sp.items() %}
-              | {{ k2 }} | {{ v(v2) }} |
-              {%- endfor %}
-
-              </details>
-              {%- endif %}
-              {%- endif %}
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-                  ha-markdown {
-                    display: block;
-                    overflow-x: auto;
-                  }
-                ha-markdown$: |
-                  table {
-                    white-space: nowrap;
-                    font-size: 12px;
-                  }
     dense_section_placement: true
     max_columns: 4
     cards: []
@@ -14740,16 +14850,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -14900,19 +15037,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -14938,17 +15069,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -16396,16 +16523,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         show_name: true
@@ -16415,6 +16569,48 @@ views:
         tap_action:
           action: toggle
         name: Live
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_is_debug_mode
+            state: 'off'
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: rgba(var(--rgb-primary-text-color), 0.22);
+                --ha-card-border-width: 2px;
+                --badge-color: var(--state-inactive-color) !important;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: input_boolean.house_battery_control_is_debug_mode
+        tap_action:
+          action: toggle
+        name: Live
+        color: amber
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_is_debug_mode
+            state: 'on'
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(255, 193, 7, 0.15);
+                --ha-card-border-color: #ffc107;
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(255, 193, 7, 0.15) !important;
+                border: 2px solid #ffc107 !important;
+              }
       - type: entity
         entity: sensor.hbc_controller_shown
         name: Controller
@@ -16564,19 +16760,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -16602,17 +16792,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-              {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-              {%- set c = 'var(--error-color)' if u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true

@@ -55,12 +55,12 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   waarom (periode of prijsklasse), uit `sensor.hbc_next_quarter_strategy`. Een hold of de price guard wordt niet
   voorzien.
 - **Historie voor strategie-replay** — `packages/hbc_plus/hbc_history.yaml` bouwt twee tabellen: één rij per kwartier
-  (prijzen, net, huis, PV, batterij, EV, de strategie die draaide, `sensor.hbc_history_quarter`) en één rij per
-  wijziging van de instellingen (batterijvloot, grenzen, contract, strategie-instellingen, EV-grenzen,
+  (prijzen, net, huis, EV, PV, batterij, strategie en haar doelen, tot vijf extra sensoren, `sensor.hbc_history_quarter`) en één rij per
+  wijziging van de instellingen, in groepen (vloot, elke batterij B1-B6 met fase, max. vermogen en grenzen, fasebewaking, netgrenzen, PID-regeling, kalibratie, contract, strategie, EV;
   `sensor.hbc_history_config`). Het nieuwe Node-RED-tabblad *HBC+ History* (in het all-flows-bestand; geen extra palet: Node-RED installeert de npm-modules `sqlite3` en `mysql2` zelf)
   schrijft ze naar SQLite of MariaDB, standaard hetzelfde type als je recorder (`input_select.hbc_history_backend`).
-  Nieuwe helpers voor het contract en de EV, op de nieuwe view *Historie* met de status van de schrijver en het
-  laatst bewaarde kwartier. De replay zelf volgt in v2.1.
+  De nieuwe view *Historie* toont de status van de schrijver, de instellingen van de extra kolommen
+  en beide tabellen. De replay zelf volgt in v2.1.
 
 ### Gewijzigd
 - Batterij-ids zijn overal B1–B6 (was M1–M6).
@@ -78,6 +78,12 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   blijven de prijsgrafieken leeg: werk hem bij in de Marketplace.
 
 ### Opgelost
+- **Marstek-batterijvermogen is de AC-kant** — de Marstek-driver vulde `sensor.hbc_bN_power` met het DC-vermogen naar
+  de cellen (`sensor.marstek_mN_battery_power`). Nu gebruikt hij het AC-vermogen (`sensor.marstek_mN_ac_power`, teken
+  omgedraaid), wat de meter, de batterijgroep en de hoofdzekering zien; DC alleen als het AC-vermogen ontbreekt.
+  *Batterijvermogen* klopt nu met de batterijkaarten, *Thuisverbruik* telt het omvormerverlies (zo'n 25 W per batterij)
+  niet meer als huisverbruik, en de fasebewaking, de Start-flow, de zelftest en de energietellers gebruiken dezelfde
+  AC-waarde. Het round-trip-rendement is nu AC naar AC en valt daardoor een paar procent lager uit dan eerder.
 - *Battery circuit overloaded* noemt de overbelaste fase weer (las `sensor.hbc_phase_lN_power`, in v2.0 hernoemd naar `sensor.hbc_phase_lN_battery_power`).
 - De Overview toont een fase-overbelasting alleen als *Override* met de fasebewaking op *Enforce*. Op *Monitor* verandert er niets, dus de regel zegt niet meer dat HBC+ tijdelijk een andere strategie draait.
 - Het rendement begint na een herstart van Home Assistant niet meer opnieuw te tellen. De dagelijkse momentopnames
@@ -206,8 +212,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
   *Helios* en blijft de badge *Controller* *HBC+* (de Overview zegt *HELIOS heeft geen plan* als er geen plan
   gevonden wordt). Alleen weergave.
 - **HELIOS-plangrafiek** — met *External* + *HELIOS* gekozen kleurt een grafiek onder *Prijsmarkeringen die HELIOS
-  gebruikt* de komende staven naar de HBC+-sub-strategie die HELIOS plande (`input_number.helios_optimizer_energy_plan`,
-  attribuut `plan`), met een legenda en de geplande strategie in de tooltip; voorbije staven tonen de sub-strategie die
+  gebruikt* de komende staven naar de HELIOS-strategie die HELIOS plande (`input_number.helios_optimizer_energy_plan`,
+  attribuut `plan`, `strategy`) in de HELIOS-kleuren, met een legenda en de geplande strategie in de tooltip; voorbije staven tonen de sub-strategie die
   HELIOS echt draaide (Recorder-historie), andere voorbije staven zijn donkergrijs (*Niet gestuurd*). De
   Batterijplan-grafiek kleurt voorbije staven uit de historie van `sensor.batterijplan` (attribuut `actie`; vaag
   zolang het niet Live was), en zolang er nog geen Batterijplan-historie is uit de modus die HBC+ zelf draaide. Zonder

@@ -551,7 +551,8 @@ template:
   #   the input_text keeps its value after HELIOS is removed. Batterijplan (custom integration 'batterijplan', v1.1.0+): the software version
   #   of its device (sw_version), else the attribute 'versie' of sensor.batterijplan, else its HACS update entity
   #   (installed_version, found by its GitHub repo satscan1/hbc-batterijplan). Attribute 'source' says where the
-  #   version came from.
+  #   version came from. v1.3 2026-12-16: the repo must match exactly, so Batterijplan Pro (hbc-batterijplan-pro)
+  #   is not taken for Batterijplan.
   - sensor:
       - name: HBC external version HELIOS
         unique_id: hbc_external_version_helios
@@ -586,7 +587,7 @@ template:
         icon: mdi:battery-clock
         state: >-
           {%- set m = namespace(v=none) -%}
-          {%- for s in states.update if m.v is none and 'satscan1/hbc-batterijplan' in (s.attributes.get('release_url') or '') | lower -%}
+          {%- for s in states.update if m.v is none and (s.attributes.get('release_url') or '') | lower is search('github.com/satscan1/hbc-batterijplan(/|$)') -%}
             {%- set m.v = s.attributes.get('installed_version') -%}
           {%- endfor -%}
           {%- set dev = device_id('switch.batterijplan_live') -%}
@@ -603,7 +604,7 @@ template:
             {{ {'Installed': 'Geïnstalleerd', 'Not installed': 'Niet geïnstalleerd'}.get(s, s) }}
           source: >-
             {%- set m = namespace(v=none) -%}
-            {%- for s in states.update if m.v is none and 'satscan1/hbc-batterijplan' in (s.attributes.get('release_url') or '') | lower -%}
+            {%- for s in states.update if m.v is none and (s.attributes.get('release_url') or '') | lower is search('github.com/satscan1/hbc-batterijplan(/|$)') -%}
               {%- set m.v = s.attributes.get('installed_version') -%}
             {%- endfor -%}
             {%- set dev = device_id('switch.batterijplan_live') -%}

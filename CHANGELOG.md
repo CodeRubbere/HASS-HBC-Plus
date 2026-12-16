@@ -52,11 +52,11 @@ user guide; a migration script copies your settings.
 - **Next quarter** — a card under *Now* on the Overview shows the strategy for the next quarter and why (period or
   price class), from `sensor.hbc_next_quarter_strategy`. A hold or the price guard is not foreseen.
 - **History for strategy replay** — `packages/hbc_plus/hbc_history.yaml` builds two tables: one row per quarter
-  (prices, grid, home, PV, battery, EV, the strategy that ran, `sensor.hbc_history_quarter`) and one row per change of
-  the settings (battery fleet, limits, contract, strategy settings, EV limits, `sensor.hbc_history_config`). The
+  (prices, grid, home, EV, PV, battery, strategy and its goals, up to five extra sensors, `sensor.hbc_history_quarter`) and one row per change of
+  the settings, in groups (fleet, each battery B1-B6 with phase, max power and cutoffs, phase guard, grid limits, PID control, calibration, contract, strategy, EV; `sensor.hbc_history_config`). The
   new Node-RED tab *HBC+ History* (in the all-flows file; no extra palette: Node-RED installs the npm modules `sqlite3` and `mysql2` itself) writes them to SQLite or MariaDB, by
-  default the same type as your recorder (`input_select.hbc_history_backend`). New helpers for the contract and
-  the EV, on the new *History* view with the writer's status and the last stored quarter. The replay itself
+  default the same type as your recorder (`input_select.hbc_history_backend`). The new *History* view shows
+  the writer's status, the extra-column settings and both tables. The replay itself
   follows in v2.1.
 
 ### Changed
@@ -75,6 +75,12 @@ user guide; a migration script copies your settings.
   price charts stay empty: update it in the Marketplace.
 
 ### Fixed
+- **Marstek battery power is the AC side** — the Marstek driver filled `sensor.hbc_bN_power` from the DC power into
+  the cells (`sensor.marstek_mN_battery_power`). It now uses the AC power (`sensor.marstek_mN_ac_power`, sign flipped),
+  what the meter, the battery circuit and the grid fuse see; DC only when the AC power is missing. *Battery power* now
+  matches the battery cards, *Home power* no longer counts the inverter loss (about 25 W per battery) as house use, and
+  the phase guard, the Start flow, the self-test and the energy counters use the same AC value. The round-trip
+  efficiency is now AC to AC, so it reads a few percent lower than before.
 - *Battery circuit overloaded* names the overloaded phase again (it read `sensor.hbc_phase_lN_power`, which v2.0 renamed to `sensor.hbc_phase_lN_battery_power`).
 - The Overview shows a phase overload as *Override* only with the phase guard on *Enforce*. On *Monitor* nothing changes, so the line no longer says HBC+ runs another strategy for now.
 - The round-trip efficiency no longer starts counting again after a restart of Home Assistant. Its daily snapshots are
@@ -195,8 +201,8 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Managed by HELIOS** — with control mode *External* (strategy *Helios*) the *Control mode* badge says *Helios*
   and the *Controller* badge stays *HBC+* (the Overview says *HELIOS has no plan* when no plan is found). Display only.
 - **HELIOS plan chart** — with *External* + *HELIOS* chosen, a chart below *Price marks HELIOS uses* colours the
-  future bars by the HBC+ sub-strategy HELIOS planned
-  (`input_number.helios_optimizer_energy_plan`, attribute `plan`), with a legend and the planned strategy in the
+  future bars by the HELIOS strategy planned
+  (`input_number.helios_optimizer_energy_plan`, attribute `plan`, `strategy`) in the HELIOS colours, with a legend and the planned strategy in the
   tooltip; past bars show the sub-strategy HELIOS really ran (Recorder history), other past bars are dark grey
   (*Not steered*). The Batterijplan chart colours past bars from the history of `sensor.batterijplan` (attribute
   `actie`; faded while not Live), and before there is any Batterijplan history from the mode HBC+ itself ran. Without a HELIOS plan the future bars show the normal price marks. Display

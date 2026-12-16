@@ -1522,6 +1522,8 @@ template:
   # external controllers (Batterijplan, HELIOS) with a Marketplace update entity that says a newer version is out.
   # State: how many. Attribute items: name, type, installed and latest version per item. Read only: HBC+ never
   # installs an update; you do that under Settings → Updates or in the Marketplace.
+  # v1.3 2026-12-16: Batterijplan is matched exactly (repo satscan1/hbc-batterijplan, title 'Batterijplan' or
+  # update.batterijplan(_update)), so an update of Batterijplan Pro is not shown as a Batterijplan update.
   - sensor:
       - name: "HBC component updates"
         unique_id: hbc_component_updates
@@ -1536,11 +1538,18 @@ template:
             {%- endfor -%}
             {%- for name, key in [('Batterijplan', 'batterijplan'), ('HELIOS', 'helios')] -%}
               {%- set m = namespace(e=none) -%}
-              {%- for s in states.update if m.e is none and s.state == 'on'
-                    and (key in (s.attributes.get('release_url') or '') | lower
-                         or key in (s.attributes.get('title') or '') | lower
-                         or key in s.entity_id) -%}
-                {%- set m.e = s -%}
+              {%- for s in states.update if m.e is none and s.state == 'on' -%}
+                {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+                {%- set title = (s.attributes.get('title') or '') | lower | trim -%}
+                {%- if key == 'batterijplan' -%}
+                  {%- set hit = url is search('github.com/satscan1/hbc-batterijplan(/|$)') or title == 'batterijplan'
+                                or s.entity_id in ['update.batterijplan', 'update.batterijplan_update'] -%}
+                {%- else -%}
+                  {%- set hit = key in url or key in title or key in s.entity_id -%}
+                {%- endif -%}
+                {%- if hit -%}
+                  {%- set m.e = s -%}
+                {%- endif -%}
               {%- endfor -%}
               {%- if m.e is not none -%}
                 {%- set ns.out = ns.out + [{'name': name, 'type': 'External controller',
@@ -1560,11 +1569,18 @@ template:
             {%- endfor -%}
             {%- for name, key in [('Batterijplan', 'batterijplan'), ('HELIOS', 'helios')] -%}
               {%- set m = namespace(e=none) -%}
-              {%- for s in states.update if m.e is none and s.state == 'on'
-                    and (key in (s.attributes.get('release_url') or '') | lower
-                         or key in (s.attributes.get('title') or '') | lower
-                         or key in s.entity_id) -%}
-                {%- set m.e = s -%}
+              {%- for s in states.update if m.e is none and s.state == 'on' -%}
+                {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+                {%- set title = (s.attributes.get('title') or '') | lower | trim -%}
+                {%- if key == 'batterijplan' -%}
+                  {%- set hit = url is search('github.com/satscan1/hbc-batterijplan(/|$)') or title == 'batterijplan'
+                                or s.entity_id in ['update.batterijplan', 'update.batterijplan_update'] -%}
+                {%- else -%}
+                  {%- set hit = key in url or key in title or key in s.entity_id -%}
+                {%- endif -%}
+                {%- if hit -%}
+                  {%- set m.e = s -%}
+                {%- endif -%}
               {%- endfor -%}
               {%- if m.e is not none -%}
                 {%- set ns.out = ns.out + [{'name': name, 'type': 'External controller',
