@@ -124,8 +124,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
   *Helios* en blijft de badge *Controller* *HBC+* (de Overview zegt *HELIOS heeft geen plan* als er geen plan
   gevonden wordt). Alleen weergave.
 - **HELIOS-plangrafiek** — met *External* + *HELIOS* gekozen kleurt een grafiek onder *Prijsmarkeringen die HELIOS
-  gebruikt* de komende staven naar de HBC+-sub-strategie die HELIOS plande (`input_number.helios_optimizer_energy_plan`,
-  attribuut `plan`), met een legenda en de geplande strategie in de tooltip; voorbije staven tonen de sub-strategie die
+  gebruikt* de komende staven naar de HELIOS-strategie die HELIOS plande (`input_number.helios_optimizer_energy_plan`,
+  attribuut `plan`, `strategy`) in de HELIOS-kleuren, met een legenda en de geplande strategie in de tooltip; voorbije staven tonen de sub-strategie die
   HELIOS echt draaide (Recorder-historie), andere voorbije staven zijn donkergrijs (*Niet gestuurd*). De
   Batterijplan-grafiek kleurt voorbije staven uit de historie van `sensor.batterijplan` (attribuut `actie`; vaag
   zolang het niet Live was), en zolang er nog geen Batterijplan-historie is uit de modus die HBC+ zelf draaide. Zonder
@@ -426,6 +426,16 @@ Bevat alles uit 1.2.1 en 1.2.2.
   leeg, in plaats van dat stil HBC+'s eigen markeringen verschijnen. Alleen het dashboard.
 
 ### Opgelost
+- **Batterijvermogen en Thuisverbruik gebruiken de AC-kant** — *Batterijvermogen* (`sensor.house_total_battery_power`)
+  telde het DC-vermogen naar de cellen op (`sensor.marstek_mN_battery_power`), terwijl de batterijkaarten het
+  AC-vermogen tonen (`sensor.marstek_mN_ac_power`). Het verschil is het omvormerverlies en het eigen verbruik (zo'n
+  25 W per batterij), dus de tegel klopte niet met de kaarten en *Thuisverbruik* telde dat verlies als huisverbruik
+  (te hoog bij laden, te laag bij ontladen). Batterijvermogen, het batterijvermogen per fase
+  (`sensor.hbc_phase_lN_battery_power`), de batterijkaarten op de Batterijen-weergave, de batterijregels op de
+  Fasebewaking-weergave, de Start-flow (batterijtotalen, PID-feed-forward, fase-planner en fasebewaking op *Enforce*),
+  de Fase-monitor en de fasedetectie van de setup-zelftest gebruiken nu het AC-vermogen, ook wat de meter, de
+  batterijgroep en de hoofdzekering zien. Een batterij zonder AC-vermogen valt terug op het DC-vermogen. De
+  Oscillation Guard houdt het DC-vermogen: die kijkt alleen naar het teken.
 - **Control mode bleef wisselen tussen External en Price** — de automatisering die de knoppen *Control mode* gelijk
   houdt met de strategie las de bewaarde toestand van de Strategy arbiter, die één wijziging achter kan lopen. Na een
   snelle wijziging (bijvoorbeeld External → HELIOS vlak na Batterijplan uit en aan) zette een verouderde kopie Price,

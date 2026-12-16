@@ -27,7 +27,10 @@
 #     (guard on Enforce; on Monitor it only notifies)
 #     (helpers without 'initial:' start at their minimum / first option; they are restored after that)
 #
-# Signs (confirmed): sensor.marstek_mN_battery_power > 0 = charging; sensor.p1_meter_power_phase_N > 0 = import.
+# Signs (confirmed): sensor.marstek_mN_battery_power > 0 = charging; sensor.marstek_mN_ac_power < 0 = charging;
+# sensor.p1_meter_power_phase_N > 0 = import.
+# HBC+ v1.3 (2026-12-15): the phase battery power is the AC side (-ac_power, + = charging), what the battery circuit
+# and the grid fuse carry; battery_power (DC, into the cells) is only the fallback when ac_power is unavailable.
 # Used by: dashboards/dashboard_hbc_plus.yaml (view 'Phases').
 ###########################################################################################################
 
@@ -233,7 +236,7 @@ template:
           {% set ns = namespace(p=0) %}
           {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
             {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L1' %}
-              {% set ns.p = ns.p + states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) %}
+              {% set ns.p = ns.p - (states('sensor.marstek_m' ~ i ~ '_ac_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
             {% endif %}
           {% endfor %}
           {{ ns.p | round(0) }}
@@ -277,7 +280,7 @@ template:
           {% set ns = namespace(p=0) %}
           {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
             {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L2' %}
-              {% set ns.p = ns.p + states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) %}
+              {% set ns.p = ns.p - (states('sensor.marstek_m' ~ i ~ '_ac_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
             {% endif %}
           {% endfor %}
           {{ ns.p | round(0) }}
@@ -321,7 +324,7 @@ template:
           {% set ns = namespace(p=0) %}
           {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
             {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L3' %}
-              {% set ns.p = ns.p + states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) %}
+              {% set ns.p = ns.p - (states('sensor.marstek_m' ~ i ~ '_ac_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
             {% endif %}
           {% endfor %}
           {{ ns.p | round(0) }}

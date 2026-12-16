@@ -9,16 +9,40 @@ views:
         show_name: true
         show_state: true
         show_icon: true
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        entity: sensor.hbc_health
+        show_name: true
+        show_state: true
+        show_icon: true
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -169,19 +193,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -208,18 +226,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
-              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
-              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
-              u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_time
@@ -2513,20 +2526,26 @@ views:
                         planAt = (s) => ACT[plan[s]] || null;
                         managed = true;
                       } else if (helios) {
-                        // HELIOS: plan.timestamp[i] (local time) + plan.hbc_sub_strat[i], step_size in minutes;
-                        // a quarter gets the sub-strategy of the HELIOS step it falls in
+                        // HELIOS: plan.timestamp[i] (local time) + plan.strategy[i], step_size in minutes;
+                        // a quarter gets the HELIOS strategy of the step it falls in (HELIOS colours); SUB colours the past (what ran)
                         const SUB = { 'Sell': ['#ff9800', 'Sell'], 'Charge': ['#4caf50', 'Charge'],
                                       'Charge PV': ['#cddc39', 'Charge PV'], 'Self-consumption': ['#00bcd4', 'Self-consumption'],
                                       'Zero import': ['#3f51b5', 'Zero import'], 'Standby / peak shave': ['#9e9e9e', 'Standby / peak shave'],
                                       'Full stop': ['#e53935', 'Full stop'] };
+                        const HE = { 'Sell': ['#ff9800', 'Sell'], 'Discharge': ['#9c27b0', 'Discharge'], 'NOM-A': ['#00bcd4', 'NOM-A (NOM)'],
+                                      'Buy': ['#4caf50', 'Buy'], 'Charge': ['#8bc34a', 'Charge'], 'Charge Limit': ['#cdaa39', 'Charge Limit'],
+                                      'Charge Solar': ['#cddc39', 'Charge Solar'], 'NOM-B': ['#00bcd4', 'NOM-B (NOM)'],
+                                      'NOM-CS': ['#009688', 'NOM-CS (NOM-C)'], 'NOM-CN': ['#009688', 'NOM-CN (NOM-C)'], 'NOM-D': ['#3f51b5', 'NOM-D'],
+                                      'Standby': ['#9e9e9e', 'Standby'], 'NOM-CZ': ['#009688', 'NOM-CZ (NOM-C)'], 'NOM-DZ': ['#3f51b5', 'NOM-DZ (NOM-D)'],
+                                      'NOM-Z': ['#00bcd4', 'NOM-Z (NOM)'], 'Skipped': ['#e0e0e0', 'Skipped'] };
                         const hp = hass.states['input_number.helios_optimizer_energy_plan']?.attributes || {};
                         const p = hp.plan || {};
                         const ts = (p.timestamp || []).map(t => new Date(String(t).replace(' ', 'T')).getTime());
-                        const sub = p.hbc_sub_strat || [];
+                        const sub = p.strategy || [];
                         const step = (Number(hp.step_size) || 15) * 60000;
                         planAt = (s) => {
                           for (let i = ts.length - 1; i >= 0; i--) {
-                            if (ts[i] <= s) return (s < ts[i] + step && SUB[sub[i]]) ? SUB[sub[i]] : null;
+                            if (ts[i] <= s) return (s < ts[i] + step && sub[i]) ? (HE[sub[i]] || ['#ff0000', sub[i] + ' (unknown)']) : null;
                           }
                           return null;
                         };
@@ -2645,12 +2664,7 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set a =
-                  states('input_select.helios_optimizer_hbc_sub_strategy') -%}
-                  {%- set items = [('Charge', '#4caf50'), ('Charge PV',
-                  '#cddc39'), ('Self-consumption', '#00bcd4'), ('Zero import',
-                  '#3f51b5'), ('Sell', '#ff9800'), ('Standby / peak shave',
-                  '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
                   -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
                   (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
                   color="#616161">■</font> No data · faded: HELIOS not running
@@ -2812,20 +2826,26 @@ views:
                         managed = true;
                         actMap = ACT;
                       } else if (helios) {
-                        // HELIOS: plan.timestamp[i] (local time) + plan.hbc_sub_strat[i], step_size in minutes;
-                        // a quarter gets the sub-strategy of the HELIOS step it falls in
+                        // HELIOS: plan.timestamp[i] (local time) + plan.strategy[i], step_size in minutes;
+                        // a quarter gets the HELIOS strategy of the step it falls in (HELIOS colours); SUB colours the past (what ran)
                         const SUB = { 'Sell': ['#ff9800', 'Sell'], 'Charge': ['#4caf50', 'Charge'],
                                       'Charge PV': ['#cddc39', 'Charge PV'], 'Self-consumption': ['#00bcd4', 'Self-consumption'],
                                       'Zero import': ['#3f51b5', 'Zero import'], 'Standby / peak shave': ['#9e9e9e', 'Standby / peak shave'],
                                       'Full stop': ['#e53935', 'Full stop'] };
+                        const HE = { 'Sell': ['#ff9800', 'Sell'], 'Discharge': ['#9c27b0', 'Discharge'], 'NOM-A': ['#00bcd4', 'NOM-A (NOM)'],
+                                      'Buy': ['#4caf50', 'Buy'], 'Charge': ['#8bc34a', 'Charge'], 'Charge Limit': ['#cdaa39', 'Charge Limit'],
+                                      'Charge Solar': ['#cddc39', 'Charge Solar'], 'NOM-B': ['#00bcd4', 'NOM-B (NOM)'],
+                                      'NOM-CS': ['#009688', 'NOM-CS (NOM-C)'], 'NOM-CN': ['#009688', 'NOM-CN (NOM-C)'], 'NOM-D': ['#3f51b5', 'NOM-D'],
+                                      'Standby': ['#9e9e9e', 'Standby'], 'NOM-CZ': ['#009688', 'NOM-CZ (NOM-C)'], 'NOM-DZ': ['#3f51b5', 'NOM-DZ (NOM-D)'],
+                                      'NOM-Z': ['#00bcd4', 'NOM-Z (NOM)'], 'Skipped': ['#e0e0e0', 'Skipped'] };
                         const hp = hass.states['input_number.helios_optimizer_energy_plan']?.attributes || {};
                         const p = hp.plan || {};
                         const ts = (p.timestamp || []).map(t => new Date(String(t).replace(' ', 'T')).getTime());
-                        const sub = p.hbc_sub_strat || [];
+                        const sub = p.strategy || [];
                         const step = (Number(hp.step_size) || 15) * 60000;
                         planAt = (s) => {
                           for (let i = ts.length - 1; i >= 0; i--) {
-                            if (ts[i] <= s) return (s < ts[i] + step && SUB[sub[i]]) ? SUB[sub[i]] : null;
+                            if (ts[i] <= s) return (s < ts[i] + step && sub[i]) ? (HE[sub[i]] || ['#ff0000', sub[i] + ' (unknown)']) : null;
                           }
                           return null;
                         };
@@ -5096,12 +5116,7 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set a =
-                  states('input_select.helios_optimizer_hbc_sub_strategy') -%}
-                  {%- set items = [('Charge', '#4caf50'), ('Charge PV',
-                  '#cddc39'), ('Self-consumption', '#00bcd4'), ('Zero import',
-                  '#3f51b5'), ('Sell', '#ff9800'), ('Standby / peak shave',
-                  '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
                   -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
                   (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
                   color="#616161">■</font> No data · faded: HELIOS not running
@@ -5263,20 +5278,26 @@ views:
                         managed = true;
                         actMap = ACT;
                       } else if (helios) {
-                        // HELIOS: plan.timestamp[i] (local time) + plan.hbc_sub_strat[i], step_size in minutes;
-                        // a quarter gets the sub-strategy of the HELIOS step it falls in
+                        // HELIOS: plan.timestamp[i] (local time) + plan.strategy[i], step_size in minutes;
+                        // a quarter gets the HELIOS strategy of the step it falls in (HELIOS colours); SUB colours the past (what ran)
                         const SUB = { 'Sell': ['#ff9800', 'Sell'], 'Charge': ['#4caf50', 'Charge'],
                                       'Charge PV': ['#cddc39', 'Charge PV'], 'Self-consumption': ['#00bcd4', 'Self-consumption'],
                                       'Zero import': ['#3f51b5', 'Zero import'], 'Standby / peak shave': ['#9e9e9e', 'Standby / peak shave'],
                                       'Full stop': ['#e53935', 'Full stop'] };
+                        const HE = { 'Sell': ['#ff9800', 'Sell'], 'Discharge': ['#9c27b0', 'Discharge'], 'NOM-A': ['#00bcd4', 'NOM-A (NOM)'],
+                                      'Buy': ['#4caf50', 'Buy'], 'Charge': ['#8bc34a', 'Charge'], 'Charge Limit': ['#cdaa39', 'Charge Limit'],
+                                      'Charge Solar': ['#cddc39', 'Charge Solar'], 'NOM-B': ['#00bcd4', 'NOM-B (NOM)'],
+                                      'NOM-CS': ['#009688', 'NOM-CS (NOM-C)'], 'NOM-CN': ['#009688', 'NOM-CN (NOM-C)'], 'NOM-D': ['#3f51b5', 'NOM-D'],
+                                      'Standby': ['#9e9e9e', 'Standby'], 'NOM-CZ': ['#009688', 'NOM-CZ (NOM-C)'], 'NOM-DZ': ['#3f51b5', 'NOM-DZ (NOM-D)'],
+                                      'NOM-Z': ['#00bcd4', 'NOM-Z (NOM)'], 'Skipped': ['#e0e0e0', 'Skipped'] };
                         const hp = hass.states['input_number.helios_optimizer_energy_plan']?.attributes || {};
                         const p = hp.plan || {};
                         const ts = (p.timestamp || []).map(t => new Date(String(t).replace(' ', 'T')).getTime());
-                        const sub = p.hbc_sub_strat || [];
+                        const sub = p.strategy || [];
                         const step = (Number(hp.step_size) || 15) * 60000;
                         planAt = (s) => {
                           for (let i = ts.length - 1; i >= 0; i--) {
-                            if (ts[i] <= s) return (s < ts[i] + step && SUB[sub[i]]) ? SUB[sub[i]] : null;
+                            if (ts[i] <= s) return (s < ts[i] + step && sub[i]) ? (HE[sub[i]] || ['#ff0000', sub[i] + ' (unknown)']) : null;
                           }
                           return null;
                         };
@@ -5457,8 +5478,9 @@ views:
                       discharge cutoff, 100 % at the charging cutoff, negative
                       below the cutoff. Example: *02:10 hours (2.25 kWh · 50%)*.
 
-                      - **Battery power**: all batteries together; negative is
-                      charging.
+                      - **Battery power**: all batteries together, measured at the
+                      battery's AC side (what it draws from the house); negative
+                      is charging.
 
                       - **PV power**: your solar power sensor from *Settings →
                       Setup*, or *Not defined*.
@@ -6385,12 +6407,13 @@ views:
                       **HELIOS**
                       - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: buy at a low price for a profit, charging the batteries from the grid.
                       - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: charge because the batteries are below their minimum SoC.
-                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar**: charge with solar only, never from the grid. **Charge Limit**: the same, but below the maximum charge power even with enough solar.
+                      - <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Limit**: charge with solar only, but below the maximum charge power even with enough solar.
+                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar**: charge with solar only, never from the grid.
                       - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: sell at a high price for a profit, discharging the batteries to the grid.
                       - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: discharge because the batteries are above their maximum SoC.
-                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (self-consumption): prevents import/export.
-                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (zero export): the batteries are empty, so they do not discharge.
-                      - <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (zero import): the batteries are full, so they do not charge.
+                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (self-consumption; NOM-A, NOM-B, NOM-Z): prevents import/export.
+                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (zero export; NOM-CS, NOM-CN, NOM-CZ): the batteries are empty, so they do not discharge.
+                      - <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (zero import; NOM-D, NOM-DZ): the batteries are full, so they do not charge.
                       - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: no grid activity; peak shaving may apply.
                       - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: an interval in the past, no strategy.
                       - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Red**: *Unknown* (HELIOS has not determined a strategy yet) or a name HBC+ does not know.
@@ -6451,11 +6474,7 @@ views:
               (its plan chart legend) -#} {%- set bp_col = {'L': '#3b82f6', 'O':
               '#22c55e', 'H': '#f59e0b', 'V': '#ec4899', 'Z': '#94a3b8'} -%} {#-
               HELIOS strategy colours (its dashboard legend) -#} {%- set he_col
-              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge':
-              '#9c27b0', 'NOM-A': '#00bcd4',
-                                'Buy': '#4caf50', 'Charge': '#8bc34a', 'Charge Limit': '#cddc39', 'Charge Solar': '#cddc39',
-                                'NOM-B': '#00bcd4', 'NOM-BZ': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688',
-                                'NOM-CZ': '#009688', 'NOM-D': '#3f51b5', 'NOM-DZ': '#3f51b5', 'Standby': '#9e9e9e'} -%}
+              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge': '#9c27b0', 'NOM-A': '#00bcd4', 'Buy': '#4caf50', 'Charge': '#8bc34a', 'Charge Limit': '#cdaa39', 'Charge Solar': '#cddc39', 'NOM-B': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688', 'NOM-D': '#3f51b5', 'Standby': '#9e9e9e', 'NOM-CZ': '#009688', 'NOM-DZ': '#3f51b5', 'NOM-Z': '#00bcd4'} -%}
               {%- if mode == 'bp' %}
 
 
@@ -6489,7 +6508,7 @@ views:
               mode == 'helios' -%} <font color="#4caf50"><ha-icon
               icon="mdi:square"></ha-icon></font> Buy  <font
               color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font>
-              Charge <font color="#cddc39"><ha-icon
+              Charge <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> Charge Limit  <font color="#cddc39"><ha-icon
               icon="mdi:square"></ha-icon></font> Charge Solar  <font
               color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> Sell
               <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font>
@@ -6622,17 +6641,19 @@ views:
                     scroll-margin-top: 2.5em;
                   }
 
+                  /* Frame drawn inside the cells (inset shadows): a collapsed border sits half
+                  outside the table and Edge on Windows clips its right edge at the scroll box */
+
                   tbody tr:has(td b) td {
-                    border-top: 1.5px solid var(--primary-text-color);
-                    border-bottom: 1.5px solid var(--primary-text-color);
+                    box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color);
                   }
 
                   tbody tr:has(td b) td:first-child {
-                    border-left: 1.5px solid var(--primary-text-color);
+                    box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color), inset 1.5px 0 0 var(--primary-text-color);
                   }
 
                   tbody tr:has(td b) td:last-child {
-                    border-right: 1.5px solid var(--primary-text-color);
+                    box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color), inset -1.5px 0 0 var(--primary-text-color);
                   }
 
                   /* Strategy squares as big as the HBC+ emoji balls */
@@ -8447,16 +8468,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -8607,19 +8655,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -8646,18 +8688,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
-              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
-              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
-              u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -8711,16 +8748,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -8871,19 +8935,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -8910,18 +8968,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
-              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
-              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
-              u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -8973,7 +9026,8 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
@@ -9076,7 +9130,8 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
@@ -9183,7 +9238,8 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
@@ -9290,7 +9346,8 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
@@ -9397,7 +9454,8 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
@@ -9504,7 +9562,8 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = states('sensor.' ~ m ~ '_battery_power') | float(0) |
+              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
@@ -10607,16 +10666,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -10767,19 +10853,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -10806,18 +10886,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
-              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
-              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
-              u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -11091,7 +11166,7 @@ views:
               {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
               b ~ '_phase') == ph -%}
                 {%- set id = 'M' ~ b -%}
-                {%- set p = states('sensor.marstek_m' ~ b ~ '_battery_power') | int(0) -%}
+                {%- set p = (0 - (states('sensor.marstek_m' ~ b ~ '_ac_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
                 {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
@@ -11336,7 +11411,7 @@ views:
               {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
               b ~ '_phase') == ph -%}
                 {%- set id = 'M' ~ b -%}
-                {%- set p = states('sensor.marstek_m' ~ b ~ '_battery_power') | int(0) -%}
+                {%- set p = (0 - (states('sensor.marstek_m' ~ b ~ '_ac_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
                 {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
@@ -11581,7 +11656,7 @@ views:
               {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
               b ~ '_phase') == ph -%}
                 {%- set id = 'M' ~ b -%}
-                {%- set p = states('sensor.marstek_m' ~ b ~ '_battery_power') | int(0) -%}
+                {%- set p = (0 - (states('sensor.marstek_m' ~ b ~ '_ac_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
                 {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
@@ -13070,16 +13145,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -13230,19 +13332,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -13269,18 +13365,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
-              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
-              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
-              u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -13337,16 +13428,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         entity: sensor.hbc_controller_shown
@@ -13497,19 +13615,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -13536,18 +13648,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
-              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
-              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
-              u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true
@@ -14895,16 +15002,43 @@ views:
         name: Health
         icon: mdi:stethoscope
         show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state: ok
         card_mod:
           style:
             .: |
               ha-badge {
-                --ha-card-border-color: {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }};
+                --ha-card-border-color: var(--success-color);
                 --ha-card-border-width: 2px;
               }
             ha-badge$: |
               .badge {
-                border: 2px solid {{ 'var(--success-color)' if is_state('sensor.hbc_health', 'ok') else 'var(--error-color)' }} !important;
+                border: 2px solid var(--success-color) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.hbc_health
+        name: Health
+        icon: mdi:stethoscope
+        show_entity_picture: false
+        visibility:
+          - condition: state
+            entity: sensor.hbc_health
+            state_not: ok
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: var(--error-color);
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid var(--error-color) !important;
               }
       - type: entity
         show_name: true
@@ -14914,6 +15048,48 @@ views:
         tap_action:
           action: toggle
         name: Live
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_is_debug_mode
+            state: 'off'
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: rgba(var(--rgb-primary-text-color), 0.22);
+                --ha-card-border-width: 2px;
+                --badge-color: var(--state-inactive-color) !important;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+              }
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: input_boolean.house_battery_control_is_debug_mode
+        tap_action:
+          action: toggle
+        name: Live
+        color: amber
+        visibility:
+          - condition: state
+            entity: input_boolean.house_battery_control_is_debug_mode
+            state: 'on'
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(255, 193, 7, 0.15);
+                --ha-card-border-color: #ffc107;
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(255, 193, 7, 0.15) !important;
+                border: 2px solid #ffc107 !important;
+              }
       - type: entity
         entity: sensor.hbc_controller_shown
         name: Controller
@@ -15063,19 +15239,13 @@ views:
                     else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-              states.sensor.hbc_captar_allowed_power else {} -%}
-
-              {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-              100 or a.status | default('ok') != 'ok'
-                    else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         entity: sensor.hbc_export_quarter_used
@@ -15102,18 +15272,13 @@ views:
                     else 'var(--warning-color)' if f > 100
                     else 'var(--success-color)' -%}
               ha-badge {
+                --hbc-badge-border: {{ c }};
                 --ha-card-border-color: {{ c }};
                 --ha-card-border-width: 2px;
               }
-            ha-badge$: >
-              {%- set u = states('sensor.hbc_export_quarter_used') | float(0)
-              -%} {%- set f = state_attr('sensor.hbc_export_quarter_used',
-              'forecast_pct') | float(0) -%} {%- set c = 'var(--error-color)' if
-              u >= 100
-                    else 'var(--warning-color)' if f > 100
-                    else 'var(--success-color)' -%}
+            ha-badge$: |
               .badge {
-                border: 2px solid {{ c }} !important;
+                border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
               }
       - type: entity
         show_name: true

@@ -1351,6 +1351,8 @@ template:
   # external controllers (Batterijplan, HELIOS) with a Marketplace update entity that says a newer version is out.
   # State: how many. Attribute items: name, type, installed and latest version per item. Read only: HBC+ never
   # installs an update; you do that under Settings → Updates or in the Marketplace.
+  # v1.3 2026-12-16: Batterijplan is matched exactly (repo satscan1/hbc-batterijplan, title 'Batterijplan' or
+  # update.batterijplan(_update)), so an update of Batterijplan Pro is not shown as a Batterijplan update.
   - sensor:
       - name: "HBC component updates"
         unique_id: hbc_component_updates
@@ -1365,11 +1367,18 @@ template:
             {%- endfor -%}
             {%- for name, key in [('Batterijplan', 'batterijplan'), ('HELIOS', 'helios')] -%}
               {%- set m = namespace(e=none) -%}
-              {%- for s in states.update if m.e is none and s.state == 'on'
-                    and (key in (s.attributes.get('release_url') or '') | lower
-                         or key in (s.attributes.get('title') or '') | lower
-                         or key in s.entity_id) -%}
-                {%- set m.e = s -%}
+              {%- for s in states.update if m.e is none and s.state == 'on' -%}
+                {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+                {%- set title = (s.attributes.get('title') or '') | lower | trim -%}
+                {%- if key == 'batterijplan' -%}
+                  {%- set hit = url is search('github.com/satscan1/hbc-batterijplan(/|$)') or title == 'batterijplan'
+                                or s.entity_id in ['update.batterijplan', 'update.batterijplan_update'] -%}
+                {%- else -%}
+                  {%- set hit = key in url or key in title or key in s.entity_id -%}
+                {%- endif -%}
+                {%- if hit -%}
+                  {%- set m.e = s -%}
+                {%- endif -%}
               {%- endfor -%}
               {%- if m.e is not none -%}
                 {%- set ns.out = ns.out + [{'name': name, 'type': 'External controller',
@@ -1389,11 +1398,18 @@ template:
             {%- endfor -%}
             {%- for name, key in [('Batterijplan', 'batterijplan'), ('HELIOS', 'helios')] -%}
               {%- set m = namespace(e=none) -%}
-              {%- for s in states.update if m.e is none and s.state == 'on'
-                    and (key in (s.attributes.get('release_url') or '') | lower
-                         or key in (s.attributes.get('title') or '') | lower
-                         or key in s.entity_id) -%}
-                {%- set m.e = s -%}
+              {%- for s in states.update if m.e is none and s.state == 'on' -%}
+                {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+                {%- set title = (s.attributes.get('title') or '') | lower | trim -%}
+                {%- if key == 'batterijplan' -%}
+                  {%- set hit = url is search('github.com/satscan1/hbc-batterijplan(/|$)') or title == 'batterijplan'
+                                or s.entity_id in ['update.batterijplan', 'update.batterijplan_update'] -%}
+                {%- else -%}
+                  {%- set hit = key in url or key in title or key in s.entity_id -%}
+                {%- endif -%}
+                {%- if hit -%}
+                  {%- set m.e = s -%}
+                {%- endif -%}
               {%- endfor -%}
               {%- if m.e is not none -%}
                 {%- set ns.out = ns.out + [{'name': name, 'type': 'External controller',
@@ -1414,44 +1430,36 @@ template:
   # Sensor that calculates how long the batteries can still discharge, keeping in mind that batteries should not go below 11%
   - sensor:
       # Total power delivered by all batteries
+      # HBC+ v1.3 (2026-12-15): AC side (sensor.marstek_mN_ac_power, what the batteries draw from / give to the house),
+      # no longer the DC side (sensor.marstek_mN_battery_power, what goes into the cells). The difference is the
+      # inverter loss and standby use (about 25 W per battery), which made Home power too high while charging.
+      # Sign: positive = discharging, negative = charging (ac_power already reads that way). A battery without a
+      # usable ac_power falls back to its battery_power with the sign flipped.
       - name: "House Total Battery Power"
         unique_id: "house_total_battery_power_in_w"
         state_class: measurement
         device_class: "power"
         unit_of_measurement: "W"
         availability: >
-          {% set bat_entities = [
-            'sensor.marstek_m1_battery_power', 
-            'sensor.marstek_m2_battery_power',
-            'sensor.marstek_m3_battery_power', 
-            'sensor.marstek_m4_battery_power',
-            'sensor.marstek_m5_battery_power',
-            'sensor.marstek_m6_battery_power',
-          ] %}
-          {{ expand(bat_entities) | selectattr('state', 'is_number') | list | length > 0 }}
+          {% set ns = namespace(ok=false) %}
+          {% for i in range(1, 7) %}
+            {% if has_value('sensor.marstek_m' ~ i ~ '_ac_power') or has_value('sensor.marstek_m' ~ i ~ '_battery_power') %}
+              {% set ns.ok = true %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.ok }}
         state: >
-          {# Configuration #}
-          {% set bat_entities = [
-            'sensor.marstek_m1_battery_power', 
-            'sensor.marstek_m2_battery_power',
-            'sensor.marstek_m3_battery_power', 
-            'sensor.marstek_m4_battery_power',
-            'sensor.marstek_m5_battery_power',
-            'sensor.marstek_m6_battery_power',
-          ] %}
-
-          {# Filter entities on valid values and retrieve power #}
-          {% set available_powers = expand(bat_entities) 
-            | selectattr('state', 'is_number') 
-            | map(attribute='state') 
-            | map('float', 0) 
-            | list 
-          %}
-
-          {# Sum all available power readings #}
-          {% set total_power = available_powers | sum %}
-          {# Marstek uses negative power when delivering power, positive when charging. This is inverse from what HA expects.#}
-          {{ (total_power * -1) | round(2) }}
+          {% set ns = namespace(p=0) %}
+          {% for i in range(1, 7) %}
+            {% set ac = 'sensor.marstek_m' ~ i ~ '_ac_power' %}
+            {% set dc = 'sensor.marstek_m' ~ i ~ '_battery_power' %}
+            {% if has_value(ac) and states(ac) | is_number %}
+              {% set ns.p = ns.p + states(ac) | float(0) %}
+            {% elif has_value(dc) and states(dc) | is_number %}
+              {% set ns.p = ns.p - states(dc) | float(0) %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.p | round(2) }}
 
       # HBC+ v1.3 (2026-11-29): what the house uses now = grid (import positive) + batteries (discharging positive)
       # + solar (optional sensor in input_text.hbc_pv_power_entity_id, W). Never below 0.

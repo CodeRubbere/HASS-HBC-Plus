@@ -115,8 +115,8 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Managed by HELIOS** — with control mode *External* (strategy *Helios*) the *Control mode* badge says *Helios*
   and the *Controller* badge stays *HBC+* (the Overview says *HELIOS has no plan* when no plan is found). Display only.
 - **HELIOS plan chart** — with *External* + *HELIOS* chosen, a chart below *Price marks HELIOS uses* colours the
-  future bars by the HBC+ sub-strategy HELIOS planned
-  (`input_number.helios_optimizer_energy_plan`, attribute `plan`), with a legend and the planned strategy in the
+  future bars by the HELIOS strategy planned
+  (`input_number.helios_optimizer_energy_plan`, attribute `plan`, `strategy`) in the HELIOS colours, with a legend and the planned strategy in the
   tooltip; past bars show the sub-strategy HELIOS really ran (Recorder history), other past bars are dark grey
   (*Not steered*). The Batterijplan chart colours past bars from the history of `sensor.batterijplan` (attribute
   `actie`; faded while not Live), and before there is any Batterijplan history from the mode HBC+ itself ran. Without a HELIOS plan the future bars show the normal price marks. Display
@@ -396,6 +396,15 @@ Includes everything in 1.2.1 and 1.2.2.
   instead of silently showing HBC+'s own marks. Dashboard only.
 
 ### Fixed
+- **Battery power and Home power use the AC side** — *Battery power* (`sensor.house_total_battery_power`) added up
+  the DC power into the cells (`sensor.marstek_mN_battery_power`), while the battery cards show the AC power
+  (`sensor.marstek_mN_ac_power`). The difference is the inverter loss and standby use (about 25 W per battery), so
+  the tile did not match the cards and *Home power* counted that loss as house use (too high while charging, too low
+  while discharging). Battery power, the per-phase battery power (`sensor.hbc_phase_lN_battery_power`), the
+  battery cards on the Batteries view, the battery rows on the Phase guard view, the Start flow (battery totals, PID
+  feed-forward, phase planner and phase guard on *Enforce*), the Phase monitor and the setup self-test's phase
+  detection now use the AC power, which is also what the meter, the battery circuit and the grid fuse see. A battery
+  without AC power falls back to its DC power. The Oscillation Guard keeps the DC power: it only looks at the sign.
 - **Control mode kept flipping between External and Price** — the automation that keeps the Control mode buttons in
   step with the strategy read the Strategy arbiter's saved state, which can be one change behind. After a quick
   change (for example External → HELIOS right after Batterijplan off and on) a stale copy set Price, the next copy
