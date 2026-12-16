@@ -3165,18 +3165,6 @@ views:
                       icon: mdi:alert-circle-outline
                   - type: conditional
                     conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                      - entity: sensor.hbc_grid_clock_feed
-                        state_not: error
-                    row:
-                      type: attribute
-                      entity: sensor.hbc_grid_clock_feed
-                      attribute: net_metering
-                      name: Net metering
-                      icon: mdi:swap-horizontal
-                  - type: conditional
-                    conditions:
                       - entity: binary_sensor.hbc_price_data_missing
                         state_not: 'on'
                     row:

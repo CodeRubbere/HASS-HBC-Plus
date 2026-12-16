@@ -1297,7 +1297,7 @@ De template-sensoren en het alarm draaien alleen in Home Assistant en blijven du
 | `input_select.house_battery_gridclock_provider` | `hbc_prices.yaml` | Leverancier; de keuzes vult Node-RED uit `index.json` |
 | `input_select.house_battery_gridclock_grid_operator` | `hbc_prices.yaml` | Netbeheerder (BE); zijn ct/kWh komt bij de inkoopprijs |
 | `input_text.house_battery_gridclock_provider_slug`, `…_grid_operator_name` | `hbc_prices.yaml` | De onthouden keuzes (geschreven door Node-RED) |
-| `sensor.hbc_grid_clock_feed` | `hbc_prices.yaml` | Laatste ophaalpoging: `ok`, `not modified` of `error`; attributen reden, leverancier, einde salderen, prijzen tot |
+| `sensor.hbc_grid_clock_feed` | `hbc_prices.yaml` | Laatste ophaalpoging: `ok`, `not modified` of `error`; attributen reden, leverancier, prijzen tot |
 | `sensor.hbc_energy_export_price_now` | `hbc_prices.yaml` | Terugleverprijs van het huidige kwartier |
 | `sensor.hbc_energy_market_price_now` | `hbc_prices.yaml` | v1.3: kale marktprijs van het huidige kwartier (Grid Clock `spot`); unavailable bij andere bronnen |
 | `binary_sensor.hbc_sell_prices_separate` | `hbc_prices.yaml` | Aan als de prijslijst terugleverprijzen heeft die van de inkoopprijzen verschillen |

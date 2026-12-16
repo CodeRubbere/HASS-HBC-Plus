@@ -1297,7 +1297,7 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | `input_select.house_battery_gridclock_provider` | `hbc_prices.yaml` | Supplier; options filled by Node-RED from `index.json` |
 | `input_select.house_battery_gridclock_grid_operator` | `hbc_prices.yaml` | BE grid operator; its ct/kWh is added to the buy price |
 | `input_text.house_battery_gridclock_provider_slug`, `…_grid_operator_name` | `hbc_prices.yaml` | The remembered choices (written by Node-RED) |
-| `sensor.hbc_grid_clock_feed` | `hbc_prices.yaml` | Last feed fetch: `ok`, `not modified` or `error`; attributes reason, supplier, net metering end, prices until |
+| `sensor.hbc_grid_clock_feed` | `hbc_prices.yaml` | Last feed fetch: `ok`, `not modified` or `error`; attributes reason, supplier, prices until |
 | `sensor.hbc_energy_export_price_now` | `hbc_prices.yaml` | Sell price of the current quarter |
 | `sensor.hbc_energy_market_price_now` | `hbc_prices.yaml` | v1.3: bare market price of the current quarter (Grid Clock `spot`); unavailable with other sources |
 | `binary_sensor.hbc_sell_prices_separate` | `hbc_prices.yaml` | On when the price list has sell prices that differ from the buy prices |
