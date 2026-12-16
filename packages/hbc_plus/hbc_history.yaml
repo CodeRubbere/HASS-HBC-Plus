@@ -34,6 +34,9 @@
 #   1 grid or battery counter missing   2 price missing        4 PV missing (no PV sensor)   8 PV forecast missing
 #   16 load forecast missing            32 PV forecast taken after the prices were published (first day)
 #   64 home energy missing (no sensor.hbc_home_energy and grid, battery or PV missing)
+# Table A power_setpoint_w: the power HELIOS planned for Charge or Sell (input_number.helios_optimizer_hbc_net_power, as the
+# HELIOS flow passes it in msg.power_setpoint), W, + = charge, - = discharge; 0 when the plan points the other way. Averaged
+# over the minutes of the quarter that had a setpoint; empty when there was none (max power).
 ###########################################################################################################
 
 input_text:
@@ -275,6 +278,20 @@ template:
             {%- set e = states('input_text.hbc_ev_connected_entity_id') | trim -%}
             {%- set on = e != '' and states(e) | lower in ['on', 'true', 'connected', 'plugged_in', 'charging', 'home'] -%}
             {{ (this.attributes.get('ev_min', 0) | int(0)) + (1 if on else 0) }}
+          # power setpoint (same rule as 'Selected Helios Sub Strategy and Power'): W summed per minute, and the minutes
+          sp_wmin: >-
+            {%- set sub = states('input_text.house_battery_strategy_active_sub_strategy') -%}
+            {%- set net = states('input_number.helios_optimizer_hbc_net_power') -%}
+            {%- set on = is_state('sensor.hbc_steered_by', 'HELIOS') and sub in ['Charge', 'Sell']
+                         and is_state('input_select.helios_optimizer_hbc_sub_strategy', sub) and is_number(net) -%}
+            {%- set w = ([net | float, 0] | max if sub == 'Charge' else [net | float, 0] | min) if on else 0 -%}
+            {{ ((this.attributes.get('sp_wmin', 0) | float(0)) + w) | round(1) }}
+          sp_min: >-
+            {%- set sub = states('input_text.house_battery_strategy_active_sub_strategy') -%}
+            {%- set on = is_state('sensor.hbc_steered_by', 'HELIOS') and sub in ['Charge', 'Sell']
+                         and is_state('input_select.helios_optimizer_hbc_sub_strategy', sub)
+                         and is_number(states('input_number.helios_optimizer_hbc_net_power')) -%}
+            {{ (this.attributes.get('sp_min', 0) | int(0)) + (1 if on else 0) }}
 
   # --- Day-ahead: when tomorrow's prices appeared, and the solar forecast per quarter at that moment ------------
   # Forecast sensors with a per-period attribute are read: Solcast (detailedForecast, kW per 30 min) and sensors
@@ -435,6 +452,8 @@ template:
                 'evc': states(ent_evc) | float(none) if ent_evc and is_number(states(ent_evc)) else none,
                 'evd': states(ent_evd) | float(none) if ent_evd and is_number(states(ent_evd)) else none,
                 'evm': state_attr('sensor.hbc_history_minute', 'ev_min') | int(none),
+                'spw': state_attr('sensor.hbc_history_minute', 'sp_wmin') | float(none),
+                'spm': state_attr('sensor.hbc_history_minute', 'sp_min') | int(none),
                 'evs': states(ent_evs) | float(none) if ent_evs and is_number(states(ent_evs)) else none,
                 'pin': price['in'], 'pout': price['out'], 'pmkt': price['mkt'],
                 'known': da.get('known_utc'), 'late': da.get('late', true), 'pvfc': pv_fc, 'loadfc': load_fc,
@@ -469,6 +488,8 @@ template:
               {%- set dec = cur.evc - snap.evc if cur.evc is number and snap.get('evc') is number and cur.evc >= snap.evc else none -%}
               {%- set ded = cur.evd - snap.evd if cur.evd is number and snap.get('evd') is number and cur.evd >= snap.evd else none -%}
               {%- set dm = [cur.evm - snap.evm, 15] | min if cur.evm is number and snap.get('evm') is number and cur.evm >= snap.evm else none -%}
+              {%- set dsm = cur.spm - snap.spm if cur.spm is number and snap.get('spm') is number and cur.spm >= snap.spm else none -%}
+              {%- set dsw = cur.spw - snap.spw if cur.spw is number and snap.get('spw') is number and dsm is number else none -%}
               {%- set dho = cur.home - snap.home if cur.home is number and snap.get('home') is number and cur.home >= snap.home else none -%}
               {%- set dhm = cur.homem - snap.homem if cur.homem is number and snap.get('homem') is number and cur.homem >= snap.homem else none -%}
               {%- set dho = dho if dho is number else dhm -%}
@@ -508,7 +529,9 @@ template:
                   'strategy': cur.strat, 'sub_strategy': cur.sub,
                   'sell_goal': cur.get('sg'), 'sell_target_soc_pct': cur.get('ssoc'), 'sell_reserve_kwh': cur.get('sres'),
                   'charge_goal': cur.get('cg'), 'charge_target_soc_pct': cur.get('csoc'), 'charge_reserve_kwh': cur.get('cres'),
-                  'solar_reserved_house_kwh': cur.get('pvres'), 'steered_by': cur.by, 'quality': q}, **nx.d) }}
+                  'solar_reserved_house_kwh': cur.get('pvres'), 'steered_by': cur.by,
+                  'power_setpoint_w': (dsw / dsm) | round(0) if dsm is number and dsm > 0 and dsw is number else none,
+                  'quality': q}, **nx.d) }}
             {%- else -%}
               {{ {} }}
             {%- endif -%}

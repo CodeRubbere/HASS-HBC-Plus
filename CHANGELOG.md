@@ -52,7 +52,7 @@ user guide; a migration script copies your settings.
 - **Next quarter** — a card under *Now* on the Overview shows the strategy for the next quarter and why (period or
   price class), from `sensor.hbc_next_quarter_strategy`. A hold or the price guard is not foreseen.
 - **History for strategy replay** — `packages/hbc_plus/hbc_history.yaml` builds two tables: one row per quarter
-  (prices, grid, home, EV, PV, battery, strategy and its goals, up to five extra sensors, `sensor.hbc_history_quarter`) and one row per change of
+  (prices, grid, home, EV, PV, battery, strategy and its goals, the HELIOS power setpoint, up to five extra sensors, `sensor.hbc_history_quarter`) and one row per change of
   the settings, in groups (fleet, each battery B1-B6 with phase, max power and cutoffs, phase guard, grid limits, PID control, calibration, contract, strategy, EV; `sensor.hbc_history_config`). The
   new Node-RED tab *HBC+ History* (in the all-flows file; no extra palette: Node-RED installs the npm modules `sqlite3` and `mysql2` itself) writes them to SQLite or MariaDB, by
   default the same type as your recorder (`input_select.hbc_history_backend`). The new *History* view shows

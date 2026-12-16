@@ -55,7 +55,7 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   waarom (periode of prijsklasse), uit `sensor.hbc_next_quarter_strategy`. Een hold of de price guard wordt niet
   voorzien.
 - **Historie voor strategie-replay** — `packages/hbc_plus/hbc_history.yaml` bouwt twee tabellen: één rij per kwartier
-  (prijzen, net, huis, EV, PV, batterij, strategie en haar doelen, tot vijf extra sensoren, `sensor.hbc_history_quarter`) en één rij per
+  (prijzen, net, huis, EV, PV, batterij, strategie en haar doelen, het HELIOS-vermogenssetpoint, tot vijf extra sensoren, `sensor.hbc_history_quarter`) en één rij per
   wijziging van de instellingen, in groepen (vloot, elke batterij B1-B6 met fase, max. vermogen en grenzen, fasebewaking, netgrenzen, PID-regeling, kalibratie, contract, strategie, EV;
   `sensor.hbc_history_config`). Het nieuwe Node-RED-tabblad *HBC+ History* (in het all-flows-bestand; geen extra palet: Node-RED installeert de npm-modules `sqlite3` en `mysql2` zelf)
   schrijft ze naar SQLite of MariaDB, standaard hetzelfde type als je recorder (`input_select.hbc_history_backend`).
