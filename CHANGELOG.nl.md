@@ -455,6 +455,10 @@ Bevat alles uit 1.2.1 en 1.2.2.
 - **Prijsgrafieken leeg met ApexCharts Card 2.3 en nieuwer** — de kaart leest gegenereerde data nu alleen als
   `[tijd, waarde]`. De drie prijsgrafieken geven dat terug, en de staafkleuren komen uit `apex_config.fill.colors`.
   ApexCharts Card **2.3 of nieuwer is nu nodig**; met 2.2.x blijven de prijsgrafieken leeg. Alleen dashboard.
+- **Prijskleuren niet overal gelijk** — *Duur* was oranje in de legenda en de grafiek onder *Pricing*, en de prijzen in
+  de lijst *Vandaag & morgen per interval* kregen alleen oranje/groen. *Duur* is nu overal rood, en de lijst kleurt
+  elke prijs zoals de HBC+-prijsgrafiek: groen goedkoop, grijs gewoon, rood duur, paars als teruglevering of afname
+  geld kost. Alleen dashboard.
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
   Clock-feed nog op gisteren 00:00, en de lijst *Vandaag & morgen per interval* las de prijslijst op positie:
   *Vandaag* toonde gisteren en *Morgen* toonde vandaag (ook de markering van het huidige kwartier, Bereik en

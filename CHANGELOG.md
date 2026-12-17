@@ -422,6 +422,10 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Price charts empty with ApexCharts Card 2.3 and newer** — the card now reads generated data only as
   `[time, value]`. The three price charts return that, and the bar colours come from `apex_config.fill.colors`.
   ApexCharts Card **2.3 or newer is now required**; on 2.2.x the price charts stay empty. Dashboard only.
+- **Price colours not the same everywhere** — *Expensive* was orange in the legend and the *Pricing* chart and the
+  prices in the *Today & tomorrow per interval* list were coloured orange/green by text colour only. *Expensive* is now
+  red everywhere, and the list colours each price like the HBC+ price graph: green cheap, grey regular, red expensive,
+  purple when feed-in or import costs money. Dashboard only.
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
   feed still starts at yesterday 00:00, and the *Today & tomorrow per interval* list read the price list by
   position: *Today* showed yesterday and *Tomorrow* showed today (also the current-quarter highlight, Range and
