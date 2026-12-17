@@ -11,7 +11,7 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Battery SoC on the Overview** — a badge next to *Battery values* switches the battery cards between the battery's
   own SoC (default) and usable SoC (new `input_boolean.hbc_show_usable_soc`,
   badge text `sensor.hbc_battery_soc_shown`). The card fields are now *Usable SoC* / *Battery SoC*, *Power*, *Max charge*,
-  *Max discharge* and *Phase*. Display only.
+  *Max discharge* and *Phase*. Usable SoC per battery has 1 decimal, like the battery's own SoC. Display only.
 - **Strategy & Control heading** — under *Status & control* on the Overview; its popup explains that this part shows
   warnings, errors and information, and that you click an item for more details. Display only.
 - **Newer versions of what HBC+ uses** — a blue line under *Status & control* when a Marketplace item, the
@@ -405,6 +405,9 @@ Includes everything in 1.2.1 and 1.2.2.
   feed-forward, phase planner and phase guard on *Enforce*), the Phase monitor and the setup self-test's phase
   detection now use the AC power, which is also what the meter, the battery circuit and the grid fuse see. A battery
   without AC power falls back to its DC power. The Oscillation Guard keeps the DC power: it only looks at the sign.
+  The AC power reads positive while charging, so HBC+ takes the size from the AC power and the sign from the DC power
+  (positive while charging); the new per-battery sensors `sensor.hbc_mN_battery_power` (positive = discharging) feed
+  the battery cards, *Battery power* and the phase sums.
 - **Control mode kept flipping between External and Price** — the automation that keeps the Control mode buttons in
   step with the strategy read the Strategy arbiter's saved state, which can be one change behind. After a quick
   change (for example External → HELIOS right after Batterijplan off and on) a stale copy set Price, the next copy

@@ -506,7 +506,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 - **Safety over speed.** Handover is break-before-make, and a battery without a fresh read-back counts as busy.
 - **Fail-safe on Enforce, fail-open elsewhere.** On *Off* and *Monitor* an error in a new step changes nothing; on *Enforce* it falls back to the strict one-battery-per-phase rule (R9). The HA alarm works independently of Node-RED; when the batteries keep a phase overloaded it switches to *Full stop* on *Enforce* and only notifies on *Monitor* (R10).
 - **Signs:** battery power is positive while charging, P1 phase power is positive on import.
-- **AC side.** Battery power per phase is what the battery draws from or gives to the house (`-sensor.marstek_mN_ac_power`), the power the battery circuit and the grid fuse carry. The DC power into the cells (`sensor.marstek_mN_battery_power`) is lower while charging by the inverter loss and is only used when the AC power is unavailable.
+- **AC side.** Battery power per phase is what the battery draws from or gives to the house, the power the battery circuit and the grid fuse carry. HBC+ takes its size from the AC power (`sensor.marstek_mN_ac_power`) and its sign from the DC power into the cells (`sensor.marstek_mN_battery_power`, positive while charging), because the AC power also reads positive while charging. The DC power is lower while charging by the inverter loss and is only used on its own when the AC power is unavailable.
 - **Monitor first.** The phase guard can run with one battery per phase; then nothing changes and you test the plumbing for free, before a second battery joins a phase.
 
 ## What's new in HBC+ v1.3
@@ -1225,6 +1225,7 @@ The number of batteries still comes from `input_number.house_battery_count` (max
 | --- | --- | --- |
 | `sensor.hbc_phase_l1_active` … `l3` | MQTT `hbc/phase/L1` … `L3` | Active battery (M1, M4 or none); attributes standby, mode, room, setpoint, would, reason, since |
 | `sensor.hbc_phase_findings` | MQTT `hbc/phase/summary` | Number of phases where HBC+ would act |
+| `sensor.hbc_m1_battery_power` … `m6` | Template | Power of that battery (AC side, size from `ac_power`, sign from DC `battery_power`): positive = discharging, negative = charging or standby use. Shown on the battery cards; *Battery power* is their sum |
 | `sensor.hbc_phase_l1_battery_power` … `l3` | Template | Measured sum of battery power (AC side) on that phase |
 | `sensor.hbc_phase_l1_charge_headroom` … `l3` | Template | Charge room under the grid fuse and the battery circuit (same formula as Node-RED) |
 | `sensor.hbc_phase_l1_discharge_headroom` … `l3` | Template | Discharge room under the grid fuse and the battery circuit |

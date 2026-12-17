@@ -12,7 +12,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
 - **Bruto SoC op de Overview** — een badge naast *Batterijwaarden* wisselt de batterijkaarten tussen de eigen SoC
   van de batterij (standaard) en netto SoC (nieuw `input_boolean.hbc_show_usable_soc`,
   badgetekst `sensor.hbc_battery_soc_shown`). De velden van de kaarten heten nu *Netto SoC* / *Bruto SoC*,
-  *Vermogen*, *Max laden*, *Max ontladen* en *Fase*. Alleen weergave.
+  *Vermogen*, *Max laden*, *Max ontladen* en *Fase*. Netto SoC per batterij heeft 1 decimaal, net als de bruto SoC.
+  Alleen weergave.
 - **Kop Strategie & bediening** — onder *Status & bediening* op de Overview; de popup legt uit dat dit deel
   waarschuwingen, fouten en informatie toont, en dat je op een item klikt voor meer details. Alleen weergave.
 - **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* als een
@@ -435,7 +436,10 @@ Bevat alles uit 1.2.1 en 1.2.2.
   Fasebewaking-weergave, de Start-flow (batterijtotalen, PID-feed-forward, fase-planner en fasebewaking op *Enforce*),
   de Fase-monitor en de fasedetectie van de setup-zelftest gebruiken nu het AC-vermogen, ook wat de meter, de
   batterijgroep en de hoofdzekering zien. Een batterij zonder AC-vermogen valt terug op het DC-vermogen. De
-  Oscillation Guard houdt het DC-vermogen: die kijkt alleen naar het teken.
+  Oscillation Guard houdt het DC-vermogen: die kijkt alleen naar het teken. Het AC-vermogen is bij laden positief,
+  dus HBC+ neemt de grootte uit het AC-vermogen en het teken uit het DC-vermogen (positief bij laden); de nieuwe
+  sensoren per batterij `sensor.hbc_mN_battery_power` (positief = ontladen) voeden de batterijkaarten,
+  *Batterijvermogen* en de fasesommen.
 - **Control mode bleef wisselen tussen External en Price** — de automatisering die de knoppen *Control mode* gelijk
   houdt met de strategie las de bewaarde toestand van de Strategy arbiter, die één wijziging achter kan lopen. Na een
   snelle wijziging (bijvoorbeeld External → HELIOS vlak na Batterijplan uit en aan) zette een verouderde kopie Price,

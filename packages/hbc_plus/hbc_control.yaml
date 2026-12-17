@@ -1430,11 +1430,12 @@ template:
   # Sensor that calculates how long the batteries can still discharge, keeping in mind that batteries should not go below 11%
   - sensor:
       # Total power delivered by all batteries
-      # HBC+ v1.3 (2026-12-15): AC side (sensor.marstek_mN_ac_power, what the batteries draw from / give to the house),
-      # no longer the DC side (sensor.marstek_mN_battery_power, what goes into the cells). The difference is the
-      # inverter loss and standby use (about 25 W per battery), which made Home power too high while charging.
-      # Sign: positive = discharging, negative = charging (ac_power already reads that way). A battery without a
-      # usable ac_power falls back to its battery_power with the sign flipped.
+      # HBC+ v1.3 (2026-12-15): AC side (what the batteries draw from / give to the house), no longer the DC side
+      # (sensor.marstek_mN_battery_power, what goes into the cells). The difference is the inverter loss and standby
+      # use (about 25 W per battery), which made Home power too high while charging.
+      # 2026-12-17: sum of sensor.hbc_mN_battery_power (hbc_battery.yaml: size from |ac_power|, sign from DC), because
+      # ac_power reads positive while charging. Sign: positive = discharging, negative = charging. A battery without
+      # that sensor falls back to its battery_power with the sign flipped.
       - name: "House Total Battery Power"
         unique_id: "house_total_battery_power_in_w"
         state_class: measurement
@@ -1443,7 +1444,7 @@ template:
         availability: >
           {% set ns = namespace(ok=false) %}
           {% for i in range(1, 7) %}
-            {% if has_value('sensor.marstek_m' ~ i ~ '_ac_power') or has_value('sensor.marstek_m' ~ i ~ '_battery_power') %}
+            {% if has_value('sensor.hbc_m' ~ i ~ '_battery_power') or has_value('sensor.marstek_m' ~ i ~ '_battery_power') %}
               {% set ns.ok = true %}
             {% endif %}
           {% endfor %}
@@ -1451,7 +1452,7 @@ template:
         state: >
           {% set ns = namespace(p=0) %}
           {% for i in range(1, 7) %}
-            {% set ac = 'sensor.marstek_m' ~ i ~ '_ac_power' %}
+            {% set ac = 'sensor.hbc_m' ~ i ~ '_battery_power' %}
             {% set dc = 'sensor.marstek_m' ~ i ~ '_battery_power' %}
             {% if has_value(ac) and states(ac) | is_number %}
               {% set ns.p = ns.p + states(ac) | float(0) %}

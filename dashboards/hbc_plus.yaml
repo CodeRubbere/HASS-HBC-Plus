@@ -5518,8 +5518,9 @@ views:
             features_position: bottom
             card_mod:
               style: |
+                {% set bat = states('sensor.house_total_battery_power') | float(0) %}
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  border: 2px solid {{ '#8bc34a' if bat > 20 else 'rgba(var(--rgb-primary-text-color), 0.22)' }} !important;
                 }
           - type: tile
             grid_options:
@@ -5537,8 +5538,9 @@ views:
                 state_not: Not defined
             card_mod:
               style: |
+                {% set pv = states('sensor.hbc_pv_power') | float(0) %}
                 ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  border: 2px solid {{ '#8bc34a' if pv > 0 else 'rgba(var(--rgb-primary-text-color), 0.22)' }} !important;
                 }
           - type: tile
             grid_options:
@@ -5900,7 +5902,7 @@ views:
             entities:
               - entity: sensor.hbc_m1_usable_soc
                 name: SoC
-              - entity: sensor.marstek_m1_ac_power
+              - entity: sensor.hbc_m1_battery_power
                 name: Power
               - entity: number.marstek_m1_max_charge_power
                 name: Charge
@@ -5926,7 +5928,7 @@ views:
               - entity: sensor.marstek_m1_battery_state_of_charge
                 name: SoC
                 icon: mdi:power-plug-battery
-              - entity: sensor.marstek_m1_ac_power
+              - entity: sensor.hbc_m1_battery_power
                 name: Power
               - entity: number.marstek_m1_max_charge_power
                 name: Charge
@@ -5964,7 +5966,7 @@ views:
             entities:
               - entity: sensor.hbc_m2_usable_soc
                 name: SoC
-              - entity: sensor.marstek_m2_ac_power
+              - entity: sensor.hbc_m2_battery_power
                 name: Power
               - entity: number.marstek_m2_max_charge_power
                 name: Charge
@@ -5995,7 +5997,7 @@ views:
               - entity: sensor.marstek_m2_battery_state_of_charge
                 name: SoC
                 icon: mdi:power-plug-battery
-              - entity: sensor.marstek_m2_ac_power
+              - entity: sensor.hbc_m2_battery_power
                 name: Power
               - entity: number.marstek_m2_max_charge_power
                 name: Charge
@@ -6038,7 +6040,7 @@ views:
             entities:
               - entity: sensor.hbc_m3_usable_soc
                 name: SoC
-              - entity: sensor.marstek_m3_ac_power
+              - entity: sensor.hbc_m3_battery_power
                 name: Power
               - entity: number.marstek_m3_max_charge_power
                 name: Charge
@@ -6069,7 +6071,7 @@ views:
               - entity: sensor.marstek_m3_battery_state_of_charge
                 name: SoC
                 icon: mdi:power-plug-battery
-              - entity: sensor.marstek_m3_ac_power
+              - entity: sensor.hbc_m3_battery_power
                 name: Power
               - entity: number.marstek_m3_max_charge_power
                 name: Charge
@@ -6112,7 +6114,7 @@ views:
             entities:
               - entity: sensor.hbc_m4_usable_soc
                 name: SoC
-              - entity: sensor.marstek_m4_ac_power
+              - entity: sensor.hbc_m4_battery_power
                 name: Power
               - entity: number.marstek_m4_max_charge_power
                 name: Charge
@@ -6143,7 +6145,7 @@ views:
               - entity: sensor.marstek_m4_battery_state_of_charge
                 name: SoC
                 icon: mdi:power-plug-battery
-              - entity: sensor.marstek_m4_ac_power
+              - entity: sensor.hbc_m4_battery_power
                 name: Power
               - entity: number.marstek_m4_max_charge_power
                 name: Charge
@@ -6186,7 +6188,7 @@ views:
             entities:
               - entity: sensor.hbc_m5_usable_soc
                 name: SoC
-              - entity: sensor.marstek_m5_ac_power
+              - entity: sensor.hbc_m5_battery_power
                 name: Power
               - entity: number.marstek_m5_max_charge_power
                 name: Charge
@@ -6217,7 +6219,7 @@ views:
               - entity: sensor.marstek_m5_battery_state_of_charge
                 name: SoC
                 icon: mdi:power-plug-battery
-              - entity: sensor.marstek_m5_ac_power
+              - entity: sensor.hbc_m5_battery_power
                 name: Power
               - entity: number.marstek_m5_max_charge_power
                 name: Charge
@@ -6260,7 +6262,7 @@ views:
             entities:
               - entity: sensor.hbc_m6_usable_soc
                 name: SoC
-              - entity: sensor.marstek_m6_ac_power
+              - entity: sensor.hbc_m6_battery_power
                 name: Power
               - entity: number.marstek_m6_max_charge_power
                 name: Charge
@@ -6291,7 +6293,7 @@ views:
               - entity: sensor.marstek_m6_battery_state_of_charge
                 name: SoC
                 icon: mdi:power-plug-battery
-              - entity: sensor.marstek_m6_ac_power
+              - entity: sensor.hbc_m6_battery_power
                 name: Power
               - entity: number.marstek_m6_max_charge_power
                 name: Charge
@@ -9014,7 +9016,7 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
               float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
@@ -9118,7 +9120,7 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
               float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
@@ -9226,7 +9228,7 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
               float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
@@ -9334,7 +9336,7 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
               float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
@@ -9442,7 +9444,7 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
               float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
@@ -9550,7 +9552,7 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.' ~ m ~ '_ac_power') |
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
               float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
               round(0) | int -%}
 
@@ -11154,7 +11156,7 @@ views:
               {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
               b ~ '_phase') == ph -%}
                 {%- set id = 'M' ~ b -%}
-                {%- set p = (0 - (states('sensor.marstek_m' ~ b ~ '_ac_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
+                {%- set p = (0 - (states('sensor.hbc_m' ~ b ~ '_battery_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
                 {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
@@ -11399,7 +11401,7 @@ views:
               {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
               b ~ '_phase') == ph -%}
                 {%- set id = 'M' ~ b -%}
-                {%- set p = (0 - (states('sensor.marstek_m' ~ b ~ '_ac_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
+                {%- set p = (0 - (states('sensor.hbc_m' ~ b ~ '_battery_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
                 {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl
@@ -11644,7 +11646,7 @@ views:
               {%- for b in range(1, n + 1) if states('input_select.marstek_m' ~
               b ~ '_phase') == ph -%}
                 {%- set id = 'M' ~ b -%}
-                {%- set p = (0 - (states('sensor.marstek_m' ~ b ~ '_ac_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
+                {%- set p = (0 - (states('sensor.hbc_m' ~ b ~ '_battery_power') | float(states('sensor.marstek_m' ~ b ~ '_battery_power') | float(0) * -1))) | round(0) | int -%}
                 {%- set soc = states('sensor.marstek_m' ~ b ~ '_battery_state_of_charge') | int(0) -%}
                 {%- set k = [(soc / 100 * 8) | round(0) | int, 8] | min -%}
                 {%- set role = ('charging' if p > 5 else ('discharging' if p < -5 else ('taking over' if hand else 'active'))) if id in actl

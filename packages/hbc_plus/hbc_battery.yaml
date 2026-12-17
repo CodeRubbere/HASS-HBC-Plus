@@ -27,10 +27,12 @@
 #     (guard on Enforce; on Monitor it only notifies)
 #     (helpers without 'initial:' start at their minimum / first option; they are restored after that)
 #
-# Signs (confirmed): sensor.marstek_mN_battery_power > 0 = charging; sensor.marstek_mN_ac_power < 0 = charging;
-# sensor.p1_meter_power_phase_N > 0 = import.
-# HBC+ v1.3 (2026-12-15): the phase battery power is the AC side (-ac_power, + = charging), what the battery circuit
-# and the grid fuse carry; battery_power (DC, into the cells) is only the fallback when ac_power is unavailable.
+# Signs: sensor.marstek_mN_battery_power (DC) > 0 = charging (confirmed); sensor.p1_meter_power_phase_N > 0 = import.
+# The sign of sensor.marstek_mN_ac_power is not used: it reads positive while charging on the Venus E V2 (fixed
+# 2026-12-17; the 2026-12-15 change assumed the opposite). sensor.hbc_mN_battery_power (below) takes the size from
+# |ac_power| (AC side: what the battery circuit and the grid fuse carry) and the sign from DC battery_power:
+# + = discharging, - = charging or standby use. battery_power alone is the fallback when ac_power is unavailable.
+# The phase battery power is -sensor.hbc_mN_battery_power (+ = charging).
 # Used by: dashboards/dashboard_hbc_plus.yaml (view 'Phases').
 ###########################################################################################################
 
@@ -225,6 +227,101 @@ template:
         icon: mdi:tag-outline
         state: "1.3.0"
 
+  # HBC+ v1.3 (2026-12-17): power per battery, + = discharging (delivering to the house or the grid), - = charging.
+  # Size from the AC side (|ac_power|), sign from DC battery_power (> 0 = charging), whatever sign the battery's
+  # ac_power uses. Idle (DC 0) counts as standby use (negative). Without ac_power: -battery_power.
+  - sensor:
+      - name: "HBC M1 battery power"
+        unique_id: hbc_m1_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery
+        availability: "{{ has_value('sensor.marstek_m1_ac_power') or has_value('sensor.marstek_m1_battery_power') }}"
+        state: >
+          {% set ac = states('sensor.marstek_m1_ac_power') | float(none) %}
+          {% set dc = states('sensor.marstek_m1_battery_power') | float(none) %}
+          {% if ac is not none %}
+            {{ ((ac | abs) if (dc is not none and dc < 0) else (0 - (ac | abs))) | round(0) }}
+          {% else %}
+            {{ (0 - (dc | float(0))) | round(0) }}
+          {% endif %}
+      - name: "HBC M2 battery power"
+        unique_id: hbc_m2_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery
+        availability: "{{ has_value('sensor.marstek_m2_ac_power') or has_value('sensor.marstek_m2_battery_power') }}"
+        state: >
+          {% set ac = states('sensor.marstek_m2_ac_power') | float(none) %}
+          {% set dc = states('sensor.marstek_m2_battery_power') | float(none) %}
+          {% if ac is not none %}
+            {{ ((ac | abs) if (dc is not none and dc < 0) else (0 - (ac | abs))) | round(0) }}
+          {% else %}
+            {{ (0 - (dc | float(0))) | round(0) }}
+          {% endif %}
+      - name: "HBC M3 battery power"
+        unique_id: hbc_m3_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery
+        availability: "{{ has_value('sensor.marstek_m3_ac_power') or has_value('sensor.marstek_m3_battery_power') }}"
+        state: >
+          {% set ac = states('sensor.marstek_m3_ac_power') | float(none) %}
+          {% set dc = states('sensor.marstek_m3_battery_power') | float(none) %}
+          {% if ac is not none %}
+            {{ ((ac | abs) if (dc is not none and dc < 0) else (0 - (ac | abs))) | round(0) }}
+          {% else %}
+            {{ (0 - (dc | float(0))) | round(0) }}
+          {% endif %}
+      - name: "HBC M4 battery power"
+        unique_id: hbc_m4_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery
+        availability: "{{ has_value('sensor.marstek_m4_ac_power') or has_value('sensor.marstek_m4_battery_power') }}"
+        state: >
+          {% set ac = states('sensor.marstek_m4_ac_power') | float(none) %}
+          {% set dc = states('sensor.marstek_m4_battery_power') | float(none) %}
+          {% if ac is not none %}
+            {{ ((ac | abs) if (dc is not none and dc < 0) else (0 - (ac | abs))) | round(0) }}
+          {% else %}
+            {{ (0 - (dc | float(0))) | round(0) }}
+          {% endif %}
+      - name: "HBC M5 battery power"
+        unique_id: hbc_m5_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery
+        availability: "{{ has_value('sensor.marstek_m5_ac_power') or has_value('sensor.marstek_m5_battery_power') }}"
+        state: >
+          {% set ac = states('sensor.marstek_m5_ac_power') | float(none) %}
+          {% set dc = states('sensor.marstek_m5_battery_power') | float(none) %}
+          {% if ac is not none %}
+            {{ ((ac | abs) if (dc is not none and dc < 0) else (0 - (ac | abs))) | round(0) }}
+          {% else %}
+            {{ (0 - (dc | float(0))) | round(0) }}
+          {% endif %}
+      - name: "HBC M6 battery power"
+        unique_id: hbc_m6_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-battery
+        availability: "{{ has_value('sensor.marstek_m6_ac_power') or has_value('sensor.marstek_m6_battery_power') }}"
+        state: >
+          {% set ac = states('sensor.marstek_m6_ac_power') | float(none) %}
+          {% set dc = states('sensor.marstek_m6_battery_power') | float(none) %}
+          {% if ac is not none %}
+            {{ ((ac | abs) if (dc is not none and dc < 0) else (0 - (ac | abs))) | round(0) }}
+          {% else %}
+            {{ (0 - (dc | float(0))) | round(0) }}
+          {% endif %}
+
   - sensor:
       - name: "HBC+ phase L1 battery power"
         unique_id: hbc_phase_l1_battery_power
@@ -236,7 +333,7 @@ template:
           {% set ns = namespace(p=0) %}
           {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
             {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L1' %}
-              {% set ns.p = ns.p - (states('sensor.marstek_m' ~ i ~ '_ac_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
+              {% set ns.p = ns.p - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
             {% endif %}
           {% endfor %}
           {{ ns.p | round(0) }}
@@ -280,7 +377,7 @@ template:
           {% set ns = namespace(p=0) %}
           {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
             {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L2' %}
-              {% set ns.p = ns.p - (states('sensor.marstek_m' ~ i ~ '_ac_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
+              {% set ns.p = ns.p - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
             {% endif %}
           {% endfor %}
           {{ ns.p | round(0) }}
@@ -324,7 +421,7 @@ template:
           {% set ns = namespace(p=0) %}
           {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}
             {% if states('input_select.marstek_m' ~ i ~ '_phase') == 'L3' %}
-              {% set ns.p = ns.p - (states('sensor.marstek_m' ~ i ~ '_ac_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
+              {% set ns.p = ns.p - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) %}
             {% endif %}
           {% endfor %}
           {{ ns.p | round(0) }}
@@ -728,6 +825,7 @@ template:
           {%- else -%}idle{%- endif -%}
 
   # v1.3 2026-12-03: usable state of charge per battery, shown on the Overview battery cards.
+  # v1.3 2026-12-17: per-battery usable SoC has 1 decimal, like the battery's own SoC (fleet value stays whole %).
   # 0 % at the discharging cutoff (the reserve the battery keeps), 100 % at the charging cutoff;
   # below the discharging cutoff it goes negative (e.g. -2 % at 9 % SoC with an 11 % cutoff), never above 100 %;
   # the same scale as the percentage in sensor.battery_time_remaining. The SoC fields of Charge, Sell and
@@ -753,7 +851,7 @@ template:
           {%- set soc = states('sensor.marstek_m1_battery_state_of_charge') | float(0) -%}
           {%- set lo = states('input_number.marstek_m1_discharging_cutoff_capacity') | float(11) -%}
           {%- set hi = states('input_number.marstek_m1_charging_cutoff_capacity') | float(100) -%}
-          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+          {{ '%.1f' | format([100, (soc - lo) / (hi - lo) * 100] | min) if hi > lo else '0.0' }}
         attributes:
           soc: "{{ states('sensor.marstek_m1_battery_state_of_charge') }}"
           cutoff: "{{ states('input_number.marstek_m1_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m1_charging_cutoff_capacity') | int(100) }} %"
@@ -767,7 +865,7 @@ template:
           {%- set soc = states('sensor.marstek_m2_battery_state_of_charge') | float(0) -%}
           {%- set lo = states('input_number.marstek_m2_discharging_cutoff_capacity') | float(11) -%}
           {%- set hi = states('input_number.marstek_m2_charging_cutoff_capacity') | float(100) -%}
-          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+          {{ '%.1f' | format([100, (soc - lo) / (hi - lo) * 100] | min) if hi > lo else '0.0' }}
         attributes:
           soc: "{{ states('sensor.marstek_m2_battery_state_of_charge') }}"
           cutoff: "{{ states('input_number.marstek_m2_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m2_charging_cutoff_capacity') | int(100) }} %"
@@ -781,7 +879,7 @@ template:
           {%- set soc = states('sensor.marstek_m3_battery_state_of_charge') | float(0) -%}
           {%- set lo = states('input_number.marstek_m3_discharging_cutoff_capacity') | float(11) -%}
           {%- set hi = states('input_number.marstek_m3_charging_cutoff_capacity') | float(100) -%}
-          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+          {{ '%.1f' | format([100, (soc - lo) / (hi - lo) * 100] | min) if hi > lo else '0.0' }}
         attributes:
           soc: "{{ states('sensor.marstek_m3_battery_state_of_charge') }}"
           cutoff: "{{ states('input_number.marstek_m3_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m3_charging_cutoff_capacity') | int(100) }} %"
@@ -795,7 +893,7 @@ template:
           {%- set soc = states('sensor.marstek_m4_battery_state_of_charge') | float(0) -%}
           {%- set lo = states('input_number.marstek_m4_discharging_cutoff_capacity') | float(11) -%}
           {%- set hi = states('input_number.marstek_m4_charging_cutoff_capacity') | float(100) -%}
-          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+          {{ '%.1f' | format([100, (soc - lo) / (hi - lo) * 100] | min) if hi > lo else '0.0' }}
         attributes:
           soc: "{{ states('sensor.marstek_m4_battery_state_of_charge') }}"
           cutoff: "{{ states('input_number.marstek_m4_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m4_charging_cutoff_capacity') | int(100) }} %"
@@ -809,7 +907,7 @@ template:
           {%- set soc = states('sensor.marstek_m5_battery_state_of_charge') | float(0) -%}
           {%- set lo = states('input_number.marstek_m5_discharging_cutoff_capacity') | float(11) -%}
           {%- set hi = states('input_number.marstek_m5_charging_cutoff_capacity') | float(100) -%}
-          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+          {{ '%.1f' | format([100, (soc - lo) / (hi - lo) * 100] | min) if hi > lo else '0.0' }}
         attributes:
           soc: "{{ states('sensor.marstek_m5_battery_state_of_charge') }}"
           cutoff: "{{ states('input_number.marstek_m5_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m5_charging_cutoff_capacity') | int(100) }} %"
@@ -823,7 +921,7 @@ template:
           {%- set soc = states('sensor.marstek_m6_battery_state_of_charge') | float(0) -%}
           {%- set lo = states('input_number.marstek_m6_discharging_cutoff_capacity') | float(11) -%}
           {%- set hi = states('input_number.marstek_m6_charging_cutoff_capacity') | float(100) -%}
-          {{ ([100, (soc - lo) / (hi - lo) * 100] | min | round(0) | int) if hi > lo else 0 }}
+          {{ '%.1f' | format([100, (soc - lo) / (hi - lo) * 100] | min) if hi > lo else '0.0' }}
         attributes:
           soc: "{{ states('sensor.marstek_m6_battery_state_of_charge') }}"
           cutoff: "{{ states('input_number.marstek_m6_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m6_charging_cutoff_capacity') | int(100) }} %"

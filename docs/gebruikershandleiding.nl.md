@@ -506,7 +506,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 - **Veiligheid boven snelheid.** De overdracht is break-before-make, en een batterij zonder verse teruglezing telt als bezig.
 - **Fail-safe op Enforce, elders fail-open.** Op *Off* en *Monitor* verandert een fout in een nieuwe stap niets; op *Enforce* valt hij terug op de strikte regel van één batterij per fase (R9). Het HA-alarm werkt los van Node-RED; houden de batterijen een fase overbelast, dan schakelt het op *Enforce* naar *Full stop* en stuurt het op *Monitor* alleen een melding (R10).
 - **Tekens:** batterijvermogen is positief bij laden, P1-fasevermogen is positief bij import.
-- **AC-kant.** Het batterijvermogen per fase is wat de batterij uit het huisnet haalt of eraan levert (`-sensor.marstek_mN_ac_power`), het vermogen dat de batterijgroep en de hoofdzekering dragen. Het DC-vermogen naar de cellen (`sensor.marstek_mN_battery_power`) is bij laden lager door het omvormerverlies en wordt alleen gebruikt als het AC-vermogen niet beschikbaar is.
+- **AC-kant.** Het batterijvermogen per fase is wat de batterij uit het huisnet haalt of eraan levert, het vermogen dat de batterijgroep en de hoofdzekering dragen. HBC+ neemt de grootte uit het AC-vermogen (`sensor.marstek_mN_ac_power`) en het teken uit het DC-vermogen naar de cellen (`sensor.marstek_mN_battery_power`, positief bij laden), omdat het AC-vermogen bij laden ook positief is. Het DC-vermogen is bij laden lager door het omvormerverlies en wordt alleen op zichzelf gebruikt als het AC-vermogen niet beschikbaar is.
 - **Eerst Monitor.** De fasebewaking kan al draaien met één batterij per fase; dan verandert er niets en test je de koppeling gratis, voordat er een tweede batterij op een fase komt.
 
 ## Nieuw in HBC+ v1.3
@@ -1225,6 +1225,7 @@ Het aantal batterijen komt nog steeds uit `input_number.house_battery_count` (ma
 | --- | --- | --- |
 | `sensor.hbc_phase_l1_active` … `l3` | MQTT `hbc/phase/L1` … `L3` | Actieve batterij (M1, M4 of none); attributen standby, mode, room, setpoint, would, reason, since |
 | `sensor.hbc_phase_findings` | MQTT `hbc/phase/summary` | Aantal fasen waar HBC+ zou ingrijpen |
+| `sensor.hbc_m1_battery_power` … `m6` | Template | Vermogen van die batterij (AC-kant, grootte uit `ac_power`, teken uit DC `battery_power`): positief = ontladen, negatief = laden of eigen verbruik. Getoond op de batterijkaarten; *Batterijvermogen* is de som |
 | `sensor.hbc_phase_l1_battery_power` … `l3` | Template | Gemeten som van het batterijvermogen (AC-kant) op die fase |
 | `sensor.hbc_phase_l1_charge_headroom` … `l3` | Template | Laadruimte onder de netzekering en de batterijgroep (zelfde formule als Node-RED) |
 | `sensor.hbc_phase_l1_discharge_headroom` … `l3` | Template | Ontlaadruimte onder de netzekering en de batterijgroep |
