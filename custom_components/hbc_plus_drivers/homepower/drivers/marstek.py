@@ -37,7 +37,7 @@ class MarstekDriver(VendorModbusDriver):
                   "bridge's), and is the right model chosen? The register map differs by version.")
     QUOTA_NAMES = {
         "soc": ("Battery SOC", "%", "live"), "battery_power": ("Battery power (+ charging)", "W", "live"),
-        "ac_power": ("AC power (+ out)", "W", "live"), "internal_temp": ("Internal temperature", "°C", "live"),
+        "ac_power": ("AC power (+ charging on Venus E v1/v2)", "W", "live"), "internal_temp": ("Internal temperature", "°C", "live"),
         "charged": ("Total charging energy", "kWh", "live"), "discharged": ("Total discharging energy", "kWh", "live"),
         "rs485_control": ("RS485 control mode", "", "live"), "force_mode": ("Forcible charge/discharge", "", "live"),
         "set_charge": ("Forcible charge power", "W", "live"), "set_discharge": ("Forcible discharge power", "W", "live")}
@@ -48,7 +48,7 @@ class MarstekDriver(VendorModbusDriver):
         return v if v in VERSIONS else "e_v3"
 
     async def _flow(self) -> tuple[float | None, int, int]:
-        """(SOC, battery power + charging, AC power + out) for this version."""
+        """(SOC, battery power + charging, AC power) for this version. HBC+ uses the battery power (DC)."""
         v = self.version
         if v == "e_v12":
             soc = pct(float((await self.holding(32104, 1))[0]))

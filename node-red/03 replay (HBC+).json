@@ -1,0 +1,389 @@
+[
+    {
+        "id": "hbcrpltab0000001",
+        "type": "tab",
+        "label": "HBC+ Replay v2.0",
+        "disabled": false,
+        "info": "# HBC+ Replay v2.0 - how this flow works\n\nPart of **HBC+ v2.0** (Home Battery Control Plus). Replays a period of history with another strategy and shows which one would have cost less. Consumption, PV and prices stay as the history tables recorded them (`hbc_history_quarter`, table A); only the battery runs differently, within the settings that were in force (`hbc_history_config`, table B).\n\n**Start.** The *Replay* card on the dashboard's *History* view: period (`input_datetime.hbc_replay_from` / `_to`), strategies (`input_text.hbc_replay_strategies`, e.g. `Price, Schedule`; empty = both) and *Run* (`input_button.hbc_replay_run`). *Stop* (`input_button.hbc_replay_stop`) ends the run after the day in progress. Without dates: the last 30 days; never later than yesterday; at most 400 days.\n\n**How.** *Replay engine* reads table B once and table A one day at a time, and per day calls `hbc_lib.replay.replayDay` (tab *HBC+ Library*): per quarter the planner picks the sub-strategy (*Price*: the same marks as live, the load forecast and price guard included; *Schedule*: the period of that moment), and the quarter model turns it into charged and discharged kWh. Next to the strategies come three references: *Werkelijk* (measured), *Zonder batterij* (no battery: the upper bound of the costs) and *Werkelijk (model)* (the sub-strategy that really ran, through the model: its gap to *Werkelijk* is the model error of the run).\n\n**Database.** No connection of its own: *Database (HBC+ History)* is a link call, by name, to the link-in *HBC+ Replay database* in the tab *HBC+ History*, whose database nodes (SQLite or MariaDB, as `sensor.hbc_history_backend`) answer every statement. Results go to `hbc_replay_run` (one row per run) and `hbc_replay_result` (per run, strategy and day: costs, import, export, charge, discharge, wear, saving against no battery, quality share).\n\n**Live control first.** The replay shares this Node-RED with the live control. It computes at most one day per message (milliseconds), gives the event loop back between every database step, and pauses for a second when the event loop runs more than 200 ms late. A run of a year reads 365 days one query at a time.\n\n**Status.** Event `hbc_replay_status` -> `sensor.hbc_replay_status` (running / done / stopped / error, with progress, the remaining time, the model error and the totals per strategy and month), shown on the *History* view.\n\n**Energy left in the battery.** Per day the change in stored energy is valued at the day's average buy price (× √efficiency), the same way for every strategy, so a run that ends with a fuller battery does not look more expensive. `hbc_replay_result` keeps the energy costs, the change (kWh) and its value apart.\n\n**One day per quarter.** *Show day* (`input_button.hbc_replay_day_show`, day in `input_datetime.hbc_replay_day`) replays one day and sends every quarter to Home Assistant (event `hbc_replay_day` -> `sensor.hbc_replay_day`): measured and modelled battery content, sub-strategies, charge and discharge, and the settings the model used (capacity, power, efficiency, start content). The *Replay* card draws it, with the quarters where model and measurement differ.\n",
+        "env": []
+    },
+    {
+        "id": "hbcrpldoc0000001",
+        "type": "comment",
+        "z": "hbcrpltab0000001",
+        "name": "📖 How this flow works - HBC+ v2.0 (open the Info sidebar)",
+        "info": "# HBC+ Replay v2.0 - how this flow works\n\nPart of **HBC+ v2.0** (Home Battery Control Plus). Replays a period of history with another strategy and shows which one would have cost less. Consumption, PV and prices stay as the history tables recorded them (`hbc_history_quarter`, table A); only the battery runs differently, within the settings that were in force (`hbc_history_config`, table B).\n\n**Start.** The *Replay* card on the dashboard's *History* view: period (`input_datetime.hbc_replay_from` / `_to`), strategies (`input_text.hbc_replay_strategies`, e.g. `Price, Schedule`; empty = both) and *Run* (`input_button.hbc_replay_run`). *Stop* (`input_button.hbc_replay_stop`) ends the run after the day in progress. Without dates: the last 30 days; never later than yesterday; at most 400 days.\n\n**How.** *Replay engine* reads table B once and table A one day at a time, and per day calls `hbc_lib.replay.replayDay` (tab *HBC+ Library*): per quarter the planner picks the sub-strategy (*Price*: the same marks as live, the load forecast and price guard included; *Schedule*: the period of that moment), and the quarter model turns it into charged and discharged kWh. Next to the strategies come three references: *Werkelijk* (measured), *Zonder batterij* (no battery: the upper bound of the costs) and *Werkelijk (model)* (the sub-strategy that really ran, through the model: its gap to *Werkelijk* is the model error of the run).\n\n**Database.** No connection of its own: *Database (HBC+ History)* is a link call, by name, to the link-in *HBC+ Replay database* in the tab *HBC+ History*, whose database nodes (SQLite or MariaDB, as `sensor.hbc_history_backend`) answer every statement. Results go to `hbc_replay_run` (one row per run) and `hbc_replay_result` (per run, strategy and day: costs, import, export, charge, discharge, wear, saving against no battery, quality share).\n\n**Live control first.** The replay shares this Node-RED with the live control. It computes at most one day per message (milliseconds), gives the event loop back between every database step, and pauses for a second when the event loop runs more than 200 ms late. A run of a year reads 365 days one query at a time.\n\n**Status.** Event `hbc_replay_status` -> `sensor.hbc_replay_status` (running / done / stopped / error, with progress, the remaining time, the model error and the totals per strategy and month), shown on the *History* view.\n\n**Energy left in the battery.** Per day the change in stored energy is valued at the day's average buy price (× √efficiency), the same way for every strategy, so a run that ends with a fuller battery does not look more expensive. `hbc_replay_result` keeps the energy costs, the change (kWh) and its value apart.\n\n**One day per quarter.** *Show day* (`input_button.hbc_replay_day_show`, day in `input_datetime.hbc_replay_day`) replays one day and sends every quarter to Home Assistant (event `hbc_replay_day` -> `sensor.hbc_replay_day`): measured and modelled battery content, sub-strategies, charge and discharge, and the settings the model used (capacity, power, efficiency, start content). The *Replay* card draws it, with the quarters where model and measurement differ.\n",
+        "x": 260,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "hbcrplver0000001",
+        "type": "function",
+        "z": "hbcrpltab0000001",
+        "name": "HBC+ version",
+        "func": "// No input: see On Start / On Stop.\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '2.0.0';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
+        "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
+        "libs": [],
+        "x": 120,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "hbcrplssr0000001",
+        "type": "server-state-changed",
+        "z": "hbcrpltab0000001",
+        "name": "Run (input_button.hbc_replay_run)",
+        "server": "176d29a.6f648d6",
+        "version": 6,
+        "outputs": 1,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "input_button.hbc_replay_run"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": true,
+        "ignoreCurrentStateUnavailable": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 170,
+        "y": 160,
+        "wires": [
+            [
+                "hbcrpltpl0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbcrplsss0000001",
+        "type": "server-state-changed",
+        "z": "hbcrpltab0000001",
+        "name": "Stop (input_button.hbc_replay_stop)",
+        "server": "176d29a.6f648d6",
+        "version": 6,
+        "outputs": 1,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "input_button.hbc_replay_stop"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": true,
+        "ignoreCurrentStateUnavailable": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 170,
+        "y": 240,
+        "wires": [
+            [
+                "hbcrpleng0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbcrpltpl0000001",
+        "type": "api-render-template",
+        "z": "hbcrpltab0000001",
+        "name": "Read the replay settings",
+        "server": "176d29a.6f648d6",
+        "version": 0,
+        "template": "{{ {\n  'from': states('input_datetime.hbc_replay_from'),\n  'to': states('input_datetime.hbc_replay_to'),\n  'strategies': states('input_text.hbc_replay_strategies'),\n  'day': states('input_datetime.hbc_replay_day'),\n  'tz': now().tzinfo | string,\n  'backend': states('sensor.hbc_history_backend')\n} | to_json }}",
+        "resultsLocation": "replay_raw",
+        "resultsLocationType": "msg",
+        "templateLocation": "",
+        "templateLocationType": "none",
+        "x": 450,
+        "y": 160,
+        "wires": [
+            [
+                "hbcrpljsn0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbcrpljsn0000001",
+        "type": "function",
+        "z": "hbcrpltab0000001",
+        "name": "Settings",
+        "func": "// The rendered template is JSON text (or already an object, depending on the HA node version). The button that started\n// it (msg.topic) decides: Run replays the period, Show day shows one day per quarter.\nlet s = msg.replay_raw;\nif (typeof s === 'string') { try { s = JSON.parse(s); } catch (e) { s = null; } }\nif (!s || typeof s !== 'object') { node.status({ fill: 'red', shape: 'ring', text: 'settings not readable' }); return null; }\ns.mode = msg.topic === 'input_button.hbc_replay_day_show' ? 'day' : 'run';\nnode.status({ fill: 'grey', shape: 'dot', text: s.mode === 'day' ? `day ${s.day}` : `${s.from} .. ${s.to}` });\nreturn { replay: s };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 650,
+        "y": 160,
+        "wires": [
+            [
+                "hbcrpleng0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbcrpleng0000001",
+        "type": "function",
+        "z": "hbcrpltab0000001",
+        "name": "Replay engine",
+        "func": "// HBC+ Replay engine (v2.0). Replays a period of history with the strategies asked for and the three references\n// (Werkelijk, Zonder batterij, Werkelijk (model)), one day at a time, with the shared code in hbc_lib.replay\n// (tab 'HBC+ Library', source lib/hbc_replay.js). The database is reached through 'Database (HBC+ History)': a link\n// call (by name, msg.target) to the link-in 'HBC+ Replay database' in the tab HBC+ History, whose database nodes\n// answer every statement; so there is one connection per database.\n//\n// Inputs:  msg.replay (from 'Settings') = start a run, or with mode 'day' show one day per quarter;\n//          msg.topic input_button.hbc_replay_stop = stop; msg.hbc_replay_step (an answer of the database) = the next\n//          step; msg.error (Catch) = stop with an error.\n// Outputs: 1 -> a statement for the database (link call), 2 -> status for Home Assistant (event hbc_replay_status),\n//          3 -> one day per quarter for Home Assistant (event hbc_replay_day).\n// The live control shares this Node-RED: the engine never computes more than one day per message, gives the event\n// loop back between every database step, and pauses for a second when the event loop runs late (LAG_MS).\nconst LAG_MS = 200;            // event loop later than this: pause 1 s before the next step\nconst STATUS_MS = 2000;        // progress to Home Assistant at most every 2 s\nconst MAX_DAYS = 400;\n// The link-in node in the tab HBC+ History that answers the statements; the link call finds it by this name (msg.target),\n// so it also works after an import that gave the nodes new ids.\nconst LINK_IN = 'HBC+ Replay database';\nconst lib = global.get('hbc_lib');\nconst R = lib && lib.replay;\nconst now = () => new Date().toISOString().replace(/\\.\\d{3}Z$/, 'Z');\nconst sendStatus = (p, force) => {\n    const last = context.get('status_ms') || 0;\n    if (!force && Date.now() - last < STATUS_MS) return;\n    context.set('status_ms', Date.now());\n    node.send([null, { payload: Object.assign({ updated: now() }, p) }, null]);\n};\nlet run = context.get('run') || null;\nconst save = () => context.set('run', run);\nconst query = (step, sql, kind) => {\n    const go = () => node.send([{ target: LINK_IN, topic: sql, hbc_kind: kind || 'replay_read', hbc_key: 'replay', hbc_backend: run.backend,\n                                  hbc_replay_step: step, hbc_run: run.id }, null, null]);\n    const t0 = Date.now();\n    setTimeout(() => {\n        const lag = Date.now() - t0;\n        if (lag > LAG_MS) { run.paused = (run.paused || 0) + 1; save(); setTimeout(go, 1000); } else go();\n    }, 0);\n};\nconst base = () => ({ run_id: run.id, from: run.from, to: run.to, strategies: run.strategies.join(', ') });\nconst finish = (status, message) => {\n    const sum = R.summarize(run.results);\n    const used = run.used, skipped = run.skipped;\n    const row = { run_id: run.id, started_utc: run.started, finished_utc: now(), period_from: run.from, period_to: run.to,\n                  strategies: run.strategies.join(', '), params: JSON.stringify({ tz: run.tz }), status, message: message || '',\n                  model_error_pct: sum.model_error_pct, quarters_used: used, quarters_skipped: skipped };\n    const done = run;\n    run.finished = true; save();\n    node.send([{ target: LINK_IN, topic: R.sqlRun(row, done.mysql), hbc_kind: 'replay_write', hbc_key: 'replay', hbc_backend: done.backend,\n                 hbc_replay_step: 'run_final', hbc_run: done.id }, null, null]);\n    sendStatus(Object.assign(base(), { state: status, progress_pct: status === 'done' ? 100 : Math.round(run.i / run.days.length * 100),\n        message: message || '', model_error_pct: sum.model_error_pct, quarters_used: used, quarters_skipped: skipped,\n        days: run.days.length, totals: sum.totals, months: sum.months.slice(-13), seconds: Math.round((Date.now() - run.t0) / 1000) }), true);\n    node.status({ fill: status === 'done' ? 'green' : status === 'stopped' ? 'yellow' : 'red', shape: 'dot',\n                  text: `${status} ${run.from}..${run.to}${message ? ': ' + message.slice(0, 40) : ''}` });\n    run = null; save();\n};\n\nif (!R) {\n    node.status({ fill: 'red', shape: 'ring', text: 'HBC+ Library missing' });\n    sendStatus({ state: 'error', message: 'HBC+ Library missing: deploy the tab HBC+ Library (in the all-flows file)' }, true);\n    return null;\n}\n\n// --- an error (Catch): end the run -----------------------------------------------------------------------------------\nif (msg.error) {\n    let text = String(msg.error.message || msg.error).slice(0, 200);\n    if (/link-in/i.test(text)) text = `${text} - deploy the current tab HBC+ History: it needs the link-in node '${LINK_IN}'`;\n    if (/timeout|timed out/i.test(text)) text = `${text} - no answer from the tab HBC+ History (deployed? database writer loaded? see sensor.hbc_history_status)`;\n    if (run && !run.finished) finish('error', text);\n    else sendStatus({ state: 'error', message: text }, true);\n    return null;\n}\n\n// --- stop -------------------------------------------------------------------------------------------------------------\nif (msg.topic === 'input_button.hbc_replay_stop') {\n    if (run && !run.finished) { run.stop = true; save(); node.status({ fill: 'yellow', shape: 'ring', text: 'stopping after this day' }); }\n    else sendStatus({ state: 'idle', message: 'no replay running' }, true);\n    return null;\n}\n\n// --- one day per quarter (button 'Show day') -------------------------------------------------------------------------\nconst dayOut = (p) => node.send([null, null, { payload: Object.assign({ updated: now() }, p) }]);\nconst settingsOf = (s) => {\n    let tz = String(s.tz || '');\n    try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = ''; }\n    if (!tz) tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';\n    const backend = s.backend === 'MariaDB' ? 'MariaDB' : 'SQLite';\n    return { tz, backend, mysql: backend === 'MariaDB', yesterday: R.addDays(R.localDate(Date.now(), tz), -1) };\n};\nif (msg.replay && msg.replay.mode === 'day' && !msg.hbc_replay_step) {\n    const s = msg.replay;\n    const st = settingsOf(s);\n    const day = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s.day || '')) && String(s.day) <= st.yesterday ? String(s.day) : st.yesterday;\n    const det = { id: 'day ' + now(), day, tz: st.tz, backend: st.backend, mysql: st.mysql, strategies: R.parseStrategies(s.strategies), cfgRows: null };\n    context.set('det', det);\n    dayOut({ state: 'reading', day });\n    node.send([{ target: LINK_IN, topic: 'SELECT * FROM hbc_history_config ORDER BY valid_from_utc', hbc_kind: 'replay_read', hbc_key: 'replay',\n                 hbc_backend: det.backend, hbc_replay_step: 'd_cfg', hbc_run: det.id }, null, null]);\n    return null;\n}\nif (msg.hbc_replay_step === 'd_cfg' || msg.hbc_replay_step === 'd_day') {\n    const det = context.get('det');\n    if (!det || msg.hbc_run !== det.id) return null;\n    if (msg.hbc_replay_step === 'd_cfg') {\n        det.cfgRows = (Array.isArray(msg.payload) ? msg.payload : []).slice().sort((a, b) => String(a.valid_from_utc).localeCompare(String(b.valid_from_utc)));\n        if (!det.cfgRows.length) { context.set('det', null); dayOut({ state: 'error', day: det.day, message: 'no settings rows in hbc_history_config yet' }); return null; }\n        context.set('det', det);\n        node.send([{ target: LINK_IN, topic: R.sqlDayRows(det.day, det.tz), hbc_kind: 'replay_read', hbc_key: 'replay',\n                     hbc_backend: det.backend, hbc_replay_step: 'd_day', hbc_run: det.id }, null, null]);\n        return null;\n    }\n    context.set('det', null);\n    const rows = Array.isArray(msg.payload) ? msg.payload : [];\n    const out = R.replayDay({ day: det.day, tz: det.tz, rows, cfgRows: det.cfgRows, strategies: det.strategies, state: {}, detail: true });\n    const used = (out.results.find(r => r.strategy === 'Werkelijk') || {}).quarters || 0;\n    if (!used) { dayOut({ state: 'error', day: det.day, message: `no usable quarters on ${det.day}` }); return null; }\n    const d = out.detail;\n    dayOut({ state: 'done', day: det.day, model: d.model, results: out.results.map(r => ({ strategy: r.strategy, cost_ct: r.cost_ct,\n             energy_cost_ct: r.energy_cost_ct, stored_delta_kwh: r.stored_delta_kwh, stored_value_ct: r.stored_value_ct, charge_kwh: r.charge_kwh,\n             discharge_kwh: r.discharge_kwh, saving_vs_none_ct: r.saving_vs_none_ct, quarters: r.quarters })),\n             t: d.t, price: d.price, real_e: d.real_e, real_sub: d.real_sub, real_c: d.real_c, real_d: d.real_d, series: d.s });\n    node.status({ fill: 'green', shape: 'dot', text: `day ${det.day} shown` });\n    return null;\n}\n\n// --- start ------------------------------------------------------------------------------------------------------------\nif (msg.replay && !msg.hbc_replay_step) {\n    if (run && !run.finished && Date.now() - (run.touched || 0) < 120000) {\n        sendStatus(Object.assign(base(), { state: 'running', message: 'a replay is already running' }), true);\n        return null;\n    }\n    const s = msg.replay;\n    let tz = String(s.tz || '');\n    try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = ''; }\n    if (!tz) tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';\n    const yesterday = R.addDays(R.localDate(Date.now(), tz), -1);\n    const okDay = (d) => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(d || ''));\n    let to = okDay(s.to) ? String(s.to) : yesterday;\n    if (to > yesterday) to = yesterday;\n    let from = okDay(s.from) ? String(s.from) : R.addDays(to, -29);\n    if (from > to) from = to;\n    let days = R.daysBetween(from, to);\n    if (days.length > MAX_DAYS) { days = days.slice(-MAX_DAYS); from = days[0]; }\n    const backend = s.backend === 'MariaDB' ? 'MariaDB' : 'SQLite';\n    run = { id: now(), started: now(), t0: Date.now(), touched: Date.now(), from, to, tz, days, i: 0, backend, mysql: backend === 'MariaDB',\n            strategies: R.parseStrategies(s.strategies), cfgRows: null, state: {}, results: [], used: 0, skipped: 0 };\n    save();\n    node.status({ fill: 'blue', shape: 'dot', text: `start ${from}..${to}` });\n    sendStatus(Object.assign(base(), { state: 'running', progress_pct: 0, message: 'reading the settings (table B)' }), true);\n    query('cfg', 'SELECT * FROM hbc_history_config ORDER BY valid_from_utc');\n    return null;\n}\n\n// --- answers of the database --------------------------------------------------------------------------------------------\nconst step = msg.hbc_replay_step;\nif (!step) return null;\nif (step === 'run_final') return null;\nif (!run || run.finished || msg.hbc_run !== run.id) return null;        // an answer for a run that ended\nrun.touched = Date.now();\nconst sendDay = () => query('day', R.sqlDayRows(run.days[run.i], run.tz));\n\nif (step === 'cfg') {\n    run.cfgRows = (Array.isArray(msg.payload) ? msg.payload : []).slice().sort((a, b) => String(a.valid_from_utc).localeCompare(String(b.valid_from_utc)));\n    if (!run.cfgRows.length) { finish('error', 'no settings rows in hbc_history_config yet'); return null; }\n    save();\n    query('run_insert', R.sqlRun({ run_id: run.id, started_utc: run.started, period_from: run.from, period_to: run.to,\n        strategies: run.strategies.join(', '), params: JSON.stringify({ tz: run.tz }), status: 'running' }, run.mysql), 'replay_write');\n    return null;\n}\nif (step === 'run_insert') { sendDay(); return null; }\nif (step === 'day') {\n    const day = run.days[run.i];\n    const rows = Array.isArray(msg.payload) ? msg.payload : [];\n    const t0 = Date.now();\n    const out = R.replayDay({ day, tz: run.tz, rows, cfgRows: run.cfgRows, strategies: run.strategies, state: run.state });\n    run.state = out.state;\n    const ref = out.results.find(r => r.strategy === 'Werkelijk');\n    run.used += ref ? ref.quarters : 0;\n    run.skipped += ref ? ref.skipped : out.quarters;\n    const useful = out.results.filter(r => r.quarters > 0);\n    run.results.push(...useful);\n    run.ms = (run.ms || 0) + (Date.now() - t0);\n    save();\n    const sql = R.sqlResults(run.id, useful, run.mysql);\n    if (sql) query('write', sql, 'replay_write');\n    else afterWrite();                                    // no history for this day: straight to the next one\n    return null;\n}\nif (step === 'write') { afterWrite(); return null; }\nreturn null;\n\nfunction afterWrite() {\n    run.i++;\n    save();\n    const left = run.days.length - run.i;\n    const el = (Date.now() - run.t0) / 1000;\n    sendStatus(Object.assign(base(), { state: 'running', progress_pct: Math.round(run.i / run.days.length * 100), day: run.days[run.i - 1],\n        eta_s: run.i ? Math.round(el / run.i * left) : null, message: run.paused ? `paused ${run.paused}x for the live control` : '' }));\n    node.status({ fill: 'blue', shape: 'dot', text: `${run.i}/${run.days.length} ${run.days[run.i - 1]}` });\n    if (run.stop) { finish('stopped', `stopped after ${run.i} of ${run.days.length} days`); return; }\n    if (left <= 0) {\n        if (!run.results.length) finish('error', `no usable quarters in hbc_history_quarter between ${run.from} and ${run.to}`);\n        else finish('done', `${run.days.length} days in ${Math.round(el)} s`);\n        return;\n    }\n    sendDay();\n}\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 870,
+        "y": 200,
+        "wires": [
+            [
+                "hbcrplcal0000001"
+            ],
+            [
+                "hbcrplfev0000001"
+            ],
+            [
+                "hbcrplfed0000001"
+            ]
+        ],
+        "outputLabels": [
+            "statement for the database",
+            "status for Home Assistant",
+            "one day per quarter for Home Assistant"
+        ]
+    },
+    {
+        "id": "hbcrplcal0000001",
+        "type": "link call",
+        "z": "hbcrpltab0000001",
+        "name": "Database (HBC+ History)",
+        "links": [],
+        "linkType": "dynamic",
+        "timeout": "60",
+        "x": 900,
+        "y": 300,
+        "wires": [
+            [
+                "hbcrpleng0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbcrplfev0000001",
+        "type": "ha-fire-event",
+        "z": "hbcrpltab0000001",
+        "name": "Status (event hbc_replay_status)",
+        "server": "176d29a.6f648d6",
+        "version": 0,
+        "event": "hbc_replay_status",
+        "data": "$$.payload",
+        "dataType": "jsonata",
+        "x": 1160,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "hbcrplcat0000001",
+        "type": "catch",
+        "z": "hbcrpltab0000001",
+        "name": "Errors of the run",
+        "scope": [
+            "hbcrplcal0000001",
+            "hbcrpleng0000001",
+            "hbcrpltpl0000001"
+        ],
+        "uncaught": false,
+        "x": 640,
+        "y": 400,
+        "wires": [
+            [
+                "hbcrpleng0000001",
+                "hbcrpllog0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbcrpllog0000001",
+        "type": "function",
+        "z": "hbcrpltab0000001",
+        "name": "Log error (HBC+ logger)",
+        "func": "// HBC+ (2026-11-15): a Catch node keeps the errors it catches out of the Node-RED log.\n// Hand them to the HBC+ logger: Node-RED log (max once a minute per message) and hbc/health.\nconst handle = global.get('unhandledException');\nif (typeof handle === 'function') handle(this);\nelse node.error(`${(msg.error && msg.error.message) || 'unknown error'}`);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "hbcrplssd0000001",
+        "type": "server-state-changed",
+        "z": "hbcrpltab0000001",
+        "name": "Show day (input_button.hbc_replay_day_show)",
+        "server": "176d29a.6f648d6",
+        "version": 6,
+        "outputs": 1,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "input_button.hbc_replay_day_show"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": true,
+        "ignoreCurrentStateUnavailable": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 170,
+        "y": 320,
+        "wires": [
+            [
+                "hbcrpltpl0000001"
+            ]
+        ]
+    },
+    {
+        "id": "hbcrplfed0000001",
+        "type": "ha-fire-event",
+        "z": "hbcrpltab0000001",
+        "name": "Day (event hbc_replay_day)",
+        "server": "176d29a.6f648d6",
+        "version": 0,
+        "event": "hbc_replay_day",
+        "data": "$$.payload",
+        "dataType": "jsonata",
+        "x": 1160,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "176d29a.6f648d6",
+        "type": "server",
+        "name": "HA System",
+        "addon": true,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [],
+        "connectionDelay": true,
+        "cacheJson": false,
+        "heartbeat": true,
+        "heartbeatInterval": "30",
+        "statusSeparator": "",
+        "enableGlobalContextStore": true
+    },
+    {
+        "id": "4d0b431dc50fdc1b",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.85.2"
+        }
+    }
+]

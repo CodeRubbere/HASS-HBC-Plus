@@ -2,8 +2,8 @@
 ###########################################################################################################
 # HBC+ v2.0 - history for strategy replay
 #
-# HBC+ keeps two history tables, so a later release (v2.1) can replay the past with another strategy and show
-# which one would have saved more:
+# HBC+ keeps two history tables, so the strategy replay (Node-RED tab 'HBC+ Replay') can play the past again with
+# another strategy and show which one would have saved more:
 #   A  hbc_history_quarter   one row per quarter: prices, grid, home, PV, battery, EV, the strategy that ran
 #   B  hbc_history_config    one row per change: battery fleet, limits, contract, strategy settings, EV limits;
 #                            a row is valid from valid_from_utc until the next row starts
@@ -27,6 +27,10 @@
 #                                was connected; running totals
 #   sensor.hbc_history_status    ok / stale / error / not installed, from what the flow reports
 #
+# Strategy replay (v2.0, Node-RED tab 'HBC+ Replay'): input_datetime.hbc_replay_from / _to, input_text.hbc_replay_strategies,
+# input_button.hbc_replay_run / _stop, and sensor.hbc_replay_status (event hbc_replay_status). Results in the same
+# database: hbc_replay_run and hbc_replay_result.
+#
 # Units: energy kWh per quarter, prices ct/kWh all-in, power W, times UTC ISO 8601 (2026-12-07T13:15:00Z).
 # Table A row ts_utc = quarter start. Prices and forecasts are for that quarter; energy (kWh) is what flowed during it;
 # SoC, battery energy, EV SoC and strategy / sub-strategy / steered by are the values at the end of the quarter (taken at the next quarter's trigger).
@@ -34,6 +38,9 @@
 #   1 grid or battery counter missing   2 price missing        4 PV missing (no PV sensor)   8 PV forecast missing
 #   16 load forecast missing            32 PV forecast taken after the prices were published (first day)
 #   64 home energy missing (no sensor.hbc_home_energy and grid, battery or PV missing)
+# Table A power_setpoint_w: the power HELIOS planned for Charge or Sell (input_number.helios_optimizer_hbc_net_power, as the
+# HELIOS flow passes it in msg.power_setpoint), W, + = charge, - = discharge; 0 when the plan points the other way. Averaged
+# over the minutes of the quarter that had a setpoint; empty when there was none (max power).
 ###########################################################################################################
 
 input_text:
@@ -97,6 +104,11 @@ input_text:
     name: History writer status
     icon: mdi:database-clock-outline
     max: 255
+  # Strategy replay (Node-RED tab 'HBC+ Replay'): the strategies to replay, e.g. "Price, Schedule" (empty = both).
+  hbc_replay_strategies:
+    name: Replay strategies
+    icon: mdi:format-list-checks
+    max: 100
 
 input_number:
   # Limits of the EV and its charger, for the replay (v2.1) to shift EV charging. 0 = not set.
@@ -162,12 +174,27 @@ input_select:
     icon: mdi:file-document-outline
     options: ["Dynamic", "Fixed"]
 
-input_boolean:
-  # No 'initial': off on first install, and your choice is kept across restarts.
-  hbc_contract_net_metering:
-    name: Net metering (salderen)
-    icon: mdi:swap-vertical-circle-outline
+# Strategy replay (Node-RED tab 'HBC+ Replay', the Replay card on the History view): the period to replay. Empty = the
+# last 30 days; never later than yesterday.
+input_datetime:
+  hbc_replay_from:
+    name: Replay from
+    icon: mdi:calendar-start
+    has_date: true
+    has_time: false
+  hbc_replay_to:
+    name: Replay to
+    icon: mdi:calendar-end
+    has_date: true
+    has_time: false
 
+input_button:
+  hbc_replay_run:
+    name: Run replay
+    icon: mdi:play-circle-outline
+  hbc_replay_stop:
+    name: Stop replay
+    icon: mdi:stop-circle-outline
 
 # A new input_text without a value shows 'unknown' in the settings card. Empty the optional fields once at start
 # (only those still 'unknown'), so an unused field is blank. Values you typed are kept.
@@ -184,7 +211,7 @@ automation:
       - delay: "00:00:05"
       - variables:
           todo: >-
-            {{ ["input_text.hbc_ev_charge_energy_entity_id", "input_text.hbc_ev_discharge_energy_entity_id", "input_text.hbc_ev_connected_entity_id", "input_text.hbc_ev_soc_entity_id", "input_text.hbc_history_extra_1_label", "input_text.hbc_history_extra_1_entity", "input_text.hbc_history_extra_2_label", "input_text.hbc_history_extra_2_entity", "input_text.hbc_history_extra_3_label", "input_text.hbc_history_extra_3_entity", "input_text.hbc_history_extra_4_label", "input_text.hbc_history_extra_4_entity", "input_text.hbc_history_extra_5_label", "input_text.hbc_history_extra_5_entity"] | select('is_state', 'unknown') | list }}
+            {{ ["input_text.hbc_ev_charge_energy_entity_id", "input_text.hbc_ev_discharge_energy_entity_id", "input_text.hbc_ev_connected_entity_id", "input_text.hbc_ev_soc_entity_id", "input_text.hbc_history_extra_1_label", "input_text.hbc_history_extra_1_entity", "input_text.hbc_history_extra_2_label", "input_text.hbc_history_extra_2_entity", "input_text.hbc_history_extra_3_label", "input_text.hbc_history_extra_3_entity", "input_text.hbc_history_extra_4_label", "input_text.hbc_history_extra_4_entity", "input_text.hbc_history_extra_5_label", "input_text.hbc_history_extra_5_entity", "input_text.hbc_replay_strategies"] | select('is_state', 'unknown') | list }}
       - condition: template
         value_template: "{{ todo | count > 0 }}"
       - action: input_text.set_value
@@ -275,6 +302,20 @@ template:
             {%- set e = states('input_text.hbc_ev_connected_entity_id') | trim -%}
             {%- set on = e != '' and states(e) | lower in ['on', 'true', 'connected', 'plugged_in', 'charging', 'home'] -%}
             {{ (this.attributes.get('ev_min', 0) | int(0)) + (1 if on else 0) }}
+          # power setpoint (same rule as 'Selected Helios Sub Strategy and Power'): W summed per minute, and the minutes
+          sp_wmin: >-
+            {%- set sub = states('input_text.house_battery_strategy_active_sub_strategy') -%}
+            {%- set net = states('input_number.helios_optimizer_hbc_net_power') -%}
+            {%- set on = is_state('sensor.hbc_steered_by', 'HELIOS') and sub in ['Charge', 'Sell']
+                         and is_state('input_select.helios_optimizer_hbc_sub_strategy', sub) and is_number(net) -%}
+            {%- set w = ([net | float, 0] | max if sub == 'Charge' else [net | float, 0] | min) if on else 0 -%}
+            {{ ((this.attributes.get('sp_wmin', 0) | float(0)) + w) | round(1) }}
+          sp_min: >-
+            {%- set sub = states('input_text.house_battery_strategy_active_sub_strategy') -%}
+            {%- set on = is_state('sensor.hbc_steered_by', 'HELIOS') and sub in ['Charge', 'Sell']
+                         and is_state('input_select.helios_optimizer_hbc_sub_strategy', sub)
+                         and is_number(states('input_number.helios_optimizer_hbc_net_power')) -%}
+            {{ (this.attributes.get('sp_min', 0) | int(0)) + (1 if on else 0) }}
 
   # --- Day-ahead: when tomorrow's prices appeared, and the solar forecast per quarter at that moment ------------
   # Forecast sensors with a per-period attribute are read: Solcast (detailedForecast, kW per 30 min) and sensors
@@ -378,6 +419,36 @@ template:
           cols: "{{ trigger.event.data.cols | default([]) }}"
           rows: "{{ trigger.event.data.rows | default([]) }}"
 
+  # --- Strategy replay: status of the last run --------------------------------------------------------------------
+  # The Node-RED tab 'HBC+ Replay' fires hbc_replay_status while a run goes and when it ends (state running / done /
+  # stopped / error / idle; progress, remaining time, model error, totals per strategy and per month). Excluded from the
+  # recorder (hbc_control.yaml): large attributes. The results themselves are in hbc_replay_run / hbc_replay_result.
+  - triggers:
+      - trigger: event
+        event_type: hbc_replay_status
+    sensor:
+      - name: "HBC replay status"
+        unique_id: hbc_replay_status
+        icon: mdi:history
+        state: "{{ trigger.event.data.state | default('idle') }}"
+        attributes:
+          run_id: "{{ trigger.event.data.run_id | default(none) }}"
+          period_from: "{{ trigger.event.data.from | default(none) }}"
+          period_to: "{{ trigger.event.data.to | default(none) }}"
+          strategies: "{{ trigger.event.data.strategies | default('') }}"
+          progress_pct: "{{ trigger.event.data.progress_pct | default(none) }}"
+          day: "{{ trigger.event.data.day | default(none) }}"
+          eta_s: "{{ trigger.event.data.eta_s | default(none) }}"
+          message: "{{ trigger.event.data.message | default('') }}"
+          model_error_pct: "{{ trigger.event.data.model_error_pct | default(none) }}"
+          days: "{{ trigger.event.data.days | default(none) }}"
+          quarters_used: "{{ trigger.event.data.quarters_used | default(none) }}"
+          quarters_skipped: "{{ trigger.event.data.quarters_skipped | default(none) }}"
+          seconds: "{{ trigger.event.data.seconds | default(none) }}"
+          totals: "{{ trigger.event.data.totals | default(this.attributes.get('totals', []) if this is defined and this.attributes is defined else []) }}"
+          months: "{{ trigger.event.data.months | default(this.attributes.get('months', []) if this is defined and this.attributes is defined else []) }}"
+          updated: "{{ trigger.event.data.updated | default(none) }}"
+
   # --- Table A: settle the quarter that just ended ----------------------------------------------------------------
   - triggers:
       - trigger: time_pattern
@@ -435,6 +506,8 @@ template:
                 'evc': states(ent_evc) | float(none) if ent_evc and is_number(states(ent_evc)) else none,
                 'evd': states(ent_evd) | float(none) if ent_evd and is_number(states(ent_evd)) else none,
                 'evm': state_attr('sensor.hbc_history_minute', 'ev_min') | int(none),
+                'spw': state_attr('sensor.hbc_history_minute', 'sp_wmin') | float(none),
+                'spm': state_attr('sensor.hbc_history_minute', 'sp_min') | int(none),
                 'evs': states(ent_evs) | float(none) if ent_evs and is_number(states(ent_evs)) else none,
                 'pin': price['in'], 'pout': price['out'], 'pmkt': price['mkt'],
                 'known': da.get('known_utc'), 'late': da.get('late', true), 'pvfc': pv_fc, 'loadfc': load_fc,
@@ -469,6 +542,8 @@ template:
               {%- set dec = cur.evc - snap.evc if cur.evc is number and snap.get('evc') is number and cur.evc >= snap.evc else none -%}
               {%- set ded = cur.evd - snap.evd if cur.evd is number and snap.get('evd') is number and cur.evd >= snap.evd else none -%}
               {%- set dm = [cur.evm - snap.evm, 15] | min if cur.evm is number and snap.get('evm') is number and cur.evm >= snap.evm else none -%}
+              {%- set dsm = cur.spm - snap.spm if cur.spm is number and snap.get('spm') is number and cur.spm >= snap.spm else none -%}
+              {%- set dsw = cur.spw - snap.spw if cur.spw is number and snap.get('spw') is number and dsm is number else none -%}
               {%- set dho = cur.home - snap.home if cur.home is number and snap.get('home') is number and cur.home >= snap.home else none -%}
               {%- set dhm = cur.homem - snap.homem if cur.homem is number and snap.get('homem') is number and cur.homem >= snap.homem else none -%}
               {%- set dho = dho if dho is number else dhm -%}
@@ -508,7 +583,9 @@ template:
                   'strategy': cur.strat, 'sub_strategy': cur.sub,
                   'sell_goal': cur.get('sg'), 'sell_target_soc_pct': cur.get('ssoc'), 'sell_reserve_kwh': cur.get('sres'),
                   'charge_goal': cur.get('cg'), 'charge_target_soc_pct': cur.get('csoc'), 'charge_reserve_kwh': cur.get('cres'),
-                  'solar_reserved_house_kwh': cur.get('pvres'), 'steered_by': cur.by, 'quality': q}, **nx.d) }}
+                  'solar_reserved_house_kwh': cur.get('pvres'), 'steered_by': cur.by,
+                  'power_setpoint_w': (dsw / dsm) | round(0) if dsm is number and dsm > 0 and dsw is number else none,
+                  'quality': q}, **nx.d) }}
             {%- else -%}
               {{ {} }}
             {%- endif -%}
@@ -547,7 +624,6 @@ template:
           - input_select.hbc_contract_type
           - input_number.hbc_contract_markup_import
           - input_number.hbc_contract_markup_export
-          - input_boolean.hbc_contract_net_metering
           - input_number.hbc_ev_max_charge_power
           - input_number.hbc_ev_min_charge_power
           - input_number.hbc_ev_max_discharge_power
@@ -629,7 +705,6 @@ template:
                 'contract_type': states('input_select.hbc_contract_type'),
                 'contract_markup_import': states('input_number.hbc_contract_markup_import') | float(0),
                 'contract_markup_export': states('input_number.hbc_contract_markup_export') | float(0),
-                'net_metering': 1 if is_state('input_boolean.hbc_contract_net_metering', 'on') else 0,
                 'strategy_default': states('input_select.house_battery_strategy'),
                 'strategy_params': params,
                 'ev_max_charge_w': states('input_number.hbc_ev_max_charge_power') | float(0),

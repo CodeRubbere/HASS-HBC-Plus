@@ -2,8 +2,8 @@
 ###########################################################################################################
 # HBC+ v2.0 - history for strategy replay
 #
-# HBC+ keeps two history tables, so a later release (v2.1) can replay the past with another strategy and show
-# which one would have saved more:
+# HBC+ keeps two history tables, so the strategy replay (Node-RED tab 'HBC+ Replay') can play the past again with
+# another strategy and show which one would have saved more:
 #   A  hbc_history_quarter   one row per quarter: prices, grid, home, PV, battery, EV, the strategy that ran
 #   B  hbc_history_config    one row per change: battery fleet, limits, contract, strategy settings, EV limits;
 #                            a row is valid from valid_from_utc until the next row starts
@@ -26,6 +26,11 @@
 #                                sensor.hbc_pv_energy / sensor.hbc_home_energy have no value) and minutes the EV
 #                                was connected; running totals
 #   sensor.hbc_history_status    ok / stale / error / not installed, from what the flow reports
+#
+# Strategy replay (v2.0, Node-RED tab 'HBC+ Replay'): input_datetime.hbc_replay_from / _to, input_text.hbc_replay_strategies,
+# input_button.hbc_replay_run / _stop, and sensor.hbc_replay_status (event hbc_replay_status); one day per quarter:
+# input_datetime.hbc_replay_day, input_button.hbc_replay_day_show, sensor.hbc_replay_day (event hbc_replay_day). Results in the same
+# database: hbc_replay_run and hbc_replay_result.
 #
 # Units: energy kWh per quarter, prices ct/kWh all-in, power W, times UTC ISO 8601 (2026-12-07T13:15:00Z).
 # Table A row ts_utc = quarter start. Prices and forecasts are for that quarter; energy (kWh) is what flowed during it;
@@ -100,6 +105,11 @@ input_text:
     name: History writer status
     icon: mdi:database-clock-outline
     max: 255
+  # Strategy replay (Node-RED tab 'HBC+ Replay'): the strategies to replay, e.g. "Price, Schedule" (empty = both).
+  hbc_replay_strategies:
+    name: Replay strategies
+    icon: mdi:format-list-checks
+    max: 100
 
 input_number:
   # Limits of the EV and its charger, for the replay (v2.1) to shift EV charging. 0 = not set.
@@ -165,12 +175,36 @@ input_select:
     icon: mdi:file-document-outline
     options: ["Dynamic", "Fixed"]
 
-input_boolean:
-  # No 'initial': off on first install, and your choice is kept across restarts.
-  hbc_contract_net_metering:
-    name: Net metering (salderen)
-    icon: mdi:swap-vertical-circle-outline
+# Strategy replay (Node-RED tab 'HBC+ Replay', the Replay card on the History view): the period to replay. Empty = the
+# last 30 days; never later than yesterday.
+input_datetime:
+  hbc_replay_from:
+    name: Replay from
+    icon: mdi:calendar-start
+    has_date: true
+    has_time: false
+  hbc_replay_to:
+    name: Replay to
+    icon: mdi:calendar-end
+    has_date: true
+    has_time: false
+  # The day 'Show day' replays per quarter (empty = yesterday).
+  hbc_replay_day:
+    name: Replay day
+    icon: mdi:calendar-search
+    has_date: true
+    has_time: false
 
+input_button:
+  hbc_replay_run:
+    name: Run replay
+    icon: mdi:play-circle-outline
+  hbc_replay_stop:
+    name: Stop replay
+    icon: mdi:stop-circle-outline
+  hbc_replay_day_show:
+    name: Show replay day
+    icon: mdi:chart-timeline-variant
 
 # A new input_text without a value shows 'unknown' in the settings card. Empty the optional fields once at start
 # (only those still 'unknown'), so an unused field is blank. Values you typed are kept.
@@ -187,7 +221,7 @@ automation:
       - delay: "00:00:05"
       - variables:
           todo: >-
-            {{ ["input_text.hbc_ev_charge_energy_entity_id", "input_text.hbc_ev_discharge_energy_entity_id", "input_text.hbc_ev_connected_entity_id", "input_text.hbc_ev_soc_entity_id", "input_text.hbc_history_extra_1_label", "input_text.hbc_history_extra_1_entity", "input_text.hbc_history_extra_2_label", "input_text.hbc_history_extra_2_entity", "input_text.hbc_history_extra_3_label", "input_text.hbc_history_extra_3_entity", "input_text.hbc_history_extra_4_label", "input_text.hbc_history_extra_4_entity", "input_text.hbc_history_extra_5_label", "input_text.hbc_history_extra_5_entity"] | select('is_state', 'unknown') | list }}
+            {{ ["input_text.hbc_ev_charge_energy_entity_id", "input_text.hbc_ev_discharge_energy_entity_id", "input_text.hbc_ev_connected_entity_id", "input_text.hbc_ev_soc_entity_id", "input_text.hbc_history_extra_1_label", "input_text.hbc_history_extra_1_entity", "input_text.hbc_history_extra_2_label", "input_text.hbc_history_extra_2_entity", "input_text.hbc_history_extra_3_label", "input_text.hbc_history_extra_3_entity", "input_text.hbc_history_extra_4_label", "input_text.hbc_history_extra_4_entity", "input_text.hbc_history_extra_5_label", "input_text.hbc_history_extra_5_entity", "input_text.hbc_replay_strategies"] | select('is_state', 'unknown') | list }}
       - condition: template
         value_template: "{{ todo | count > 0 }}"
       - action: input_text.set_value
@@ -395,6 +429,61 @@ template:
           cols: "{{ trigger.event.data.cols | default([]) }}"
           rows: "{{ trigger.event.data.rows | default([]) }}"
 
+  # --- Strategy replay: status of the last run --------------------------------------------------------------------
+  # The Node-RED tab 'HBC+ Replay' fires hbc_replay_status while a run goes and when it ends (state running / done /
+  # stopped / error / idle; progress, remaining time, model error, totals per strategy and per month). Excluded from the
+  # recorder (hbc_control.yaml): large attributes. The results themselves are in hbc_replay_run / hbc_replay_result.
+  - triggers:
+      - trigger: event
+        event_type: hbc_replay_status
+    sensor:
+      - name: "HBC replay status"
+        unique_id: hbc_replay_status
+        icon: mdi:history
+        state: "{{ trigger.event.data.state | default('idle') }}"
+        attributes:
+          run_id: "{{ trigger.event.data.run_id | default(none) }}"
+          period_from: "{{ trigger.event.data.from | default(none) }}"
+          period_to: "{{ trigger.event.data.to | default(none) }}"
+          strategies: "{{ trigger.event.data.strategies | default('') }}"
+          progress_pct: "{{ trigger.event.data.progress_pct | default(none) }}"
+          day: "{{ trigger.event.data.day | default(none) }}"
+          eta_s: "{{ trigger.event.data.eta_s | default(none) }}"
+          message: "{{ trigger.event.data.message | default('') }}"
+          model_error_pct: "{{ trigger.event.data.model_error_pct | default(none) }}"
+          days: "{{ trigger.event.data.days | default(none) }}"
+          quarters_used: "{{ trigger.event.data.quarters_used | default(none) }}"
+          quarters_skipped: "{{ trigger.event.data.quarters_skipped | default(none) }}"
+          seconds: "{{ trigger.event.data.seconds | default(none) }}"
+          totals: "{{ trigger.event.data.totals | default(this.attributes.get('totals', []) if this is defined and this.attributes is defined else []) }}"
+          months: "{{ trigger.event.data.months | default(this.attributes.get('months', []) if this is defined and this.attributes is defined else []) }}"
+          updated: "{{ trigger.event.data.updated | default(none) }}"
+
+  # --- Strategy replay: one day per quarter ('Show day') ----------------------------------------------------------
+  # Measured and modelled battery content, sub-strategies, charge and discharge per quarter, and the settings the
+  # model used (attribute model: capacity, max power, efficiency, start content). Excluded from the recorder.
+  - triggers:
+      - trigger: event
+        event_type: hbc_replay_day
+    sensor:
+      - name: "HBC replay day"
+        unique_id: hbc_replay_day
+        icon: mdi:chart-timeline-variant
+        state: "{{ trigger.event.data.day | default('none') }}"
+        attributes:
+          status: "{{ trigger.event.data.state | default('') }}"
+          message: "{{ trigger.event.data.message | default('') }}"
+          model: "{{ trigger.event.data.model | default({}) }}"
+          results: "{{ trigger.event.data.results | default([]) }}"
+          t: "{{ trigger.event.data.t | default([]) }}"
+          price: "{{ trigger.event.data.price | default([]) }}"
+          real_e: "{{ trigger.event.data.real_e | default([]) }}"
+          real_sub: "{{ trigger.event.data.real_sub | default([]) }}"
+          real_c: "{{ trigger.event.data.real_c | default([]) }}"
+          real_d: "{{ trigger.event.data.real_d | default([]) }}"
+          series: "{{ trigger.event.data.series | default({}) }}"
+          updated: "{{ trigger.event.data.updated | default(none) }}"
+
   # --- Table A: settle the quarter that just ended ----------------------------------------------------------------
   - triggers:
       - trigger: time_pattern
@@ -570,7 +659,6 @@ template:
           - input_select.hbc_contract_type
           - input_number.hbc_contract_markup_import
           - input_number.hbc_contract_markup_export
-          - input_boolean.hbc_contract_net_metering
           - input_number.hbc_ev_max_charge_power
           - input_number.hbc_ev_min_charge_power
           - input_number.hbc_ev_max_discharge_power
@@ -652,7 +740,6 @@ template:
                 'contract_type': states('input_select.hbc_contract_type'),
                 'contract_markup_import': states('input_number.hbc_contract_markup_import') | float(0),
                 'contract_markup_export': states('input_number.hbc_contract_markup_export') | float(0),
-                'net_metering': 1 if is_state('input_boolean.hbc_contract_net_metering', 'on') else 0,
                 'strategy_default': states('input_select.house_battery_strategy'),
                 'strategy_params': params,
                 'ev_max_charge_w': states('input_number.hbc_ev_max_charge_power') | float(0),

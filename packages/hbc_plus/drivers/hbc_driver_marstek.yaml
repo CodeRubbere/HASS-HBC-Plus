@@ -8,7 +8,7 @@
 #
 # Per slot BN whose type is Marstek Venus E (Modbus) or (RS-485) (input_select.hbc_bN_type):
 #   input_text.hbc_bN_device           device prefix, for example marstek_m1; empty = marstek_mN (as in v1.x)
-#   sensor.hbc_bN_marstek_*            power (AC side: -<device>_ac_power, + = charging; DC <device>_battery_power
+#   sensor.hbc_bN_marstek_*            power (AC side: size |<device>_ac_power|, sign from DC, + = charging; DC <device>_battery_power
 #                                      only as fallback), soc, capacity, max_charge_power, max_discharge_power, energy, status
 #   binary_sensor.hbc_bN_marstek_controlled  on = RS485 control on (HBC+ commands take effect)
 #   binary_sensor.hbc_bN_marstek_fresh       off = the battery power was not reported for 30 s (stale_s);
@@ -70,13 +70,17 @@ template:
         state: >-
           {%- set d = states('input_text.hbc_b1_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m1' -%}
-          {#- HBC+ v2.0 (2026-12-15): AC side (-ac_power, + = charging): what the house, the meter, the grid fuse and the
+          {#- HBC+ v2.0 (2026-12-15/17): AC side (+ = charging): what the house, the meter, the grid fuse and the
               battery circuit see. The DC battery_power (into the cells) is lower while charging by the inverter loss and
               standby use (about 25 W), which made Battery power differ from the battery cards and Home power too high.
+              Size from |ac_power|, sign from DC battery_power (> 0 = charging): ac_power reads positive while charging
+              on the Venus E V2, so its own sign is not used. Idle (DC 0) counts as standby use (+).
               DC battery_power only when ac_power is missing. -#}
           {%- set ac = 'sensor.' ~ d ~ '_ac_power' -%}
-          {{ (0 - states(ac) | float(0)) | round(0) if has_value(ac) and states(ac) | is_number
-             else states('sensor.' ~ d ~ '_battery_power') }}
+          {%- set dc = states('sensor.' ~ d ~ '_battery_power') -%}
+          {%- set a = states(ac) | float(0) | abs -%}
+          {{ ((0 - a) if (dc | is_number and dc | float(0) < 0) else a) | round(0) if has_value(ac) and states(ac) | is_number
+             else dc }}
       - name: "HBC B1 Marstek SoC"
         unique_id: hbc_b1_marstek_soc
         unit_of_measurement: '%'
@@ -202,13 +206,17 @@ template:
         state: >-
           {%- set d = states('input_text.hbc_b2_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m2' -%}
-          {#- HBC+ v2.0 (2026-12-15): AC side (-ac_power, + = charging): what the house, the meter, the grid fuse and the
+          {#- HBC+ v2.0 (2026-12-15/17): AC side (+ = charging): what the house, the meter, the grid fuse and the
               battery circuit see. The DC battery_power (into the cells) is lower while charging by the inverter loss and
               standby use (about 25 W), which made Battery power differ from the battery cards and Home power too high.
+              Size from |ac_power|, sign from DC battery_power (> 0 = charging): ac_power reads positive while charging
+              on the Venus E V2, so its own sign is not used. Idle (DC 0) counts as standby use (+).
               DC battery_power only when ac_power is missing. -#}
           {%- set ac = 'sensor.' ~ d ~ '_ac_power' -%}
-          {{ (0 - states(ac) | float(0)) | round(0) if has_value(ac) and states(ac) | is_number
-             else states('sensor.' ~ d ~ '_battery_power') }}
+          {%- set dc = states('sensor.' ~ d ~ '_battery_power') -%}
+          {%- set a = states(ac) | float(0) | abs -%}
+          {{ ((0 - a) if (dc | is_number and dc | float(0) < 0) else a) | round(0) if has_value(ac) and states(ac) | is_number
+             else dc }}
       - name: "HBC B2 Marstek SoC"
         unique_id: hbc_b2_marstek_soc
         unit_of_measurement: '%'
@@ -334,13 +342,17 @@ template:
         state: >-
           {%- set d = states('input_text.hbc_b3_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m3' -%}
-          {#- HBC+ v2.0 (2026-12-15): AC side (-ac_power, + = charging): what the house, the meter, the grid fuse and the
+          {#- HBC+ v2.0 (2026-12-15/17): AC side (+ = charging): what the house, the meter, the grid fuse and the
               battery circuit see. The DC battery_power (into the cells) is lower while charging by the inverter loss and
               standby use (about 25 W), which made Battery power differ from the battery cards and Home power too high.
+              Size from |ac_power|, sign from DC battery_power (> 0 = charging): ac_power reads positive while charging
+              on the Venus E V2, so its own sign is not used. Idle (DC 0) counts as standby use (+).
               DC battery_power only when ac_power is missing. -#}
           {%- set ac = 'sensor.' ~ d ~ '_ac_power' -%}
-          {{ (0 - states(ac) | float(0)) | round(0) if has_value(ac) and states(ac) | is_number
-             else states('sensor.' ~ d ~ '_battery_power') }}
+          {%- set dc = states('sensor.' ~ d ~ '_battery_power') -%}
+          {%- set a = states(ac) | float(0) | abs -%}
+          {{ ((0 - a) if (dc | is_number and dc | float(0) < 0) else a) | round(0) if has_value(ac) and states(ac) | is_number
+             else dc }}
       - name: "HBC B3 Marstek SoC"
         unique_id: hbc_b3_marstek_soc
         unit_of_measurement: '%'
@@ -466,13 +478,17 @@ template:
         state: >-
           {%- set d = states('input_text.hbc_b4_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m4' -%}
-          {#- HBC+ v2.0 (2026-12-15): AC side (-ac_power, + = charging): what the house, the meter, the grid fuse and the
+          {#- HBC+ v2.0 (2026-12-15/17): AC side (+ = charging): what the house, the meter, the grid fuse and the
               battery circuit see. The DC battery_power (into the cells) is lower while charging by the inverter loss and
               standby use (about 25 W), which made Battery power differ from the battery cards and Home power too high.
+              Size from |ac_power|, sign from DC battery_power (> 0 = charging): ac_power reads positive while charging
+              on the Venus E V2, so its own sign is not used. Idle (DC 0) counts as standby use (+).
               DC battery_power only when ac_power is missing. -#}
           {%- set ac = 'sensor.' ~ d ~ '_ac_power' -%}
-          {{ (0 - states(ac) | float(0)) | round(0) if has_value(ac) and states(ac) | is_number
-             else states('sensor.' ~ d ~ '_battery_power') }}
+          {%- set dc = states('sensor.' ~ d ~ '_battery_power') -%}
+          {%- set a = states(ac) | float(0) | abs -%}
+          {{ ((0 - a) if (dc | is_number and dc | float(0) < 0) else a) | round(0) if has_value(ac) and states(ac) | is_number
+             else dc }}
       - name: "HBC B4 Marstek SoC"
         unique_id: hbc_b4_marstek_soc
         unit_of_measurement: '%'
@@ -598,13 +614,17 @@ template:
         state: >-
           {%- set d = states('input_text.hbc_b5_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m5' -%}
-          {#- HBC+ v2.0 (2026-12-15): AC side (-ac_power, + = charging): what the house, the meter, the grid fuse and the
+          {#- HBC+ v2.0 (2026-12-15/17): AC side (+ = charging): what the house, the meter, the grid fuse and the
               battery circuit see. The DC battery_power (into the cells) is lower while charging by the inverter loss and
               standby use (about 25 W), which made Battery power differ from the battery cards and Home power too high.
+              Size from |ac_power|, sign from DC battery_power (> 0 = charging): ac_power reads positive while charging
+              on the Venus E V2, so its own sign is not used. Idle (DC 0) counts as standby use (+).
               DC battery_power only when ac_power is missing. -#}
           {%- set ac = 'sensor.' ~ d ~ '_ac_power' -%}
-          {{ (0 - states(ac) | float(0)) | round(0) if has_value(ac) and states(ac) | is_number
-             else states('sensor.' ~ d ~ '_battery_power') }}
+          {%- set dc = states('sensor.' ~ d ~ '_battery_power') -%}
+          {%- set a = states(ac) | float(0) | abs -%}
+          {{ ((0 - a) if (dc | is_number and dc | float(0) < 0) else a) | round(0) if has_value(ac) and states(ac) | is_number
+             else dc }}
       - name: "HBC B5 Marstek SoC"
         unique_id: hbc_b5_marstek_soc
         unit_of_measurement: '%'
@@ -730,13 +750,17 @@ template:
         state: >-
           {%- set d = states('input_text.hbc_b6_device') -%}
           {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m6' -%}
-          {#- HBC+ v2.0 (2026-12-15): AC side (-ac_power, + = charging): what the house, the meter, the grid fuse and the
+          {#- HBC+ v2.0 (2026-12-15/17): AC side (+ = charging): what the house, the meter, the grid fuse and the
               battery circuit see. The DC battery_power (into the cells) is lower while charging by the inverter loss and
               standby use (about 25 W), which made Battery power differ from the battery cards and Home power too high.
+              Size from |ac_power|, sign from DC battery_power (> 0 = charging): ac_power reads positive while charging
+              on the Venus E V2, so its own sign is not used. Idle (DC 0) counts as standby use (+).
               DC battery_power only when ac_power is missing. -#}
           {%- set ac = 'sensor.' ~ d ~ '_ac_power' -%}
-          {{ (0 - states(ac) | float(0)) | round(0) if has_value(ac) and states(ac) | is_number
-             else states('sensor.' ~ d ~ '_battery_power') }}
+          {%- set dc = states('sensor.' ~ d ~ '_battery_power') -%}
+          {%- set a = states(ac) | float(0) | abs -%}
+          {{ ((0 - a) if (dc | is_number and dc | float(0) < 0) else a) | round(0) if has_value(ac) and states(ac) | is_number
+             else dc }}
       - name: "HBC B6 Marstek SoC"
         unique_id: hbc_b6_marstek_soc
         unit_of_measurement: '%'

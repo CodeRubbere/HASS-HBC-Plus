@@ -56,11 +56,22 @@ user guide; a migration script copies your settings.
   the settings, in groups (fleet, each battery B1-B6 with phase, max power and cutoffs, phase guard, grid limits, PID control, calibration, contract, strategy, EV; `sensor.hbc_history_config`). The
   new Node-RED tab *HBC+ History* (in the all-flows file; no extra palette: Node-RED installs the npm modules `sqlite3` and `mysql2` itself) writes them to SQLite or MariaDB, by
   default the same type as your recorder (`input_select.hbc_history_backend`). The new *History* view shows
-  the writer's status, the extra-column settings and both tables. The replay itself
-  follows in v2.1.
+  the writer's status, the extra-column settings and both tables.
+- **Strategy replay** — the *Replay* card on the *History* view replays a period with *Price* and *Schedule* next to
+  *Werkelijk* (measured), *Zonder batterij* (no battery) and *Werkelijk (model)* (what really ran, through the
+  replay's battery model: the model error), with totals per strategy and month (`sensor.hbc_replay_status`; helpers
+  `input_datetime.hbc_replay_from` / `_to`, `input_text.hbc_replay_strategies`, `input_button.hbc_replay_run` / `_stop`).
+  New Node-RED tabs *HBC+ Replay* (one day per step, pauses when Node-RED runs late; results in `hbc_replay_run` and
+  `hbc_replay_result`, through the database nodes of *HBC+ History*) and *HBC+ Library* (shared planners and battery
+  model, generated from `lib/*.js` by `tools/sync-lib.py`; Node.js tests in `tests/js`). The energy left in the battery
+  is valued per day, and *Show day* draws one day per quarter: measured against modelled content, the model's settings
+  and the quarters where they differ (`sensor.hbc_replay_day`).
 
 ### Changed
 - Battery ids are B1–B6 everywhere (were M1–M6).
+- *Determine price strategy* (Price) and *Pick period* (Schedule) call the shared planners in *HBC+ Library*; the
+  tests check they decide exactly as before. Without that tab Price runs its baseline strategy and Schedule its old
+  read chain.
 - Helper names: `input_select.hbc_master_mode` (option *Firmware control*, was *Marstek control*),
   `input_number.hbc_bN_charging_cutoff` / `_discharging_cutoff`, `input_select.hbc_bN_phase`. The v1.x helpers stay
   one release as "(v1.x)" for the migration.
@@ -76,7 +87,8 @@ user guide; a migration script copies your settings.
 
 ### Fixed
 - **Marstek battery power is the AC side** — the Marstek driver filled `sensor.hbc_bN_power` from the DC power into
-  the cells (`sensor.marstek_mN_battery_power`). It now uses the AC power (`sensor.marstek_mN_ac_power`, sign flipped),
+  the cells (`sensor.marstek_mN_battery_power`). It now uses the AC power (the size of `sensor.marstek_mN_ac_power`,
+  with the sign of the DC power, because the AC power also reads positive while charging),
   what the meter, the battery circuit and the grid fuse see; DC only when the AC power is missing. *Battery power* now
   matches the battery cards, *Home power* no longer counts the inverter loss (about 25 W per battery) as house use, and
   the phase guard, the Start flow, the self-test and the energy counters use the same AC value. The round-trip

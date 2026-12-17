@@ -2666,6 +2666,8 @@ recorder:
       - sensor.hbc_history_day_ahead
       - sensor.hbc_history_minute
       - input_text.hbc_history_status_raw
+      - sensor.hbc_replay_status
+      - sensor.hbc_replay_day
       # --- Version check (hbc_control.yaml): display-only; sensor.hbc_apps changes every minute (report age) ---
       - sensor.hbc_marketplace
       - sensor.hbc_apps

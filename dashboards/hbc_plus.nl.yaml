@@ -3176,18 +3176,6 @@
                         icon: mdi:alert-circle-outline
                     - type: conditional
                       conditions:
-                        - entity: input_select.house_battery_strategy_dynamic_data_source
-                          state: Grid Clock
-                        - entity: sensor.hbc_grid_clock_feed
-                          state_not: error
-                      row:
-                        type: attribute
-                        entity: sensor.hbc_grid_clock_feed
-                        attribute: net_metering
-                        name: Salderen
-                        icon: mdi:swap-horizontal
-                    - type: conditional
-                      conditions:
                         - entity: binary_sensor.hbc_price_data_missing
                           state_not: 'on'
                       row:
@@ -5539,8 +5527,9 @@
             - type: tile
               card_mod:
                 style: |
+                  {% set bat = states('sensor.house_total_battery_power') | float(0) %}
                   ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                    border: 2px solid {{ '#8bc34a' if bat > 20 else 'rgba(var(--rgb-primary-text-color), 0.22)' }} !important;
                   }
               grid_options:
                 columns: 6
@@ -5554,8 +5543,9 @@
             - type: tile
               card_mod:
                 style: |
+                  {% set pv = states('sensor.hbc_pv_power') | float(0) %}
                   ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                    border: 2px solid {{ '#8bc34a' if pv > 0 else 'rgba(var(--rgb-primary-text-color), 0.22)' }} !important;
                   }
               grid_options:
                 columns: 6
@@ -14710,11 +14700,11 @@
                 {%- else %}
                 <font color="grey"><small>`hbc_history_config`{{ ' (database)' if dc is not none else ' (Home Assistant, tot de eerste keer uit de database gelezen)' }}: laatste {{ rows | count }} rijen, nieuwste bovenaan (bovenste rij geldt nu). Tijden lokaal. Scroll opzij voor alle velden.</small></font>
 
-                | Geldig vanaf | Batterijen | Batterijtypes | Max. laden W | Max. ontladen W | Bruikbare capaciteit kWh | Energie onder ondergrens kWh | Rendement % | Slijtagekosten ct/kWh |{%- for b in bs.l %} {{ b | upper }} Type | {{ b | upper }} Fase | {{ b | upper }} Capaciteit kWh | {{ b | upper }} Max. laden W | {{ b | upper }} Max. ontladen W | {{ b | upper }} Laadgrens % | {{ b | upper }} Ontlaadgrens % | {{ b | upper }} Slijtagekosten ct/kWh |{%- endfor %} Modus | Verdeling | Batterijkeuze | Hoofdzekering per fase W | Batterijgroep per fase W | Marge W | Wissel SoC-verschil % | Wissel min. duur min | Voorrang wisselen | Exportgrens kW | Capaciteitstarief-grens | Grens volgt piek | Kp | Ki | Kd | Hysterese W | Rusttijd | Demping uitgang | Demping fout | Kalibratie | Kalibreren na d | Contract | Contracttype | Opslag afname ct/kWh | Opslag injectie ct/kWh | Salderen | Strategie | Prijs gebruikt rendement | Prijs gebruikt verbruiksvoorspelling | Prijsbewaking | Prijsbewaking importdrempel ct/kWh | Prijsbewaking exportdrempel ct/kWh | EV max. laden W | EV min. laden W | EV max. ontladen W | EV-rendement % |
-                |:--|--:|:--|--:|--:|--:|--:|--:|--:|{%- for b in bs.l %}:--|:--|--:|--:|--:|--:|--:|--:|{%- endfor %}:--|:--|:--|--:|--:|--:|--:|--:|:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|--:|:--|:--|--:|--:|--:|:--|--:|--:|:--|--:|--:|--:|--:|--:|--:|
-                | | **Vloot** | | | | | | | |{%- for b in bs.l %} **{{ b | upper }}** | | | | | | | |{%- endfor %} **Fasebewaking** | | | | | | | | | **Net** | | | **Regeling** | | | | | | | **Kalibratie** | | **Contract** | | | | | **Strategie** | | | | | | **EV** | | | |
+                | Geldig vanaf | Batterijen | Batterijtypes | Max. laden W | Max. ontladen W | Bruikbare capaciteit kWh | Energie onder ondergrens kWh | Rendement % | Slijtagekosten ct/kWh |{%- for b in bs.l %} {{ b | upper }} Type | {{ b | upper }} Fase | {{ b | upper }} Capaciteit kWh | {{ b | upper }} Max. laden W | {{ b | upper }} Max. ontladen W | {{ b | upper }} Laadgrens % | {{ b | upper }} Ontlaadgrens % | {{ b | upper }} Slijtagekosten ct/kWh |{%- endfor %} Modus | Verdeling | Batterijkeuze | Hoofdzekering per fase W | Batterijgroep per fase W | Marge W | Wissel SoC-verschil % | Wissel min. duur min | Voorrang wisselen | Exportgrens kW | Capaciteitstarief-grens | Grens volgt piek | Kp | Ki | Kd | Hysterese W | Rusttijd | Demping uitgang | Demping fout | Kalibratie | Kalibreren na d | Contract | Contracttype | Opslag afname ct/kWh | Opslag injectie ct/kWh  | Strategie | Prijs gebruikt rendement | Prijs gebruikt verbruiksvoorspelling | Prijsbewaking | Prijsbewaking importdrempel ct/kWh | Prijsbewaking exportdrempel ct/kWh | EV max. laden W | EV min. laden W | EV max. ontladen W | EV-rendement % |
+                |:--|--:|:--|--:|--:|--:|--:|--:|--:|{%- for b in bs.l %}:--|:--|--:|--:|--:|--:|--:|--:|{%- endfor %}:--|:--|:--|--:|--:|--:|--:|--:|:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|--:|:--|:--|--:|--:|:--|--:|--:|:--|--:|--:|--:|--:|--:|--:|
+                | | **Vloot** | | | | | | | |{%- for b in bs.l %} **{{ b | upper }}** | | | | | | | |{%- endfor %} **Fasebewaking** | | | | | | | | | **Net** | | | **Regeling** | | | | | | | **Kalibratie** | | **Contract** | | | | **Strategie** | | | | | | **EV** | | | |
                 {%- for r in rows %}
-                | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} |{%- for b in bs.l %} {{ v(r.get(b ~ '_type')) }} | {{ v(r.get(b ~ '_phase')) }} | {{ v(r.get(b ~ '_capacity_kwh')) }} | {{ v(r.get(b ~ '_max_charge_w')) }} | {{ v(r.get(b ~ '_max_discharge_w')) }} | {{ v(r.get(b ~ '_charge_cutoff_pct')) }} | {{ v(r.get(b ~ '_discharge_cutoff_pct')) }} | {{ v(r.get(b ~ '_wear_cost_ct_kwh')) }} |{%- endfor %} {{ v(r.phase_guard_mode) }} | {{ v(r.phase_sharing) }} | {{ v(r.phase_selection) }} | {{ v(r.phase_fuse_w) }} | {{ v(r.phase_circuit_w) }} | {{ v(r.phase_margin_w) }} | {{ v(r.phase_swap_soc_delta_pct) }} | {{ v(r.phase_swap_dwell_min) }} |  {{ v(r.priority_change_interval) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.import_limit_follow_peak) }} | {{ v(r.pid_kp) }} | {{ v(r.pid_ki) }} | {{ v(r.pid_kd) }} | {{ v(r.hysteresis_w) }} | {{ v(r.idle_time) }} | {{ v(r.pid_output_dampening) }} | {{ v(r.error_signal_dampening) }} | {{ v(r.calibration_mode) }} | {{ v(r.calibration_days) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.net_metering) }} | {{ v(r.strategy_default) }} | {{ v(r.price_use_efficiency) }} | {{ v(r.price_use_load_forecast) }} | {{ v(r.price_guard_mode) }} | {{ v(r.price_guard_import_ct) }} | {{ v(r.price_guard_export_ct) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} |
+                | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} |{%- for b in bs.l %} {{ v(r.get(b ~ '_type')) }} | {{ v(r.get(b ~ '_phase')) }} | {{ v(r.get(b ~ '_capacity_kwh')) }} | {{ v(r.get(b ~ '_max_charge_w')) }} | {{ v(r.get(b ~ '_max_discharge_w')) }} | {{ v(r.get(b ~ '_charge_cutoff_pct')) }} | {{ v(r.get(b ~ '_discharge_cutoff_pct')) }} | {{ v(r.get(b ~ '_wear_cost_ct_kwh')) }} |{%- endfor %} {{ v(r.phase_guard_mode) }} | {{ v(r.phase_sharing) }} | {{ v(r.phase_selection) }} | {{ v(r.phase_fuse_w) }} | {{ v(r.phase_circuit_w) }} | {{ v(r.phase_margin_w) }} | {{ v(r.phase_swap_soc_delta_pct) }} | {{ v(r.phase_swap_dwell_min) }} |  {{ v(r.priority_change_interval) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.import_limit_follow_peak) }} | {{ v(r.pid_kp) }} | {{ v(r.pid_ki) }} | {{ v(r.pid_kd) }} | {{ v(r.hysteresis_w) }} | {{ v(r.idle_time) }} | {{ v(r.pid_output_dampening) }} | {{ v(r.error_signal_dampening) }} | {{ v(r.calibration_mode) }} | {{ v(r.calibration_days) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.strategy_default) }} | {{ v(r.price_use_efficiency) }} | {{ v(r.price_use_load_forecast) }} | {{ v(r.price_guard_mode) }} | {{ v(r.price_guard_import_ct) }} | {{ v(r.price_guard_export_ct) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} |
                 {%- endfor %}
                 {%- set sp = cur.get('strategy_params') %}
                 {%- if sp is mapping %}
@@ -14767,7 +14757,7 @@
                         style: |
                           ha-card { color: var(--secondary-text-color); }
                       content: >-
-                        HBC+ houdt twee historietabellen bij, zodat HBC+ v2.1 het verleden kan naspelen met een andere strategie en kan laten zien welke meer had bespaard. Verbruik, PV en prijzen blijven zoals ze waren; alleen de batterij (en de EV) had anders gelopen.
+                        HBC+ houdt twee historietabellen bij, zodat de replay hieronder het verleden opnieuw kan afspelen met een andere strategie en kan laten zien welke meer had bespaard. Verbruik, PV en prijzen blijven zoals ze waren; alleen de batterij (en de EV) had anders gelopen.
 
 
                         **Per kwartier** (`hbc_history_quarter`): prijzen, afname en injectie, huis, PV en de PV-forecast, batterij, EV, de strategie die draaide.
@@ -14871,6 +14861,273 @@
                       entities:
                         - entity: input_text.hbc_history_extra_5_entity
                           name: Sensor
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+        - type: grid
+          cards:
+            - type: heading
+              heading: Replay
+              heading_style: title
+              icon: mdi:history
+            - type: heading
+              icon: mdi:information
+              heading: Hoe de replay werkt
+              heading_style: subtitle
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    title: Hoe de replay werkt
+                    content:
+                      type: markdown
+                      card_mod:
+                        style: |
+                          ha-card { color: var(--secondary-text-color); }
+                      content: >-
+                              De replay speelt een periode uit het verleden opnieuw af met *Price* en *Schedule*, met de instellingen die toen golden. Verbruik, PV en prijzen blijven zoals de historie ze vastlegde; alleen de batterij loopt anders, kwartier voor kwartier, binnen haar capaciteit, vermogen, rendement en de importgrens.
+
+
+                              **Werkelijk** is wat gemeten is, **Zonder batterij** de kosten zonder batterij, en **Werkelijk (model)** de substrategie die echt draaide, door het batterijmodel van de replay: hoe kleiner het verschil met *Werkelijk* (de modelfout), hoe meer de andere uitkomsten te vertrouwen zijn.
+
+
+                              Het Node-RED-tabblad *HBC+ Replay* rekent het uit, dag voor dag en altijd na de live sturing. De uitkomsten staan in de historiedatabase (`hbc_replay_run`, `hbc_replay_result`).
+
+
+                              [Meer in de gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#strategie-replay)
+              card_mod:
+                style: >
+                  .container:focus, .container:focus-visible,
+                  [role="button"]:focus,
+
+                  [role="button"]:focus-visible, ha-card:focus-visible {
+                    outline: none !important;
+                    box-shadow: none !important;
+                  }
+            - type: markdown
+              content: |-
+                {%- set s = states('sensor.hbc_replay_status') -%}
+                {%- set a = states.sensor.hbc_replay_status.attributes if states.sensor.hbc_replay_status is not none else {} -%}
+                {%- set col = {'done': '#4caf50', 'running': '#2196f3', 'stopped': '#ff9800', 'error': '#f44336'}.get(s, 'grey') -%}
+                <font color="grey">Laatste run</font>
+
+                ## <font color="{{ col }}">{{ {'done': 'Klaar', 'running': 'Bezig', 'stopped': 'Gestopt', 'error': 'Fout', 'idle': 'Geen replay bezig'}.get(s, 'Nog niet gedraaid') }}</font>
+
+                <font color="grey"><small>{% if a.period_from %}{{ a.period_from }} tot {{ a.period_to }} · {{ a.strategies }}{% endif %}
+                {%- if s == 'running' %} · {{ a.progress_pct | default(0) }} %{% if a.eta_s is number and a.eta_s > 0 %} · {{ (a.eta_s / 60) | round(0, 'ceil') | int }} min te gaan{% endif %}{% endif %}
+                {%- if a.model_error_pct is number %} · modelfout {{ a.model_error_pct }} %{% endif %}</small></font>
+                {%- if a.message %}
+
+                <small>{{ a.message }}</small>
+                {%- endif %}
+                {%- if s in ['unknown', 'unavailable'] %}
+
+                <small>Deploy de Node-RED-tabbladen *HBC+ Library* en *HBC+ Replay* (in het all-flows-bestand).</small>
+                {%- endif %}
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: entities
+              title: Starten
+              entities:
+                - entity: input_datetime.hbc_replay_from
+                  name: Van
+                - entity: input_datetime.hbc_replay_to
+                  name: Tot
+                - entity: input_text.hbc_replay_strategies
+                  name: Strategieën (leeg = Price, Schedule)
+                - entity: input_button.hbc_replay_run
+                  name: Starten
+                - entity: input_button.hbc_replay_stop
+                  name: Stoppen
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: markdown
+              title: Resultaten
+              content: |-
+                {%- set a = states.sensor.hbc_replay_status.attributes if states.sensor.hbc_replay_status is not none else {} -%}
+                {%- set t = a.get('totals', []) -%}
+                {%- if t | count == 0 %}
+                <font color="grey"><small>Nog geen resultaten: kies een periode en de strategieën, en druk op *Starten*.</small></font>
+                {%- else %}
+                | Strategie | Kosten € | Besparing t.o.v. geen batterij € | Geladen kWh | Ontladen kWh | Batterij Δ kWh | Dagen |
+                |:--|--:|--:|--:|--:|--:|--:|
+                {%- for r in t | sort(attribute='cost_ct') %}
+                | {{ r.strategy }} | {{ '%.2f' | format(r.cost_ct / 100) }} | {{ '%.2f' | format(r.saving_vs_none_ct / 100) }} | {{ r.charge_kwh }} | {{ r.discharge_kwh }} | {{ r.stored_delta_kwh | default(0) }} | {{ r.days }} |
+                {%- endfor %}
+
+                <font color="grey"><small>*Werkelijk* = gemeten · *Zonder batterij* = geen batterij · *Werkelijk (model)* = wat echt draaide, door het batterijmodel van de replay; het verschil met *Werkelijk* is de modelfout. Kosten inclusief slijtage en de waarde van de energie die in de batterij achterbleef (*Batterij Δ*, tegen de gemiddelde inkoopprijs van de dag × √rendement); de beste strategie staat bovenaan.</small></font>
+                {%- set m = a.get('months', []) -%}
+                {%- if m | count > 1 %}
+                {%- set names = t | map(attribute='strategy') | list | sort %}
+
+                **Per maand (kosten €)**
+
+                | Maand |{% for n in names %} {{ n }} |{% endfor %} Modelfout % |
+                |:--|{% for n in names %}--:|{% endfor %}--:|
+                {%- for x in m %}
+                | {{ x.month }} |{% for n in names %}{% set c = x.strategies | selectattr('strategy', 'eq', n) | map(attribute='cost_ct') | list %} {{ '%.2f' | format(c[0] / 100) if c else '' }} |{% endfor %} {{ x.model_error_pct if x.model_error_pct is not none else '' }} |
+                {%- endfor %}
+                {%- endif %}
+                {%- endif %}
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: entities
+              title: Eén dag per kwartier
+              entities:
+                - entity: input_datetime.hbc_replay_day
+                  name: Dag
+                - entity: input_button.hbc_replay_day_show
+                  name: Dag tonen
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: custom:apexcharts-card
+              header:
+                show: true
+                title: Batterij-inhoud per kwartier (kWh)
+              graph_span: 24h
+              span:
+                start: day
+              apex_config:
+                chart:
+                  height: 260
+                legend:
+                  show: true
+                  position: top
+                xaxis:
+                  labels:
+                    datetimeUTC: false
+                    format: HH:mm
+                tooltip:
+                  shared: true
+                  x:
+                    format: HH:mm
+              yaxis:
+                - id: kwh
+                  decimals: 1
+                  min: 0
+                - id: ct
+                  opposite: true
+                  decimals: 0
+              series:
+              - entity: sensor.hbc_replay_day
+                name: 'Gemeten'
+                yaxis_id: kwh
+                color: '#9e9e9e'
+                stroke_width: 2
+                show:
+                  legend_value: false
+                data_generator: |
+                  const a = entity.attributes || {};
+                  const t = a.t || [];
+                  const v = a.real_e || [];
+                  const sh = t.length ? new Date().setHours(0, 0, 0, 0) - t[0] : 0;
+                  return t.map((x, i) => [x + sh, v[i] === undefined ? null : v[i]]);
+              - entity: sensor.hbc_replay_day
+                name: 'Werkelijk (model)'
+                yaxis_id: kwh
+                color: '#ff9800'
+                stroke_width: 2
+                show:
+                  legend_value: false
+                data_generator: |
+                  const a = entity.attributes || {};
+                  const t = a.t || [];
+                  const v = ((a.series || {})['Werkelijk (model)'] || {}).e || [];
+                  const sh = t.length ? new Date().setHours(0, 0, 0, 0) - t[0] : 0;
+                  return t.map((x, i) => [x + sh, v[i] === undefined ? null : v[i]]);
+              - entity: sensor.hbc_replay_day
+                name: 'Price'
+                yaxis_id: kwh
+                color: '#2196f3'
+                stroke_width: 2
+                show:
+                  legend_value: false
+                data_generator: |
+                  const a = entity.attributes || {};
+                  const t = a.t || [];
+                  const v = ((a.series || {}).Price || {}).e || [];
+                  const sh = t.length ? new Date().setHours(0, 0, 0, 0) - t[0] : 0;
+                  return t.map((x, i) => [x + sh, v[i] === undefined ? null : v[i]]);
+              - entity: sensor.hbc_replay_day
+                name: 'Schedule'
+                yaxis_id: kwh
+                color: '#4caf50'
+                stroke_width: 2
+                show:
+                  legend_value: false
+                data_generator: |
+                  const a = entity.attributes || {};
+                  const t = a.t || [];
+                  const v = ((a.series || {}).Schedule || {}).e || [];
+                  const sh = t.length ? new Date().setHours(0, 0, 0, 0) - t[0] : 0;
+                  return t.map((x, i) => [x + sh, v[i] === undefined ? null : v[i]]);
+              - entity: sensor.hbc_replay_day
+                name: 'Inkoopprijs ct/kWh'
+                yaxis_id: ct
+                color: '#f44336'
+                stroke_width: 2
+                show:
+                  legend_value: false
+                data_generator: |
+                  const a = entity.attributes || {};
+                  const t = a.t || [];
+                  const v = a.price || [];
+                  const sh = t.length ? new Date().setHours(0, 0, 0, 0) - t[0] : 0;
+                  return t.map((x, i) => [x + sh, v[i] === undefined ? null : v[i]]);
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: markdown
+              content: |-
+                {%- set a = states.sensor.hbc_replay_day.attributes if states.sensor.hbc_replay_day is not none else {} -%}
+                {%- if a.get('status') != 'done' %}
+                <font color="grey"><small>{{ a.get('message') or 'Kies een dag en druk op *Dag tonen* (leeg = gisteren).' }}</small></font>
+                {%- else %}
+                {%- set m = a.model %}
+                **{{ states('sensor.hbc_replay_day') }}** <font color="grey"><small>· model: capaciteit {{ m.capacity_kwh }} kWh · laden {{ m.max_charge_w }} W · ontladen {{ m.max_discharge_w }} W · rendement {{ m.rte_pct }} % · start {{ m.measured_start_kwh }} kWh gemeten</small></font>
+
+                | Strategie | Kosten € | Geladen kWh | Ontladen kWh | Batterij Δ kWh |
+                |:--|--:|--:|--:|--:|
+                {%- for r in a.results | sort(attribute='cost_ct') %}
+                | {{ r.strategy }} | {{ '%.2f' | format(r.cost_ct / 100) }} | {{ r.charge_kwh | round(1) }} | {{ r.discharge_kwh | round(1) }} | {{ r.stored_delta_kwh | round(1) }} |
+                {%- endfor %}
+
+                **Kwartieren waarin model en meting verschillen (> 0,05 kWh, hoogstens 32)** <font color="grey"><small>+ = geladen, − = ontladen</small></font>
+
+                | Tijd | Substrategie | Gemeten kWh | Model kWh | Inhoud gemeten | Inhoud model |
+                |:--|:--|--:|--:|--:|--:|
+                {%- set s = a.series['Werkelijk (model)'] %}
+                {%- set ns = namespace(n=0) %}
+                {%- for i in range(a.t | count) %}
+                {%- set rc = (a.real_c[i] or 0) - (a.real_d[i] or 0) %}
+                {%- set mc = (s.c[i] or 0) - (s.d[i] or 0) %}
+                {%- if (rc - mc) | abs > 0.05 and ns.n < 32 %}
+                {%- set ns.n = ns.n + 1 %}
+                | {{ (a.t[i] / 1000) | timestamp_custom('%H:%M') }} | {{ a.real_sub[i] }} | {{ rc | round(2) }} | {{ mc | round(2) }} | {{ a.real_e[i] }} | {{ s.e[i] }} |
+                {%- endif %}
+                {%- endfor %}
+                {%- if ns.n == 0 %}
+
+                <small>Geen kwartier verschilt meer dan 0,05 kWh.</small>
+                {%- endif %}
+                {%- endif %}
               card_mod:
                 style: |
                   ha-card {

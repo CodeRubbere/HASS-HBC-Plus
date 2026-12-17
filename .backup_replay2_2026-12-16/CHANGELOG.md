@@ -52,15 +52,24 @@ user guide; a migration script copies your settings.
 - **Next quarter** — a card under *Now* on the Overview shows the strategy for the next quarter and why (period or
   price class), from `sensor.hbc_next_quarter_strategy`. A hold or the price guard is not foreseen.
 - **History for strategy replay** — `packages/hbc_plus/hbc_history.yaml` builds two tables: one row per quarter
-  (prices, grid, home, EV, PV, battery, strategy and its goals, up to five extra sensors, `sensor.hbc_history_quarter`) and one row per change of
+  (prices, grid, home, EV, PV, battery, strategy and its goals, the HELIOS power setpoint, up to five extra sensors, `sensor.hbc_history_quarter`) and one row per change of
   the settings, in groups (fleet, each battery B1-B6 with phase, max power and cutoffs, phase guard, grid limits, PID control, calibration, contract, strategy, EV; `sensor.hbc_history_config`). The
   new Node-RED tab *HBC+ History* (in the all-flows file; no extra palette: Node-RED installs the npm modules `sqlite3` and `mysql2` itself) writes them to SQLite or MariaDB, by
   default the same type as your recorder (`input_select.hbc_history_backend`). The new *History* view shows
-  the writer's status, the extra-column settings and both tables. The replay itself
-  follows in v2.1.
+  the writer's status, the extra-column settings and both tables.
+- **Strategy replay** — the *Replay* card on the *History* view replays a period with *Price* and *Schedule* next to
+  *Werkelijk* (measured), *Zonder batterij* (no battery) and *Werkelijk (model)* (what really ran, through the
+  replay's battery model: the model error), with totals per strategy and month (`sensor.hbc_replay_status`; helpers
+  `input_datetime.hbc_replay_from` / `_to`, `input_text.hbc_replay_strategies`, `input_button.hbc_replay_run` / `_stop`).
+  New Node-RED tabs *HBC+ Replay* (one day per step, pauses when Node-RED runs late; results in `hbc_replay_run` and
+  `hbc_replay_result`, through the database nodes of *HBC+ History*) and *HBC+ Library* (shared planners and battery
+  model, generated from `lib/*.js` by `tools/sync-lib.py`; Node.js tests in `tests/js`).
 
 ### Changed
 - Battery ids are B1–B6 everywhere (were M1–M6).
+- *Determine price strategy* (Price) and *Pick period* (Schedule) call the shared planners in *HBC+ Library*; the
+  tests check they decide exactly as before. Without that tab Price runs its baseline strategy and Schedule its old
+  read chain.
 - Helper names: `input_select.hbc_master_mode` (option *Firmware control*, was *Marstek control*),
   `input_number.hbc_bN_charging_cutoff` / `_discharging_cutoff`, `input_select.hbc_bN_phase`. The v1.x helpers stay
   one release as "(v1.x)" for the migration.

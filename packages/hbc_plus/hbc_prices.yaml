@@ -140,12 +140,6 @@ template:
           supplier: "{{ trigger.event.data.supplier | default(none) }}"
           grid_operator: "{{ trigger.event.data.grid_operator | default(none) }}"
           grid_ct_kwh: "{{ trigger.event.data.grid_ct_kwh | default(0) }}"
-          net_metering_ends_on: "{{ trigger.event.data.net_metering_ends_on | default(none) }}"
-          # For the dashboard: "ends 1 Jan 2027" (first day without net metering) or "none"
-          # (no net metering in this zone, e.g. Belgium).
-          net_metering: >-
-            {%- set d = trigger.event.data.net_metering_ends_on | default(none) -%}
-            {%- if d -%}ends {{ strptime(d, '%Y-%m-%d').strftime('%-d %b %Y') }}{%- else -%}none{%- endif -%}
           prices_until: "{{ trigger.event.data.prices_until | default(none) }}"
           checked_at: "{{ trigger.event.data.checked_at | default(none) }}"
 

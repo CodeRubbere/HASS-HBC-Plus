@@ -3163,18 +3163,6 @@ views:
                       icon: mdi:alert-circle-outline
                   - type: conditional
                     conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                      - entity: sensor.hbc_grid_clock_feed
-                        state_not: error
-                    row:
-                      type: attribute
-                      entity: sensor.hbc_grid_clock_feed
-                      attribute: net_metering
-                      name: Net metering
-                      icon: mdi:swap-horizontal
-                  - type: conditional
-                    conditions:
                       - entity: binary_sensor.hbc_price_data_missing
                         state_not: 'on'
                     row:
@@ -14611,10 +14599,10 @@ views:
               {%- else %}
               <font color="grey"><small>`hbc_history_quarter`{{ ' (database)' if dq is not none else ' (Home Assistant, until the first database read)' }}: last {{ rows | count }} quarters, newest first. Each row is the quarter starting at that time: prices for that quarter, energy that flowed in it, SoC, battery energy and strategy at its end. Times are local; energy in kWh, prices in ct/kWh. Scroll sideways for all fields.</small></font>
 
-              | Quarter | Buy ct/kWh | Sell ct/kWh | Market ct/kWh | Day ahead prices | Import kWh | Export kWh | Import peak kW | Export peak kW | Import limit kW | Home kWh | Battery SoC % | Battery energy kWh | Battery charge kWh | Battery discharge kWh | EV charge kWh | EV discharge kWh | EV connected min | EV SoC % | PV kWh | PV forecast kWh | Load forecast kWh | Strategy | Sub-strategy | Sell until | Sell until SoC % | Sell keep in reserve kWh | Charge until | Charge until SoC % | Charge until reserve kWh | Solar reserved for house kWh | Steered by | Quality |{%- for s in xs.l %} {{ s.l }} |{%- endfor %}
-              |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|:--|--:|--:|--:|:--|--:|{%- for s in xs.l %}--:|{%- endfor %}
+              | Quarter | Buy ct/kWh | Sell ct/kWh | Market ct/kWh | Day ahead prices | Import kWh | Export kWh | Import peak kW | Export peak kW | Import limit kW | Home kWh | Battery SoC % | Battery energy kWh | Battery charge kWh | Battery discharge kWh | EV charge kWh | EV discharge kWh | EV connected min | EV SoC % | PV kWh | PV forecast kWh | Load forecast kWh | Strategy | Sub-strategy | Sell until | Sell until SoC % | Sell keep in reserve kWh | Charge until | Charge until SoC % | Charge until reserve kWh | Solar reserved for house kWh | Steered by | Setpoint W | Quality |{%- for s in xs.l %} {{ s.l }} |{%- endfor %}
+              |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|:--|--:|--:|--:|:--|--:|--:|{%- for s in xs.l %}--:|{%- endfor %}
               {%- for r in rows %}
-              | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.import_limit_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.sell_goal) }} | {{ v(r.sell_target_soc_pct) }} | {{ v(r.sell_reserve_kwh) }} | {{ v(r.charge_goal) }} | {{ v(r.charge_target_soc_pct) }} | {{ v(r.charge_reserve_kwh) }} | {{ v(r.solar_reserved_house_kwh) }} | {{ v(r.steered_by) }} | {{ v(r.quality) }} |{%- for s in xs.l %} {{ v(r.get('extra_' ~ s.n)) }} |{%- endfor %}
+              | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.import_limit_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.sell_goal) }} | {{ v(r.sell_target_soc_pct) }} | {{ v(r.sell_reserve_kwh) }} | {{ v(r.charge_goal) }} | {{ v(r.charge_target_soc_pct) }} | {{ v(r.charge_reserve_kwh) }} | {{ v(r.solar_reserved_house_kwh) }} | {{ v(r.steered_by) }} | {{ v(r.power_setpoint_w) }} | {{ v(r.quality) }} |{%- for s in xs.l %} {{ v(r.get('extra_' ~ s.n)) }} |{%- endfor %}
               {%- endfor %}
 
               <small><font color="grey">quality: 0 = complete; 1 counter, 2 price, 4 PV, 8 PV forecast, 16 load forecast, 32 late forecast, 64 home missing (added up).</font></small>
@@ -14667,11 +14655,11 @@ views:
               {%- else %}
               <font color="grey"><small>`hbc_history_config`{{ ' (database)' if dc is not none else ' (Home Assistant, until the first database read)' }}: last {{ rows | count }} rows, newest first (top row is in force). Times are local. Scroll sideways for all fields.</small></font>
 
-              | Valid from | Batteries | Battery types | Max charge W | Max discharge W | Usable capacity kWh | Energy below cutoff kWh | Round-trip eff. % | Wear cost ct/kWh |{%- for b in bs.l %} {{ b | upper }} Type | {{ b | upper }} Phase | {{ b | upper }} Capacity kWh | {{ b | upper }} Max charge W | {{ b | upper }} Max discharge W | {{ b | upper }} Charge cutoff % | {{ b | upper }} Discharge cutoff % | {{ b | upper }} Wear cost ct/kWh |{%- endfor %} Mode | Sharing | Battery selection | Grid fuse per phase W | Battery circuit per phase W | Margin W | Swap SoC delta % | Swap min. dwell min | Priority change | Export limit kW | Capacity tariff limit | Limit follows peak | Kp | Ki | Kd | Hysteresis W | Idle time | Output dampening | Error dampening | Calibration | Calibrate after d | Contract | Contract type | Markup import ct/kWh | Markup export ct/kWh | Net metering | Strategy | Price uses efficiency | Price uses load forecast | Price guard | Price guard import threshold ct/kWh | Price guard export threshold ct/kWh | EV max charge W | EV min charge W | EV max discharge W | EV efficiency % |
-              |:--|--:|:--|--:|--:|--:|--:|--:|--:|{%- for b in bs.l %}:--|:--|--:|--:|--:|--:|--:|--:|{%- endfor %}:--|:--|:--|--:|--:|--:|--:|--:|:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|--:|:--|:--|--:|--:|--:|:--|--:|--:|:--|--:|--:|--:|--:|--:|--:|
-              | | **Fleet** | | | | | | | |{%- for b in bs.l %} **{{ b | upper }}** | | | | | | | |{%- endfor %} **Phase guard** | | | | | | | | | **Grid** | | | **Control** | | | | | | | **Calibration** | | **Contract** | | | | | **Strategy** | | | | | | **EV** | | | |
+              | Valid from | Batteries | Battery types | Max charge W | Max discharge W | Usable capacity kWh | Energy below cutoff kWh | Round-trip eff. % | Wear cost ct/kWh |{%- for b in bs.l %} {{ b | upper }} Type | {{ b | upper }} Phase | {{ b | upper }} Capacity kWh | {{ b | upper }} Max charge W | {{ b | upper }} Max discharge W | {{ b | upper }} Charge cutoff % | {{ b | upper }} Discharge cutoff % | {{ b | upper }} Wear cost ct/kWh |{%- endfor %} Mode | Sharing | Battery selection | Grid fuse per phase W | Battery circuit per phase W | Margin W | Swap SoC delta % | Swap min. dwell min | Priority change | Export limit kW | Capacity tariff limit | Limit follows peak | Kp | Ki | Kd | Hysteresis W | Idle time | Output dampening | Error dampening | Calibration | Calibrate after d | Contract | Contract type | Markup import ct/kWh | Markup export ct/kWh  | Strategy | Price uses efficiency | Price uses load forecast | Price guard | Price guard import threshold ct/kWh | Price guard export threshold ct/kWh | EV max charge W | EV min charge W | EV max discharge W | EV efficiency % |
+              |:--|--:|:--|--:|--:|--:|--:|--:|--:|{%- for b in bs.l %}:--|:--|--:|--:|--:|--:|--:|--:|{%- endfor %}:--|:--|:--|--:|--:|--:|--:|--:|:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|--:|:--|:--|--:|--:|:--|--:|--:|:--|--:|--:|--:|--:|--:|--:|
+              | | **Fleet** | | | | | | | |{%- for b in bs.l %} **{{ b | upper }}** | | | | | | | |{%- endfor %} **Phase guard** | | | | | | | | | **Grid** | | | **Control** | | | | | | | **Calibration** | | **Contract** | | | | **Strategy** | | | | | | **EV** | | | |
               {%- for r in rows %}
-              | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} |{%- for b in bs.l %} {{ v(r.get(b ~ '_type')) }} | {{ v(r.get(b ~ '_phase')) }} | {{ v(r.get(b ~ '_capacity_kwh')) }} | {{ v(r.get(b ~ '_max_charge_w')) }} | {{ v(r.get(b ~ '_max_discharge_w')) }} | {{ v(r.get(b ~ '_charge_cutoff_pct')) }} | {{ v(r.get(b ~ '_discharge_cutoff_pct')) }} | {{ v(r.get(b ~ '_wear_cost_ct_kwh')) }} |{%- endfor %} {{ v(r.phase_guard_mode) }} | {{ v(r.phase_sharing) }} | {{ v(r.phase_selection) }} | {{ v(r.phase_fuse_w) }} | {{ v(r.phase_circuit_w) }} | {{ v(r.phase_margin_w) }} | {{ v(r.phase_swap_soc_delta_pct) }} | {{ v(r.phase_swap_dwell_min) }} |  {{ v(r.priority_change_interval) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.import_limit_follow_peak) }} | {{ v(r.pid_kp) }} | {{ v(r.pid_ki) }} | {{ v(r.pid_kd) }} | {{ v(r.hysteresis_w) }} | {{ v(r.idle_time) }} | {{ v(r.pid_output_dampening) }} | {{ v(r.error_signal_dampening) }} | {{ v(r.calibration_mode) }} | {{ v(r.calibration_days) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.net_metering) }} | {{ v(r.strategy_default) }} | {{ v(r.price_use_efficiency) }} | {{ v(r.price_use_load_forecast) }} | {{ v(r.price_guard_mode) }} | {{ v(r.price_guard_import_ct) }} | {{ v(r.price_guard_export_ct) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} |
+              | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} |{%- for b in bs.l %} {{ v(r.get(b ~ '_type')) }} | {{ v(r.get(b ~ '_phase')) }} | {{ v(r.get(b ~ '_capacity_kwh')) }} | {{ v(r.get(b ~ '_max_charge_w')) }} | {{ v(r.get(b ~ '_max_discharge_w')) }} | {{ v(r.get(b ~ '_charge_cutoff_pct')) }} | {{ v(r.get(b ~ '_discharge_cutoff_pct')) }} | {{ v(r.get(b ~ '_wear_cost_ct_kwh')) }} |{%- endfor %} {{ v(r.phase_guard_mode) }} | {{ v(r.phase_sharing) }} | {{ v(r.phase_selection) }} | {{ v(r.phase_fuse_w) }} | {{ v(r.phase_circuit_w) }} | {{ v(r.phase_margin_w) }} | {{ v(r.phase_swap_soc_delta_pct) }} | {{ v(r.phase_swap_dwell_min) }} |  {{ v(r.priority_change_interval) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.import_limit_follow_peak) }} | {{ v(r.pid_kp) }} | {{ v(r.pid_ki) }} | {{ v(r.pid_kd) }} | {{ v(r.hysteresis_w) }} | {{ v(r.idle_time) }} | {{ v(r.pid_output_dampening) }} | {{ v(r.error_signal_dampening) }} | {{ v(r.calibration_mode) }} | {{ v(r.calibration_days) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.strategy_default) }} | {{ v(r.price_use_efficiency) }} | {{ v(r.price_use_load_forecast) }} | {{ v(r.price_guard_mode) }} | {{ v(r.price_guard_import_ct) }} | {{ v(r.price_guard_export_ct) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} |
               {%- endfor %}
               {%- set sp = cur.get('strategy_params') %}
               {%- if sp is mapping %}
@@ -14724,7 +14712,7 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      HBC+ keeps two history tables so that HBC+ v2.1 can replay the past with another strategy and show which one would have saved more. Consumption, PV and prices stay as they were; only the battery (and the EV) would have run differently.
+                      HBC+ keeps two history tables, so the replay below can play the past again with another strategy and show which one would have saved more. Consumption, PV and prices stay as they were; only the battery (and the EV) would have run differently.
 
 
                       **Per quarter** (`hbc_history_quarter`): prices, grid import and export, home, PV and its forecast, battery, EV, the strategy that ran.
@@ -14828,6 +14816,123 @@ views:
                     entities:
                       - entity: input_text.hbc_history_extra_5_entity
                         name: Sensor
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Replay
+            heading_style: title
+            icon: mdi:history
+          - type: heading
+            icon: mdi:information
+            heading: How the replay works
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: How the replay works
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                            The replay plays a past period again with *Price* and *Schedule*, with the settings that were in force then. Consumption, PV and prices stay as the history recorded them; only the battery runs differently, quarter by quarter, within its capacity, power, efficiency and the import limit.
+
+
+                            **Werkelijk** is what was measured, **Zonder batterij** the costs without a battery, and **Werkelijk (model)** the sub-strategy that really ran, through the replay's battery model: the smaller its gap to *Werkelijk* (the model error), the more the other results can be trusted.
+
+
+                            The Node-RED tab *HBC+ Replay* runs it, one day at a time and always after the live control. Results are kept in the history database (`hbc_replay_run`, `hbc_replay_result`).
+
+
+                            [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#strategy-replay)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            content: |-
+              {%- set s = states('sensor.hbc_replay_status') -%}
+              {%- set a = states.sensor.hbc_replay_status.attributes if states.sensor.hbc_replay_status is not none else {} -%}
+              {%- set col = {'done': '#4caf50', 'running': '#2196f3', 'stopped': '#ff9800', 'error': '#f44336'}.get(s, 'grey') -%}
+              <font color="grey">Last run</font>
+
+              ## <font color="{{ col }}">{{ {'done': 'Done', 'running': 'Running', 'stopped': 'Stopped', 'error': 'Error', 'idle': 'No replay running'}.get(s, 'Not run yet') }}</font>
+
+              <font color="grey"><small>{% if a.period_from %}{{ a.period_from }} to {{ a.period_to }} · {{ a.strategies }}{% endif %}
+              {%- if s == 'running' %} · {{ a.progress_pct | default(0) }} %{% if a.eta_s is number and a.eta_s > 0 %} · {{ (a.eta_s / 60) | round(0, 'ceil') | int }} min left{% endif %}{% endif %}
+              {%- if a.model_error_pct is number %} · model error {{ a.model_error_pct }} %{% endif %}</small></font>
+              {%- if a.message %}
+
+              <small>{{ a.message }}</small>
+              {%- endif %}
+              {%- if s in ['unknown', 'unavailable'] %}
+
+              <small>Deploy the Node-RED tabs *HBC+ Library* and *HBC+ Replay* (in the all-flows file).</small>
+              {%- endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: entities
+            title: Run
+            entities:
+              - entity: input_datetime.hbc_replay_from
+                name: From
+              - entity: input_datetime.hbc_replay_to
+                name: To
+              - entity: input_text.hbc_replay_strategies
+                name: Strategies (empty = Price, Schedule)
+              - entity: input_button.hbc_replay_run
+                name: Run
+              - entity: input_button.hbc_replay_stop
+                name: Stop
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: markdown
+            title: Results
+            content: |-
+              {%- set a = states.sensor.hbc_replay_status.attributes if states.sensor.hbc_replay_status is not none else {} -%}
+              {%- set t = a.get('totals', []) -%}
+              {%- if t | count == 0 %}
+              <font color="grey"><small>No results yet: choose a period and the strategies, and press *Run*.</small></font>
+              {%- else %}
+              | Strategy | Costs € | Saving vs no battery € | Charged kWh | Discharged kWh | Days |
+              |:--|--:|--:|--:|--:|--:|
+              {%- for r in t | sort(attribute='cost_ct') %}
+              | {{ r.strategy }} | {{ '%.2f' | format(r.cost_ct / 100) }} | {{ '%.2f' | format(r.saving_vs_none_ct / 100) }} | {{ r.charge_kwh }} | {{ r.discharge_kwh }} | {{ r.days }} |
+              {%- endfor %}
+
+              <font color="grey"><small>*Werkelijk* = measured · *Zonder batterij* = no battery · *Werkelijk (model)* = what really ran, through the replay's battery model; its gap to *Werkelijk* is the model error. Costs include wear; the best strategy is on top.</small></font>
+              {%- set m = a.get('months', []) -%}
+              {%- if m | count > 1 %}
+              {%- set names = t | map(attribute='strategy') | list | sort %}
+
+              **Per month (costs €)**
+
+              | Month |{% for n in names %} {{ n }} |{% endfor %} Model error % |
+              |:--|{% for n in names %}--:|{% endfor %}--:|
+              {%- for x in m %}
+              | {{ x.month }} |{% for n in names %}{% set c = x.strategies | selectattr('strategy', 'eq', n) | map(attribute='cost_ct') | list %} {{ '%.2f' | format(c[0] / 100) if c else '' }} |{% endfor %} {{ x.model_error_pct if x.model_error_pct is not none else '' }} |
+              {%- endfor %}
+              {%- endif %}
+              {%- endif %}
             card_mod:
               style: |
                 ha-card {

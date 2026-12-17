@@ -3176,18 +3176,6 @@
                         icon: mdi:alert-circle-outline
                     - type: conditional
                       conditions:
-                        - entity: input_select.house_battery_strategy_dynamic_data_source
-                          state: Grid Clock
-                        - entity: sensor.hbc_grid_clock_feed
-                          state_not: error
-                      row:
-                        type: attribute
-                        entity: sensor.hbc_grid_clock_feed
-                        attribute: net_metering
-                        name: Salderen
-                        icon: mdi:swap-horizontal
-                    - type: conditional
-                      conditions:
                         - entity: binary_sensor.hbc_price_data_missing
                           state_not: 'on'
                       row:
@@ -14654,10 +14642,10 @@
                 {%- else %}
                 <font color="grey"><small>`hbc_history_quarter`{{ ' (database)' if dq is not none else ' (Home Assistant, tot de eerste keer uit de database gelezen)' }}: laatste {{ rows | count }} kwartieren, nieuwste bovenaan. Elke rij is het kwartier dat op die tijd begint: prijzen van dat kwartier, energie die erin stroomde, SoC, batterij-energie en strategie aan het eind. Tijden lokaal; energie in kWh, prijzen in ct/kWh. Scroll opzij voor alle velden.</small></font>
 
-                | Kwartier | Afname ct/kWh | Injectie ct/kWh | Markt ct/kWh | Day-ahead prijzen | Afname kWh | Injectie kWh | Afnamepiek kW | Injectiepiek kW | Importgrens kW | Huis kWh | Batterij SoC % | Batterij energie kWh | Batterij laden kWh | Batterij ontladen kWh | EV laden kWh | EV ontladen kWh | EV aangesloten min | EV SoC % | PV kWh | PV-forecast kWh | Verbruiksverwachting kWh | Strategie | Substrategie | Verkopen tot | Verkopen tot SoC % | Verkopen: reserve houden kWh | Laden tot | Laden tot SoC % | Laden tot reserve kWh | Zon gereserveerd voor huis kWh | Gestuurd door | Kwaliteit |{%- for s in xs.l %} {{ s.l }} |{%- endfor %}
-                |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|:--|--:|--:|--:|:--|--:|{%- for s in xs.l %}--:|{%- endfor %}
+                | Kwartier | Afname ct/kWh | Injectie ct/kWh | Markt ct/kWh | Day-ahead prijzen | Afname kWh | Injectie kWh | Afnamepiek kW | Injectiepiek kW | Importgrens kW | Huis kWh | Batterij SoC % | Batterij energie kWh | Batterij laden kWh | Batterij ontladen kWh | EV laden kWh | EV ontladen kWh | EV aangesloten min | EV SoC % | PV kWh | PV-forecast kWh | Verbruiksverwachting kWh | Strategie | Substrategie | Verkopen tot | Verkopen tot SoC % | Verkopen: reserve houden kWh | Laden tot | Laden tot SoC % | Laden tot reserve kWh | Zon gereserveerd voor huis kWh | Gestuurd door | Setpoint W | Kwaliteit |{%- for s in xs.l %} {{ s.l }} |{%- endfor %}
+                |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:--|:--|:--|--:|--:|:--|--:|--:|--:|:--|--:|--:|{%- for s in xs.l %}--:|{%- endfor %}
                 {%- for r in rows %}
-                | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.import_limit_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.sell_goal) }} | {{ v(r.sell_target_soc_pct) }} | {{ v(r.sell_reserve_kwh) }} | {{ v(r.charge_goal) }} | {{ v(r.charge_target_soc_pct) }} | {{ v(r.charge_reserve_kwh) }} | {{ v(r.solar_reserved_house_kwh) }} | {{ v(r.steered_by) }} | {{ v(r.quality) }} |{%- for s in xs.l %} {{ v(r.get('extra_' ~ s.n)) }} |{%- endfor %}
+                | {{ t(r.ts_utc) }} | {{ v(r.price_import) }} | {{ v(r.price_export) }} | {{ v(r.price_market) }} | {{ t(r.price_known_utc) }} | {{ v(r.grid_import_kwh) }} | {{ v(r.grid_export_kwh) }} | {{ v(r.grid_import_peak_kw) }} | {{ v(r.grid_export_peak_kw) }} | {{ v(r.import_limit_kw) }} | {{ v(r.home_kwh) }} | {{ v(r.bat_soc_pct) }} | {{ v(r.bat_energy_kwh) }} | {{ v(r.bat_charge_kwh) }} | {{ v(r.bat_discharge_kwh) }} | {{ v(r.ev_charge_kwh) }} | {{ v(r.ev_discharge_kwh) }} | {{ v(r.ev_connected_min) }} | {{ v(r.ev_soc_pct) }} | {{ v(r.pv_kwh) }} | {{ v(r.pv_forecast_kwh) }} | {{ v(r.load_forecast_kwh) }} | {{ v(r.strategy) }} | {{ v(r.sub_strategy) }} | {{ v(r.sell_goal) }} | {{ v(r.sell_target_soc_pct) }} | {{ v(r.sell_reserve_kwh) }} | {{ v(r.charge_goal) }} | {{ v(r.charge_target_soc_pct) }} | {{ v(r.charge_reserve_kwh) }} | {{ v(r.solar_reserved_house_kwh) }} | {{ v(r.steered_by) }} | {{ v(r.power_setpoint_w) }} | {{ v(r.quality) }} |{%- for s in xs.l %} {{ v(r.get('extra_' ~ s.n)) }} |{%- endfor %}
                 {%- endfor %}
 
                 <small><font color="grey">quality: 0 = compleet; 1 teller, 2 prijs, 4 PV, 8 PV-forecast, 16 verbruiksverwachting, 32 forecast te laat, 64 huis ontbreekt (opgeteld).</font></small>
@@ -14710,11 +14698,11 @@
                 {%- else %}
                 <font color="grey"><small>`hbc_history_config`{{ ' (database)' if dc is not none else ' (Home Assistant, tot de eerste keer uit de database gelezen)' }}: laatste {{ rows | count }} rijen, nieuwste bovenaan (bovenste rij geldt nu). Tijden lokaal. Scroll opzij voor alle velden.</small></font>
 
-                | Geldig vanaf | Batterijen | Batterijtypes | Max. laden W | Max. ontladen W | Bruikbare capaciteit kWh | Energie onder ondergrens kWh | Rendement % | Slijtagekosten ct/kWh |{%- for b in bs.l %} {{ b | upper }} Type | {{ b | upper }} Fase | {{ b | upper }} Capaciteit kWh | {{ b | upper }} Max. laden W | {{ b | upper }} Max. ontladen W | {{ b | upper }} Laadgrens % | {{ b | upper }} Ontlaadgrens % | {{ b | upper }} Slijtagekosten ct/kWh |{%- endfor %} Modus | Verdeling | Batterijkeuze | Hoofdzekering per fase W | Batterijgroep per fase W | Marge W | Wissel SoC-verschil % | Wissel min. duur min | Voorrang wisselen | Exportgrens kW | Capaciteitstarief-grens | Grens volgt piek | Kp | Ki | Kd | Hysterese W | Rusttijd | Demping uitgang | Demping fout | Kalibratie | Kalibreren na d | Contract | Contracttype | Opslag afname ct/kWh | Opslag injectie ct/kWh | Salderen | Strategie | Prijs gebruikt rendement | Prijs gebruikt verbruiksvoorspelling | Prijsbewaking | Prijsbewaking importdrempel ct/kWh | Prijsbewaking exportdrempel ct/kWh | EV max. laden W | EV min. laden W | EV max. ontladen W | EV-rendement % |
-                |:--|--:|:--|--:|--:|--:|--:|--:|--:|{%- for b in bs.l %}:--|:--|--:|--:|--:|--:|--:|--:|{%- endfor %}:--|:--|:--|--:|--:|--:|--:|--:|:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|--:|:--|:--|--:|--:|--:|:--|--:|--:|:--|--:|--:|--:|--:|--:|--:|
-                | | **Vloot** | | | | | | | |{%- for b in bs.l %} **{{ b | upper }}** | | | | | | | |{%- endfor %} **Fasebewaking** | | | | | | | | | **Net** | | | **Regeling** | | | | | | | **Kalibratie** | | **Contract** | | | | | **Strategie** | | | | | | **EV** | | | |
+                | Geldig vanaf | Batterijen | Batterijtypes | Max. laden W | Max. ontladen W | Bruikbare capaciteit kWh | Energie onder ondergrens kWh | Rendement % | Slijtagekosten ct/kWh |{%- for b in bs.l %} {{ b | upper }} Type | {{ b | upper }} Fase | {{ b | upper }} Capaciteit kWh | {{ b | upper }} Max. laden W | {{ b | upper }} Max. ontladen W | {{ b | upper }} Laadgrens % | {{ b | upper }} Ontlaadgrens % | {{ b | upper }} Slijtagekosten ct/kWh |{%- endfor %} Modus | Verdeling | Batterijkeuze | Hoofdzekering per fase W | Batterijgroep per fase W | Marge W | Wissel SoC-verschil % | Wissel min. duur min | Voorrang wisselen | Exportgrens kW | Capaciteitstarief-grens | Grens volgt piek | Kp | Ki | Kd | Hysterese W | Rusttijd | Demping uitgang | Demping fout | Kalibratie | Kalibreren na d | Contract | Contracttype | Opslag afname ct/kWh | Opslag injectie ct/kWh  | Strategie | Prijs gebruikt rendement | Prijs gebruikt verbruiksvoorspelling | Prijsbewaking | Prijsbewaking importdrempel ct/kWh | Prijsbewaking exportdrempel ct/kWh | EV max. laden W | EV min. laden W | EV max. ontladen W | EV-rendement % |
+                |:--|--:|:--|--:|--:|--:|--:|--:|--:|{%- for b in bs.l %}:--|:--|--:|--:|--:|--:|--:|--:|{%- endfor %}:--|:--|:--|--:|--:|--:|--:|--:|:--|--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|:--|--:|:--|:--|--:|--:|:--|--:|--:|:--|--:|--:|--:|--:|--:|--:|
+                | | **Vloot** | | | | | | | |{%- for b in bs.l %} **{{ b | upper }}** | | | | | | | |{%- endfor %} **Fasebewaking** | | | | | | | | | **Net** | | | **Regeling** | | | | | | | **Kalibratie** | | **Contract** | | | | **Strategie** | | | | | | **EV** | | | |
                 {%- for r in rows %}
-                | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} |{%- for b in bs.l %} {{ v(r.get(b ~ '_type')) }} | {{ v(r.get(b ~ '_phase')) }} | {{ v(r.get(b ~ '_capacity_kwh')) }} | {{ v(r.get(b ~ '_max_charge_w')) }} | {{ v(r.get(b ~ '_max_discharge_w')) }} | {{ v(r.get(b ~ '_charge_cutoff_pct')) }} | {{ v(r.get(b ~ '_discharge_cutoff_pct')) }} | {{ v(r.get(b ~ '_wear_cost_ct_kwh')) }} |{%- endfor %} {{ v(r.phase_guard_mode) }} | {{ v(r.phase_sharing) }} | {{ v(r.phase_selection) }} | {{ v(r.phase_fuse_w) }} | {{ v(r.phase_circuit_w) }} | {{ v(r.phase_margin_w) }} | {{ v(r.phase_swap_soc_delta_pct) }} | {{ v(r.phase_swap_dwell_min) }} |  {{ v(r.priority_change_interval) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.import_limit_follow_peak) }} | {{ v(r.pid_kp) }} | {{ v(r.pid_ki) }} | {{ v(r.pid_kd) }} | {{ v(r.hysteresis_w) }} | {{ v(r.idle_time) }} | {{ v(r.pid_output_dampening) }} | {{ v(r.error_signal_dampening) }} | {{ v(r.calibration_mode) }} | {{ v(r.calibration_days) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.net_metering) }} | {{ v(r.strategy_default) }} | {{ v(r.price_use_efficiency) }} | {{ v(r.price_use_load_forecast) }} | {{ v(r.price_guard_mode) }} | {{ v(r.price_guard_import_ct) }} | {{ v(r.price_guard_export_ct) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} |
+                | {{ t(r.valid_from_utc) }} | {{ v(r.battery_count) }} | {{ v(r.battery_types) }} | {{ v(r.bat_max_charge_w) }} | {{ v(r.bat_max_discharge_w) }} | {{ v(r.bat_capacity_kwh) }} | {{ v(r.bat_min_energy_kwh) }} | {{ v(r.rte_pct) }} | {{ v(r.wear_cost_ct_kwh) }} |{%- for b in bs.l %} {{ v(r.get(b ~ '_type')) }} | {{ v(r.get(b ~ '_phase')) }} | {{ v(r.get(b ~ '_capacity_kwh')) }} | {{ v(r.get(b ~ '_max_charge_w')) }} | {{ v(r.get(b ~ '_max_discharge_w')) }} | {{ v(r.get(b ~ '_charge_cutoff_pct')) }} | {{ v(r.get(b ~ '_discharge_cutoff_pct')) }} | {{ v(r.get(b ~ '_wear_cost_ct_kwh')) }} |{%- endfor %} {{ v(r.phase_guard_mode) }} | {{ v(r.phase_sharing) }} | {{ v(r.phase_selection) }} | {{ v(r.phase_fuse_w) }} | {{ v(r.phase_circuit_w) }} | {{ v(r.phase_margin_w) }} | {{ v(r.phase_swap_soc_delta_pct) }} | {{ v(r.phase_swap_dwell_min) }} |  {{ v(r.priority_change_interval) }} | {{ v(r.export_capacity_kw) }} | {{ v(r.captar_limit_type) }} | {{ v(r.import_limit_follow_peak) }} | {{ v(r.pid_kp) }} | {{ v(r.pid_ki) }} | {{ v(r.pid_kd) }} | {{ v(r.hysteresis_w) }} | {{ v(r.idle_time) }} | {{ v(r.pid_output_dampening) }} | {{ v(r.error_signal_dampening) }} | {{ v(r.calibration_mode) }} | {{ v(r.calibration_days) }} | {{ v(r.contract_name) }} | {{ v(r.contract_type) }} | {{ v(r.contract_markup_import) }} | {{ v(r.contract_markup_export) }} | {{ v(r.strategy_default) }} | {{ v(r.price_use_efficiency) }} | {{ v(r.price_use_load_forecast) }} | {{ v(r.price_guard_mode) }} | {{ v(r.price_guard_import_ct) }} | {{ v(r.price_guard_export_ct) }} | {{ v(r.ev_max_charge_w) }} | {{ v(r.ev_min_charge_w) }} | {{ v(r.ev_max_discharge_w) }} | {{ v(r.ev_efficiency_pct) }} |
                 {%- endfor %}
                 {%- set sp = cur.get('strategy_params') %}
                 {%- if sp is mapping %}
@@ -14767,7 +14755,7 @@
                         style: |
                           ha-card { color: var(--secondary-text-color); }
                       content: >-
-                        HBC+ houdt twee historietabellen bij, zodat HBC+ v2.1 het verleden kan naspelen met een andere strategie en kan laten zien welke meer had bespaard. Verbruik, PV en prijzen blijven zoals ze waren; alleen de batterij (en de EV) had anders gelopen.
+                        HBC+ houdt twee historietabellen bij, zodat de replay hieronder het verleden opnieuw kan afspelen met een andere strategie en kan laten zien welke meer had bespaard. Verbruik, PV en prijzen blijven zoals ze waren; alleen de batterij (en de EV) had anders gelopen.
 
 
                         **Per kwartier** (`hbc_history_quarter`): prijzen, afname en injectie, huis, PV en de PV-forecast, batterij, EV, de strategie die draaide.
@@ -14871,6 +14859,123 @@
                       entities:
                         - entity: input_text.hbc_history_extra_5_entity
                           name: Sensor
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+        - type: grid
+          cards:
+            - type: heading
+              heading: Replay
+              heading_style: title
+              icon: mdi:history
+            - type: heading
+              icon: mdi:information
+              heading: Hoe de replay werkt
+              heading_style: subtitle
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    title: Hoe de replay werkt
+                    content:
+                      type: markdown
+                      card_mod:
+                        style: |
+                          ha-card { color: var(--secondary-text-color); }
+                      content: >-
+                              De replay speelt een periode uit het verleden opnieuw af met *Price* en *Schedule*, met de instellingen die toen golden. Verbruik, PV en prijzen blijven zoals de historie ze vastlegde; alleen de batterij loopt anders, kwartier voor kwartier, binnen haar capaciteit, vermogen, rendement en de importgrens.
+
+
+                              **Werkelijk** is wat gemeten is, **Zonder batterij** de kosten zonder batterij, en **Werkelijk (model)** de substrategie die echt draaide, door het batterijmodel van de replay: hoe kleiner het verschil met *Werkelijk* (de modelfout), hoe meer de andere uitkomsten te vertrouwen zijn.
+
+
+                              Het Node-RED-tabblad *HBC+ Replay* rekent het uit, dag voor dag en altijd na de live sturing. De uitkomsten staan in de historiedatabase (`hbc_replay_run`, `hbc_replay_result`).
+
+
+                              [Meer in de gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#strategie-replay)
+              card_mod:
+                style: >
+                  .container:focus, .container:focus-visible,
+                  [role="button"]:focus,
+
+                  [role="button"]:focus-visible, ha-card:focus-visible {
+                    outline: none !important;
+                    box-shadow: none !important;
+                  }
+            - type: markdown
+              content: |-
+                {%- set s = states('sensor.hbc_replay_status') -%}
+                {%- set a = states.sensor.hbc_replay_status.attributes if states.sensor.hbc_replay_status is not none else {} -%}
+                {%- set col = {'done': '#4caf50', 'running': '#2196f3', 'stopped': '#ff9800', 'error': '#f44336'}.get(s, 'grey') -%}
+                <font color="grey">Laatste run</font>
+
+                ## <font color="{{ col }}">{{ {'done': 'Klaar', 'running': 'Bezig', 'stopped': 'Gestopt', 'error': 'Fout', 'idle': 'Geen replay bezig'}.get(s, 'Nog niet gedraaid') }}</font>
+
+                <font color="grey"><small>{% if a.period_from %}{{ a.period_from }} tot {{ a.period_to }} · {{ a.strategies }}{% endif %}
+                {%- if s == 'running' %} · {{ a.progress_pct | default(0) }} %{% if a.eta_s is number and a.eta_s > 0 %} · {{ (a.eta_s / 60) | round(0, 'ceil') | int }} min te gaan{% endif %}{% endif %}
+                {%- if a.model_error_pct is number %} · modelfout {{ a.model_error_pct }} %{% endif %}</small></font>
+                {%- if a.message %}
+
+                <small>{{ a.message }}</small>
+                {%- endif %}
+                {%- if s in ['unknown', 'unavailable'] %}
+
+                <small>Deploy de Node-RED-tabbladen *HBC+ Library* en *HBC+ Replay* (in het all-flows-bestand).</small>
+                {%- endif %}
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: entities
+              title: Starten
+              entities:
+                - entity: input_datetime.hbc_replay_from
+                  name: Van
+                - entity: input_datetime.hbc_replay_to
+                  name: Tot
+                - entity: input_text.hbc_replay_strategies
+                  name: Strategieën (leeg = Price, Schedule)
+                - entity: input_button.hbc_replay_run
+                  name: Starten
+                - entity: input_button.hbc_replay_stop
+                  name: Stoppen
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: markdown
+              title: Resultaten
+              content: |-
+                {%- set a = states.sensor.hbc_replay_status.attributes if states.sensor.hbc_replay_status is not none else {} -%}
+                {%- set t = a.get('totals', []) -%}
+                {%- if t | count == 0 %}
+                <font color="grey"><small>Nog geen resultaten: kies een periode en de strategieën, en druk op *Starten*.</small></font>
+                {%- else %}
+                | Strategie | Kosten € | Besparing t.o.v. geen batterij € | Geladen kWh | Ontladen kWh | Dagen |
+                |:--|--:|--:|--:|--:|--:|
+                {%- for r in t | sort(attribute='cost_ct') %}
+                | {{ r.strategy }} | {{ '%.2f' | format(r.cost_ct / 100) }} | {{ '%.2f' | format(r.saving_vs_none_ct / 100) }} | {{ r.charge_kwh }} | {{ r.discharge_kwh }} | {{ r.days }} |
+                {%- endfor %}
+
+                <font color="grey"><small>*Werkelijk* = gemeten · *Zonder batterij* = geen batterij · *Werkelijk (model)* = wat echt draaide, door het batterijmodel van de replay; het verschil met *Werkelijk* is de modelfout. Kosten inclusief slijtage; de beste strategie staat bovenaan.</small></font>
+                {%- set m = a.get('months', []) -%}
+                {%- if m | count > 1 %}
+                {%- set names = t | map(attribute='strategy') | list | sort %}
+
+                **Per maand (kosten €)**
+
+                | Maand |{% for n in names %} {{ n }} |{% endfor %} Modelfout % |
+                |:--|{% for n in names %}--:|{% endfor %}--:|
+                {%- for x in m %}
+                | {{ x.month }} |{% for n in names %}{% set c = x.strategies | selectattr('strategy', 'eq', n) | map(attribute='cost_ct') | list %} {{ '%.2f' | format(c[0] / 100) if c else '' }} |{% endfor %} {{ x.model_error_pct if x.model_error_pct is not none else '' }} |
+                {%- endfor %}
+                {%- endif %}
+                {%- endif %}
               card_mod:
                 style: |
                   ha-card {

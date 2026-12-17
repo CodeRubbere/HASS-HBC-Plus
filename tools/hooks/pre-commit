@@ -1,7 +1,12 @@
 #!/bin/sh
-# HBC+ pre-commit check (v1.3): versions, flow files, versions.json, and the EN/NL guides.
+# HBC+ pre-commit check (v1.3): versions, flow files, versions.json, the EN/NL guides, and (v2.0) the library tab.
 # Install once per clone or worktree:   git config core.hooksPath tools/hooks
 # Skip it for one commit (work in progress):   git commit --no-verify
 cd "$(git rev-parse --show-toplevel)" || exit 1
 out=$(python3 tools/check-versions.py 2>&1) || { echo "$out"; echo; echo "pre-commit: fix the versions above (tools/set-version.py), or commit with --no-verify"; exit 1; }
 python3 tools/check-docs.py || { echo; echo "pre-commit: bring both guides in step, or commit with --no-verify"; exit 1; }
+python3 tools/sync-lib.py --check || { echo; echo "pre-commit: run python3 tools/sync-lib.py (the tab HBC+ Library must hold lib/*.js), or commit with --no-verify"; exit 1; }
+# the Node.js tests (about 10 s) only when the shared code, its tests or a flow changed
+if command -v node >/dev/null 2>&1 && git diff --cached --name-only | grep -qE '^(lib|tests/js|node-red)/'; then
+    node --test tests/js/*.test.js >/dev/null 2>&1 || { echo "pre-commit: node --test tests/js/*.test.js fails (run it to see why), or commit with --no-verify"; exit 1; }
+fi

@@ -60,10 +60,22 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   `sensor.hbc_history_config`). Het nieuwe Node-RED-tabblad *HBC+ History* (in het all-flows-bestand; geen extra palet: Node-RED installeert de npm-modules `sqlite3` en `mysql2` zelf)
   schrijft ze naar SQLite of MariaDB, standaard hetzelfde type als je recorder (`input_select.hbc_history_backend`).
   De nieuwe view *Historie* toont de status van de schrijver, de instellingen van de extra kolommen
-  en beide tabellen. De replay zelf volgt in v2.1.
+  en beide tabellen.
+- **Strategie-replay** — de kaart *Replay* op de view *History* speelt een periode opnieuw af met *Price* en *Schedule*
+  naast *Werkelijk* (gemeten), *Zonder batterij* (geen batterij) en *Werkelijk (model)* (wat echt draaide, door het
+  batterijmodel van de replay: de modelfout), met totalen per strategie en maand (`sensor.hbc_replay_status`; helpers
+  `input_datetime.hbc_replay_from` / `_to`, `input_text.hbc_replay_strategies`, `input_button.hbc_replay_run` / `_stop`).
+  Nieuwe Node-RED-tabbladen *HBC+ Replay* (één dag per stap, pauzeert als Node-RED achterloopt; uitkomsten in
+  `hbc_replay_run` en `hbc_replay_result`, via de databasenodes van *HBC+ History*) en *HBC+ Library* (gedeelde planners
+  en batterijmodel, gemaakt uit `lib/*.js` door `tools/sync-lib.py`; Node.js-tests in `tests/js`). De energie die in de
+  batterij achterblijft wordt per dag gewaardeerd, en *Dag tonen* tekent één dag per kwartier: gemeten tegen gemodelleerde
+  inhoud, de instellingen van het model en de kwartieren waarin ze verschillen (`sensor.hbc_replay_day`).
 
 ### Gewijzigd
 - Batterij-ids zijn overal B1–B6 (was M1–M6).
+- *Determine price strategy* (Price) en *Pick period* (Schedule) roepen de gedeelde planners in *HBC+ Library* aan; de
+  tests controleren dat ze precies zo beslissen als voorheen. Zonder dat tabblad draait Price zijn basisstrategie en
+  Schedule zijn oude leesketen.
 - Helpernamen: `input_select.hbc_master_mode` (optie *Firmware control*, was *Marstek control*),
   `input_number.hbc_bN_charging_cutoff` / `_discharging_cutoff`, `input_select.hbc_bN_phase`. De v1.x-helpers
   blijven één release als "(v1.x)" voor de migratie.
@@ -79,8 +91,8 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 
 ### Opgelost
 - **Marstek-batterijvermogen is de AC-kant** — de Marstek-driver vulde `sensor.hbc_bN_power` met het DC-vermogen naar
-  de cellen (`sensor.marstek_mN_battery_power`). Nu gebruikt hij het AC-vermogen (`sensor.marstek_mN_ac_power`, teken
-  omgedraaid), wat de meter, de batterijgroep en de hoofdzekering zien; DC alleen als het AC-vermogen ontbreekt.
+  de cellen (`sensor.marstek_mN_battery_power`). Nu gebruikt hij het AC-vermogen (de grootte van `sensor.marstek_mN_ac_power`,
+  met het teken van het DC-vermogen, omdat het AC-vermogen bij laden ook positief is), wat de meter, de batterijgroep en de hoofdzekering zien; DC alleen als het AC-vermogen ontbreekt.
   *Batterijvermogen* klopt nu met de batterijkaarten, *Thuisverbruik* telt het omvormerverlies (zo'n 25 W per batterij)
   niet meer als huisverbruik, en de fasebewaking, de Start-flow, de zelftest en de energietellers gebruiken dezelfde
   AC-waarde. Het round-trip-rendement is nu AC naar AC en valt daardoor een paar procent lager uit dan eerder.
