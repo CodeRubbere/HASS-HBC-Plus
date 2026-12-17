@@ -51,9 +51,6 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 - **Migratie** — `script.hbc_migrate_v2` (eerst proefrun, dan toepassen) en `input_boolean.hbc_v2_migrated`.
 - **Modus per batterij** — `sensor.hbc_bN_mode` (Marstek: de forcible-modus; de andere types: uit het
   vermogen, ±20 W), als balken in de PID-grafieken.
-- **Volgend kwartier** — een kaart onder *Nu* op het Overzicht toont de strategie voor het volgende kwartier en
-  waarom (periode of prijsklasse), uit `sensor.hbc_next_quarter_strategy`. Een hold of de price guard wordt niet
-  voorzien.
 - **Historie voor strategie-replay** — `packages/hbc_plus/hbc_history.yaml` bouwt twee tabellen: één rij per kwartier
   (prijzen, net, huis, EV, PV, batterij, strategie en haar doelen, het HELIOS-vermogenssetpoint, tot vijf extra sensoren, `sensor.hbc_history_quarter`) en één rij per
   wijziging van de instellingen, in groepen (vloot, elke batterij B1-B6 met fase, max. vermogen en grenzen, fasebewaking, netgrenzen, PID-regeling, kalibratie, contract, strategie, EV;
@@ -85,22 +82,14 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 - Batterijkaarten hebben de kop *BN - <type>* (bijvoorbeeld *B1 - Marstek Venus E (RS-485)*).
 - Het Marstek-type heeft twee varianten, *Marstek Venus E (Modbus)* en *Marstek Venus E (RS-485)*. Beide gebruiken de Marstek-driver; alleen de Modbus-variant heeft `examples/batteries/hbc_bx_marstek_modbus_tcp.yaml` nodig (gekopieerd naar `packages/hbc_plus/batteries/` als `hbc_b<nr>_marstek_modbus_tcp.yaml`). De migratie kiest de variant aan de hand van de integratie van `sensor.marstek_mN_battery_power`.
 - *PID Output* is een heel getal.
-- **ApexCharts Card 2.3 of nieuwer is nodig.** De prijsgrafieken geven `[tijd, waarde]`-punten terug en kleuren hun
-  balken met `apex_config.fill.colors`, omdat ApexCharts Card 2.3+ `{x, y, fillColor}` niet meer leest. Met 2.2.x
-  blijven de prijsgrafieken leeg: werk hem bij in de Marketplace.
 
 ### Opgelost
-- **Marstek-batterijvermogen is de AC-kant** — de Marstek-driver vulde `sensor.hbc_bN_power` met het DC-vermogen naar
-  de cellen (`sensor.marstek_mN_battery_power`). Nu gebruikt hij het AC-vermogen (de grootte van `sensor.marstek_mN_ac_power`,
-  met het teken van het DC-vermogen, omdat het AC-vermogen bij laden ook positief is), wat de meter, de batterijgroep en de hoofdzekering zien; DC alleen als het AC-vermogen ontbreekt.
-  *Batterijvermogen* klopt nu met de batterijkaarten, *Thuisverbruik* telt het omvormerverlies (zo'n 25 W per batterij)
-  niet meer als huisverbruik, en de fasebewaking, de Start-flow, de zelftest en de energietellers gebruiken dezelfde
-  AC-waarde. Het round-trip-rendement is nu AC naar AC en valt daardoor een paar procent lager uit dan eerder.
+- **Marstek-batterijvermogen is de AC-kant** — de Marstek-driver vult `sensor.hbc_bN_power` met dezelfde AC-waarde als
+  HBC+ 1.3 (grootte uit `sensor.marstek_mN_ac_power`, teken uit het DC-vermogen `sensor.marstek_mN_battery_power`; DC
+  alleen als het AC-vermogen ontbreekt). De energietellers en het round-trip-rendement zijn nu AC naar AC, dus het
+  rendement valt een paar procent lager uit dan eerder.
 - *Battery circuit overloaded* noemt de overbelaste fase weer (las `sensor.hbc_phase_lN_power`, in v2.0 hernoemd naar `sensor.hbc_phase_lN_battery_power`).
 - De Overview toont een fase-overbelasting alleen als *Override* met de fasebewaking op *Enforce*. Op *Monitor* verandert er niets, dus de regel zegt niet meer dat HBC+ tijdelijk een andere strategie draait.
-- Het rendement begint na een herstart van Home Assistant niet meer opnieuw te tellen. De dagelijkse momentopnames
-  staan nu in `sensor.hbc_round_trip_efficiency_snapshots`, die Home Assistant herstelt; de rendementssensor is
-  *unknown* zolang hij verzamelt, en Home Assistant herstelt geen templatesensor die *unknown* was.
 
 ### Verschoven naar v2.1
 - Eigen drivers voor Zendure en Anker SOLIX (zonder bridge-package per slot).
@@ -113,7 +102,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
 - **Bruto SoC op de Overview** — een badge naast *Batterijwaarden* wisselt de batterijkaarten tussen de eigen SoC
   van de batterij (standaard) en netto SoC (nieuw `input_boolean.hbc_show_usable_soc`,
   badgetekst `sensor.hbc_battery_soc_shown`). De velden van de kaarten heten nu *Netto SoC* / *Bruto SoC*,
-  *Vermogen*, *Max laden*, *Max ontladen* en *Fase*. Alleen weergave.
+  *Vermogen*, *Max laden*, *Max ontladen* en *Fase*. Netto SoC per batterij heeft 1 decimaal, net als de bruto SoC.
+  Alleen weergave.
 - **Kop Strategie & bediening** — onder *Status & bediening* op de Overview; de popup legt uit dat dit deel
   waarschuwingen, fouten en informatie toont, en dat je op een item klikt voor meer details. Alleen weergave.
 - **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* als een
@@ -137,7 +127,8 @@ Bevat alles uit 1.2.1 en 1.2.2.
   dag, maand en jaar, gesplitst in opgeslagen zonnestroom en laden van het net. In `hbc_savings.yaml`.
 - **Gemeten rendement** (F2) — `sensor.hbc_round_trip_efficiency` over 7 dagen en een voorgestelde *Minimum spread*
   die je met één knop overneemt. Optioneel koppelt Price op wat een kWh na verliezen echt oplevert (*Price gebruikt
-  gemeten rendement*, standaard uit).
+  gemeten rendement*, standaard uit). De dagelijkse momentopnames overleven een herstart van Home Assistant
+  (`sensor.hbc_round_trip_efficiency_snapshots`).
 - **Eén meldingsinstelling** (F3) — elke HBC+-melding gaat via `script.hbc_notify`. Stel *Meldingsdoelen* één keer
   in op de view *Instellingen* (met komma's gescheiden; leeg = `notify.notify`), met een knop *Stuur een testmelding*.
   In `hbc_control.yaml`.
@@ -239,6 +230,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
   `input_number.house_battery_control_power_limit_import_follow_band`, 0–2000 W). Op de view Fasebewaking onder de
   afnamegrens, met de maandpiek en *Verhoogd naar … W* zolang hij verhoogd is. Een HomeWizard P1 met de naam *P1 meter*
   heeft de maandpiek; andere meters: nieuwe optie C in `hbc_config.yaml`. In `hbc_control.yaml`.
+- **Volgend kwartier** — een kaart onder *Nu* op het Overzicht toont de strategie voor het volgende kwartier en
+  waarom (periode of prijsklasse), uit `sensor.hbc_next_quarter_strategy`. Een hold of de price guard wordt niet
+  voorzien.
 
 ### Gewijzigd
 - **Prijslijst scrolt in zijn eigen kolom** — op bredere schermen (vanaf 870 px) is de prijslijst op de Overview
@@ -374,7 +368,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
 - **Kader om de strategiegrafiek** — de prijsgrafiek van wie nu beslist (`sensor.hbc_steered_by`: HBC+, of het plan van
   Batterijplan of HELIOS) heeft hetzelfde blauwe kader als de geselecteerde knoppen.
 - **Prijsgrafieken** — de lijn van de terugleverprijs is zwart.
-- **Zes packagebestanden in plaats van zestien** — de packagebestanden zijn per onderwerp samengevoegd en staan in een
+- **Zes packagebestanden in plaats van zeven** — de packagebestanden zijn per onderwerp samengevoegd en staan in een
   eigen map, `packages/hbc_plus/`: `hbc_control.yaml` (met de Strategy arbiter, heartbeat en meldingen),
   `hbc_prices.yaml` (Grid Clock-feed, prijsbewaking, Batterijplan), `hbc_deadline_charge.yaml`, `hbc_battery.yaml`
   (fasebewaking, zelftest, kalibratie), `hbc_savings.yaml` (met de verbruiksvoorspelling) en `hbc_dashboard.yaml` (met
@@ -517,9 +511,25 @@ Bevat alles uit 1.2.1 en 1.2.2.
 - **Kleinere details** — de inklapregels *Instellingen* onder *Batterijkalibratie*, *Price gebruikt gemeten rendement*
   en *Price gebruikt verbruiksvoorspelling* tonen alleen *Instellingen*; *HELIOS heeft geen plan · batterijen stoppen*
   klapt de uitleg open in dezelfde kaart; *HBC+ logged a problem* toont de tijd van het laatste bericht (*Laatste om
-  10:53*). Alleen het dashboard.
+  10:53*); de view *Batterijen* begint met de batterijkaarten *Marstek M1…M6*. Alleen het dashboard.
+- **Prijsmarkeringen met Batterijplan** — met control mode *External* + *Batterijplan* en geen plan van Batterijplan
+  zegt de lijst *Vandaag & morgen per interval* *Batterijplan — geen plan ontvangen* en blijven de kolommen *Plan*
+  leeg, in plaats van dat stil HBC+'s eigen markeringen verschijnen. Alleen het dashboard.
 
 ### Opgelost
+- **Batterijvermogen en Thuisverbruik gebruiken de AC-kant** — *Batterijvermogen* (`sensor.house_total_battery_power`)
+  telde het DC-vermogen naar de cellen op (`sensor.marstek_mN_battery_power`), terwijl de batterijkaarten het
+  AC-vermogen tonen (`sensor.marstek_mN_ac_power`). Het verschil is het omvormerverlies en het eigen verbruik (zo'n
+  25 W per batterij), dus de tegel klopte niet met de kaarten en *Thuisverbruik* telde dat verlies als huisverbruik
+  (te hoog bij laden, te laag bij ontladen). Batterijvermogen, het batterijvermogen per fase
+  (`sensor.hbc_phase_lN_battery_power`), de batterijkaarten op de Batterijen-weergave, de batterijregels op de
+  Fasebewaking-weergave, de Start-flow (batterijtotalen, PID-feed-forward, fase-planner en fasebewaking op *Enforce*),
+  de Fase-monitor en de fasedetectie van de setup-zelftest gebruiken nu het AC-vermogen, ook wat de meter, de
+  batterijgroep en de hoofdzekering zien. Een batterij zonder AC-vermogen valt terug op het DC-vermogen. De
+  Oscillation Guard houdt het DC-vermogen: die kijkt alleen naar het teken. Het AC-vermogen is bij laden positief,
+  dus HBC+ neemt de grootte uit het AC-vermogen en het teken uit het DC-vermogen (positief bij laden); de nieuwe
+  sensoren per batterij `sensor.hbc_mN_battery_power` (positief = ontladen) voeden de batterijkaarten,
+  *Batterijvermogen* en de fasesommen.
 - **Control mode bleef wisselen tussen External en Price** — de automatisering die de knoppen *Control mode* gelijk
   houdt met de strategie las de bewaarde toestand van de Strategy arbiter, die één wijziging achter kan lopen. Na een
   snelle wijziging (bijvoorbeeld External → HELIOS vlak na Batterijplan uit en aan) zette een verouderde kopie Price,
@@ -532,6 +542,13 @@ Bevat alles uit 1.2.1 en 1.2.2.
   als netvermogen of doel even onbekend was. De foutsignaal-helper loopt nu ±40000 W, de PID-stap begrenst het
   foutsignaal en de P/I/D-termen op het bereik van hun helpers, en een tik met onbekend netvermogen of doel wordt
   overgeslagen (de batterijen houden hun laatste setpoint). Node-RED en `hbc_control.yaml`.
+- **Prijsgrafieken leeg met ApexCharts Card 2.3 en nieuwer** — de kaart leest gegenereerde data nu alleen als
+  `[tijd, waarde]`. De drie prijsgrafieken geven dat terug, en de staafkleuren komen uit `apex_config.fill.colors`.
+  ApexCharts Card **2.3 of nieuwer is nu nodig**; met 2.2.x blijven de prijsgrafieken leeg. Alleen dashboard.
+- **Prijskleuren niet overal gelijk** — *Duur* was oranje in de legenda en de grafiek onder *Pricing*, en de prijzen in
+  de lijst *Vandaag & morgen per interval* kregen alleen oranje/groen. *Duur* is nu overal rood, en de lijst kleurt
+  elke prijs zoals de HBC+-prijsgrafiek: groen goedkoop, grijs gewoon, rood duur, paars als teruglevering of afname
+  geld kost. Alleen dashboard.
 - **Prijsmarkeringen toonden gisteren als Vandaag** — tot de prijzen van morgen gepubliceerd zijn, begint de Grid
   Clock-feed nog op gisteren 00:00, en de lijst *Vandaag & morgen per interval* las de prijslijst op positie:
   *Vandaag* toonde gisteren en *Morgen* toonde vandaag (ook de markering van het huidige kwartier, Bereik en

@@ -6648,7 +6648,14 @@
                                  and bp_pts | count > 0 -%}
                 {%- set he_on  = is_state('input_select.house_battery_strategy',
                 'Helios') and h_ts | count > 0 -%} {%- set mode   = 'bp' if bp_on
-                else ('helios' if he_on else 'hbc') -%} {%- set bp_t0  =
+                else ('helios' if he_on else 'hbc') -%} {#- HBC+ v1.3:
+                Batterijplan chosen but no plan points: say so, do not fall back
+                to HBC+ marks -#} {%- set bp_sel =
+                is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') or
+                (is_state('input_select.hbc_control_mode', 'External') and
+                is_state('input_select.hbc_external_controller', 'Batterijplan'))
+                -%} {%- set mode = 'bp_none' if (mode != 'bp' and bp_sel) else
+                mode -%} {%- set bp_t0  =
                 (bp_pts[0][0] | int) if bp_pts else 0 -%} {%- set h_t0   =
                 (as_timestamp(h_ts[0] | string, 0) | int) if h_ts else 0 -%} {%-
                 set h_step =
@@ -6661,7 +6668,11 @@
                 {%- if mode == 'bp' %}
 
 
-                **Plan:** Batterijplan {%- elif mode == 'helios' %}
+                **Plan:** Batterijplan {%- elif mode == 'bp_none' %}
+
+
+                **Plan:** Batterijplan — geen plan ontvangen {%- elif mode ==
+                'helios' %}
 
 
                 **Plan:** HELIOS {%- else %}
@@ -6674,7 +6685,9 @@
                 }} ¢  •  **Spread:** {{ "%0.1f"|format(rng) }} ¢
 
 
-                <small>{% if mode == 'bp' -%} <font color="#3b82f6"><ha-icon
+                <small>{% if mode == 'bp_none' -%} Batterijplan heeft (nog) geen
+                plan gedeeld; de Plan-kolommen blijven leeg tot dat er is. {%-
+                elif mode == 'bp' -%} <font color="#3b82f6"><ha-icon
                 icon="mdi:square"></ha-icon></font> laden van het net  <font
                 color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font>
                 ontladen <font color="#f59e0b"><ha-icon
@@ -6724,7 +6737,9 @@
                       {%- set ts = day0 + idx * step * 60 -%}
                       {%- if idx == t_idx and tom_price is none -%}
                         {%- set cell = '-' -%}
-                      {%- elif mode == 'bp' -%}
+                      {%- elif mode == 'bp_none' -%}
+                        {%- set cell = '—' -%}
+                    {%- elif mode == 'bp' -%}
                         {%- set k = ((ts - bp_t0) / 900) | int -%}
                         {%- set a = bp_pts[k][5] if (ts >= bp_t0 and k < bp_pts | count and (bp_pts[k][0] | int) == ts) else none -%}
                         {%- set cell = ('<font color="' ~ bp_col[a] ~ '"><ha-icon icon="mdi:square"></ha-icon></font>') if a in bp_col else '—' -%}

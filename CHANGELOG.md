@@ -49,8 +49,6 @@ user guide; a migration script copies your settings.
 - **Migration** — `script.hbc_migrate_v2` (dry run, then apply) and `input_boolean.hbc_v2_migrated`.
 - **Mode per battery** — `sensor.hbc_bN_mode` (Marstek: the forcible mode; the other types: from the
   power, ±20 W), shown as bars in the PID charts.
-- **Next quarter** — a card under *Now* on the Overview shows the strategy for the next quarter and why (period or
-  price class), from `sensor.hbc_next_quarter_strategy`. A hold or the price guard is not foreseen.
 - **History for strategy replay** — `packages/hbc_plus/hbc_history.yaml` builds two tables: one row per quarter
   (prices, grid, home, EV, PV, battery, strategy and its goals, the HELIOS power setpoint, up to five extra sensors, `sensor.hbc_history_quarter`) and one row per change of
   the settings, in groups (fleet, each battery B1-B6 with phase, max power and cutoffs, phase guard, grid limits, PID control, calibration, contract, strategy, EV; `sensor.hbc_history_config`). The
@@ -81,23 +79,14 @@ user guide; a migration script copies your settings.
 - Battery cards are headed *BN - <type>* (for example *B1 - Marstek Venus E (RS-485)*).
 - The Marstek type comes in two variants, *Marstek Venus E (Modbus)* and *Marstek Venus E (RS-485)*. Both use the Marstek driver; only the Modbus variant needs `examples/batteries/hbc_bx_marstek_modbus_tcp.yaml` (copied to `packages/hbc_plus/batteries/` as `hbc_b<nr>_marstek_modbus_tcp.yaml`). The migration picks the variant from the integration of `sensor.marstek_mN_battery_power`.
 - *PID Output* is a whole number.
-- **ApexCharts Card 2.3 or newer is required.** The price charts return `[time, value]` points and colour their bars
-  with `apex_config.fill.colors`, because ApexCharts Card 2.3+ no longer reads `{x, y, fillColor}`. On 2.2.x the
-  price charts stay empty: update it in the Marketplace.
 
 ### Fixed
-- **Marstek battery power is the AC side** — the Marstek driver filled `sensor.hbc_bN_power` from the DC power into
-  the cells (`sensor.marstek_mN_battery_power`). It now uses the AC power (the size of `sensor.marstek_mN_ac_power`,
-  with the sign of the DC power, because the AC power also reads positive while charging),
-  what the meter, the battery circuit and the grid fuse see; DC only when the AC power is missing. *Battery power* now
-  matches the battery cards, *Home power* no longer counts the inverter loss (about 25 W per battery) as house use, and
-  the phase guard, the Start flow, the self-test and the energy counters use the same AC value. The round-trip
-  efficiency is now AC to AC, so it reads a few percent lower than before.
+- **Marstek battery power is the AC side** — the Marstek driver fills `sensor.hbc_bN_power` with the same AC value as
+  HBC+ 1.3 (size from `sensor.marstek_mN_ac_power`, sign from the DC power `sensor.marstek_mN_battery_power`; DC alone
+  only when the AC power is missing). The energy counters and the round-trip efficiency are now AC to AC, so the
+  efficiency reads a few percent lower than before.
 - *Battery circuit overloaded* names the overloaded phase again (it read `sensor.hbc_phase_lN_power`, which v2.0 renamed to `sensor.hbc_phase_lN_battery_power`).
 - The Overview shows a phase overload as *Override* only with the phase guard on *Enforce*. On *Monitor* nothing changes, so the line no longer says HBC+ runs another strategy for now.
-- The round-trip efficiency no longer starts counting again after a restart of Home Assistant. Its daily snapshots are
-  now kept in `sensor.hbc_round_trip_efficiency_snapshots`, which Home Assistant restores; the efficiency sensor is
-  *unknown* while it collects, and Home Assistant does not restore a template sensor that was *unknown*.
 
 ### Moved to v2.1
 - Native Zendure and Anker SOLIX drivers (without a bridge package per slot).
@@ -110,7 +99,7 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Battery SoC on the Overview** — a badge next to *Battery values* switches the battery cards between the battery's
   own SoC (default) and usable SoC (new `input_boolean.hbc_show_usable_soc`,
   badge text `sensor.hbc_battery_soc_shown`). The card fields are now *Usable SoC* / *Battery SoC*, *Power*, *Max charge*,
-  *Max discharge* and *Phase*. Display only.
+  *Max discharge* and *Phase*. Usable SoC per battery has 1 decimal, like the battery's own SoC. Display only.
 - **Strategy & Control heading** — under *Status & control* on the Overview; its popup explains that this part shows
   warnings, errors and information, and that you click an item for more details. Display only.
 - **Newer versions of what HBC+ uses** — a blue line under *Status & control* when a Marketplace item, the
@@ -132,7 +121,8 @@ Includes everything in 1.2.1 and 1.2.2.
   month and year, split into stored PV and charging from the grid. In `hbc_savings.yaml`.
 - **Measured round-trip efficiency** (F2) — `sensor.hbc_round_trip_efficiency` over 7 days and a suggested *Minimum
   spread* you can take over with one button. Optionally Price pairs on what a kWh really earns after losses
-  (*Price uses measured efficiency*, off by default).
+  (*Price uses measured efficiency*, off by default). The daily snapshots survive a restart of Home Assistant
+  (`sensor.hbc_round_trip_efficiency_snapshots`).
 - **One notification setting** (F3) — every HBC+ notification goes through `script.hbc_notify`. Set *Notify targets*
   once on the *Settings* view (comma-separated; empty = `notify.notify`), with a *Send a test notification*
   button. In `hbc_control.yaml`.
@@ -229,6 +219,8 @@ Includes everything in 1.2.1 and 1.2.2.
   `input_number.house_battery_control_power_limit_import_follow_band`, 0–2000 W). On the Phase guard view under the
   import limit, with the month peak and *Raised to … W* while raised. A HomeWizard P1 named *P1 meter* has the month
   peak; other meters: new option C in `hbc_config.yaml`. In `hbc_control.yaml`.
+- **Next quarter** — a card under *Now* on the Overview shows the strategy for the next quarter and why (period or
+  price class), from `sensor.hbc_next_quarter_strategy`. A hold or the price guard is not foreseen.
 
 ### Changed
 - **Price list scrolls in its own column** — on wider screens (870 px and up) the Overview price list (*Price marks*)
@@ -353,7 +345,7 @@ Includes everything in 1.2.1 and 1.2.2.
 - **Strategy chart frame** — the price chart of whoever decides now (`sensor.hbc_steered_by`: HBC+, or the Batterijplan or
   HELIOS plan) has the same blue frame as the selected buttons.
 - **Price charts** — the sell price line is black.
-- **Six package files instead of sixteen** — the package files are merged by area and sit in their own folder,
+- **Six package files instead of seven** — the package files are merged by area and sit in their own folder,
   `packages/hbc_plus/`: `hbc_control.yaml` (with the Strategy arbiter, heartbeat and notifications), `hbc_prices.yaml`
   (Grid Clock feed, price guard, Batterijplan), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, self-test,
   calibration), `hbc_savings.yaml` (with the load forecast) and `hbc_dashboard.yaml` (with the help). `hbc_config.yaml`
@@ -485,9 +477,25 @@ Includes everything in 1.2.1 and 1.2.2.
   legend lines are easier to read. Dashboard only.
 - **Smaller details** — the *Settings* folds under *Battery calibration*, *Price uses measured efficiency* and *Price
   uses load forecast* show only *Settings*; *HELIOS has no plan · batteries stop* folds its explanation open in the same
-  card; *HBC+ logged a problem* shows the time of the latest message (*Latest at 10:53*). Dashboard only.
+  card; *HBC+ logged a problem* shows the time of the latest message (*Latest at 10:53*); the *Batteries* view starts with the
+  battery cards *Marstek M1…M6*. Dashboard only.
+- **Price marks list with Batterijplan** — with control mode *External* + *Batterijplan* and no plan from Batterijplan,
+  the *Today & tomorrow per interval* list says *Batterijplan — no plan received* and leaves its *Plan* columns empty,
+  instead of silently showing HBC+'s own marks. Dashboard only.
 
 ### Fixed
+- **Battery power and Home power use the AC side** — *Battery power* (`sensor.house_total_battery_power`) added up
+  the DC power into the cells (`sensor.marstek_mN_battery_power`), while the battery cards show the AC power
+  (`sensor.marstek_mN_ac_power`). The difference is the inverter loss and standby use (about 25 W per battery), so
+  the tile did not match the cards and *Home power* counted that loss as house use (too high while charging, too low
+  while discharging). Battery power, the per-phase battery power (`sensor.hbc_phase_lN_battery_power`), the
+  battery cards on the Batteries view, the battery rows on the Phase guard view, the Start flow (battery totals, PID
+  feed-forward, phase planner and phase guard on *Enforce*), the Phase monitor and the setup self-test's phase
+  detection now use the AC power, which is also what the meter, the battery circuit and the grid fuse see. A battery
+  without AC power falls back to its DC power. The Oscillation Guard keeps the DC power: it only looks at the sign.
+  The AC power reads positive while charging, so HBC+ takes the size from the AC power and the sign from the DC power
+  (positive while charging); the new per-battery sensors `sensor.hbc_mN_battery_power` (positive = discharging) feed
+  the battery cards, *Battery power* and the phase sums.
 - **Control mode kept flipping between External and Price** — the automation that keeps the Control mode buttons in
   step with the strategy read the Strategy arbiter's saved state, which can be one change behind. After a quick
   change (for example External → HELIOS right after Batterijplan off and on) a stale copy set Price, the next copy
@@ -499,6 +507,13 @@ Includes everything in 1.2.1 and 1.2.2.
   power or the target was briefly unknown. The error-signal helper now runs ±40000 W, the PID step clamps the error
   signal and P/I/D terms to their helper ranges, and a tick with an unknown grid power or target is skipped (the
   batteries keep their last setpoint). Node-RED and `hbc_control.yaml`.
+- **Price charts empty with ApexCharts Card 2.3 and newer** — the card now reads generated data only as
+  `[time, value]`. The three price charts return that, and the bar colours come from `apex_config.fill.colors`.
+  ApexCharts Card **2.3 or newer is now required**; on 2.2.x the price charts stay empty. Dashboard only.
+- **Price colours not the same everywhere** — *Expensive* was orange in the legend and the *Pricing* chart and the
+  prices in the *Today & tomorrow per interval* list were coloured orange/green by text colour only. *Expensive* is now
+  red everywhere, and the list colours each price like the HBC+ price graph: green cheap, grey regular, red expensive,
+  purple when feed-in or import costs money. Dashboard only.
 - **Price marks list showed yesterday as Today** — until tomorrow's prices are published, the Grid Clock
   feed still starts at yesterday 00:00, and the *Today & tomorrow per interval* list read the price list by
   position: *Today* showed yesterday and *Tomorrow* showed today (also the current-quarter highlight, Range and
