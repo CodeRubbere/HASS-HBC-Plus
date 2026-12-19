@@ -57,12 +57,16 @@ In Home Assistant open **Marketplace**, search and **Download** each of these:
 
 Restart Home Assistant. Then go to *Settings* → *Devices & services* → *Add integration* → **Browser Mod**. Reload your browser (in the phone app: close and reopen it).
 
+*Exactly how: [Marketplace in the installation guide](installation.en.md#marketplace-dashboard-and-prices).*
+
 ### Step 2 — Back up
 
 - Node-RED: menu → *Export* → *All flows* → *Download*.
 - Home Assistant: *Settings* → *System* → *Backups* → make a full backup.
 
 This is your way back if anything goes wrong.
+
+*Exactly how: [Step 1 in the installation guide](installation.en.md#step-1--back-up).*
 
 ### Step 3 — Copy the files
 
@@ -90,6 +94,8 @@ Does your meter use other names than `sensor.p1_meter_power` and `sensor.p1_mete
 
 Then: *Developer tools* → **Check configuration** → **Restart**. After the restart, go to *Settings* → *Automations & scenes* → *Scripts* and run **HBC+ phase guard: apply defaults** once.
 
+*Exactly how: [Step 2 in the installation guide](installation.en.md#step-2--home-assistant-packages).*
+
 ### Step 4 — Node-RED
 
 1. In Node-RED: menu → **Import** → choose `node-red/hbc-plus-all-flows.json` → *Import*.
@@ -99,12 +105,16 @@ Then: *Developer tools* → **Check configuration** → **Restart**. After the r
 
 You now have 16 tabs whose names start with *HBC+*.
 
+*Exactly how: [Step 3 in the installation guide](installation.en.md#step-3--node-red-flows).*
+
 ### Step 5 — The dashboard
 
 1. *Settings* → *Dashboards* → *Add dashboard* → *New dashboard from scratch*.
 2. Name: **Home Battery Control Plus**. The URL must be exactly **`home-battery-control-plus`** (check it before you save; it cannot be changed later).
 3. Open it → ⋮ → *Edit dashboard* → ⋮ → *Raw configuration editor* → paste the whole content of `dashboards/hbc_plus.yaml` (Dutch: `hbc_plus.nl.yaml`) → *Save*.
 4. Back in *Settings* → *Dashboards*, switch on **Admin only** for this dashboard: whoever can open it can steer your batteries.
+
+*Exactly how: [Step 4 in the installation guide](installation.en.md#step-4--dashboard).*
 
 ### Step 6 — Tell HBC+ about your house
 
@@ -122,6 +132,8 @@ Then:
 - **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
 - **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`) and press **Test**. You should get a message.
 - **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Run full test**. Each battery charges briefly at 800 W, one at a time; HBC+ checks everything and measures the phases. Green *All checks passed* is what you want.
+
+*Exactly how: [Steps 5 and 6 in the installation guide](installation.en.md#step-5--set-your-phase-map-and-fuse).*
 
 ### Go!
 

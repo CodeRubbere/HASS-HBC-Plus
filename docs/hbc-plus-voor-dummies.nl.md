@@ -57,12 +57,16 @@ Open in Home Assistant de **Marketplace**, zoek elk van deze onderdelen en kies 
 
 Herstart Home Assistant. Ga daarna naar *Instellingen* → *Apparaten & diensten* → *Integratie toevoegen* → **Browser Mod**. Herlaad je browser (in de app op je telefoon: sluiten en opnieuw openen).
 
+*Precies hoe: [Marketplace in de installatiehandleiding](installatie.nl.md#marketplace-dashboard-en-prijzen).*
+
 ### Stap 2 — Back-up maken
 
 - Node-RED: menu → *Export* → *All flows* → *Download*.
 - Home Assistant: *Instellingen* → *Systeem* → *Back-ups* → maak een volledige back-up.
 
 Daarmee kun je altijd terug als er iets misgaat.
+
+*Precies hoe: [Stap 1 in de installatiehandleiding](installatie.nl.md#stap-1--back-up-maken).*
 
 ### Stap 3 — De bestanden kopiëren
 
@@ -90,6 +94,8 @@ Heeft je meter andere namen dan `sensor.p1_meter_power` en `sensor.p1_meter_powe
 
 Daarna: *Ontwikkelhulpmiddelen* → **Configuratie controleren** → **Herstarten**. Ga na de herstart naar *Instellingen* → *Automatiseringen & scènes* → *Scripts* en start één keer **HBC+ phase guard: apply defaults**.
 
+*Precies hoe: [Stap 2 in de installatiehandleiding](installatie.nl.md#stap-2--home-assistant-packages).*
+
 ### Stap 4 — Node-RED
 
 1. In Node-RED: menu → **Import** → kies `node-red/hbc-plus-all-flows.json` → *Import*.
@@ -99,12 +105,16 @@ Daarna: *Ontwikkelhulpmiddelen* → **Configuratie controleren** → **Herstarte
 
 Je hebt nu 16 tabbladen waarvan de naam begint met *HBC+*.
 
+*Precies hoe: [Stap 3 in de installatiehandleiding](installatie.nl.md#stap-3--node-red-flows).*
+
 ### Stap 5 — Het dashboard
 
 1. *Instellingen* → *Dashboards* → *Dashboard toevoegen* → *Nieuw dashboard vanaf nul*.
 2. Naam: **Home Battery Control Plus**. Het adres (URL) moet precies **`home-battery-control-plus`** zijn. Controleer dat vóór je opslaat: je kunt het later niet meer wijzigen.
 3. Open het dashboard → ⋮ → *Dashboard bewerken* → ⋮ → *Ruwe configuratie-editor* → plak de hele inhoud van `dashboards/hbc_plus.nl.yaml` (Engels: `hbc_plus.yaml`) → *Opslaan*.
 4. Zet in *Instellingen* → *Dashboards* bij dit dashboard **Alleen beheerder** aan: wie het kan openen, kan je batterijen aansturen.
+
+*Precies hoe: [Stap 4 in de installatiehandleiding](installatie.nl.md#stap-4--dashboard).*
 
 ### Stap 6 — Vertel HBC+ hoe je huis eruitziet
 
@@ -122,6 +132,8 @@ Daarna:
 - **Zekeringen** — open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: de netzekering per fase is je hoofdzekering, de batterijgroep is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
 - **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`) en druk op **Test**. Je hoort een bericht te krijgen.
 - **Zelftest** — druk op het tabblad **Batterijen**, onder *Fasetest batterijen*, op **Volledige test starten**. Elke batterij laadt kort met 800 W, één voor één; HBC+ controleert alles en meet de fases. Een groen vak met alle controles geslaagd is wat je wilt zien.
+
+*Precies hoe: [Stap 5 en 6 in de installatiehandleiding](installatie.nl.md#stap-5--fasekaart-en-zekering-instellen).*
 
 ### Starten!
 
