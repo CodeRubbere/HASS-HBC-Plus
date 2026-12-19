@@ -16,7 +16,9 @@ This project is designed for hobbyists who want full control over their home bat
 
 **Next: v1.3**, planned for 22 December 2026 · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
 
-> 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.3](docs/release-notes/v1.3.nl.md) · [changelog](CHANGELOG.nl.md)
+**Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
+
+> 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.3](docs/release-notes/v1.3.nl.md) · [changelog](CHANGELOG.nl.md)
 
 ## Credits
 
@@ -83,7 +85,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 | `node-red/examples/` | Example tab for the shared price fetch |
 | `tools/` | For maintainers: `set-version.py` sets the version of a release and writes `versions.json`; `check-versions.py` (versions, identical flow files, the package lists, `versions.json`), `check-docs.py` (English and Dutch guide in step, CHANGELOG entry) and `release-files.py` (what changed since the last tag, and that every changed part has a new version). `hooks/pre-commit` runs the first two before each commit (`git config core.hooksPath tools/hooks`). The GitHub Action in `.github/workflows/` runs them on every push and makes a draft release with the zip on a tag |
 | `versions.json` | The release manifest: every part and its version. Home Assistant reads it at the release tag to say which parts are older than the release |
-| `docs/` | User guide in English and Dutch, and the release notes per version (English and Dutch) |
+| `docs/` | Installation guide and user guide in English and Dutch, and the release notes per version (English and Dutch) |
 
 ## Requirements
 
@@ -98,7 +100,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Prices**: the [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours) macro (Marketplace) and a price integration, for Price and Charge Deadline.
 - **Optional**: a solar forecast (for example Forecast.Solar or Solcast) for the Charge goal *solar forecast* and the sun check of the battery calibration; the Workday integration (`binary_sensor.workday_sensor`), so the load forecast counts a public holiday as a weekend day; a month-peak sensor (`sensor.p1_meter_peak_demand_current_month`, a HomeWizard P1 has it) for *Follow month peak*.
 
-Details per requirement: [Requirements in the user guide](docs/user-guide.en.md#requirements).
+Details per requirement: [Requirements in the user guide](docs/installation.en.md#requirements).
 
 ## Quick start (new installation)
 
@@ -124,9 +126,9 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 8. Press **HBC+** under *Controller* on the Overview to let HBC+ steer, and pick a *Control mode* (*Manual* → *Self-consumption* is a safe start).
 9. Run the phase guard in **Monitor** for a few days, then switch to **Enforce**.
 
-Full instructions: **[New installation](docs/user-guide.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for dummies](docs/hbc-plus-for-dummies.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md).
+Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for dummies](docs/hbc-plus-for-dummies.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md).
 
-**Updating?** Follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/user-guide.en.md#updating-hbc).
+**Updating?** Follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
 Questions or bugs: open an issue at [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
@@ -140,7 +142,7 @@ Already running House Battery Control (HBC) by CodeBob? You can switch to HBC+ w
 - **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs; never run both.
 - **Dashboard:** a new dashboard with the URL `home-battery-control-plus`.
 
-The switch takes about 45 minutes and the batteries stay on their own firmware until you set *Full control* again. Step by step: **[Migrating from HBC](docs/user-guide.en.md#migrating-from-hbc)** · 🇳🇱 [Overstappen van HBC](docs/gebruikershandleiding.nl.md#overstappen-van-hbc).
+The switch takes about 45 minutes and the batteries stay on their own firmware until you set *Full control* again. Step by step: **[Migrating from HBC](docs/installation.en.md#migrating-from-hbc)** · 🇳🇱 [Overstappen van HBC](docs/installatie.nl.md#overstappen-van-hbc).
 
 ## Before you use it
 

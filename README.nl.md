@@ -16,7 +16,9 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 
 **Volgende: v1.3**, gepland voor 22 december 2026 · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
 
-> 🇬🇧 English: [README.md](README.md) · [user guide](docs/user-guide.en.md) · [release notes v1.3](docs/release-notes/v1.3.md) · [changelog](CHANGELOG.md)
+**Installeren:** [Installatiehandleiding](docs/installatie.nl.md) (vereisten, nieuwe installatie, bijwerken, overstappen van HBC)
+
+> 🇬🇧 English: [README.md](README.md) · [installation guide](docs/installation.en.md) · [user guide](docs/user-guide.en.md) · [release notes v1.3](docs/release-notes/v1.3.md) · [changelog](CHANGELOG.md)
 
 ## Credits
 
@@ -83,7 +85,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 | `node-red/examples/` | Voorbeeldtabblad voor de gedeelde prijsophaling |
 | `tools/` | Voor beheerders: `set-version.py` zet de versie van een release en schrijft `versions.json`; `check-versions.py` (versies, gelijke flowbestanden, de lijsten met packages, `versions.json`), `check-docs.py` (Engelse en Nederlandse handleiding gelijk, CHANGELOG-regel) en `release-files.py` (wat er sinds de laatste tag veranderd is, en dat elk gewijzigd onderdeel een nieuwe versie heeft). `hooks/pre-commit` draait de eerste twee vóór elke commit (`git config core.hooksPath tools/hooks`). De GitHub Action in `.github/workflows/` draait ze bij elke push en maakt bij een tag een concept-release met de zip |
 | `versions.json` | Het release-manifest: elk onderdeel en zijn versie. Home Assistant leest het bij de release-tag om te zeggen welke onderdelen ouder zijn dan de release |
-| `docs/` | Handleiding in het Engels en Nederlands, en de release notes per versie (Engels en Nederlands) |
+| `docs/` | Installatiehandleiding en gebruikershandleiding in het Engels en Nederlands, en de release notes per versie (Engels en Nederlands) |
 
 ## Vereisten
 
@@ -98,7 +100,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Prijzen**: de [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours)-macro (Marketplace) en een prijsintegratie, voor Price en Charge Deadline.
 - **Optioneel**: een zonnevoorspelling (bijvoorbeeld Forecast.Solar of Solcast) voor het laaddoel *solar forecast* en de zon-check van de batterijkalibratie; de Workday-integratie (`binary_sensor.workday_sensor`), zodat de voorspelling van het huisverbruik een feestdag als weekenddag telt; een maandpiek-sensor (`sensor.p1_meter_peak_demand_current_month`, een HomeWizard P1 heeft hem) voor *Follow month peak*.
 
-Details per vereiste: [Vereisten in de handleiding](docs/gebruikershandleiding.nl.md#vereisten).
+Details per vereiste: [Vereisten in de handleiding](docs/installatie.nl.md#vereisten).
 
 ## Snel aan de slag (nieuwe installatie)
 
@@ -124,9 +126,9 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 8. Druk op **HBC+** onder *Controller* op de Overview om HBC+ te laten sturen, en kies een *Control mode* (*Manual* → *Self-consumption* is een veilig begin).
 9. Laat de fasebewaking een paar dagen op **Monitor** draaien en zet hem daarna op **Enforce**.
 
-Volledige instructies: **[Nieuwe installatie](docs/gebruikershandleiding.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for dummies](docs/hbc-plus-for-dummies.en.md).
+Volledige instructies: **[Nieuwe installatie](docs/installatie.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for dummies](docs/hbc-plus-for-dummies.en.md).
 
-**Bijwerken?** Volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/gebruikershandleiding.nl.md#hbc-bijwerken).
+**Bijwerken?** Volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/installatie.nl.md#hbc-bijwerken).
 
 Vragen of bugs: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
@@ -140,7 +142,7 @@ Draai je al House Battery Control (HBC) van CodeBob? Dan kun je overstappen op H
 - **Flows:** alle HBC-tabbladen worden verwijderd en vervangen door de HBC+-tabbladen; draai nooit beide.
 - **Dashboard:** een nieuw dashboard met de URL `home-battery-control-plus`.
 
-De overstap duurt ongeveer 45 minuten, en de batterijen blijven op hun eigen firmware tot je weer *Full control* kiest. Stap voor stap: **[Overstappen van HBC](docs/gebruikershandleiding.nl.md#overstappen-van-hbc)** · 🇬🇧 [Migrating from HBC](docs/user-guide.en.md#migrating-from-hbc).
+De overstap duurt ongeveer 45 minuten, en de batterijen blijven op hun eigen firmware tot je weer *Full control* kiest. Stap voor stap: **[Overstappen van HBC](docs/installatie.nl.md#overstappen-van-hbc)** · 🇬🇧 [Migrating from HBC](docs/installation.en.md#migrating-from-hbc).
 
 ## Voordat je het gebruikt
 

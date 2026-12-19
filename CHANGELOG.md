@@ -477,6 +477,7 @@ Includes everything in 1.2.1 and 1.2.2.
   running); the strategy then stayed on *Self-consumption*. It now also writes when the running strategy differs.
 
 ### Documentation
+- New: `docs/installation.en.md` and `docs/installatie.nl.md`, a separate installation guide (after feedback from a v1.3 tester): requirements merged into one checklist with how to install each part (MQTT and Node-RED included), shorter steps, and the arbiter, notifications and security sections moved to the user guide.
 - Every info popup on the English dashboard ends with a link to the matching section of the user guide.
 - New: `docs/hbc-plus-for-dummies.en.md` and `docs/hbc-plus-voor-dummies.nl.md`, *HBC+ for dummies* / *HBC+ voor dummies*: what HBC+ does, what you need, installing in six steps, coming from HBC, daily use (controller, control modes, badges, box colours, views), troubleshooting, updating and a word list, in plain words. Linked from both READMEs and the English user guide.
 - Installation in the user guide (English) is split into routes: *New installation* (with the steps at a glance),

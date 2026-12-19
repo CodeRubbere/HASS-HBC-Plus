@@ -14137,7 +14137,7 @@ views:
 
 
                       [Meer in de
-                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#stap-6--eerste-start)
+                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/installatie.nl.md#stap-6--eerste-start)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -14242,7 +14242,7 @@ views:
 
 
                       [Meer in de
-                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#hbc-bijwerken)
+                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/installatie.nl.md#hbc-bijwerken)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -14551,7 +14551,7 @@ views:
 
 
                       [Meer in de
-                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#stap-6--eerste-start)
+                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/installatie.nl.md#stap-6--eerste-start)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,

@@ -14088,7 +14088,7 @@ views:
 
 
                       [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#step-6--first-start)
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/installation.en.md#step-6--first-start)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -14191,7 +14191,7 @@ views:
 
 
                       [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#updating-hbc)
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/installation.en.md#updating-hbc)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -14496,7 +14496,7 @@ views:
 
 
                       [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#step-6--first-start)
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/installation.en.md#step-6--first-start)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,

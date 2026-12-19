@@ -129,7 +129,7 @@ Druk op het **Overzicht**, onder *Controller*, op **HBC+**. Kies onder *Control 
 
 Laat de fasebewaking een paar dagen op **Monitor** staan (dan kijkt hij alleen en vertelt wat hij zou doen). Ziet alles er goed uit? Zet hem dan op het tabblad Fasebewaking op **Enforce**.
 
-Alle details: [Installatie](gebruikershandleiding.nl.md#installatie).
+Alle details: [Installatie](installatie.nl.md).
 
 ---
 
@@ -152,7 +152,7 @@ packages/                               packages/
                                         www/hbc-plus/         (nieuw)
 ```
 
-Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-hbc).
+Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 
 ---
 
@@ -263,7 +263,7 @@ Kom je er niet uit? Open het tabblad **Logging** en druk op *Live* om te zien wa
 
 Je instellingen blijven bewaard. In de release notes staat wat er nieuw is en of er iets extra's nodig is. Komt er een nieuwe versie uit, dan meldt het Overzicht dat. Een blauwe regel onder *Status & bediening* meldt ook wanneer een Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft; werk die bij onder *Instellingen → Updates* of in de Marketplace.
 
-Alle details: [HBC+ bijwerken](gebruikershandleiding.nl.md#hbc-bijwerken).
+Alle details: [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken).
 
 ---
 

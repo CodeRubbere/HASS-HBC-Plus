@@ -129,7 +129,7 @@ On the **Overview**, under *Controller*, press **HBC+**. Under *Control mode* ch
 
 Leave the phase guard on **Monitor** for a few days (it only watches and tells you what it would do). When everything looks right, switch it to **Enforce** on the Phase guard view.
 
-Full details: [New installation](user-guide.en.md#new-installation).
+Full details: [New installation](installation.en.md#new-installation).
 
 ---
 
@@ -152,7 +152,7 @@ packages/                               packages/
                                         www/hbc-plus/         (new)
 ```
 
-Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
+Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 
 ---
 
@@ -263,7 +263,7 @@ Still stuck? Open the **Logging** view and press *Live* to see what HBC+ decides
 
 Your settings stay. The release notes say what is new and whether anything extra is needed. When a new version is out, the Overview tells you. A blue line under *Status & control* also tells you when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version; update those under *Settings → Updates* or in the Marketplace.
 
-Full details: [Updating HBC+](user-guide.en.md#updating-hbc).
+Full details: [Updating HBC+](installation.en.md#updating-hbc).
 
 ---
 

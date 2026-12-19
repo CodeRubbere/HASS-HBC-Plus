@@ -514,6 +514,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   afwijkt.
 
 ### Documentatie
+- Nieuw: `docs/installation.en.md` en `docs/installatie.nl.md`, een aparte installatiehandleiding (na feedback van een v1.3-tester): de vereisten samengevoegd tot één checklist met per onderdeel hoe je het installeert (ook MQTT en Node-RED), kortere stappen, en de secties over de arbiter, meldingen en beveiliging verplaatst naar de gebruikershandleiding.
 - Elke info-pop-up op het dashboard eindigt met een link naar het bijbehorende stuk van de gebruikershandleiding (op
   het Nederlandse dashboard naar de Nederlandse handleiding).
 - Nieuw: `docs/hbc-plus-for-dummies.en.md` en `docs/hbc-plus-voor-dummies.nl.md`, *HBC+ for dummies* / *HBC+ voor
