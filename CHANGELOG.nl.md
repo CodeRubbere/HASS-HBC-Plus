@@ -4,6 +4,15 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [Unreleased]
+
+### Opgelost
+- **Zelftest: strategie-opties** — de controle (nu *Strategy options*) test alle v1.3-opties van
+  `input_select.house_battery_strategy`, niet alleen *Self-test*, en zegt waarom er een ontbreekt: de oude
+  HBC-definitie staat nog naast HBC+ (met de versie die `hbc_control.yaml` meldt), of `hbc_control.yaml` is verouderd.
+  Eerder zei hij altijd *copy hbc_control.yaml v1.3*, ook als dat bestand al 1.3.0 was. Gebruikershandleiding
+  (controletabel, problemen oplossen) en de stap *Overstappen van HBC* bijgewerkt.
+
 ## [1.3.0] – 22 december 2026
 
 Bevat alles uit 1.2.1 en 1.2.2.

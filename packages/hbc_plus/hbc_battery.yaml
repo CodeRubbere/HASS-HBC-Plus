@@ -1162,10 +1162,24 @@ script:
             {%- set ns.c = ns.c + [{'id': 'arbiter', 'label': 'Strategy arbiter', 'result': 'ok' if not arb_miss else 'error',
                  'info': 'hold and release scripts available' if not arb_miss
                          else 'missing ' ~ arb_miss | join(', ') ~ ': copy packages/hbc_plus/hbc_control.yaml (v1.3 or newer) and restart HA'}] -%}
-            {#- strategy option Self-test (hbc_control.yaml v1.3) -#}
+            {#- strategy options (hbc_control.yaml v1.3). The options list shows WHICH definition of
+                input_select.house_battery_strategy is active: with the old HBC package (house_battery_control.yaml)
+                or another definition still in /config, Home Assistant refuses the duplicate key and keeps one of them,
+                while sensor.hbc_version_hbc_control (same file, other integration) still reports the HBC+ version. -#}
             {%- set opts = state_attr('input_select.house_battery_strategy', 'options') or [] -%}
-            {%- set ns.c = ns.c + [{'id': 'option', 'label': 'Strategy option Self-test', 'result': 'ok' if 'Self-test' in opts else 'error',
-                 'info': 'present' if 'Self-test' in opts else 'missing in input_select.house_battery_strategy: copy hbc_control.yaml v1.3 and restart HA'}] -%}
+            {%- set opt_need = ['Full stop', 'Self-consumption', 'Timed', 'Dynamic', 'Charge', 'Charge PV', 'Charge Deadline',
+                                'Sell', 'Zero import', 'Standby / peak shave', 'Self-test', 'Helios'] -%}
+            {%- set opt_miss = opt_need | reject('in', opts) | list -%}
+            {%- set opt_old = 'Charge Dynamic' in opts or ('Self-test' not in opts and 'Charge Deadline' not in opts) -%}
+            {%- set ctl_v = states('sensor.hbc_version_hbc_control') -%}
+            {%- set ctl_txt = ('hbc_control.yaml reports v' ~ ctl_v) if ctl_v not in bad else 'hbc_control.yaml is not loaded' -%}
+            {%- set ns.c = ns.c + [{'id': 'option', 'label': 'Strategy options', 'result': 'ok' if not opt_miss else 'error',
+                 'info': 'all HBC+ v1.3 options present, incl. Self-test' if not opt_miss
+                         else ('input_select.house_battery_strategy not found: copy packages/hbc_plus/hbc_control.yaml and restart HA' if not opts
+                         else ('the old HBC definition of input_select.house_battery_strategy is active (no Self-test, Charge Deadline, Helios; ' ~ ctl_txt
+                               ~ '): delete house_battery_control.yaml and any other definition of house_battery_strategy from /config (search for it), keep only packages/hbc_plus/hbc_control.yaml, restart HA'
+                               if opt_old
+                         else 'missing ' ~ opt_miss | join(', ') ~ ' (' ~ ctl_txt ~ '): copy packages/hbc_plus/hbc_control.yaml from the release again, check that no other file defines house_battery_strategy, restart HA'))}] -%}
             {#- EV stop trigger -#}
             {%- set ev = states('input_text.house_battery_strategy_ev_sensor_entity_id') | trim -%}
             {%- set ev_on = ev not in bad and ev != '' and states(ev) in ['on', 'true', 'True', '1'] -%}

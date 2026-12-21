@@ -6381,6 +6381,16 @@ views:
           - type: markdown
             content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
             text_only: true
+          - type: heading
+            icon: mdi:coffee-outline
+            heading: Blij met HBC+? Steun het via Ko-fi
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://ko-fi.com/I1C32BQGZP
+          - type: markdown
+            content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            text_only: true
       - type: grid
         cards:
           - type: heading
@@ -6784,6 +6794,40 @@ views:
                     entity: sensor.hbc_steered_by
                     state: HELIOS
             content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
+            text_only: true
+          - type: heading
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            icon: mdi:coffee-outline
+            heading: Blij met HBC+? Steun het via Ko-fi
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://ko-fi.com/I1C32BQGZP
+          - type: markdown
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
             text_only: true
         visibility:
           - condition: state
@@ -8428,6 +8472,16 @@ views:
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
           - type: markdown
             content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
+            text_only: true
+          - type: heading
+            icon: mdi:coffee-outline
+            heading: Blij met HBC+? Steun het via Ko-fi
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://ko-fi.com/I1C32BQGZP
+          - type: markdown
+            content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
             text_only: true
     cards: []
     header:
