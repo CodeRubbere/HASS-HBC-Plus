@@ -46,6 +46,7 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
   Charge ignores the setpoint while the price guard charges at negative prices.
 - **Price:** *Determine price strategy* step 3b uses the load forecast (optional; switch off: identical marks);
   *Data source settings* reads every source name that starts with *Grid Clock* as the Grid Clock feed.
+- **Price (2026-12-21):** *Price split* gives a source without its own sell prices `null` per interval (sell price unknown) instead of a copy of the buy price; only the Grid Clock feed has sell prices. *Determine price strategy* keeps `sell: null` in the marks (no `export` negative) and values an unknown sell price at the buy price. New in group *Grid Clock suppliers*: *Every 2 min* -> *Supplier list empty?* -> *Index request*: fetches the index again while the supplier select has only *Market price (no supplier)* (after a YAML reload in HA or a failed fetch), backing off to every 30 minutes after failed tries.
 - **Timed:** new node *HA connected?*: the 30-s settings refresh is skipped without a connection.
 - **Strategy arbiter:** requests from Home Assistant (event `hbc_arbiter_request`, MQTT `hbc/arbiter/request`, group
   *Requests from Home Assistant*), answers on `hbc_arbiter_result` and `hbc/arbiter/result`; requester `selftest`

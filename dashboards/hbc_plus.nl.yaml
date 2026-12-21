@@ -3043,8 +3043,11 @@ views:
                       HBC+ de marktprijs.
 
                       - **Andere bronnen**: een prijsintegratie in Home
-                      Assistant. De terugleverprijs is dan gelijk aan de
-                      inkoopprijs.
+                      Assistant. Die geven geen terugleverprijs: HBC+ waardeert
+                      Sell dan tegen de inkoopprijs en de prijsbewaking kijkt
+                      alleen naar de inkoopprijs. Kies Grid Clock voor de
+                      juiste terugleverprijzen als de saldering stopt (1 januari
+                      2027).
 
 
                       De regel *Grid Clock-feed* hoort `ok` of `not modified` te
@@ -3110,8 +3113,11 @@ views:
               {%- else -%}
 
               <ha-alert alert-type="{{ 'success' if marks else 'warning' }}"
-              title="{{ src }}"><br>{{ until }}<br>Met deze bron is de
-              terugleverprijs gelijk aan de inkoopprijs.</ha-alert>
+              title="{{ src }}"><br>{{ until }}<br>Deze bron geeft geen
+              terugleverprijs, dus HBC+ toont geen terugleverprijs en waardeert
+              Sell tegen de inkoopprijs. Kies <b>Grid Clock</b> als bron voor
+              tariefgegevens voor de juiste terugleverprijzen als de saldering
+              stopt (1 januari 2027).</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -6674,6 +6680,111 @@ views:
                     vertical-align: -0.3em;
                     line-height: 1;
                   }
+          - type: heading
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            heading: Info en handleidingen
+            heading_style: title
+            icon: mdi:book-open-page-variant
+            grid_options:
+              rows: 1
+          - type: heading
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            icon: mdi:book-open-variant
+            heading: Gebruikershandleiding
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
+          - type: heading
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            icon: mdi:spider
+            heading_style: subtitle
+            tap_action:
+              action: navigate
+              navigation_path: /home-battery-control-plus/problem-solver
+            heading: Logging
+          - type: markdown
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            content: -----
+            text_only: true
+          - type: heading
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            icon: mdi:star-check-outline
+            heading: Bevalt HBC+? Geef het een ster
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
+          - type: markdown
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
+            text_only: true
         visibility:
           - condition: state
             entity: input_boolean.house_battery_control_show_price_list
@@ -8285,6 +8396,39 @@ views:
                       - Schedule
                       - Price
                       - External
+          - type: heading
+            heading: Info en handleidingen
+            heading_style: title
+            icon: mdi:book-open-page-variant
+            grid_options:
+              rows: 1
+          - type: heading
+            icon: mdi:book-open-variant
+            heading: Gebruikershandleiding
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
+          - type: heading
+            icon: mdi:spider
+            heading_style: subtitle
+            tap_action:
+              action: navigate
+              navigation_path: /home-battery-control-plus/problem-solver
+            heading: Logging
+          - type: markdown
+            content: -----
+            text_only: true
+          - type: heading
+            icon: mdi:star-check-outline
+            heading: Bevalt HBC+? Geef het een ster
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
+          - type: markdown
+            content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
+            text_only: true
     cards: []
     header:
       card:

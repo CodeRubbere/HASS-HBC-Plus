@@ -145,6 +145,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
   voorzien.
 
 ### Gewijzigd
+- **Info en handleidingen onderaan de vierde kolom** — het blok *Info en handleidingen* (handleiding, Logging,
+  GitHub-ster) staat nu onderaan de vierde kolom van de Overview, onder *Batterijen*, *Prijzen* of *Strategieën*,
+  welke die kolom ook toont. Alleen dashboard, in `hbc_plus.yaml` en `hbc_plus.nl.yaml`.
 - **Prijslijst scrolt in zijn eigen kolom** — op bredere schermen (vanaf 870 px) is de prijslijst op de Overview
   (*Prijsmarkeringen*) nooit hoger dan het scherm: de lijst scrolt binnen zijn kolom terwijl de rest van de pagina
   blijft staan, en de tabelkop blijft zichtbaar. Op telefoons is de lijst ongewijzigd. Alleen dashboard (card-mod),
@@ -427,6 +430,18 @@ Bevat alles uit 1.2.1 en 1.2.2.
   leeg, in plaats van dat stil HBC+'s eigen markeringen verschijnen. Alleen het dashboard.
 
 ### Opgelost
+- **Lege leverancierslijst** — de Grid Clock-leverancierslijst kon op *Market price (no supplier)* blijven staan tot
+  00:10 of een zonewissel: na het herladen van YAML in Home Assistant (de selects vallen terug op hun YAML-optie,
+  zonder herstart-event) of als het ophalen van de index bij de start mislukte. Een nieuwe controle in de Price-flow
+  (*Every 2 min* → *Supplier list empty?*, groep *Grid Clock suppliers*) haalt de index opnieuw op als de lijst leeg
+  is, en wacht na elke poging die de lijst niet vult langer (tot 30 minuten).
+- **Geen verzonnen terugleverprijs bij andere tariefbronnen** — met elke andere tariefbron dan Grid Clock (Frank
+  Energie, Nordpool, Tibber, …) kregen de prijsgegevens een terugleverprijs die een kopie was van de inkoopprijs. Dat
+  klopt niet meer als de saldering in Nederland op 1 januari 2027 stopt. Zulke bronnen geven nu geen terugleverprijs:
+  `sensor.hbc_energy_export_price_now` is niet beschikbaar, de grafiek toont geen terugleverlijn en de prijsbewaking
+  kijkt alleen naar de inkoopprijs (`export_negative` vraagt een bekende terugleverprijs). Price waardeert *Sell* nog
+  steeds tegen de inkoopprijs, zoals voorheen. De statusbox van de tariefbron zegt dat en verwijst naar Grid Clock.
+  Zelf *Sell* kiezen werkt zoals voorheen.
 - **Batterijvermogen en Thuisverbruik gebruiken de AC-kant** — *Batterijvermogen* (`sensor.house_total_battery_power`)
   telde het DC-vermogen naar de cellen op (`sensor.marstek_mN_battery_power`), terwijl de batterijkaarten het
   AC-vermogen tonen (`sensor.marstek_mN_ac_power`). Het verschil is het omvormerverlies en het eigen verbruik (zo'n

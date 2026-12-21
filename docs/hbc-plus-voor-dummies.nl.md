@@ -242,7 +242,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 
 ## 6. Goed om te weten
 
-- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier.
+- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ waardeert terugleveren dan tegen de inkoopprijs. In Nederland stopt de saldering op 1 januari 2027, kies daar dus Grid Clock voor de juiste terugleverprijzen.
 - **Batterijkalibratie.** Een batterij die 14 dagen niet vol is geweest, wordt één keer tot 100 % geladen in de goedkoopste nachturen, zodat zijn laadtoestand klopt. Gaat vanzelf; je krijgt een melding.
 - **Negatieve prijzen.** De *prijsbewaking* kan je zonnestroom opslaan in plaats van te betalen om hem terug te leveren. Staat standaard uit; zet hem aan onder *Instellingen prijsbewaking*.
 - **Elektrische auto.** Stel op het tabblad Instellingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
@@ -258,11 +258,13 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | *HBC+ stuurt de batterijen niet aan* | Controleer of Node-RED draait en of je P1-meter nog waarden stuurt. De batterijen zijn voor de veiligheid terug op hun eigen firmware |
 | *HBC+ heeft een probleem gelogd* | Tik erop: je ziet wat er misging en, bij bekende problemen, hoe je het oplost |
 | *Geen energieprijzen* | Kijk op het Overzicht bij *Tariefbron*; met Grid Clock vertelt het vak waarom |
+| De leverancierslijst toont alleen *Market price (no supplier)* | Wacht een paar minuten: HBC+ laadt de lijst vanzelf opnieuw. Nog steeds leeg? Controleer of Home Assistant internet heeft |
+| *No connection to Home Assistant* | Meestal wordt Home Assistant herstart of bijgewerkt: wacht een paar minuten. Duurt het langer? Herstart de Node-RED-app en controleer in Node-RED of de Home Assistant-nodes *connected* tonen |
 | Tikken op een grijze ⓘ-regel doet niets | browser_mod ontbreekt: installeer hem, herstart, voeg de integratie *Browser Mod* toe, herlaad de browser |
 | Onder *Versies* staat *… te controleren* | Een deel van HBC+ is van een andere versie: kopieer alle bestanden van dezelfde release opnieuw |
 | Er komt geen testmelding | Controleer de naam onder *Meldingsdoelen*: die moet precies je notify-actie zijn |
 
-Kom je er niet uit? Open het tabblad **Logging** en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Kom je er niet uit? Tik op *Gebruikershandleiding* onder *Info en handleidingen* onderaan het Overzicht, open het tabblad **Logging** en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
 ---
 

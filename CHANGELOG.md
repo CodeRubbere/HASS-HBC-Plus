@@ -135,6 +135,9 @@ Includes everything in 1.2.1 and 1.2.2.
   price class), from `sensor.hbc_next_quarter_strategy`. A hold or the price guard is not foreseen.
 
 ### Changed
+- **Info & guides at the bottom of the fourth column** — the *Info and guides* block (user guide, Logging, GitHub
+  star) is now called *Info & guides* and sits at the bottom of the Overview's fourth column, under *Batteries*,
+  *Prices* or *Strategies*, whichever that column shows. Dashboard only, in `hbc_plus.yaml` and `hbc_plus.nl.yaml`.
 - **Price list scrolls in its own column** — on wider screens (870 px and up) the Overview price list (*Price marks*)
   is never taller than the screen: the list scrolls inside its column while the rest of the page stays put, and the
   table header stays visible. On phones the list is unchanged. Dashboard only (card-mod), in `hbc_plus.yaml` and
@@ -396,6 +399,17 @@ Includes everything in 1.2.1 and 1.2.2.
   instead of silently showing HBC+'s own marks. Dashboard only.
 
 ### Fixed
+- **Empty supplier list** — the Grid Clock supplier list could stay at *Market price (no supplier)* until 00:10 or
+  a zone change: after a YAML reload in Home Assistant (the selects drop back to their YAML option without a restart
+  event) or when the index fetch at start failed. A new check in the Price flow (*Every 2 min* → *Supplier list
+  empty?*, group *Grid Clock suppliers*) fetches the index again when the list is empty, waiting longer after each
+  try that does not fill it (up to 30 minutes).
+- **No made-up sell price with other tariff sources** — with any tariff source other than Grid Clock (Frank Energie,
+  Nordpool, Tibber, …) the price data carried a sell price that was a copy of the buy price, which is wrong once Dutch
+  net metering ends on 1 January 2027. Such sources now give no sell price: `sensor.hbc_energy_export_price_now` is
+  unavailable, the chart shows no sell line, and the price guard only checks the buy price (`export_negative` needs a
+  known sell price). Price still values *Sell* at the buy price, as before. The tariff-source status box says so and
+  points to Grid Clock. Choosing *Sell* yourself works as before.
 - **Battery power and Home power use the AC side** — *Battery power* (`sensor.house_total_battery_power`) added up
   the DC power into the cells (`sensor.marstek_mN_battery_power`), while the battery cards show the AC power
   (`sensor.marstek_mN_ac_power`). The difference is the inverter loss and standby use (about 25 W per battery), so
