@@ -3,7 +3,7 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
-## [1.3.0] – planned 22 December 2026
+## [1.3.0] – 22 December 2026
 
 Includes everything in 1.2.1 and 1.2.2.
 

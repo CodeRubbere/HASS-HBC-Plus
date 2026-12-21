@@ -554,7 +554,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 ## What's new in HBC+ v1.3
 
-*In development — release planned for 22 December 2026*
+*Released 22 December 2026*
 
 - **Six package files instead of seven.** The package files now sit in their own folder, `packages/hbc_plus/`: `hbc_control.yaml` (control loop, Strategy arbiter, heartbeat, notifications), `hbc_prices.yaml` (Grid Clock feed, price guard, Batterijplan), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, self-test, calibration), `hbc_savings.yaml` (savings, load forecast) and `hbc_dashboard.yaml` (dashboard helpers, help). `hbc_config.yaml` stays in `packages/` and stays yours. An update replaces the whole `hbc_plus/` folder, so no old file stays behind; *HBC+ health* warns about one that does. Entity ids did not change.
 - **F3 — One notification setting.** Every HBC+ notification goes through `script.hbc_notify`. Set where they go once, in *Notify targets* on the *Settings* view: one or more notify actions, comma-separated; empty means `notify.notify`. A *Send a test notification* button sits next to it. Before, you set it in six places.

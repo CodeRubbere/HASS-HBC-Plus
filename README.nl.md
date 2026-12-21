@@ -12,9 +12,7 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Huidige versie: v1.2.2** (24 november 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.2](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v12)
-
-**Volgende: v1.3**, gepland voor 22 december 2026 · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
+**Huidige versie: v1.3.0** (22 december 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
 
 **Installeren:** [Installatiehandleiding](docs/installatie.nl.md) (vereisten, nieuwe installatie, bijwerken, overstappen van HBC)
 
@@ -45,7 +43,7 @@ Batterijpackages bijgedragen door de community:
 
 Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faseregels. Alleen *Enforce* past ze toe.
 
-**Komt in v1.3** (in ontwikkeling, gepland voor 22 december 2026):
+**Nieuw in v1.3**:
 
 - **Besparing** — wat je energie kostte met de batterijen vergeleken met zonder, per dag, maand en jaar, en het gemeten rendement met een voorgestelde *Minimum spread*.
 - **Batterijkalibratie** — een batterij die 14 dagen niet vol is geweest, wordt één keer tot 100 % geladen, in het goedkoopste blok van de nacht.

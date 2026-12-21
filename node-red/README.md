@@ -1,4 +1,4 @@
-# HBC+ - complete Node-RED flow set (v1.3, release planned 2026-12-22)
+# HBC+ - complete Node-RED flow set (v1.3, released 2026-12-22)
 
 Everything Node-RED needs for HBC+ (Home Battery Control Plus), a standalone home battery controller with the phase guard for
 2 batteries per phase. All tabs are named `HBC+ ... v1.3`. Node-RED cannot replace a flow tab on import (it skips it or

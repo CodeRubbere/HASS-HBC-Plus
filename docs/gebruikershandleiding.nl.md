@@ -554,7 +554,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 
 ## Nieuw in HBC+ v1.3
 
-*In ontwikkeling — release gepland op 22 december 2026*
+*Uitgebracht op 22 december 2026*
 
 - **Zes packagebestanden in plaats van zeven.** De packagebestanden staan nu in een eigen map, `packages/hbc_plus/`: `hbc_control.yaml` (regellus, Strategy arbiter, heartbeat, meldingen), `hbc_prices.yaml` (Grid Clock-feed, prijsbewaking, Batterijplan), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (fasebewaking, zelftest, kalibratie), `hbc_savings.yaml` (besparing, verbruiksvoorspelling) en `hbc_dashboard.yaml` (dashboardhelpers, uitleg). `hbc_config.yaml` blijft in `packages/` en blijft van jou. Een update vervangt de hele map `hbc_plus/`, zodat er geen oud bestand achterblijft; *HBC+ health* waarschuwt als dat toch gebeurt. De entiteit-id's zijn niet veranderd.
 - **F3 — Eén meldingsinstelling.** Elke HBC+-melding gaat via `script.hbc_notify`. Waar ze heen gaan stel je één keer in, bij *Notify targets* op de view *Settings*: één of meer notify-acties, met komma's gescheiden; leeg betekent `notify.notify`. Ernaast staat een knop *Send a test notification*. Eerder stelde je dit op zes plekken in.

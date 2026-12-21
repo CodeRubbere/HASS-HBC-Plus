@@ -507,7 +507,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & bediening (v1.3.0 - RC5)
+            heading: Status & bediening (v1.3.0)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: heading
