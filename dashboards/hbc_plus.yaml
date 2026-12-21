@@ -6360,6 +6360,16 @@ views:
               [![GitHub
               stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)
             text_only: true
+          - type: heading
+            icon: mdi:coffee-outline
+            heading: Enjoy HBC+? Support it on Ko-fi
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://ko-fi.com/I1C32BQGZP
+          - type: markdown
+            content: '[![Keep HBC+ charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            text_only: true
       - type: grid
         cards:
           - type: heading
@@ -6765,6 +6775,40 @@ views:
             content: >-
               [![GitHub
               stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)
+            text_only: true
+          - type: heading
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            icon: mdi:coffee-outline
+            heading: Enjoy HBC+? Support it on Ko-fi
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://ko-fi.com/I1C32BQGZP
+          - type: markdown
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            content: '[![Keep HBC+ charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
             text_only: true
         visibility:
           - condition: state
@@ -8406,6 +8450,16 @@ views:
             content: >-
               [![GitHub
               stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)
+            text_only: true
+          - type: heading
+            icon: mdi:coffee-outline
+            heading: Enjoy HBC+? Support it on Ko-fi
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://ko-fi.com/I1C32BQGZP
+          - type: markdown
+            content: '[![Keep HBC+ charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
             text_only: true
     cards: []
     header:
