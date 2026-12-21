@@ -2,7 +2,7 @@
     {
         "id": "e31b0cf1ca8100ca",
         "type": "tab",
-        "label": "HBC+ Strategy Charge v1.2.1",
+        "label": "HBC+ Strategy Charge v1.3",
         "disabled": false,
         "info": "",
         "env": []
@@ -21,9 +21,9 @@
             "784a902b95ad1304"
         ],
         "x": 34,
-        "y": 121,
+        "y": 177,
         "w": 192,
-        "h": 162
+        "h": 184
     },
     {
         "id": "7353b4106d29eded",
@@ -39,7 +39,7 @@
             "ea1d9270a17929ef"
         ],
         "x": 34,
-        "y": 501,
+        "y": 557,
         "w": 192,
         "h": 142
     },
@@ -61,9 +61,9 @@
             "825af93f3d80bece",
             "bde1838450a9953a"
         ],
-        "x": 254,
-        "y": 459,
-        "w": 852,
+        "x": 264,
+        "y": 539,
+        "w": 902,
         "h": 202
     },
     {
@@ -102,7 +102,7 @@
             "hbcp12c000000003"
         ],
         "x": 254,
-        "y": 81,
+        "y": 137,
         "w": 2048,
         "h": 368
     },
@@ -122,7 +122,7 @@
             "019fe98416a2eed1"
         ],
         "x": 44,
-        "y": 341,
+        "y": 397,
         "w": 182,
         "h": 82
     },
@@ -142,7 +142,7 @@
             "00bba7af183f44f3"
         ],
         "x": 1584,
-        "y": 341,
+        "y": 397,
         "w": 692,
         "h": 82
     },
@@ -163,9 +163,25 @@
             "6853c6681b0b0951"
         ],
         "x": 1574,
-        "y": 179,
+        "y": 235,
         "w": 552,
         "h": 144
+    },
+    {
+        "id": "ab1812e09670ec4c",
+        "type": "function",
+        "z": "e31b0cf1ca8100ca",
+        "name": "HBC+ version",
+        "func": "// No input: see On Start / On Stop.\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '1.3.0';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
+        "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
+        "libs": [],
+        "x": 120,
+        "y": 80,
+        "wires": []
     },
     {
         "id": "fef3566e23244cda",
@@ -174,7 +190,7 @@
         "name": "Home Battery Strategy",
         "info": "The `Home Battery Start` flow will call this strategy flow\nby matching the strategy name with the Link In name.\n\nConfigure the Link In node in the Start group.\n\nDon't modify other parts of the Start and End groups.\nThey handle the calling and returning for you.",
         "x": 140,
-        "y": 82,
+        "y": 138,
         "wires": []
     },
     {
@@ -185,7 +201,7 @@
         "name": "Charge",
         "links": [],
         "x": 110,
-        "y": 242,
+        "y": 320,
         "wires": [
             [
                 "784a902b95ad1304"
@@ -201,7 +217,7 @@
         "name": "Start (readme)",
         "info": "# Setting up your battery strategy flow\n\n## Setup\nName the `Link In node` in this start group exactly after the <select> option configured in your\nselect_input.house_battery_strategy\n\nconfigure select options in:\nhbc_control.yaml\n\n### example\n`house_battery_strategy:\n  name: House Battery Strategy\n  options:\n    - AcmE example`\n\nThe above creates a select option, allowing user to select 'AcmE example'\n\nWhen selected, battery control will search for a flow containing a Link In node\ncalled 'AcmE example' (case sensitive).",
         "x": 130,
-        "y": 162,
+        "y": 218,
         "wires": []
     },
     {
@@ -218,7 +234,7 @@
         "finalize": "",
         "libs": [],
         "x": 110,
-        "y": 202,
+        "y": 258,
         "wires": [
             [
                 "264725bec6c9a03d"
@@ -234,7 +250,7 @@
         "mode": "return",
         "links": [],
         "x": 185,
-        "y": 602,
+        "y": 658,
         "wires": []
     },
     {
@@ -245,7 +261,7 @@
         "name": "End (readme)",
         "info": "Should return a solution_array of battery objects\n\n## battery object format\n`{{id: string|number, mode: string, power: number}} battery solution`\n- id is an arbitrary battery ID\n- mode is \"stop\", \"charge\", \"discharge\" for Marstek\n- power in Watts\n\n### example array\nreturn this type of solution_array via msg.solutions\n` \nlet solution_array = [];\nsolution_array.push({id:\"M1\", mode: \"charge\", power: 100}); // per battery\nreturn {solutions: solution_array};\n` ",
         "x": 130,
-        "y": 542,
+        "y": 598,
         "wires": []
     },
     {
@@ -260,7 +276,7 @@
             "bde1838450a9953a"
         ],
         "x": 75,
-        "y": 602,
+        "y": 658,
         "wires": [
             [
                 "d546480866114bf6"
@@ -273,15 +289,15 @@
         "z": "e31b0cf1ca8100ca",
         "g": "64710d0b7446b478",
         "name": "Max power solution",
-        "func": "// Logger, usage: log(this, \"\");\nconst log = (global.get('logger') || (() => {}));\nlog(this, \"Charge at **max. power**\");\n\n// INPUT\nlet batteries = msg.batteries;\nlet solution_array = [];\n\n// HBC+ phase guard (2026-11-14), only when msg.phase_plus.mode === 'Enforce':\n// on a shared phase only the planner-active battery runs (others idle at 1 W, relay stays\n// engaged) and the total stays within the fuse room. Otherwise: every battery at max, as before.\nconst pp = msg.phase_plus;\nconst enforce = !!(pp && pp.mode === 'Enforce' && pp.phases);\nconst left = {};\nif (enforce) for (const [ph, e] of Object.entries(pp.phases)) left[ph] = Number(e.room && e.room.charge) || 0;\n\n// build solution\nmsg.batteries.forEach(battery => {\n    let calculatedPower = Number(battery.charging_max);\n\n    const ph = enforce ? pp.phase_of[battery.id] : null;\n    if (ph) {\n        const allowed = (pp.phases[ph].active && pp.phases[ph].active.charge) || [];\n        if (!allowed.includes(battery.id)) {\n            calculatedPower = 1;\n            log(this, `Battery ${battery.id}: HBC+ phase standby on ${ph} (idle 1 W)`);\n        } else {\n            calculatedPower = Math.max(1, Math.min(calculatedPower, left[ph]));\n            left[ph] -= calculatedPower;\n            log(this, `Battery ${battery.id}: ${calculatedPower} W (HBC+ fuse room ${ph})`);\n        }\n    }\n\n    solution_array.push({\n        id: battery.id,\n        mode: \"charge\",\n        power: calculatedPower\n    });\n\n});\n\n// return solution\nmsg.solutions = solution_array;\nreturn msg;\n",
+        "func": "// Logger, usage: log(this, \"\");\nconst log = (global.get('logger') || (() => {}));\n\n// HBC+ v1.3 power setpoint (F6). Optional: msg.power_setpoint = { for: \"Charge\", w: <total W>, by: \"<caller>\" }\n// Set by a flow that calls this strategy and wants a given total power instead of the max\n// (for example a HELIOS flow). Only used when 'for' is \"Charge\", so a follow-up strategy in the\n// same tick (after the goal is reached) never inherits it. Without it: max power, as before.\nconst STRATEGY = \"Charge\";\nconst sp = msg.power_setpoint;\nconst spW = (sp && sp.for === STRATEGY && sp.w !== null && sp.w !== undefined && sp.w !== '') ? Number(sp.w) : NaN;\nlet useSetpoint = Number.isFinite(spW) && spW >= 0;\n\n// Price guard On and the import price below zero: you are paid to import, so charge at max.\nconst po = msg.price_override;\nif (useSetpoint && po && po.active && po.state === 'import_negative') {\n    useSetpoint = false;\n    log(this, `Setpoint ${Math.round(spW)} W ignored: price guard, import price below zero`);\n}\n\n// INPUT\nlet batteries = msg.batteries;\nlet solution_array = [];\n\n// HBC+ phase guard (2026-11-14), only when msg.phase_plus.mode === 'Enforce':\n// on a shared phase only the planner-active battery runs (others idle at 1 W, relay stays\n// engaged) and the total stays within the fuse room. Otherwise: every battery at max, as before.\nconst pp = msg.phase_plus;\nconst enforce = !!(pp && pp.mode === 'Enforce' && pp.phases);\nconst left = {};\nif (enforce) for (const [ph, e] of Object.entries(pp.phases)) left[ph] = Number(e.room && e.room.charge) || 0;\n\n// build solution (max power per battery, within the phase rules)\nconst standby = new Set();\nmsg.batteries.forEach(battery => {\n    let calculatedPower = Number(battery.charging_max);\n\n    const ph = enforce ? pp.phase_of[battery.id] : null;\n    if (ph) {\n        const allowed = (pp.phases[ph].active && pp.phases[ph].active.charge) || [];\n        if (!allowed.includes(battery.id)) {\n            calculatedPower = 1;\n            standby.add(battery.id);\n            log(this, `Battery ${battery.id}: HBC+ phase standby on ${ph} (idle 1 W)`);\n        } else {\n            calculatedPower = Math.max(1, Math.min(calculatedPower, left[ph]));\n            left[ph] -= calculatedPower;\n            log(this, `Battery ${battery.id}: ${calculatedPower} W (HBC+ fuse room ${ph})`);\n        }\n    }\n\n    solution_array.push({\n        id: battery.id,\n        mode: \"charge\",\n        power: calculatedPower\n    });\n\n});\n\nif (!useSetpoint) {\n    log(this, \"Charge at **max. power**\");\n    node.status({});\n} else {\n    // HBC+ v1.3 (F6): scale the max-power solution down to the setpoint. Every running battery gets\n    // the same share of its own max (keeps the SoCs together); never above the max or the fuse\n    // room above; at least 1 W (relay stays engaged, as the phase standby). The grid limit still\n    // counts when it is on: import = house load plus setpoint stays\n    // within the import limit.\n    let target = spW;\n    let limitNote = '';\n    if (msg.grid_power_has_limit_import === true) {\n        const limit = Number(msg.grid_power_limit_import);\n        const houseNet = Number(msg.grid_power) - Number(msg.batteries_total_power); // house load minus PV, import +\n        if (Number.isFinite(limit) && Number.isFinite(houseNet)) {\n            const room = Math.max(0, limit - houseNet);\n            if (room < target) { target = room; limitNote = ` (import limit ${Math.round(limit)} W)`; }\n        }\n    }\n    const running = solution_array.filter(s => !standby.has(s.id) && Number.isFinite(s.power) && s.power > 0);\n    const total = running.reduce((sum, s) => sum + s.power, 0);\n    if (total > 0 && target < total) {\n        const share = target / total;\n        running.forEach(s => { s.power = Math.max(1, Math.round(s.power * share)); });\n    }\n    const applied = running.reduce((sum, s) => sum + s.power, 0);\n    const by = sp.by ? ` by ${sp.by}` : '';\n    log(this, `Charge at **setpoint** ${Math.round(spW)} W${by}: ${applied} W${limitNote}`);\n    node.status({ fill: 'blue', shape: 'dot', text: `setpoint ${Math.round(spW)} W -> ${applied} W${limitNote}` });\n}\n\n// return solution\nmsg.solutions = solution_array;\nreturn msg;\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 610,
-        "y": 502,
+        "x": 690,
+        "y": 580,
         "wires": [
             [
                 "825af93f3d80bece"
@@ -297,8 +313,8 @@
         "links": [],
         "linkType": "dynamic",
         "timeout": "1",
-        "x": 780,
-        "y": 560,
+        "x": 880,
+        "y": 640,
         "wires": [
             [
                 "4a50a083469c139a",
@@ -308,25 +324,19 @@
     },
     {
         "id": "04c2c20dc4f04488",
-        "type": "switch",
+        "type": "function",
         "z": "e31b0cf1ca8100ca",
         "g": "64710d0b7446b478",
-        "name": "Import at max power",
-        "property": "grid_power_has_limit_import",
-        "propertyType": "msg",
-        "rules": [
-            {
-                "t": "false"
-            },
-            {
-                "t": "else"
-            }
-        ],
-        "checkall": "false",
-        "repair": false,
+        "name": "Import at max power / setpoint",
+        "func": "// HBC+ v1.3 (F6): was a switch node on msg.grid_power_has_limit_import (false -> max power, else -> regulated).\n// A power setpoint for this strategy (msg.power_setpoint, see 'Max power solution') always goes\n// to 'Max power solution', which also keeps the import limit. Without one: exactly as before.\nconst sp = msg.power_setpoint;\nconst spW = (sp && sp.for === \"Charge\" && sp.w !== null && sp.w !== undefined && sp.w !== '') ? Number(sp.w) : NaN;\nlet useSetpoint = Number.isFinite(spW) && spW >= 0;\nconst po = msg.price_override;\nif (useSetpoint && po && po.active && po.state === 'import_negative') useSetpoint = false; // paid to import: charge at max\nif (useSetpoint) return [msg, null];\nreturn msg.grid_power_has_limit_import === false ? [msg, null] : [null, msg];\n",
         "outputs": 2,
-        "x": 380,
-        "y": 522,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 596,
         "wires": [
             [
                 "6edcafa5df687542"
@@ -350,8 +360,8 @@
         "targetType": "msg",
         "statusVal": "payload",
         "statusType": "auto",
-        "x": 990,
-        "y": 560,
+        "x": 1050,
+        "y": 640,
         "wires": []
     },
     {
@@ -368,8 +378,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "counter",
-        "x": 1000,
-        "y": 500,
+        "x": 1060,
+        "y": 580,
         "wires": []
     },
     {
@@ -385,8 +395,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 610,
-        "y": 560,
+        "x": 690,
+        "y": 640,
         "wires": [
             [
                 "5be38d81d73680ae"
@@ -413,8 +423,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 780,
-        "y": 502,
+        "x": 880,
+        "y": 580,
         "wires": [
             [
                 "1b23094aa63e35cf",
@@ -432,8 +442,8 @@
         "links": [
             "ea1d9270a17929ef"
         ],
-        "x": 1000,
-        "y": 620,
+        "x": 1040,
+        "y": 700,
         "wires": [],
         "l": true
     },
@@ -451,7 +461,7 @@
         "finalize": "",
         "libs": [],
         "x": 820,
-        "y": 380,
+        "y": 436,
         "wires": [
             [
                 "331961726a3ff305"
@@ -468,7 +478,7 @@
         "linkType": "dynamic",
         "timeout": "1",
         "x": 1020,
-        "y": 380,
+        "y": 436,
         "wires": [
             [
                 "21bdd7b0b1e5c9eb"
@@ -519,7 +529,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 810,
-        "y": 260,
+        "y": 316,
         "wires": [
             [
                 "482af4657b054a0c"
@@ -537,7 +547,7 @@
             "ea1d9270a17929ef"
         ],
         "x": 1240,
-        "y": 380,
+        "y": 436,
         "wires": [],
         "l": true
     },
@@ -585,7 +595,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 790,
-        "y": 200,
+        "y": 256,
         "wires": [
             [
                 "0a98e1b1c90c7eaa"
@@ -606,7 +616,7 @@
         "finalize": "",
         "libs": [],
         "x": 1030,
-        "y": 260,
+        "y": 316,
         "wires": [
             [
                 "f0e07c564cb08a59",
@@ -620,7 +630,7 @@
         "z": "e31b0cf1ca8100ca",
         "g": "75c1fbefaf9d8881",
         "name": "Check if SoC",
-        "func": "// 1. Get the custom logger from global context\nconst log = (global.get('logger') || (() => {}));\nlog(this, `Charge until: ${msg.charge.goal}`);\n\n// 2. Extract average SoC and desired SoC level\nlet batteries = msg.batteries;\nlet soc_avg = 0;\nlet count = 0; // could use msg.battery_count\n// HBC+ (2026-11-15): only batteries with a valid SoC count; none valid -> treated as reached (stop)\nbatteries.forEach(battery => {\n    if (battery.data_ok === false || !Number.isFinite(Number(battery.soc))) return;\n    soc_avg += Number(battery.soc);\n    count++;\n});\n// 2.1 Current avg. SoC\nsoc_avg = Math.round(soc_avg / count * 100) / 100;\n// 2.2 Charge until SoC (100% as fallback)\nvar soc_threshold = Number(RED.util.getMessageProperty(msg,\"charge.threshold_soc\"));\n// HBC+ (2026-11-15): Number(x) is never undefined; an unavailable helper gave NaN and 'never reached'.\nif (!Number.isFinite(soc_threshold) || soc_threshold < 11){\n    log(this, `Desired SoC not set correctly '${soc_threshold}' %. I've set it to 100%.`,\"warn\");\n    soc_threshold = 100;\n}\n\n// 3. Logic: Determine if SoC level is at or above desired level\nif (count === 0) log(this, `No battery with a valid SoC - treating the goal as reached`, \"warn\");\nif (count === 0 || soc_avg >= soc_threshold) {\n    msg.charge.threshold_reached = true;\n\n    // User friendly feedback via the custom logger\n    log(this, `[STOP] Average SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n} else {\n    msg.charge.threshold_reached = false;\n\n    // User friendly feedback via the custom logger\n    log(this, `[OK] Average SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n}\n\n// 4. Update node status for visual feedback in the editor\nnode.status({\n    fill: msg.charge.threshold_reached ? \"red\" : \"green\",\n    shape: \"dot\",\n    text: `Threshold reached: ${msg.charge.threshold_reached}`\n});\n\nreturn msg;",
+        "func": "// 1. Get the custom logger from global context\nconst log = (global.get('logger') || (() => {}));\nlog(this, `Charge until: ${msg.charge.goal}`);\n\n// 2. Usable SoC of the fleet and the desired level\n// HBC+ v1.3 (2026-12-03): the SoC fields are usable SoC: 0 % at the discharging cutoff, 100 % at the\n// charging cutoff (usable energy / max usable energy, the same scale as the dashboard).\nlet batteries = msg.batteries;\nlet count = batteries.filter(b => b.data_ok !== false && Number.isFinite(Number(b.soc))).length;\nconst e_now = Number(RED.util.getMessageProperty(msg, \"batteries_available_energy\"));\nconst e_max = Number(RED.util.getMessageProperty(msg, \"batteries_max_energy\"));\nif (!(Number.isFinite(e_now) && Number.isFinite(e_max) && e_max > 0)) count = 0;\nlet soc_avg = count ? Math.max(0, Math.min(100, e_now / e_max * 100)) : 0;\n// 2.1 Current usable SoC\nsoc_avg = Math.round(soc_avg * 100) / 100;\n// 2.2 Charge until SoC (100% as fallback)\nvar soc_threshold = Number(RED.util.getMessageProperty(msg,\"charge.threshold_soc\"));\n// HBC+ (2026-11-15): Number(x) is never undefined; an unavailable helper gave NaN and 'never reached'.\nif (!Number.isFinite(soc_threshold) || soc_threshold <= 0){\n    log(this, `Desired SoC not set correctly '${soc_threshold}' %. I've set it to 100%.`,\"warn\");\n    soc_threshold = 100;\n}\n\n// 3. Logic: Determine if SoC level is at or above desired level\nif (count === 0) log(this, `No battery with a valid SoC - treating the goal as reached`, \"warn\");\nif (count === 0 || soc_avg >= soc_threshold) {\n    msg.charge.threshold_reached = true;\n\n    // User friendly feedback via the custom logger\n    log(this, `[STOP] Usable SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n} else {\n    msg.charge.threshold_reached = false;\n\n    // User friendly feedback via the custom logger\n    log(this, `[OK] Usable SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n}\n\n// 4. Update node status for visual feedback in the editor\nnode.status({\n    fill: msg.charge.threshold_reached ? \"red\" : \"green\",\n    shape: \"dot\",\n    text: `Threshold reached: ${msg.charge.threshold_reached}`\n});\n\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -628,7 +638,7 @@
         "finalize": "",
         "libs": [],
         "x": 1030,
-        "y": 200,
+        "y": 256,
         "wires": [
             [
                 "f0e07c564cb08a59"
@@ -656,7 +666,7 @@
         "to": "",
         "reg": false,
         "x": 800,
-        "y": 140,
+        "y": 196,
         "wires": [
             [
                 "40a7d1494bdaa026"
@@ -677,7 +687,7 @@
         "finalize": "",
         "libs": [],
         "x": 1030,
-        "y": 140,
+        "y": 196,
         "wires": [
             [
                 "f0e07c564cb08a59"
@@ -704,7 +714,7 @@
         "repair": false,
         "outputs": 2,
         "x": 1430,
-        "y": 162,
+        "y": 218,
         "wires": [
             [
                 "e1729c98ebfc4e78"
@@ -728,7 +738,7 @@
         "finalize": "",
         "libs": [],
         "x": 1860,
-        "y": 122,
+        "y": 178,
         "wires": [
             [
                 "87850c9cb0ed1288"
@@ -745,7 +755,7 @@
         "linkType": "dynamic",
         "timeout": "1",
         "x": 2040,
-        "y": 122,
+        "y": 178,
         "wires": [
             [
                 "90f3d86c655b0f8d"
@@ -763,7 +773,7 @@
             "ea1d9270a17929ef"
         ],
         "x": 2180,
-        "y": 122,
+        "y": 178,
         "wires": [],
         "l": true
     },
@@ -781,7 +791,7 @@
         "finalize": "",
         "libs": [],
         "x": 1240,
-        "y": 162,
+        "y": 218,
         "wires": [
             [
                 "7aa31099dd2e06b0",
@@ -826,7 +836,7 @@
         "repair": false,
         "outputs": 5,
         "x": 590,
-        "y": 240,
+        "y": 296,
         "wires": [
             [
                 "e774a84dc4c9beec"
@@ -889,7 +899,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 450,
-        "y": 240,
+        "y": 296,
         "wires": [
             [
                 "hbcp12c000000003"
@@ -910,7 +920,7 @@
         "finalize": "",
         "libs": [],
         "x": 330,
-        "y": 202,
+        "y": 258,
         "wires": [
             [
                 "60a7d0aa340576c0",
@@ -932,7 +942,7 @@
         "finalize": "",
         "libs": [],
         "x": 1920,
-        "y": 382,
+        "y": 438,
         "wires": [
             [
                 "9fad25f63d4d8d87"
@@ -966,7 +976,7 @@
         "domain": "input_number",
         "service": "set_value",
         "x": 2130,
-        "y": 382,
+        "y": 438,
         "wires": [
             []
         ]
@@ -985,7 +995,7 @@
         "property": "payload",
         "topi": "topic",
         "x": 1720,
-        "y": 382,
+        "y": 438,
         "wires": [
             [
                 "476a297b3af4e7bd"
@@ -1007,7 +1017,7 @@
         "statusVal": "",
         "statusType": "counter",
         "x": 580,
-        "y": 140,
+        "y": 196,
         "wires": []
     },
     {
@@ -1019,7 +1029,7 @@
         "scope": null,
         "uncaught": false,
         "x": 85,
-        "y": 382,
+        "y": 438,
         "wires": [
             [
                 "8e58cd54f3e62249"
@@ -1041,7 +1051,7 @@
         "finalize": "",
         "libs": [],
         "x": 135,
-        "y": 382,
+        "y": 438,
         "wires": [
             [
                 "019fe98416a2eed1"
@@ -1058,7 +1068,7 @@
         "mode": "return",
         "links": [],
         "x": 185,
-        "y": 382,
+        "y": 438,
         "wires": []
     },
     {
@@ -1105,7 +1115,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 800,
-        "y": 320,
+        "y": 376,
         "wires": [
             [
                 "761c2d1574664007"
@@ -1150,7 +1160,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 915,
-        "y": 320,
+        "y": 376,
         "wires": [
             [
                 "f0d1e7bc13fed412"
@@ -1172,7 +1182,7 @@
         "finalize": "",
         "libs": [],
         "x": 1040,
-        "y": 320,
+        "y": 376,
         "wires": [
             [
                 "f0e07c564cb08a59",
@@ -1207,7 +1217,7 @@
         "domain": "input_boolean",
         "service": "turn_on",
         "x": 2020,
-        "y": 220,
+        "y": 276,
         "wires": [
             []
         ]
@@ -1226,7 +1236,7 @@
         "property": "charge.threshold_reached",
         "topi": "topic",
         "x": 1670,
-        "y": 262,
+        "y": 318,
         "wires": [
             [
                 "9c06e8f7fca1430d"
@@ -1253,7 +1263,7 @@
         "repair": false,
         "outputs": 2,
         "x": 1830,
-        "y": 262,
+        "y": 318,
         "wires": [
             [
                 "193ec8bbe6ca55ef"
@@ -1290,7 +1300,7 @@
         "domain": "input_boolean",
         "service": "turn_off",
         "x": 2010,
-        "y": 282,
+        "y": 338,
         "wires": [
             []
         ]
@@ -1339,7 +1349,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 1660,
-        "y": 122,
+        "y": 178,
         "wires": [
             [
                 "f74bc13aa6da069f"
@@ -1350,8 +1360,8 @@
         "id": "hbcpdoc7f6e898b1",
         "type": "comment",
         "z": "e31b0cf1ca8100ca",
-        "name": "📖 How this flow works - HBC+ v1.2.1 (open the Info sidebar)",
-        "info": "# HBC+ Strategy Charge v1.2.1 - how this flow works\n\nPart of **HBC+ v1.2.1** (Home Battery Control Plus), with the phase guard for two batteries per phase. HBC+ settings live in `packages/hbc_phase_guard.yaml` and on the HBC+ dashboard (**Settings** view; status on the **Phase guard** view).\n\nCharges the batteries from the grid **until a goal is reached**, then hands over to the *goal reached* strategy.\n\n## Goal (`input_select.house_battery_strategy_charge_goal`)\n\n| Goal | Reached when |\n|---|---|\n| batteries are full | every battery is at its max SoC, or the energy is at about 99.9 % of the max |\n| state of charge | the average SoC reaches `input_number.house_battery_strategy_charge_target_soc` |\n| energy reserve | usable energy reaches `input_number.house_battery_strategy_charge_target_energy` |\n| solar forecast | usable energy reaches the max energy minus today's expected PV surplus (`sensor.solar_forecast_today` minus `input_number.house_battery_solar_reserved_for_house`) |\n| anything else | not recognised -> Full stop |\n\n`input_boolean.house_battery_strategy_charge_goal_reached` shows whether the goal is reached; once it is, the strategy in `input_select.house_battery_strategy_charge_goal_reached` runs (default *Charge PV*).\n\n## Power\n\n- **Import limit on** (`input_boolean.house_battery_control_has_power_limit_import`): *Regulated power* - Self-consumption is driven to grid import = the import limit, with discharging disabled. A feed-forward start jumps straight to the expected power for 10 s, then the PID trims the rest.\n- **No import limit**: *Max power solution* - every battery at its max charge power.\n\n## HBC+ v1.0 - two batteries per phase\n\nThe phase rules only act when `input_select.house_battery_phase_guard_mode` is **Enforce**. On **Off** and **Monitor** this flow works without phase rules.\n\n- *Max power solution*: on a shared phase only the active battery (by default the one with the lowest SoC) charges, at min(its max, the phase's fuse room). Its partner idles at 1 W. A battery alone on its phase is still capped at the fuse room, which takes the house load on that phase into account.\n- *Regulated power* goes through Self-consumption, which applies the same rules.\n\n## HBC+ v1.2 - price guard\n\n- *Set reached strategy* applies the price guard (`msg.price_override`, see the Start tab) to the follow-up strategy after the goal is reached.\n- **Price goal** (new, between *Goal* and *Charge until*): with `import_negative` and the guard **On**, the goal is forced to *batteries are full*, so a negative import price fills the batteries completely. On *Monitor* only the status shows it.\n",
+        "name": "📖 How this flow works - HBC+ v1.3 (open the Info sidebar)",
+        "info": "# HBC+ Strategy Charge v1.3 - how this flow works\n\nPart of **HBC+ v1.3** (Home Battery Control Plus), with the phase guard for two batteries per phase. HBC+ settings live in `packages/hbc_plus/hbc_battery.yaml` and on the HBC+ dashboard (**Settings** view; status on the **Phase guard** view).\n\nCharges the batteries from the grid **until a goal is reached**, then hands over to the *goal reached* strategy.\n\n## Goal (`input_select.house_battery_strategy_charge_goal`)\n\n| Goal | Reached when |\n|---|---|\n| batteries are full | every battery is at its max SoC, or the energy is at about 99.9 % of the max |\n| state of charge | the average SoC reaches `input_number.house_battery_strategy_charge_target_soc` |\n| energy reserve | usable energy reaches `input_number.house_battery_strategy_charge_target_energy` |\n| solar forecast | usable energy reaches the max energy minus today's expected PV surplus (`sensor.solar_forecast_today` minus `input_number.house_battery_solar_reserved_for_house`) |\n| anything else | not recognised -> Full stop |\n\n`input_boolean.house_battery_strategy_charge_goal_reached` shows whether the goal is reached; once it is, the strategy in `input_select.house_battery_strategy_charge_goal_reached` runs (default *Charge PV*).\n\n## Power\n\n- **Import limit on** (`input_boolean.house_battery_control_has_power_limit_import`): *Regulated power* - Self-consumption is driven to grid import = the import limit, with discharging disabled. A feed-forward start jumps straight to the expected power for 10 s, then the PID trims the rest.\n- **No import limit**: *Max power solution* - every battery at its max charge power.\n- **Power setpoint** (HBC+ v1.3, optional): a flow that calls *Charge* can set `msg.power_setpoint = { for: \"Charge\", w: <total W>, by: \"<name>\" }`. *Import at max power / setpoint* then always takes *Max power solution*, which scales the max-power solution down to `w` (same share of its max for every running battery, at least 1 W; phase rules as below). With the import limit on, it also keeps import = house load + setpoint within the limit. Ignored while the price guard is On and the import price is below zero: then it charges at max. Only used when `for` is *Charge*, so the strategy after the goal is reached never inherits it. Without it, nothing changes. The HELIOS flow uses it to charge at the power Helios planned.\n\n## HBC+ v1.0 - two batteries per phase\n\nThe phase rules only act when `input_select.house_battery_phase_guard_mode` is **Enforce**. On **Off** and **Monitor** this flow works without phase rules.\n\n- *Max power solution*: on a shared phase only the active battery (by default the one with the lowest SoC) charges, at min(its max, the phase's fuse room). Its partner idles at 1 W. A battery alone on its phase is still capped at the fuse room, which takes the house load on that phase into account.\n- *Regulated power* goes through Self-consumption, which applies the same rules.\n\n## HBC+ v1.2 - price guard\n\n- *Set reached strategy* applies the price guard (`msg.price_override`, see the Start tab) to the follow-up strategy after the goal is reached.\n- **Price goal** (new, between *Goal* and *Charge until*): with `import_negative` and the guard **On**, the goal is forced to *batteries are full*, so a negative import price fills the batteries completely. On *Monitor* only the status shows it.\n",
         "x": 250,
         "y": 40,
         "wires": []
@@ -1370,7 +1380,7 @@
         "finalize": "",
         "libs": [],
         "x": 540,
-        "y": 280,
+        "y": 336,
         "wires": [
             [
                 "08f7ceb5e2233915"
@@ -1392,7 +1402,7 @@
         "enableGlobalContextStore": true
     },
     {
-        "id": "4a7cf3147414ff05",
+        "id": "3c6a71305a008621",
         "type": "global-config",
         "env": [],
         "modules": {

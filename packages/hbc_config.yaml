@@ -1,5 +1,5 @@
 ###########################################################################################################
-# HBC+ - your installation-specific config                                                      (HBC+ v1.2)
+# HBC+ - your installation-specific config                                                      (HBC+ v1.3)
 #
 # This is the one package that belongs to YOUR installation. Updates never replace it: when you copy the
 # new packages, keep your own hbc_config.yaml (the update steps in the user guide say so).
@@ -93,6 +93,37 @@
 #           {% if is_number(v) %}{% set ns.sum = ns.sum + v | float %}{% else %}{% set ns.ok = false %}{% endif %}
 #           {% endfor %}{{ ns.sum | round(0) if ns.ok else none }}
 # END option B
+
+# ---- Option C: month peak and quarter average (capacity tariff, BE) --------------------------------------
+# HBC+ reads the highest 15-min import average of this month as sensor.p1_meter_peak_demand_current_month
+# (W or kW). A HomeWizard P1 named "P1 meter" already has it. Other meters (DSMR "Maximum demand current
+# month", or a HomeWizard with another name): uncomment and point to your sensor. Can be combined with
+# option A or B: then put this sensor under the same "- sensor:" list instead of adding a second "template:".
+# BEGIN option C
+# template:
+#   - sensor:
+#       - name: "P1 meter peak demand current month"
+#         unique_id: hbc_p1_meter_peak_demand_current_month
+#         unit_of_measurement: "W"
+#         device_class: power
+#         state_class: measurement
+#         state: >-
+#           {% set src = 'sensor.your_month_peak' %}{# << YOUR month peak sensor (W or kW) #}
+#           {% set f = 1000 if state_attr(src, 'unit_of_measurement') == 'kW' else 1 %}
+#           {{ (states(src) | float * f) | round(0) if has_value(src) else none }}
+#       # v1.3 CAPTAR quarter budget (optional): the meter's average import of the CURRENT quarter so far.
+#       # A HomeWizard P1 named "P1 meter" has it as sensor.p1_meter_average_demand. Without it HBC+ sums
+#       # sensor.p1_meter_power itself (dashboard: source Calculated).
+#       - name: "P1 meter average demand"
+#         unique_id: hbc_p1_meter_average_demand
+#         unit_of_measurement: "W"
+#         device_class: power
+#         state_class: measurement
+#         state: >-
+#           {% set src = 'sensor.your_quarter_average' %}{# << YOUR current quarter average (W or kW) #}
+#           {% set f = 1000 if state_attr(src, 'unit_of_measurement') == 'kW' else 1 %}
+#           {{ (states(src) | float * f) | round(0) if has_value(src) else none }}
+# END option C
 
 # ---------------------------------------------------------------------------------------------------------
 # Refresh HBC's price data when the data BEHIND the selected tariff source changes

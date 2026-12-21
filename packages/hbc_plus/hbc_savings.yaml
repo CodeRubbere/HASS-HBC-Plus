@@ -1,0 +1,673 @@
+# yaml-language-server: $schema=http://schemas.home-assistant.io/configuration
+###########################################################################################################
+# HBC+ v1.3 - savings and load forecast
+#
+# One package file for: hbc_savings.yaml, hbc_load_forecast.yaml.
+# Merged in v1.3 (fewer files to copy). Each part keeps its own section below, marked "---- <part> ----";
+# entity ids did not change, so your settings and history stay.
+###########################################################################################################
+
+# ==== hbc_savings =========================================================================================
+###########################################################################################################
+# HBC+ v1.3 - savings (F1) and measured round-trip efficiency (F2)
+#
+# F1: every quarter HBC+ works out two bills: what your energy cost WITH the batteries, and what it would
+# have cost WITHOUT them. Savings = without - with, per day, month and year in EUR.
+#   with    = E_import * p_buy - E_export * p_sell
+#   N       = (E_import - E_export) - (E_charge - E_discharge)        net grid energy without batteries
+#   without = max(N, 0) * p_buy - max(-N, 0) * p_sell
+#   stored PV = min(E_charge, max(-N, 0)); the rest of E_charge is charged from the grid.
+# Prices (ct/kWh) are those of the quarter, taken from sensor.hbc_energy_prices_data (marks) when the quarter
+# STARTS, so the quarter 23:45-00:00 is valued right even when the price list is refreshed at midnight.
+# A quarter with a gap (HA down for more than 20 minutes, no price, counter reset) is skipped and counted
+# in quarters_missing. Fixed costs are left out: they are the same with and without batteries.
+#
+# F2: once a day (00:05) the battery energy counters and the stored energy are snapshotted (8 days kept, in
+#   sensor.hbc_round_trip_efficiency_snapshots so they survive a restart).
+#   efficiency = (dE_discharge + dE_stored) / dE_charge over 7 days, measured on the AC side.
+#   suggested Minimum spread = (1 - efficiency) * p_high + wear cost, rounded up to whole cents.
+# The suggestion is never applied automatically: use the button on the Savings view.
+#
+# Optional (off by default): input_boolean.house_battery_dynamic_use_efficiency makes Dynamic pair on
+# efficiency x high - low >= Minimum spread (Determine price strategy, Node-RED). The losses are then already
+# taken out, so the suggestion becomes just the wear cost (no double counting). Off, or efficiency unknown:
+# Dynamic pairs exactly as in v1.2.
+#
+# Signs as everywhere in HBC+: sensor.p1_meter_power positive on import, sensor.marstek_mN_battery_power
+# positive while charging.
+###########################################################################################################
+
+# ==== hbc_load_forecast ===================================================================================
+###########################################################################################################
+# HBC+ v1.3 - house load forecast (F9)
+#
+# HBC+ learns how much power the house draws from the grid and the batteries per quarter of the day, separately
+# for working days and weekend days, and forecasts the next 24 hours from that.
+#
+#   sensor.hbc_load_profile            learned days; attributes wd / we = 96 quarter averages (W), n_wd / n_we
+#                                      = learned quarters. Updated every quarter, kept across restarts.
+#   sensor.hbc_load_forecast           expected house demand for the next 24 hours (kWh); attribute forecast =
+#                                      96 values (W) from attribute start
+#   sensor.hbc_load_forecast_expensive expected house demand in the coming quarters Dynamic marked expensive (kWh)
+#   input_boolean.house_battery_dynamic_use_load_forecast   Dynamic charges only what the expensive quarters need
+#   input_number.house_battery_load_forecast_margin         extra on top of the forecast (%), default 15
+#   script.hbc_load_profile_reset      forget the profile (after a big change: heat pump, EV, new household)
+#
+# What is learned: house demand = grid import - export - battery charge + battery discharge, i.e. what the house
+# used from the grid and the batteries together (PV already subtracted), per quarter, never below 0. Taken from
+# the energy counters of hbc_savings.yaml, so they are required. Each quarter updates its slot with an
+# exponential average (new value weighs 0.15): stable after about two weeks, follows the seasons slowly.
+# Working day or weekend: by the weekday; with the Workday integration (binary_sensor.workday_sensor), a public
+# holiday today counts as a weekend day.
+#
+# Dynamic (Node-RED, Determine price strategy) uses the profile only when the switch is on, the cheap strategy
+# is Charge, the expensive strategy is not Sell, and at least 7 working days and 4 weekend days are learned.
+# Then, per day, it keeps only as many cheap quarters as it needs to charge the expected demand of that day's
+# expensive quarters (plus the margin, minus what is already stored), the cheapest first. Switch off: exactly
+# as v1.3.
+###########################################################################################################
+
+input_boolean:
+  # ---- hbc_savings ----
+  # No 'initial': off on first install, and your choice is kept across restarts.
+  house_battery_dynamic_use_efficiency:
+    name: Price uses measured efficiency
+    icon: mdi:battery-sync
+
+  # ---- hbc_load_forecast ----
+  # No 'initial': off on first install, and your choice is kept across restarts.
+  house_battery_dynamic_use_load_forecast:
+    name: Price uses load forecast
+    icon: mdi:home-lightning-bolt-outline
+
+input_number:
+  # ---- hbc_savings ----
+  house_battery_wear_cost:
+    name: Battery wear cost
+    icon: mdi:battery-heart-variant
+    min: 0
+    max: 10
+    step: 0.5
+    unit_of_measurement: "ct/kWh"
+    mode: box
+
+  # ---- hbc_load_forecast ----
+  house_battery_load_forecast_margin:
+    name: Load forecast margin
+    icon: mdi:plus-circle-outline
+    min: 0
+    max: 50
+    step: 5
+    unit_of_measurement: "%"
+    mode: slider
+
+template:
+  # ---- hbc_savings ----
+  # Version of this package file (HBC+ version check: 'HBC+ health' in Node-RED compares every
+  # package with the flows; tools/set-version.py sets it on a release).
+  - sensor:
+      - name: "HBC version hbc_savings"
+        unique_id: hbc_version_hbc_savings
+        icon: mdi:tag-outline
+        state: "1.3.0"
+
+  # --- Power, split by sign (W) ----------------------------------------------------------------------------
+  - sensor:
+      - name: "HBC grid import power"
+        unique_id: hbc_grid_import_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: "{{ has_value('sensor.p1_meter_power') }}"
+        state: "{{ [states('sensor.p1_meter_power') | float(0), 0] | max | round(0) }}"
+      - name: "HBC grid export power"
+        unique_id: hbc_grid_export_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: "{{ has_value('sensor.p1_meter_power') }}"
+        state: "{{ [-(states('sensor.p1_meter_power') | float(0)), 0] | max | round(0) }}"
+      # Per battery, so one battery charging while another discharges does not cancel out.
+      - name: "HBC battery charge power"
+        unique_id: hbc_battery_charge_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: >-
+          {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
+          {%- set ns = namespace(w=0) -%}
+          {%- for i in range(1, n + 1) -%}
+            {%- set ns.w = ns.w + [states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0), 0] | max -%}
+          {%- endfor -%}
+          {{ ns.w | round(0) }}
+      - name: "HBC battery discharge power"
+        unique_id: hbc_battery_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: >-
+          {%- set n = [states('input_number.house_battery_count') | int(0), 6] | min -%}
+          {%- set ns = namespace(w=0) -%}
+          {%- for i in range(1, n + 1) -%}
+            {%- set ns.w = ns.w + [-(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0)), 0] | max -%}
+          {%- endfor -%}
+          {{ ns.w | round(0) }}
+
+  # --- F1: settle the quarter that just ended ---------------------------------------------------------------
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+    action:
+      - variables:
+          counters: >-
+            {{ {'imp': states('sensor.hbc_grid_import_energy'), 'exp': states('sensor.hbc_grid_export_energy'),
+                'ch': states('sensor.hbc_battery_charge_energy'), 'dis': states('sensor.hbc_battery_discharge_energy')} }}
+          ok_counters: "{{ counters.values() | select('is_number') | list | count == 4 }}"
+          price: >-
+            {%- set ts = as_timestamp(now()) -%}
+            {%- set ns = namespace(p=none, s=none) -%}
+            {%- for m in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+              {%- if as_timestamp(m.start, 0) <= ts < as_timestamp(m.end, 0) and m.price is number -%}
+                {%- set ns.p = m.price -%}
+                {%- set ns.s = m.sell if m.sell is defined and m.sell is number else m.price -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {'in': ns.p, 'out': ns.s} }}
+          snap: "{{ state_attr('sensor.hbc_savings_total', 'snap') or {} }}"
+          cur: >-
+            {{ {'ts': as_timestamp(now()) | round(0),
+                'imp': counters.imp | float(0), 'exp': counters.exp | float(0),
+                'ch': counters.ch | float(0), 'dis': counters.dis | float(0),
+                'pin': price['in'], 'pout': price['out']} if ok_counters else {} }}
+          q: >-
+            {%- set ok = ok_counters and snap.get('ts') is number and snap.get('pin') is number
+                         and 0 < cur.ts - snap.ts <= 1200 -%}
+            {%- if ok -%}
+              {%- set di = cur.imp - snap.imp -%}{%- set de = cur.exp - snap.exp -%}
+              {%- set dc = cur.ch - snap.ch -%}{%- set dd = cur.dis - snap.dis -%}
+              {%- set ok = di >= 0 and de >= 0 and dc >= 0 and dd >= 0 -%}
+            {%- endif -%}
+            {%- if ok -%}
+              {%- set pin = snap.pin -%}{%- set pout = snap.pout if snap.pout is number else snap.pin -%}
+              {%- set c_with = (di * pin - de * pout) / 100 -%}
+              {%- set n = (di - de) - (dc - dd) -%}
+              {%- set c_without = ([n, 0] | max * pin - [-n, 0] | max * pout) / 100 -%}
+              {%- set pv = [dc, [-n, 0] | max] | min -%}
+              {{ {'ok': true, 'cost_with': c_with | round(5), 'cost_without': c_without | round(5),
+                  'saving': (c_without - c_with) | round(5), 'pv_kwh': pv | round(4), 'grid_kwh': (dc - pv) | round(4),
+                  'import_kwh': di | round(4), 'export_kwh': de | round(4), 'charge_kwh': dc | round(4),
+                  'discharge_kwh': dd | round(4), 'buy': pin, 'sell': pout} }}
+            {%- else -%}
+              {{ {'ok': false} }}
+            {%- endif -%}
+          first: "{{ snap | count == 0 }}"
+    sensor:
+      - name: "HBC savings total"
+        unique_id: hbc_savings_total
+        icon: mdi:piggy-bank-outline
+        unit_of_measurement: EUR
+        device_class: monetary
+        state_class: total
+        state: >-
+          {{ ((states('sensor.hbc_savings_total') | float(0)) + (q.saving if q.ok else 0)) | round(4) }}
+        attributes:
+          cost_with: "{{ ((state_attr('sensor.hbc_savings_total', 'cost_with') or 0) + (q.cost_with if q.ok else 0)) | round(4) }}"
+          cost_without: "{{ ((state_attr('sensor.hbc_savings_total', 'cost_without') or 0) + (q.cost_without if q.ok else 0)) | round(4) }}"
+          pv_stored_kwh: "{{ ((state_attr('sensor.hbc_savings_total', 'pv_stored_kwh') or 0) + (q.pv_kwh if q.ok else 0)) | round(3) }}"
+          grid_charged_kwh: "{{ ((state_attr('sensor.hbc_savings_total', 'grid_charged_kwh') or 0) + (q.grid_kwh if q.ok else 0)) | round(3) }}"
+          quarters_ok: "{{ (state_attr('sensor.hbc_savings_total', 'quarters_ok') or 0) + (1 if q.ok else 0) }}"
+          quarters_missing: "{{ (state_attr('sensor.hbc_savings_total', 'quarters_missing') or 0) + (0 if q.ok or first else 1) }}"
+          last_quarter: "{{ q }}"
+          snap: "{{ cur }}"
+
+  # Running totals as their own sensors, for the long-term statistics and the utility meters.
+  - sensor:
+      - name: "HBC cost with battery total"
+        unique_id: hbc_cost_with_battery_total
+        unit_of_measurement: EUR
+        device_class: monetary
+        state_class: total
+        availability: "{{ has_value('sensor.hbc_savings_total') }}"
+        state: "{{ state_attr('sensor.hbc_savings_total', 'cost_with') | float(0) }}"
+      - name: "HBC cost without battery total"
+        unique_id: hbc_cost_without_battery_total
+        unit_of_measurement: EUR
+        device_class: monetary
+        state_class: total
+        availability: "{{ has_value('sensor.hbc_savings_total') }}"
+        state: "{{ state_attr('sensor.hbc_savings_total', 'cost_without') | float(0) }}"
+      - name: "HBC PV stored energy total"
+        unique_id: hbc_pv_stored_energy_total
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        availability: "{{ has_value('sensor.hbc_savings_total') }}"
+        state: "{{ state_attr('sensor.hbc_savings_total', 'pv_stored_kwh') | float(0) }}"
+      - name: "HBC grid charged energy total"
+        unique_id: hbc_grid_charged_energy_total
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        availability: "{{ has_value('sensor.hbc_savings_total') }}"
+        state: "{{ state_attr('sensor.hbc_savings_total', 'grid_charged_kwh') | float(0) }}"
+
+  # --- F2: round-trip efficiency over 7 days ----------------------------------------------------------------
+  - triggers:
+      - trigger: time
+        at: "00:05:00"
+        id: daily
+      - trigger: homeassistant
+        event: start
+        id: start
+    action:
+      - variables:
+          # v1.3 2026-12-11: the snapshots live in sensor.hbc_round_trip_efficiency_snapshots, whose state is always a
+          # number (the count). Home Assistant only restores a trigger template sensor whose last state was not
+          # unknown, and the efficiency is unknown for the first 8 days, so the list kept there was lost at every
+          # restart. The old attribute is read once as a fallback, so an install that updates keeps what it has.
+          prev: >-
+            {{ state_attr('sensor.hbc_round_trip_efficiency_snapshots', 'days')
+               or state_attr('sensor.hbc_round_trip_efficiency', 'days') or [] }}
+          today: >-
+            {{ {'d': now().date() | string,
+                'ch': states('sensor.hbc_battery_charge_energy') | float(none),
+                'dis': states('sensor.hbc_battery_discharge_energy') | float(none),
+                'st': states('input_number.house_battery_total_available_energy') | float(none)} }}
+          have_today: "{{ prev | selectattr('d', 'eq', today.d) | list | count > 0 }}"
+          valid: "{{ today.ch is number and today.dis is number and today.st is number }}"
+          days: "{{ (prev if have_today or not valid else prev + [today])[-8:] }}"
+          calc: >-
+            {%- if days | count >= 8 -%}
+              {%- set a = days[0] -%}{%- set b = days[-1] -%}
+              {%- set dc = b.ch - a.ch -%}{%- set dd = b.dis - a.dis -%}{%- set ds = b.st - a.st -%}
+              {%- if dc >= 5 and dd >= 0 -%}
+                {%- set eta = (dd + ds) / dc * 100 -%}
+                {{ {'eta': eta | round(1), 'ch': dc | round(2), 'dis': dd | round(2), 'st': ds | round(2),
+                    'warning': ('efficiency above 100 % or below 50 %: check the sign of the P1 and battery power sensors'
+                                if eta > 100 or eta < 50 else none)} }}
+              {%- else -%}
+                {{ {'eta': none, 'ch': dc | round(2), 'dis': dd | round(2), 'st': ds | round(2),
+                    'warning': ('less than 5 kWh charged in 7 days' if dc < 5 else 'counter reset')} }}
+              {%- endif -%}
+            {%- else -%}
+              {{ {'eta': none, 'warning': 'collecting data: ' ~ (days | count) ~ ' of 8 daily snapshots'} }}
+            {%- endif -%}
+    sensor:
+      - name: "HBC round trip efficiency"
+        unique_id: hbc_round_trip_efficiency
+        icon: mdi:battery-sync
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ calc.eta if calc.eta is not none else none }}"
+        attributes:
+          charged_kwh: "{{ calc.get('ch') }}"
+          discharged_kwh: "{{ calc.get('dis') }}"
+          stored_delta_kwh: "{{ calc.get('st') }}"
+          window_days: 7
+          warning: "{{ calc.get('warning') }}"
+          days: "{{ days }}"
+          # v1.3 2026-11-30: one-line summary for the folded Settings row on the Savings view.
+          settings: "wear cost {{ states('input_number.house_battery_wear_cost') | float(0) | round(1) | string | replace('.0', '') }} ct/kWh"
+      # v1.3 2026-12-11: the store for the daily snapshots (see prev above). State = number of snapshots kept (0-8),
+      # never unknown, so the list survives a restart; a restart in the middle of the 8 days carries on from there.
+      - name: "HBC round trip efficiency snapshots"
+        unique_id: hbc_round_trip_efficiency_snapshots
+        icon: mdi:battery-sync-outline
+        state: "{{ days | count }}"
+        attributes:
+          days: "{{ days }}"
+          last_snapshot: "{{ (days | last).d if days | count > 0 else none }}"
+
+  - sensor:
+      - name: "HBC suggested minimum spread"
+        unique_id: hbc_suggested_minimum_spread
+        icon: mdi:cash-check
+        unit_of_measurement: "ct"
+        availability: "{{ has_value('sensor.hbc_round_trip_efficiency') }}"
+        state: >-
+          {%- set eta = states('sensor.hbc_round_trip_efficiency') | float(0) / 100 -%}
+          {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+          {%- set high = marks | selectattr('mark', 'defined') | selectattr('mark', 'eq', 'high')
+                         | map(attribute='price') | select('is_number') | list -%}
+          {%- if high | count == 0 -%}
+            {%- set allp = marks | map(attribute='price') | select('is_number') | sort(reverse=true) | list -%}
+            {%- set high = allp[:[(allp | count / 4) | round(0, 'ceil') | int, 1] | max] -%}
+          {%- endif -%}
+          {%- set p_high = (high | sum / high | count) if high | count > 0 else 0 -%}
+          {%- set wear = states('input_number.house_battery_wear_cost') | float(0) -%}
+          {%- set loss = 0 if is_state('input_boolean.house_battery_dynamic_use_efficiency', 'on') else (1 - eta) * p_high -%}
+          {{ [[(loss + wear) | round(0, 'ceil') | int, 0] | max, 20] | min }}
+        attributes:
+          p_high: >-
+            {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+            {%- set high = marks | selectattr('mark', 'defined') | selectattr('mark', 'eq', 'high')
+                           | map(attribute='price') | select('is_number') | list -%}
+            {%- if high | count == 0 -%}
+              {%- set allp = marks | map(attribute='price') | select('is_number') | sort(reverse=true) | list -%}
+              {%- set high = allp[:[(allp | count / 4) | round(0, 'ceil') | int, 1] | max] -%}
+            {%- endif -%}
+            {{ ((high | sum / high | count) | round(1)) if high | count > 0 else none }}
+          efficiency: "{{ states('sensor.hbc_round_trip_efficiency') }}"
+          wear_cost: "{{ states('input_number.house_battery_wear_cost') | float(0) }}"
+          # loss_in_spread: the loss is part of the suggestion; wear_only: Dynamic already takes the loss out
+          basis: "{{ 'wear_only' if is_state('input_boolean.house_battery_dynamic_use_efficiency', 'on') else 'loss_in_spread' }}"
+
+  # ---- hbc_load_forecast ----
+
+  # --- learn: every quarter, the quarter that just ended -------------------------------------------------------
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+      - trigger: event
+        event_type: hbc_load_profile_reset
+        id: reset
+    action:
+      - variables:
+          c: >-
+            {{ {'imp': states('sensor.hbc_grid_import_energy'), 'exp': states('sensor.hbc_grid_export_energy'),
+                'ch': states('sensor.hbc_battery_charge_energy'), 'dis': states('sensor.hbc_battery_discharge_energy')} }}
+          ok_c: "{{ c.values() | select('is_number') | list | count == 4 }}"
+          cur: >-
+            {{ {'ts': as_timestamp(now()) | round(0), 'imp': c.imp | float(0), 'exp': c.exp | float(0),
+                'ch': c.ch | float(0), 'dis': c.dis | float(0)} if ok_c else {} }}
+          snap: "{{ state_attr('sensor.hbc_load_profile', 'snap') or {} }}"
+          qstart: "{{ (now() - timedelta(minutes=15)).isoformat() }}"
+          idx: >-
+            {%- set s = as_datetime(qstart) | as_local -%}
+            {{ s.hour * 4 + (s.minute // 15) }}
+          weekend: >-
+            {%- set s = as_datetime(qstart) | as_local -%}
+            {%- if s.date() == now().date() and states('binary_sensor.workday_sensor') in ['on', 'off'] -%}
+              {{ is_state('binary_sensor.workday_sensor', 'off') }}
+            {%- else -%}
+              {{ s.weekday() >= 5 }}
+            {%- endif -%}
+          w: >-
+            {%- set ok = trigger.id != 'reset' and ok_c and snap.get('ts') is number and 800 <= cur.ts - snap.ts <= 1000 -%}
+            {%- if ok -%}
+              {%- set d = [cur.imp - snap.imp, cur.exp - snap.exp, cur.ch - snap.ch, cur.dis - snap.dis] -%}
+              {%- set ok = d | select('lt', 0) | list | count == 0 -%}
+            {%- endif -%}
+            {%- if ok -%}
+              {{ ([(d[0] - d[1]) - (d[2] - d[3]), 0] | max * 3600000 / (cur.ts - snap.ts)) | round(0) }}
+            {%- else -%}
+              -1
+            {%- endif -%}
+          old_wd: >-
+            {%- set l = [] if trigger.id == 'reset' else (state_attr('sensor.hbc_load_profile', 'wd') or []) -%}
+            {{ l if l | count == 96 else [none] * 96 }}
+          old_we: >-
+            {%- set l = [] if trigger.id == 'reset' else (state_attr('sensor.hbc_load_profile', 'we') or []) -%}
+            {{ l if l | count == 96 else [none] * 96 }}
+          upd: "{{ w | int(-1) >= 0 }}"
+          new: >-
+            {%- set old = old_we if weekend else old_wd -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for v in old -%}
+              {%- if upd and loop.index0 == idx | int -%}
+                {%- set ns.l = ns.l + [(w | float if v is none else 0.85 * v + 0.15 * (w | float)) | round(0)] -%}
+              {%- else -%}
+                {%- set ns.l = ns.l + [v] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          n_wd: >-
+            {{ 0 if trigger.id == 'reset' else (state_attr('sensor.hbc_load_profile', 'n_wd') | int(0)) + (1 if upd and not weekend else 0) }}
+          n_we: >-
+            {{ 0 if trigger.id == 'reset' else (state_attr('sensor.hbc_load_profile', 'n_we') | int(0)) + (1 if upd and weekend else 0) }}
+    sensor:
+      - name: "HBC load profile"
+        unique_id: hbc_load_profile
+        icon: mdi:home-analytics
+        unit_of_measurement: d
+        state: "{{ ((n_wd | int + n_we | int) / 96) | round(1) }}"
+        attributes:
+          wd: "{{ old_wd if weekend else new }}"
+          we: "{{ new if weekend else old_we }}"
+          n_wd: "{{ n_wd | int }}"
+          n_we: "{{ n_we | int }}"
+          days_wd: "{{ (n_wd | int / 96) | round(1) }}"
+          days_we: "{{ (n_we | int / 96) | round(1) }}"
+          last: "{{ {'quarter': qstart, 'w': w | int, 'weekend': weekend} }}"
+          snap: "{{ cur }}"
+
+  # --- forecast ------------------------------------------------------------------------------------------------
+  - sensor:
+      - name: "HBC load forecast"
+        unique_id: hbc_load_forecast
+        icon: mdi:home-lightning-bolt-outline
+        unit_of_measurement: kWh
+        availability: "{{ (state_attr('sensor.hbc_load_profile', 'wd') or []) | count == 96 }}"
+        state: >-
+          {%- set wd = state_attr('sensor.hbc_load_profile', 'wd') or [] -%}
+          {%- set we = state_attr('sensor.hbc_load_profile', 'we') or [] -%}
+          {%- set hol = is_state('binary_sensor.workday_sensor', 'off') -%}
+          {%- set t0 = now().replace(minute=(now().minute // 15) * 15, second=0, microsecond=0) -%}
+          {%- set ns = namespace(e=0) -%}
+          {%- for k in range(96) -%}
+            {%- set t = t0 + timedelta(minutes=15 * k) -%}
+            {%- set q = t.hour * 4 + t.minute // 15 -%}
+            {%- set wkend = (hol if t.date() == now().date() else false) or t.weekday() >= 5 -%}
+            {%- set a = (we if wkend else wd)[q] -%}
+            {%- set b = (wd if wkend else we)[q] -%}
+            {%- set v = a if a is number else (b if b is number else 0) -%}
+            {%- set ns.e = ns.e + v / 4000 -%}
+          {%- endfor -%}
+          {{ ns.e | round(2) }}
+        attributes:
+          start: "{{ now().replace(minute=(now().minute // 15) * 15, second=0, microsecond=0).isoformat() }}"
+          forecast: >-
+            {%- set wd = state_attr('sensor.hbc_load_profile', 'wd') or [] -%}
+            {%- set we = state_attr('sensor.hbc_load_profile', 'we') or [] -%}
+            {%- set hol = is_state('binary_sensor.workday_sensor', 'off') -%}
+            {%- set t0 = now().replace(minute=(now().minute // 15) * 15, second=0, microsecond=0) -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for k in range(96) -%}
+              {%- set t = t0 + timedelta(minutes=15 * k) -%}
+              {%- set q = t.hour * 4 + t.minute // 15 -%}
+              {%- set wkend = (hol if t.date() == now().date() else false) or t.weekday() >= 5 -%}
+              {%- set a = (we if wkend else wd)[q] -%}
+              {%- set b = (wd if wkend else we)[q] -%}
+              {%- set ns.l = ns.l + [a if a is number else (b if b is number else none)] -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          learned: >-
+            {{ (state_attr('sensor.hbc_load_profile', 'n_wd') | int(0)) >= 7 * 96
+               and (state_attr('sensor.hbc_load_profile', 'n_we') | int(0)) >= 4 * 96 }}
+          # v1.3 2026-11-30: one-line summary for the folded Settings row on the Savings view.
+          settings: "margin {{ states('input_number.house_battery_load_forecast_margin') | int(15) }} % · forget the learned profile"
+
+      - name: "HBC load forecast expensive"
+        unique_id: hbc_load_forecast_expensive
+        icon: mdi:cash-clock
+        unit_of_measurement: kWh
+        availability: "{{ (state_attr('sensor.hbc_load_profile', 'wd') or []) | count == 96 }}"
+        state: >-
+          {%- set wd = state_attr('sensor.hbc_load_profile', 'wd') or [] -%}
+          {%- set we = state_attr('sensor.hbc_load_profile', 'we') or [] -%}
+          {%- set hol = is_state('binary_sensor.workday_sensor', 'off') -%}
+          {%- set ts = as_timestamp(now()) -%}
+          {%- set ns = namespace(e=0) -%}
+          {%- for m in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+            {%- if m.mark == 'high' and as_timestamp(m.end, 0) > ts -%}
+              {%- set s = as_local(as_datetime(m.start)) -%}
+              {%- set h = (as_timestamp(m.end, 0) - [as_timestamp(m.start, 0), ts] | max) / 3600 -%}
+              {%- set q = s.hour * 4 + s.minute // 15 -%}
+              {%- set wkend = (hol if s.date() == now().date() else false) or s.weekday() >= 5 -%}
+              {%- set a = (we if wkend else wd)[q] -%}
+              {%- set b = (wd if wkend else we)[q] -%}
+              {%- set v = a if a is number else (b if b is number else 0) -%}
+              {%- set ns.e = ns.e + v * h / 1000 -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.e | round(2) }}
+
+# Recorder exclusions for this package are in hbc_control.yaml: Home Assistant allows `recorder: exclude:` in one
+# package only (a second one makes that package fail to load).
+
+  # ---- hbc_savings ----
+  # Export 15 min badge (v1.3): the share of the export limit's quarter energy (Limit power to grid x 15 min)
+  # already fed in this quarter, with a forecast to the quarter end at the current export power. Display only:
+  # export peak shaving itself works on instant power.
+  - sensor:
+      - name: "HBC export quarter used"
+        unique_id: hbc_export_quarter_used
+        unit_of_measurement: "%"
+        icon: mdi:transmission-tower-import
+        availability: >-
+          {{ has_value('sensor.hbc_grid_export_quarter')
+             and states('input_number.house_battery_control_power_limit_export') | float(0) > 0 }}
+        state: >-
+          {%- set budget = states('input_number.house_battery_control_power_limit_export') | float(0) * 0.25 -%}
+          {{ (states('sensor.hbc_grid_export_quarter') | float(0) * 1000 / budget * 100) | round(0) if budget > 0 else 0 }}
+        attributes:
+          used_wh: "{{ (states('sensor.hbc_grid_export_quarter') | float(0) * 1000) | round(0) }}"
+          budget_wh: "{{ (states('input_number.house_battery_control_power_limit_export') | float(0) * 0.25) | round(0) }}"
+          # what the quarter ends at if the current export power holds (now() re-renders it every minute)
+          forecast_pct: >-
+            {%- set budget = states('input_number.house_battery_control_power_limit_export') | float(0) * 0.25 -%}
+            {%- set left = 900 - (as_timestamp(now()) | int) % 900 -%}
+            {%- set wh = states('sensor.hbc_grid_export_quarter') | float(0) * 1000
+                         + states('sensor.hbc_grid_export_power') | float(0) * left / 3600 -%}
+            {{ (wh / budget * 100) | round(0) if budget > 0 else 0 }}
+
+sensor:
+  # ---- hbc_savings ----
+  - platform: integration
+    source: sensor.hbc_grid_import_power
+    name: HBC grid import energy
+    unique_id: hbc_grid_import_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 4
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_grid_export_power
+    name: HBC grid export energy
+    unique_id: hbc_grid_export_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 4
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_battery_charge_power
+    name: HBC battery charge energy
+    unique_id: hbc_battery_charge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 4
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_battery_discharge_power
+    name: HBC battery discharge energy
+    unique_id: hbc_battery_discharge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 4
+    max_sub_interval:
+      minutes: 1
+
+utility_meter:
+  # ---- hbc_savings ----
+  hbc_savings_today:
+    name: HBC savings today
+    source: sensor.hbc_savings_total
+    cycle: daily
+    net_consumption: true
+  hbc_savings_month:
+    name: HBC savings month
+    source: sensor.hbc_savings_total
+    cycle: monthly
+    net_consumption: true
+  hbc_savings_year:
+    name: HBC savings year
+    source: sensor.hbc_savings_total
+    cycle: yearly
+    net_consumption: true
+  hbc_cost_with_battery_today:
+    name: HBC cost with battery today
+    source: sensor.hbc_cost_with_battery_total
+    cycle: daily
+    net_consumption: true
+  hbc_cost_without_battery_today:
+    name: HBC cost without battery today
+    source: sensor.hbc_cost_without_battery_total
+    cycle: daily
+    net_consumption: true
+  hbc_cost_with_battery_month:
+    name: HBC cost with battery month
+    source: sensor.hbc_cost_with_battery_total
+    cycle: monthly
+    net_consumption: true
+  hbc_cost_without_battery_month:
+    name: HBC cost without battery month
+    source: sensor.hbc_cost_without_battery_total
+    cycle: monthly
+    net_consumption: true
+  hbc_pv_stored_energy_month:
+    name: HBC PV stored energy month
+    source: sensor.hbc_pv_stored_energy_total
+    cycle: monthly
+  hbc_grid_charged_energy_month:
+    name: HBC grid charged energy month
+    source: sensor.hbc_grid_charged_energy_total
+    cycle: monthly
+  # Export 15 min badge (v1.3): grid export in the current quarter, resets at :00, :15, :30 and :45
+  hbc_grid_export_quarter:
+    name: HBC grid export quarter
+    source: sensor.hbc_grid_export_energy
+    cycle: quarter-hourly
+
+script:
+  # ---- hbc_savings ----
+  hbc_apply_suggested_spread:
+    alias: "HBC+: use the suggested Minimum spread"
+    icon: mdi:cash-check
+    mode: single
+    sequence:
+      - if: "{{ not has_value('sensor.hbc_suggested_minimum_spread') }}"
+        then:
+          - stop: "No suggestion yet: the round-trip efficiency is still unknown"
+            error: true
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_strategy_dynamic_threshold_delta
+        data:
+          value: "{{ states('sensor.hbc_suggested_minimum_spread') | int(0) }}"
+
+# Recorder exclusions for this package are in hbc_control.yaml: Home Assistant allows `recorder: exclude:` in one
+# package only (a second one makes that package fail to load).
+
+  # ---- hbc_load_forecast ----
+  hbc_load_profile_reset:
+    alias: "HBC+: forget the learned load profile"
+    icon: mdi:restore
+    mode: single
+    sequence:
+      - event: hbc_load_profile_reset
+
+automation:
+  # ---- hbc_load_forecast ----
+  # Default margin on first install (the profile does not exist yet then).
+  - id: hbc_load_forecast_defaults
+    alias: "HBC+ load forecast: defaults on first start"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: template
+        value_template: "{{ states('sensor.hbc_load_profile') in ['unknown', 'unavailable'] }}"
+    actions:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.house_battery_load_forecast_margin
+        data:
+          value: 15

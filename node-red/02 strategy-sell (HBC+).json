@@ -2,7 +2,7 @@
     {
         "id": "17d7519059560984",
         "type": "tab",
-        "label": "HBC+ Strategy Sell v1.2.1",
+        "label": "HBC+ Strategy Sell v1.3",
         "disabled": false,
         "info": "",
         "env": []
@@ -21,7 +21,7 @@
             "0712571b7dcc2a15"
         ],
         "x": 34,
-        "y": 139,
+        "y": 173,
         "w": 192,
         "h": 182
     },
@@ -39,7 +39,7 @@
             "3e6cccb8afd6a245"
         ],
         "x": 34,
-        "y": 519,
+        "y": 553,
         "w": 192,
         "h": 142
     },
@@ -63,9 +63,9 @@
             "dfb5b921e72ab3c3",
             "34758c3503310661"
         ],
-        "x": 254,
-        "y": 419,
-        "w": 832,
+        "x": 264,
+        "y": 459,
+        "w": 862,
         "h": 202
     },
     {
@@ -98,7 +98,7 @@
             "3fdd30412a5814c4"
         ],
         "x": 254,
-        "y": 139,
+        "y": 173,
         "w": 1898,
         "h": 262
     },
@@ -118,7 +118,7 @@
             "5841f791f503ecc3"
         ],
         "x": 34,
-        "y": 419,
+        "y": 453,
         "w": 182,
         "h": 82
     },
@@ -138,9 +138,25 @@
             "173342f0b639bbc4"
         ],
         "x": 1454,
-        "y": 259,
+        "y": 293,
         "w": 672,
         "h": 82
+    },
+    {
+        "id": "929f37aa1c6067c6",
+        "type": "function",
+        "z": "17d7519059560984",
+        "name": "HBC+ version",
+        "func": "// No input: see On Start / On Stop.\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '1.3.0';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
+        "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
+        "libs": [],
+        "x": 120,
+        "y": 80,
+        "wires": []
     },
     {
         "id": "14674e102a96675f",
@@ -149,7 +165,7 @@
         "name": "Home Battery Strategy",
         "info": "The `Home Battery Start` flow will call this strategy flow\nby matching the strategy name with the Link In name.\n\nConfigure the Link In node in the Start group.\n\nDon't modify other parts of the Start and End groups.\nThey handle the calling and returning for you.",
         "x": 140,
-        "y": 100,
+        "y": 134,
         "wires": []
     },
     {
@@ -160,7 +176,7 @@
         "name": "Sell",
         "links": [],
         "x": 110,
-        "y": 280,
+        "y": 314,
         "wires": [
             [
                 "0712571b7dcc2a15"
@@ -176,7 +192,7 @@
         "name": "Start (readme)",
         "info": "# Setting up your battery strategy flow\n\n## Setup\nName the `Link In node` in this start group exactly after the <select> option configured in your\nselect_input.house_battery_strategy\n\nconfigure select options in:\nhbc_control.yaml\n\n### example\n`house_battery_strategy:\n  name: House Battery Strategy\n  options:\n    - AcmE example`\n\nThe above creates a select option, allowing user to select 'AcmE example'\n\nWhen selected, battery control will search for a flow containing a Link In node\ncalled 'AcmE example' (case sensitive).",
         "x": 130,
-        "y": 180,
+        "y": 214,
         "wires": []
     },
     {
@@ -193,7 +209,7 @@
         "finalize": "",
         "libs": [],
         "x": 110,
-        "y": 220,
+        "y": 254,
         "wires": [
             [
                 "d31b8e8647339c0e"
@@ -209,7 +225,7 @@
         "mode": "return",
         "links": [],
         "x": 185,
-        "y": 620,
+        "y": 654,
         "wires": []
     },
     {
@@ -220,7 +236,7 @@
         "name": "End (readme)",
         "info": "Should return a solution_array of battery objects\n\n## battery object format\n`{{id: string|number, mode: string, power: number}} battery solution`\n- id is an arbitrary battery ID\n- mode is \"stop\", \"charge\", \"discharge\" for Marstek\n- power in Watts\n\n### example array\nreturn this type of solution_array via msg.solutions\n` \nlet solution_array = [];\nsolution_array.push({id:\"M1\", mode: \"charge\", power: 100}); // per battery\nreturn {solutions: solution_array};\n` ",
         "x": 130,
-        "y": 560,
+        "y": 594,
         "wires": []
     },
     {
@@ -229,15 +245,15 @@
         "z": "17d7519059560984",
         "g": "cb55caed48fda19c",
         "name": "Max power solution",
-        "func": "// Logger, usage: log(this, \"\");\nconst log = (global.get('logger') || (() => {}));\nlog(this, \"Discharge at **max. power**\");\n\n// INPUT\nlet batteries = msg.batteries;\nlet solution_array = [];\n\n// HBC+ phase guard (2026-11-14), only when msg.phase_plus.mode === 'Enforce':\n// on a shared phase only the planner-active battery runs (others idle at 1 W, relay stays\n// engaged) and the total stays within the fuse room. Otherwise: every battery at max, as before.\nconst pp = msg.phase_plus;\nconst enforce = !!(pp && pp.mode === 'Enforce' && pp.phases);\nconst left = {};\nif (enforce) for (const [ph, e] of Object.entries(pp.phases)) left[ph] = Number(e.room && e.room.discharge) || 0;\n\n// build solution\nmsg.batteries.forEach(battery => {\n    let calculatedPower = Number(battery.discharging_max);\n\n    const ph = enforce ? pp.phase_of[battery.id] : null;\n    if (ph) {\n        const allowed = (pp.phases[ph].active && pp.phases[ph].active.discharge) || [];\n        if (!allowed.includes(battery.id)) {\n            calculatedPower = 1;\n            log(this, `Battery ${battery.id}: HBC+ phase standby on ${ph} (idle 1 W)`);\n        } else {\n            calculatedPower = Math.max(1, Math.min(calculatedPower, left[ph]));\n            left[ph] -= calculatedPower;\n            log(this, `Battery ${battery.id}: ${calculatedPower} W (HBC+ fuse room ${ph})`);\n        }\n    }\n\n    solution_array.push({\n        id: battery.id,\n        mode: \"discharge\",\n        power: calculatedPower\n    });\n\n});\n\n// return solution\nmsg.solutions = solution_array;\nreturn msg;\n",
+        "func": "// Logger, usage: log(this, \"\");\nconst log = (global.get('logger') || (() => {}));\n\n// HBC+ v1.3 power setpoint (F6). Optional: msg.power_setpoint = { for: \"Sell\", w: <total W>, by: \"<caller>\" }\n// Set by a flow that calls this strategy and wants a given total power instead of the max\n// (for example a HELIOS flow). Only used when 'for' is \"Sell\", so a follow-up strategy in the\n// same tick (after the goal is reached) never inherits it. Without it: max power, as before.\nconst STRATEGY = \"Sell\";\nconst sp = msg.power_setpoint;\nconst spW = (sp && sp.for === STRATEGY && sp.w !== null && sp.w !== undefined && sp.w !== '') ? Number(sp.w) : NaN;\nlet useSetpoint = Number.isFinite(spW) && spW >= 0;\n\n// INPUT\nlet batteries = msg.batteries;\nlet solution_array = [];\n\n// HBC+ phase guard (2026-11-14), only when msg.phase_plus.mode === 'Enforce':\n// on a shared phase only the planner-active battery runs (others idle at 1 W, relay stays\n// engaged) and the total stays within the fuse room. Otherwise: every battery at max, as before.\nconst pp = msg.phase_plus;\nconst enforce = !!(pp && pp.mode === 'Enforce' && pp.phases);\nconst left = {};\nif (enforce) for (const [ph, e] of Object.entries(pp.phases)) left[ph] = Number(e.room && e.room.discharge) || 0;\n\n// build solution (max power per battery, within the phase rules)\nconst standby = new Set();\nmsg.batteries.forEach(battery => {\n    let calculatedPower = Number(battery.discharging_max);\n\n    const ph = enforce ? pp.phase_of[battery.id] : null;\n    if (ph) {\n        const allowed = (pp.phases[ph].active && pp.phases[ph].active.discharge) || [];\n        if (!allowed.includes(battery.id)) {\n            calculatedPower = 1;\n            standby.add(battery.id);\n            log(this, `Battery ${battery.id}: HBC+ phase standby on ${ph} (idle 1 W)`);\n        } else {\n            calculatedPower = Math.max(1, Math.min(calculatedPower, left[ph]));\n            left[ph] -= calculatedPower;\n            log(this, `Battery ${battery.id}: ${calculatedPower} W (HBC+ fuse room ${ph})`);\n        }\n    }\n\n    solution_array.push({\n        id: battery.id,\n        mode: \"discharge\",\n        power: calculatedPower\n    });\n\n});\n\nif (!useSetpoint) {\n    log(this, \"Discharge at **max. power**\");\n    node.status({});\n} else {\n    // HBC+ v1.3 (F6): scale the max-power solution down to the setpoint. Every running battery gets\n    // the same share of its own max (keeps the SoCs together); never above the max or the fuse\n    // room above; at least 1 W (relay stays engaged, as the phase standby). The grid limit still\n    // counts when it is on: export = setpoint minus house load stays\n    // within the export limit.\n    let target = spW;\n    let limitNote = '';\n    if (msg.grid_power_has_limit_export === true) {\n        const limit = Number(msg.grid_power_limit_export);\n        const houseNet = Number(msg.grid_power) - Number(msg.batteries_total_power); // house load minus PV, import +\n        if (Number.isFinite(limit) && Number.isFinite(houseNet)) {\n            const room = Math.max(0, limit + houseNet);\n            if (room < target) { target = room; limitNote = ` (export limit ${Math.round(limit)} W)`; }\n        }\n    }\n    const running = solution_array.filter(s => !standby.has(s.id) && Number.isFinite(s.power) && s.power > 0);\n    const total = running.reduce((sum, s) => sum + s.power, 0);\n    if (total > 0 && target < total) {\n        const share = target / total;\n        running.forEach(s => { s.power = Math.max(1, Math.round(s.power * share)); });\n    }\n    const applied = running.reduce((sum, s) => sum + s.power, 0);\n    const by = sp.by ? ` by ${sp.by}` : '';\n    log(this, `Discharge at **setpoint** ${Math.round(spW)} W${by}: ${applied} W${limitNote}`);\n    node.status({ fill: 'blue', shape: 'dot', text: `setpoint ${Math.round(spW)} W -> ${applied} W${limitNote}` });\n}\n\n// return solution\nmsg.solutions = solution_array;\nreturn msg;\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 610,
-        "y": 460,
+        "x": 650,
+        "y": 500,
         "wires": [
             [
                 "dfb5b921e72ab3c3"
@@ -253,8 +269,8 @@
         "links": [],
         "linkType": "dynamic",
         "timeout": "1",
-        "x": 780,
-        "y": 520,
+        "x": 820,
+        "y": 560,
         "wires": [
             [
                 "8c4a3f2942fdf1ec",
@@ -264,25 +280,19 @@
     },
     {
         "id": "5ca130f9ce1564c5",
-        "type": "switch",
+        "type": "function",
         "z": "17d7519059560984",
         "g": "cb55caed48fda19c",
-        "name": "Export at max power",
-        "property": "grid_power_has_limit_export",
-        "propertyType": "msg",
-        "rules": [
-            {
-                "t": "false"
-            },
-            {
-                "t": "else"
-            }
-        ],
-        "checkall": "false",
-        "repair": false,
+        "name": "Export at max power / setpoint",
+        "func": "// HBC+ v1.3 (F6): was a switch node on msg.grid_power_has_limit_export (false -> max power, else -> regulated).\n// A power setpoint for this strategy (msg.power_setpoint, see 'Max power solution') always goes\n// to 'Max power solution', which also keeps the export limit. Without one: exactly as before.\nconst sp = msg.power_setpoint;\nconst spW = (sp && sp.for === \"Sell\" && sp.w !== null && sp.w !== undefined && sp.w !== '') ? Number(sp.w) : NaN;\nlet useSetpoint = Number.isFinite(spW) && spW >= 0;\nif (useSetpoint) return [msg, null];\nreturn msg.grid_power_has_limit_export === false ? [msg, null] : [null, msg];\n",
         "outputs": 2,
-        "x": 380,
-        "y": 500,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 540,
         "wires": [
             [
                 "36bfa78c14881971"
@@ -306,8 +316,8 @@
         "targetType": "msg",
         "statusVal": "payload",
         "statusType": "auto",
-        "x": 970,
-        "y": 580,
+        "x": 1010,
+        "y": 620,
         "wires": []
     },
     {
@@ -324,8 +334,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "counter",
-        "x": 960,
-        "y": 460,
+        "x": 1000,
+        "y": 500,
         "wires": []
     },
     {
@@ -341,8 +351,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 610,
-        "y": 520,
+        "x": 650,
+        "y": 560,
         "wires": [
             [
                 "58da5c4857bfa784"
@@ -369,8 +379,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 780,
-        "y": 460,
+        "x": 820,
+        "y": 500,
         "wires": [
             [
                 "b3607a14e999befc",
@@ -392,7 +402,7 @@
         "finalize": "",
         "libs": [],
         "x": 1780,
-        "y": 300,
+        "y": 334,
         "wires": [
             [
                 "4caa5e4d4f6443e2"
@@ -426,7 +436,7 @@
         "domain": "input_number",
         "service": "set_value",
         "x": 1980,
-        "y": 300,
+        "y": 334,
         "wires": [
             []
         ]
@@ -445,7 +455,7 @@
         "property": "payload",
         "topi": "topic",
         "x": 1590,
-        "y": 300,
+        "y": 334,
         "wires": [
             [
                 "77150d88a618fbb1"
@@ -496,7 +506,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 450,
-        "y": 260,
+        "y": 294,
         "wires": [
             [
                 "3c1e4e9c981226b1"
@@ -535,7 +545,7 @@
         "repair": false,
         "outputs": 4,
         "x": 580,
-        "y": 260,
+        "y": 294,
         "wires": [
             [
                 "2c9f0f5409745084"
@@ -565,7 +575,7 @@
         "finalize": "",
         "libs": [],
         "x": 800,
-        "y": 360,
+        "y": 394,
         "wires": [
             [
                 "6b379468347f8fd0"
@@ -586,7 +596,7 @@
         "finalize": "",
         "libs": [],
         "x": 330,
-        "y": 260,
+        "y": 294,
         "wires": [
             [
                 "a93330e2b0b689f0"
@@ -603,7 +613,7 @@
         "linkType": "dynamic",
         "timeout": "1",
         "x": 1000,
-        "y": 360,
+        "y": 394,
         "wires": [
             [
                 "90aa1bcb958d781a"
@@ -654,7 +664,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 790,
-        "y": 300,
+        "y": 334,
         "wires": [
             [
                 "83d53f19d5e1d256"
@@ -673,7 +683,7 @@
             "34758c3503310661"
         ],
         "x": 75,
-        "y": 620,
+        "y": 654,
         "wires": [
             [
                 "47c0d76e5f88890f"
@@ -691,7 +701,7 @@
             "3e6cccb8afd6a245"
         ],
         "x": 1160,
-        "y": 360,
+        "y": 394,
         "wires": [],
         "l": true
     },
@@ -739,7 +749,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 760,
-        "y": 240,
+        "y": 274,
         "wires": [
             [
                 "fca40e2067ebd87a"
@@ -760,7 +770,7 @@
         "finalize": "",
         "libs": [],
         "x": 990,
-        "y": 300,
+        "y": 334,
         "wires": [
             [
                 "58a445a9a1e62f9d",
@@ -774,7 +784,7 @@
         "z": "17d7519059560984",
         "g": "19fd765ad75bf61e",
         "name": "Check if low",
-        "func": "// 1. Get the custom logger from global context\nconst log = (global.get('logger') || (() => {}));\nlog(this, `Sell until: ${msg.sell.goal}`);\n\n// 2. Extract average SoC and desired SoC level\nlet batteries = msg.batteries;\nlet soc_avg = 0;\nlet count = 0; // could use msg.battery_count\n// HBC+ (2026-11-15): only batteries with a valid SoC count; none valid -> treated as reached (stop)\nbatteries.forEach(battery => {\n    if (battery.data_ok === false || !Number.isFinite(Number(battery.soc))) return;\n    soc_avg += Number(battery.soc);\n    count++;\n});\n// 2a.  Current avg. SoC\nsoc_avg = Math.round(soc_avg / count * 100) / 100;\n// 2b.  Sell until SoC (11% as fallback)\nvar soc_threshold = Number(RED.util.getMessageProperty(msg,\"sell.threshold_soc\"));\n// HBC+ (2026-11-15): Number(x) is never undefined; an unavailable helper gave NaN and 'never reached'.\nif (!Number.isFinite(soc_threshold) || soc_threshold < 11){\n    log(this, `Desired SoC not set correctly '${soc_threshold}' %. I've set it to 11%.`,\"warn\");\n    soc_threshold = 11;\n}\n\n// 3. Logic: Determine if SoC level is at or below desired level\n// HBC+ (2026-11-15): compared with msg.payload (the same helper as a string); now with soc_threshold\nif (count === 0) log(this, `No battery with a valid SoC - treating the goal as reached`, \"warn\");\nif (count === 0 || soc_avg <= soc_threshold) {\n    msg.sell.threshold_reached = true;\n\n    // User friendly feedback via the custom logger\n    log(this, `[STOP] Average SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n} else {\n    msg.sell.threshold_reached = false;\n\n    // User friendly feedback via the custom logger\n    log(this, `[OK] Average SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n}\n\n// 4. Update node status for visual feedback in the editor\nnode.status({\n    fill: msg.sell.threshold_reached ? \"red\" : \"green\",\n    shape: \"dot\",\n    text: `Threshold reached: ${msg.sell.threshold_reached}`\n});\n\nreturn msg;",
+        "func": "// 1. Get the custom logger from global context\nconst log = (global.get('logger') || (() => {}));\nlog(this, `Sell until: ${msg.sell.goal}`);\n\n// 2. Usable SoC of the fleet and the desired level\n// HBC+ v1.3 (2026-12-03): the SoC fields are usable SoC: 0 % at the discharging cutoff, 100 % at the\n// charging cutoff (usable energy / max usable energy, the same scale as the dashboard).\nlet batteries = msg.batteries;\nlet count = batteries.filter(b => b.data_ok !== false && Number.isFinite(Number(b.soc))).length;\nconst e_now = Number(RED.util.getMessageProperty(msg, \"batteries_available_energy\"));\nconst e_max = Number(RED.util.getMessageProperty(msg, \"batteries_max_energy\"));\nif (!(Number.isFinite(e_now) && Number.isFinite(e_max) && e_max > 0)) count = 0;\nlet soc_avg = count ? Math.max(0, Math.min(100, e_now / e_max * 100)) : 0;\n// 2a.  Current usable SoC\nsoc_avg = Math.round(soc_avg * 100) / 100;\n// 2b.  Sell until SoC (11% as fallback)\nvar soc_threshold = Number(RED.util.getMessageProperty(msg,\"sell.threshold_soc\"));\n// HBC+ (2026-11-15): Number(x) is never undefined; an unavailable helper gave NaN and 'never reached'.\nif (!Number.isFinite(soc_threshold) || soc_threshold < 0){\n    log(this, `Desired SoC not set correctly '${soc_threshold}' %. I've set it to 0% (usable).`,\"warn\");\n    soc_threshold = 0;\n}\n\n// 3. Logic: Determine if SoC level is at or below desired level\n// HBC+ (2026-11-15): compared with msg.payload (the same helper as a string); now with soc_threshold\nif (count === 0) log(this, `No battery with a valid SoC - treating the goal as reached`, \"warn\");\nif (count === 0 || soc_avg <= soc_threshold) {\n    msg.sell.threshold_reached = true;\n\n    // User friendly feedback via the custom logger\n    log(this, `[STOP] Usable SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n} else {\n    msg.sell.threshold_reached = false;\n\n    // User friendly feedback via the custom logger\n    log(this, `[OK] Usable SoC at ${soc_avg.toFixed(1)}/${soc_threshold.toFixed(1)} %.`, 'info');\n}\n\n// 4. Update node status for visual feedback in the editor\nnode.status({\n    fill: msg.sell.threshold_reached ? \"red\" : \"green\",\n    shape: \"dot\",\n    text: `Threshold reached: ${msg.sell.threshold_reached}`\n});\n\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -782,7 +792,7 @@
         "finalize": "",
         "libs": [],
         "x": 990,
-        "y": 240,
+        "y": 274,
         "wires": [
             [
                 "58a445a9a1e62f9d"
@@ -810,7 +820,7 @@
         "to": "",
         "reg": false,
         "x": 790,
-        "y": 180,
+        "y": 214,
         "wires": [
             [
                 "2d48d2d302e8f8d4"
@@ -831,7 +841,7 @@
         "finalize": "",
         "libs": [],
         "x": 1000,
-        "y": 180,
+        "y": 214,
         "wires": [
             [
                 "58a445a9a1e62f9d"
@@ -858,7 +868,7 @@
         "repair": false,
         "outputs": 2,
         "x": 1330,
-        "y": 240,
+        "y": 274,
         "wires": [
             [
                 "3fdd30412a5814c4"
@@ -882,7 +892,7 @@
         "finalize": "",
         "libs": [],
         "x": 1740,
-        "y": 200,
+        "y": 234,
         "wires": [
             [
                 "5ec2c90306d3e00d"
@@ -899,7 +909,7 @@
         "linkType": "dynamic",
         "timeout": "1",
         "x": 1920,
-        "y": 200,
+        "y": 234,
         "wires": [
             [
                 "050e8677fc93c6ff"
@@ -917,7 +927,7 @@
             "3e6cccb8afd6a245"
         ],
         "x": 2060,
-        "y": 200,
+        "y": 234,
         "wires": [],
         "l": true
     },
@@ -935,7 +945,7 @@
         "finalize": "",
         "libs": [],
         "x": 1180,
-        "y": 240,
+        "y": 274,
         "wires": [
             [
                 "9bfff2319c826817"
@@ -952,8 +962,8 @@
         "links": [
             "3e6cccb8afd6a245"
         ],
-        "x": 960,
-        "y": 520,
+        "x": 1000,
+        "y": 560,
         "wires": [],
         "l": true
     },
@@ -966,7 +976,7 @@
         "scope": null,
         "uncaught": false,
         "x": 75,
-        "y": 460,
+        "y": 494,
         "wires": [
             [
                 "cf6ea77b512a2b54"
@@ -988,7 +998,7 @@
         "finalize": "",
         "libs": [],
         "x": 125,
-        "y": 460,
+        "y": 494,
         "wires": [
             [
                 "5841f791f503ecc3"
@@ -1005,7 +1015,7 @@
         "mode": "return",
         "links": [],
         "x": 175,
-        "y": 460,
+        "y": 494,
         "wires": []
     },
     {
@@ -1052,7 +1062,7 @@
         "entity_location": "data",
         "override_data": "msg",
         "x": 1540,
-        "y": 200,
+        "y": 234,
         "wires": [
             [
                 "d28229fe4fd3bafc"
@@ -1063,8 +1073,8 @@
         "id": "a9f483523fd25c63",
         "type": "comment",
         "z": "17d7519059560984",
-        "name": "📖 How this flow works - HBC+ v1.2.1 (open the Info sidebar)",
-        "info": "# HBC+ Strategy Sell v1.2.1 - how this flow works\n\nPart of **HBC+ v1.2.1** (Home Battery Control Plus), with the phase guard for two batteries per phase. HBC+ settings live in `packages/hbc_phase_guard.yaml` and on the HBC+ dashboard (**Settings** view; status on the **Phase guard** view).\n\nDischarges the batteries to the grid **until a goal is reached**, then hands over to the *goal reached* strategy.\n\n## Goal (`input_select.house_battery_strategy_sell_goal`)\n\n| Goal | Reached when |\n|---|---|\n| batteries are empty | usable energy is 0 kWh (all batteries at their min SoC) |\n| state of charge | the average SoC drops to `input_number.house_battery_strategy_sell_target_soc` |\n| energy reserve | usable energy drops to `input_number.house_battery_strategy_sell_target_energy` |\n| anything else | not recognised -> Full stop |\n\nWhen the goal is reached, the strategy in `input_select.house_battery_strategy_sell_goal_reached` runs (default *Charge PV*).\n\n## Power\n\n- **Export limit on** (`input_boolean.house_battery_control_has_power_limit_export`): *Regulated power* - Self-consumption is driven to grid export = the export limit, with charging disabled.\n- **No export limit**: *Max power solution* - every battery at its max discharge power.\n\n## HBC+ v1.0 - two batteries per phase\n\nThe phase rules only act when `input_select.house_battery_phase_guard_mode` is **Enforce**. On **Off** and **Monitor** this flow works without phase rules.\n\n- *Max power solution*: on a shared phase only the active battery (by default the one with the highest SoC) discharges, at min(its max, the phase's discharge room). Its partner idles at 1 W. The discharge room shrinks when PV is already exporting on that phase.\n- *Regulated power* goes through Self-consumption, which applies the same rules.\n\n## HBC+ v1.2 - price guard\n\n*Strategy after reached* applies the price guard (`msg.price_override`, see the Start tab) to the follow-up strategy after the sell goal is reached. *Sell* itself is swapped to *Charge PV* by the caller (Start, Dynamic or Timed) while exporting costs money.\n",
+        "name": "📖 How this flow works - HBC+ v1.3 (open the Info sidebar)",
+        "info": "# HBC+ Strategy Sell v1.3 - how this flow works\n\nPart of **HBC+ v1.3** (Home Battery Control Plus), with the phase guard for two batteries per phase. HBC+ settings live in `packages/hbc_plus/hbc_battery.yaml` and on the HBC+ dashboard (**Settings** view; status on the **Phase guard** view).\n\nDischarges the batteries to the grid **until a goal is reached**, then hands over to the *goal reached* strategy.\n\n## Goal (`input_select.house_battery_strategy_sell_goal`)\n\n| Goal | Reached when |\n|---|---|\n| batteries are empty | usable energy is 0 kWh (all batteries at their min SoC) |\n| state of charge | the average SoC drops to `input_number.house_battery_strategy_sell_target_soc` |\n| energy reserve | usable energy drops to `input_number.house_battery_strategy_sell_target_energy` |\n| anything else | not recognised -> Full stop |\n\nWhen the goal is reached, the strategy in `input_select.house_battery_strategy_sell_goal_reached` runs (default *Charge PV*).\n\n## Power\n\n- **Export limit on** (`input_boolean.house_battery_control_has_power_limit_export`): *Regulated power* - Self-consumption is driven to grid export = the export limit, with charging disabled.\n- **No export limit**: *Max power solution* - every battery at its max discharge power.\n- **Power setpoint** (HBC+ v1.3, optional): a flow that calls *Sell* can set `msg.power_setpoint = { for: \"Sell\", w: <total W>, by: \"<name>\" }`. *Export at max power / setpoint* then always takes *Max power solution*, which scales the max-power solution down to `w` (same share of its max for every running battery, at least 1 W; phase rules as below). With the export limit on, it also keeps export = setpoint - house load within the limit. Only used when `for` is *Sell*, so the strategy after the goal is reached never inherits it. Without it, nothing changes. The HELIOS flow uses it to sell at the power Helios planned.\n\n## HBC+ v1.0 - two batteries per phase\n\nThe phase rules only act when `input_select.house_battery_phase_guard_mode` is **Enforce**. On **Off** and **Monitor** this flow works without phase rules.\n\n- *Max power solution*: on a shared phase only the active battery (by default the one with the highest SoC) discharges, at min(its max, the phase's discharge room). Its partner idles at 1 W. The discharge room shrinks when PV is already exporting on that phase.\n- *Regulated power* goes through Self-consumption, which applies the same rules.\n\n## HBC+ v1.2 - price guard\n\n*Strategy after reached* applies the price guard (`msg.price_override`, see the Start tab) to the follow-up strategy after the sell goal is reached. *Sell* itself is swapped to *Charge PV* by the caller (Start, Price or Timed) while exporting costs money.\n",
         "x": 250,
         "y": 40,
         "wires": []
@@ -1084,7 +1094,7 @@
         "enableGlobalContextStore": true
     },
     {
-        "id": "788945c4dfd9f431",
+        "id": "0f43097290f4aa36",
         "type": "global-config",
         "env": [],
         "modules": {
