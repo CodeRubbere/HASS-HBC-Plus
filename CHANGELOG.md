@@ -3,6 +3,61 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.3.2] – planned (date to be set)
+
+Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml` and the dashboard (EN/NL).
+The other parts stay 1.3.1.
+
+### Added
+- **P1 watchdog** — without P1 data for 30 seconds, or with a grid power that has not changed at all for 2 minutes, HBC+
+  now stops every battery and *Health* shows *No P1 data*. Before, the batteries kept their last command for up to about
+  6 minutes, without the phase guard. When P1 stays away for 5 minutes, Home Assistant hands the batteries back to their
+  firmware, as before. New nodes *every 10 s* and *P1 watchdog* on the Start tab.
+- **Battery overload alarm per phase** — new `binary_sensor.hbc_phase_l1_battery_overload` … `l3` in `hbc_battery.yaml`:
+  on when the batteries overload that phase for 10 s.
+- **Alert: Shared phase without protection** — an orange line under *Status & control* and a *Shared phase* line in the
+  setup check, when two or more batteries on one phase can together go above the battery circuit limit and the phase guard
+  is not on *Enforce* (new `binary_sensor.hbc_phase_unprotected`).
+
+### Changed
+- **Strategy requests over MQTT are off by default** — new switch *Allow MQTT requests* on the *Settings* view
+  (`input_boolean.hbc_allow_mqtt_requests`). **Do you use them (`hbc/arbiter/request`)? Switch it on after the update.** While
+  it is off, HBC+ refuses every request over MQTT, with an answer on `hbc/arbiter/result`. Requests from Home Assistant itself
+  keep working.
+- **Price: one name for the strategy choice** — *Default to* (*Regular period*) and *I want to use* (*Cheap periods*,
+  *Expensive periods*) are now *Select strategy*. Name only.
+- **GitHub workflow** — only the release job may write, and the actions are pinned to a commit. `tools/check-docs.py` also checks
+  the version in the title and introduction of the guides.
+
+### Fixed
+- **Export peak shaving charged the batteries from the grid** — with *Export peak shaving* on, *Solar only*, *Zero import*
+  and *Standby* (also from Schedule and Price) steered grid import up to the export limit. They now keep export below it.
+- **Sell and Charge at full power ignored the cutoffs of a single battery** — a battery at its own discharging or charging
+  cutoff kept running until all batteries together reached the goal. It now stops, and may run again once its SoC is 2 %
+  away from the cutoff. When every battery is at its cutoff the goal counts as reached. *Set Batteries* also refuses any
+  setpoint that would take a battery past its cutoff.
+- **Overload while another alarm was on** — a phase overloaded by the house load alone hid a second phase overloaded by the
+  batteries, so *Full stop* did not follow. Every phase now triggers by itself, and so does switching the phase guard to
+  *Enforce* during an overload.
+- **Priority battery above the number of batteries** — for example M5 with two batteries stopped the control loop. HBC+ now
+  uses M1 and shows a warning.
+- **An offline battery left *Health* on ok** — *Battery not driven*, a failed phase planner or phase guard, a stuck write lock
+  and unreadable settings only reached the Node-RED log. They now count in *Health*, with a hint, so the Overview shows them;
+  repeated errors also reach your phone.
+- **The fallback reported every battery as handed over** — when HBC+ stops, Home Assistant now reads back what each battery did,
+  tries once more, and says which battery is *NOT CONFIRMED*, with the likely cause (P1 meter, an HBC+ error, Node-RED).
+- **EV stop only worked with a sensor that says *on*** — *charging*, *true*, *1* and the like now count too. A sensor that drops
+  out keeps the trigger on for 5 minutes. A state HBC+ does not know gives a warning on the Settings view and in the setup check.
+- **Phase guard skipped a tick near the grid target** — within 15 W of the target the strategy gives no new setpoints, and the
+  phase guard did not look either. On *Enforce* it now checks the last setpoints and lowers them when a phase has no room left.
+- **Late replies counted for the wrong write cycle** — a slow answer of an abandoned cycle could complete the next one too early.
+- **Impossible Grid Clock prices were accepted** — a price below -200 or above 500 ct/kWh now ends the price list there, with a
+  warning. With the price guard on, a wrong negative price could start charging.
+- **Charge cutoffs could stay at 100 %** — when Home Assistant restarted while a battery calibration was starting. The saved
+  settings are now put back 2 minutes after the restart, and a new calibration never overwrites them.
+- ***Health* kept its last value after Node-RED stopped** — it is now unavailable when nothing came in for 15 minutes.
+- **User guide** — the introduction still said v1.2.
+
 ## [1.3.1] – 22 December 2026
 
 Every part is 1.3.1: all six package files, the Node-RED flows and the dashboard (EN/NL).

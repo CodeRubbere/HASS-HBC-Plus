@@ -507,7 +507,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & control (v1.3.1)
+            heading: Status & control (v1.3.2)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: heading
@@ -989,7 +989,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.1' -%} {%- set inst =
+              {%- set dash = '1.3.2' -%} {%- set inst =
               states('sensor.hbc_package_version') -%} {%- set dn =
               (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
               {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
@@ -1159,9 +1159,9 @@ views:
                     state: 'on'
                   - condition: numeric_state
                     entity: sensor.hbc_release_dashboard_number
-                    above: 10301
+                    above: 10302
             content: >-
-              {%- set dash = '1.3.1' -%}
+              {%- set dash = '1.3.2' -%}
 
               {%- set u = 'binary_sensor.hbc_update_available' -%}
 
@@ -1320,6 +1320,63 @@ views:
                   - condition: numeric_state
                     entity: sensor.hbc_self_test_open_warnings
                     above: 0
+          - type: tile
+            entity: binary_sensor.hbc_phase_unprotected
+            name: Shared phase without protection
+            icon: mdi:alert-outline
+            color: orange
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_phase_unprotected
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.3.2: two batteries on one phase that together can exceed the battery circuit, guard not on Enforce -#}
+
+              <ha-alert alert-type="warning" title="Shared phase without protection"><br>{% for p in state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or [] %}<b>{{ p }}</b><br>{% endfor %}Together
+              these batteries can go above the battery circuit limit ({{ states('input_number.house_battery_phase_circuit_limit_w') | int(0) }}
+              W). The phase guard is on <b>{{ states('input_select.house_battery_phase_guard_mode') }}</b>, so nothing keeps
+              them within it.<br><br>Set <b>Guard mode</b> to <b>Enforce</b>, or lower the max power of these batteries.</ha-alert>
+
+
+              [Open Phase guard](/home-battery-control-plus/phases)
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_phase_unprotected
+                state: 'on'
           - type: tile
             entity: sensor.hbc_marketplace
             name: Marketplace items not found
@@ -4360,7 +4417,7 @@ views:
                       **What runs outside the cheap and expensive quarters.**
 
 
-                      *Default to* is the mode for every quarter HBC+ did not
+                      *Select strategy* is the mode for every quarter HBC+ did not
                       mark cheap or expensive: Solar only, Self-consumption,
                       Zero import, Standby or Stop. It is also what runs when
                       there are no prices.
@@ -4385,7 +4442,7 @@ views:
           - type: entities
             entities:
               - entity: input_select.house_battery_strategy_dynamic_default
-                name: Default to
+                name: Select strategy
             card_mod:
               style: >
                 {#- v1.3: blue frame while this is the price class of the
@@ -4432,7 +4489,7 @@ views:
                       **What runs in the cheap quarters.**
 
 
-                      *I want to use*: Charge, Solar only, Charge deadline or
+                      *Select strategy*: Charge, Solar only, Charge deadline or
                       Standby.
 
 
@@ -4463,7 +4520,7 @@ views:
           - type: entities
             entities:
               - entity: input_select.house_battery_strategy_dynamic_cheapest
-                name: I want to use
+                name: Select strategy
               - entity: input_number.house_battery_strategy_dynamic_cheapest_hrs
                 name: 'Max # cheap hrs'
             card_mod:
@@ -4512,7 +4569,7 @@ views:
                       **What runs in the expensive quarters.**
 
 
-                      *I want to use*: Self-consumption, Sell, Zero import or
+                      *Select strategy*: Self-consumption, Sell, Zero import or
                       Standby.
 
 
@@ -4545,7 +4602,7 @@ views:
           - type: entities
             entities:
               - entity: input_select.house_battery_strategy_dynamic_expensive
-                name: I want to use
+                name: Select strategy
               - entity: input_number.house_battery_strategy_dynamic_expensive_hrs
                 name: 'Max # expensive hrs'
             card_mod:
@@ -8598,7 +8655,7 @@ views:
         type: markdown
         text_only: true
         content: |-
-          {%- set dash = '1.3.1' -%} <center><img
+          {%- set dash = '1.3.2' -%} <center><img
             src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
             Battery Control Plus" height="72"></center>
     max_columns: 3
@@ -14484,7 +14541,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.1' -%}
+              {%- set dash = '1.3.2' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -14607,7 +14664,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.1' -%}
+              {%- set dash = '1.3.2' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -15044,6 +15101,68 @@ views:
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
+          - type: heading
+            heading: MQTT requests
+            heading_style: title
+            icon: mdi:lock-outline
+          - type: heading
+            icon: mdi:information
+            heading: Strategy requests over MQTT
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Strategy requests over MQTT
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Another device or program can ask HBC+ for a strategy.** It
+                      publishes on the MQTT topic `hbc/arbiter/request`, for example a PV
+                      limiter that asks for *Charge PV*.
+
+
+                      Off by default, because every MQTT client with access to that topic
+                      can use it. Switch it on only when you use it, and limit the topic
+                      in your broker.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#securing-your-setup)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- if is_state('input_boolean.hbc_allow_mqtt_requests', 'on') -%}
+
+              <ha-alert alert-type="warning" title="Allowed"><br>Every MQTT client that may write <b>hbc/arbiter/request</b> can hold a strategy, such as Sell or Full stop, for up to 24 hours. Limit who may write it in your MQTT broker.</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="success" title="Off"><br>HBC+ refuses every strategy request over MQTT. Requests from Home Assistant itself keep working.</ha-alert>
+
+              {%- endif -%}
+          - type: entities
+            entities:
+              - entity: input_boolean.hbc_allow_mqtt_requests
+                name: Allow MQTT requests
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
       - type: grid
         cards:
           - type: heading
@@ -15204,7 +15323,7 @@ views:
 
 
                       - **EV is charging entity_id**: an input_boolean or on/off
-                      sensor that is on while the car charges, for example
+                      sensor that is on (or says charging) while the car charges, for example
                       `binary_sensor.ev_charging`. Empty = no trigger.
 
                       - **Trigger strategy**: *Full stop* (default) stops every
@@ -15250,17 +15369,22 @@ views:
               never stop for the car. Enter the sensor that is on while your car
               charges below.</ha-alert>
 
+              {%- elif is_state('sensor.ev_is_charging', 'on') -%}
+
+              <ha-alert alert-type="warning" title="Active: {{ strat }}"><br>The
+              car is charging, so the batteries run {{ strat }} instead of your
+              strategy.</ha-alert>
+
               {%- elif states(id) in ['unknown', 'unavailable'] -%}
 
               <ha-alert alert-type="warning" title="EV charging sensor not
               found"><br>{{ id }} has no value. Check the entity id
               below.</ha-alert>
 
-              {%- elif is_state(id, 'on') -%}
+              {%- elif is_state_attr('sensor.ev_is_charging', 'source_status', 'not_recognised') -%}
 
-              <ha-alert alert-type="warning" title="Active: {{ strat }}"><br>The
-              car is charging, so the batteries run {{ strat }} instead of your
-              strategy.</ha-alert>
+              <ha-alert alert-type="warning" title="EV charging sensor not recognised"><br>{{ id }} says "{{ states(id) }}", which HBC+ does not know, so the batteries do not stop for the
+              car. Use a sensor that is <b>on</b> or <b>charging</b> while the car charges.</ha-alert>
 
               {%- else -%}
 

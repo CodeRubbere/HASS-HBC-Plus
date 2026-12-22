@@ -4,6 +4,65 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.3.2] – gepland (datum volgt)
+
+Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml` en het dashboard
+(EN/NL). De andere onderdelen blijven 1.3.1.
+
+### Toegevoegd
+- **P1-bewaking** — zonder P1-gegevens gedurende 30 seconden, of met een netvermogen dat 2 minuten lang helemaal niet
+  verandert, zet HBC+ nu elke batterij stil en toont *Health* *No P1 data*. Voorheen hielden de batterijen tot ongeveer
+  6 minuten hun laatste opdracht, zonder fasebewaking. Blijft P1 5 minuten weg, dan geeft Home Assistant de batterijen
+  terug aan hun firmware, zoals voorheen. Nieuwe nodes *every 10 s* en *P1 watchdog* op het Start-tabblad.
+- **Overbelastingsalarm per fase** — nieuw: `binary_sensor.hbc_phase_l1_battery_overload` … `l3` in `hbc_battery.yaml`:
+  aan als de batterijen die fase 10 s overbelasten.
+- **Melding: Gedeelde fase zonder bescherming** — een oranje regel onder *Status & bediening* en een regel *Shared phase* in de
+  installatiecontrole, als twee of meer batterijen op één fase samen boven de batterijgroep-limiet kunnen komen en de
+  fasebewaking niet op *Enforce* staat (nieuw `binary_sensor.hbc_phase_unprotected`).
+
+### Gewijzigd
+- **Strategie-aanvragen via MQTT staan standaard uit** — nieuwe schakelaar *MQTT-aanvragen toestaan* op de view *Instellingen*
+  (`input_boolean.hbc_allow_mqtt_requests`). **Gebruik je ze (`hbc/arbiter/request`)? Zet hem dan aan na de update.** Zolang hij
+  uit staat, weigert HBC+ elke aanvraag via MQTT, met een antwoord op `hbc/arbiter/result`. Aanvragen vanuit Home Assistant
+  zelf blijven werken.
+- **Price: één naam voor de strategiekeuze** — *Standaard* (gewone periode) en *Ik wil gebruiken* (goedkope en dure periodes)
+  heten nu *Kies strategie*. Alleen de naam.
+- **GitHub-workflow** — alleen de release-job mag schrijven, en de acties staan vast op een commit. `tools/check-docs.py`
+  controleert ook de versie in de titel en inleiding van de handleidingen.
+
+### Opgelost
+- **Teruglever-peakshaving laadde de batterijen van het net** — met teruglever-peakshaving aan stuurden *Solar only*, *Zero
+  import* en *Standby* (ook vanuit Schedule en Price) de netafname op tot de terugleveringsgrens. Ze houden de teruglevering nu eronder.
+- **Sell en Charge op vol vermogen negeerden de cutoff van een losse batterij** — een batterij op haar eigen ontlaad- of
+  laadcutoff bleef draaien tot alle batterijen samen het doel haalden. Ze stopt nu, en mag weer draaien zodra haar SoC 2 %
+  van de cutoff af is. Staat elke batterij op haar cutoff, dan geldt het doel als bereikt. *Set Batteries* weigert ook elk
+  setpoint dat een batterij voorbij haar cutoff brengt.
+- **Overbelasting terwijl een ander alarm aan stond** — een fase die alleen door het huisverbruik overbelast was, verborg een
+  tweede fase die door de batterijen overbelast raakte, zodat *Full stop* niet volgde. Elke fase werkt nu apart, en ook het
+  omzetten van de fasebewaking naar *Enforce* tijdens een overbelasting.
+- **Voorrangsbatterij boven het aantal batterijen** — bijvoorbeeld M5 bij twee batterijen legde de regellus stil. HBC+
+  gebruikt nu M1 en toont een waarschuwing.
+- **Een batterij die offline was, liet *Health* op ok staan** — *Battery not driven*, een mislukte faseplanner of
+  fasebewaking, een vastzittende schrijfvergrendeling en onleesbare instellingen kwamen alleen in het Node-RED-log. Ze tellen
+  nu mee in *Health*, met een tip, zodat het Overzicht ze toont; herhaalde fouten komen ook op je telefoon.
+- **De fallback meldde elke batterij als overgedragen** — als HBC+ stopt, leest Home Assistant nu terug wat elke batterij deed,
+  probeert het nog één keer, en zegt welke batterij *NOT CONFIRMED* is, met de waarschijnlijke oorzaak (P1-meter, een
+  HBC+-fout, Node-RED).
+- **EV-stop werkte alleen met een sensor die *on* zegt** — *charging*, *true*, *1* en dergelijke tellen nu ook. Valt de sensor
+  even weg, dan blijft de trigger 5 minuten aan. Een status die HBC+ niet kent, geeft een waarschuwing op de view Instellingen
+  en in de installatiecontrole.
+- **De fasebewaking sloeg een tick over vlak bij het netdoel** — binnen 15 W van het doel geeft de strategie geen nieuwe
+  setpoints, en de fasebewaking keek dan ook niet. Op *Enforce* controleert ze nu de laatste setpoints en verlaagt ze als een
+  fase geen ruimte meer heeft.
+- **Late antwoorden telden mee voor de verkeerde schrijfronde** — een traag antwoord van een afgebroken ronde kon de volgende te
+  vroeg afronden.
+- **Onmogelijke Grid Clock-prijzen werden geaccepteerd** — een prijs onder -200 of boven 500 ct/kWh beëindigt de prijslijst nu
+  daar, met een waarschuwing. Met de prijsbewaking aan kon een foute negatieve prijs het laden starten.
+- **Laadcutoffs konden op 100 % blijven staan** — als Home Assistant herstartte terwijl een batterijkalibratie startte. De
+  bewaarde instellingen worden nu 2 minuten na de herstart teruggezet, en een nieuwe kalibratie overschrijft ze nooit.
+- ***Health* hield zijn laatste waarde nadat Node-RED stopte** — hij is nu niet beschikbaar als er 15 minuten niets binnenkwam.
+- **Gebruikershandleiding** — de inleiding noemde nog v1.2.
+
 ## [1.3.1] – 22 december 2026
 
 Elk onderdeel is 1.3.1: alle zes packagebestanden, de Node-RED-flows en het dashboard (EN/NL).

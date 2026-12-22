@@ -19,6 +19,8 @@
 #       room = min(grid fuse - margin -/+ house net, battery circuit - margin)
 #   - binary_sensor.hbc_phase_limit_exceeded: grid power on a phase above the grid fuse for 10 s
 #   - binary_sensor.hbc_phase_circuit_limit_exceeded: the batteries on a phase above the battery circuit for 10 s
+#   - binary_sensor.hbc_phase_l1_battery_overload .. l3: the batteries overload that phase for 10 s (v1.3.2)
+#   - binary_sensor.hbc_phase_unprotected: a shared phase that can exceed the battery circuit, guard not on Enforce (v1.3.2)
 #   - MQTT sensors for the Node-RED phase planner status (hbc/phase/L1..L3 + summary, retained JSON),
 #     published by node-red/hbc-plus-phase-monitor.json (read-only tab)
 #   - script.hbc_phase_guard_defaults: run once after the first restart to set the defaults
@@ -55,7 +57,7 @@
 #   sensor.hbc_self_test_open_warnings  the same for the warnings
 #
 # Part 1, the checks, runs in HA and does not move the batteries. Part 2, phase detection, needs Node-RED:
-# the tab 'HBC+ Self-test v1.3.1' (node-red/03 self-test (HBC+).json). The script holds the strategy
+# the tab 'HBC+ Self-test v1.3.2' (node-red/03 self-test (HBC+).json). The script holds the strategy
 # 'Self-test' through the Strategy arbiter (requester selftest, priority 90); Node-RED then lets one battery
 # at a time charge at 800 W for about 35 s and looks on which P1 phase the import rises. About 1 minute per
 # battery, up to 3 minutes when the house load changes during a measurement. Each battery takes about 9 Wh.
@@ -228,7 +230,7 @@ template:
       - name: "HBC version hbc_battery"
         unique_id: hbc_version_hbc_battery
         icon: mdi:tag-outline
-        state: "1.3.1"
+        state: "1.3.2"
 
   # HBC+ v1.3 (2026-12-17): power per battery, + = discharging (delivering to the house or the grid), - = charging.
   # Size from the AC side (|ac_power|), sign from DC battery_power (> 0 = charging), whatever sign the battery's
@@ -575,6 +577,75 @@ template:
               states('sensor.hbc_phase_l2_battery_power'),
               states('sensor.hbc_phase_l3_battery_power')]
              | map('float', 0) | map('abs') | max > circ }}
+      # HBC+ v1.3.2: one alarm per phase, on when the BATTERIES overload that phase for 10 s: above the battery
+      # circuit, or the phase above the grid fuse while the batteries push the same way (> 50 W). Triggers the
+      # Full stop automation below. The two alarms above cover all phases together: while one was on for the
+      # house load of one phase, batteries that overloaded another phase gave no new trigger.
+      - name: "HBC+ phase L1 battery overload"
+        unique_id: hbc_phase_l1_battery_overload
+        device_class: problem
+        icon: mdi:fuse-alert
+        delay_on: "00:00:10"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set p1 = states('sensor.p1_meter_power_phase_1') | float(0) %}
+          {% set b = states('sensor.hbc_phase_l1_battery_power') | float(0) %}
+          {{ b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
+      - name: "HBC+ phase L2 battery overload"
+        unique_id: hbc_phase_l2_battery_overload
+        device_class: problem
+        icon: mdi:fuse-alert
+        delay_on: "00:00:10"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set p1 = states('sensor.p1_meter_power_phase_2') | float(0) %}
+          {% set b = states('sensor.hbc_phase_l2_battery_power') | float(0) %}
+          {{ b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
+      - name: "HBC+ phase L3 battery overload"
+        unique_id: hbc_phase_l3_battery_overload
+        device_class: problem
+        icon: mdi:fuse-alert
+        delay_on: "00:00:10"
+        state: >
+          {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
+          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set p1 = states('sensor.p1_meter_power_phase_3') | float(0) %}
+          {% set b = states('sensor.hbc_phase_l3_battery_power') | float(0) %}
+          {{ b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
+      # HBC+ v1.3.2: two or more batteries share a phase and could together exceed the battery circuit limit, while the
+      # phase guard is not on Enforce: nothing keeps them within that limit then (Monitor only notifies). Shown on the
+      # Overview and in the setup check. Attribute phases: which batteries, and their max power together.
+      - name: "HBC+ phase unprotected"
+        unique_id: hbc_phase_unprotected
+        device_class: problem
+        icon: mdi:shield-alert-outline
+        state: >-
+          {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+          {%- set out = namespace(l=[]) -%}
+          {%- for p in ['L1', 'L2', 'L3'] -%}
+            {%- set ns = namespace(n=[], w=0) -%}
+            {%- for i in range(1, states('input_number.house_battery_count') | int(1) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', p) -%}
+              {%- set w = [states('number.marstek_m' ~ i ~ '_max_charge_power') | float(2500), states('number.marstek_m' ~ i ~ '_max_discharge_power') | float(2500)] | max -%}
+              {%- set ns.n = ns.n + ['M' ~ i] -%}{%- set ns.w = ns.w + w -%}
+            {%- endfor -%}
+            {%- if ns.n | count > 1 and ns.w > circ -%}{%- set out.l = out.l + [p ~ ' (' ~ ns.n | join(' + ') ~ ', ' ~ ns.w | int ~ ' W)'] -%}{%- endif -%}
+          {%- endfor -%}
+          {{ out.l | count > 0 and not is_state('input_select.house_battery_phase_guard_mode', 'Enforce') }}
+        attributes:
+          phases: >-
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set out = namespace(l=[]) -%}
+            {%- for p in ['L1', 'L2', 'L3'] -%}
+              {%- set ns = namespace(n=[], w=0) -%}
+              {%- for i in range(1, states('input_number.house_battery_count') | int(1) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', p) -%}
+                {%- set w = [states('number.marstek_m' ~ i ~ '_max_charge_power') | float(2500), states('number.marstek_m' ~ i ~ '_max_discharge_power') | float(2500)] | max -%}
+                {%- set ns.n = ns.n + ['M' ~ i] -%}{%- set ns.w = ns.w + w -%}
+              {%- endfor -%}
+              {%- if ns.n | count > 1 and ns.w > circ -%}{%- set out.l = out.l + [p ~ ' (' ~ ns.n | join(' + ') ~ ', ' ~ ns.w | int ~ ' W)'] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ out.l }}
 
   # ---- hbc_selftest ----
 
@@ -640,20 +711,20 @@ template:
           items: >-
             {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'error')
                | rejectattr('id', 'in', ['p1', 'heartbeat', 'master', 'price', 'health']) | list }}
-      # Warnings: without the live ones (also the EV stop trigger), and without the per-phase P1 check while the phase
+      # Warnings: without the live ones (also the EV stop trigger and the shared phase), and without the per-phase P1 check while the phase
       # guard is Off (single-phase installs have no other phases). Adds batteries measured on another phase than set.
       - name: "HBC+ self-test open warnings"
         unique_id: hbc_self_test_open_warnings
         icon: mdi:clipboard-alert-outline
         state: >-
-          {%- set skip = ['p1', 'heartbeat', 'master', 'price', 'health', 'ev']
+          {%- set skip = ['p1', 'heartbeat', 'master', 'price', 'health', 'ev', 'shared_phase']
                          + (['p1_phases'] if is_state('input_select.house_battery_phase_guard_mode', 'Off') else []) -%}
           {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'warning')
              | rejectattr('id', 'in', skip) | list | count
              + (1 if states('sensor.hbc_self_test_phase_changes') | int(0) > 0 else 0) }}
         attributes:
           items: >-
-            {%- set skip = ['p1', 'heartbeat', 'master', 'price', 'health', 'ev']
+            {%- set skip = ['p1', 'heartbeat', 'master', 'price', 'health', 'ev', 'shared_phase']
                            + (['p1_phases'] if is_state('input_select.house_battery_phase_guard_mode', 'Off') else []) -%}
             {%- set ch = states('sensor.hbc_self_test_phase_changes') | int(0) -%}
             {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'warning')
@@ -1111,7 +1182,7 @@ script:
         event_data:
           run_id: "{{ run_id }}"
           step: checks
-      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.3.1', group Flow check)
+      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.3.2', group Flow check)
       - event: hbc_selftest_flow_check
         event_data:
           run_id: "{{ run_id }}"
@@ -1182,9 +1253,9 @@ script:
             {#- Node-RED flow check -#}
             {%- if not flow -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
-                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.3.1' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
+                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.3.2' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
                             if is_state('binary_sensor.hbc_heartbeat_stale', 'off')
-                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.3.1' imported?")}] -%}
+                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.3.2' imported?")}] -%}
             {%- elif not flow.global_states -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
                    'info': "no HA states in global context: turn on 'Expose to global context' on the HA server node"}] -%}
@@ -1253,9 +1324,22 @@ script:
                          else 'not checked: folder /config/packages not found; look for house_battery_control.yaml yourself')}] -%}
             {#- EV stop trigger -#}
             {%- set ev = states('input_text.house_battery_strategy_ev_sensor_entity_id') | trim -%}
-            {%- set ev_on = ev not in bad and ev != '' and states(ev) in ['on', 'true', 'True', '1'] -%}
-            {%- set ns.c = ns.c + [{'id': 'ev', 'label': 'EV stop trigger', 'result': 'warning' if ev_on else 'ok',
-                 'info': 'active: it overrides every strategy, phase detection is skipped' if ev_on else ('not active' if ev not in bad and ev != '' else 'not set')}] -%}
+            {%- set ev_on = is_state('sensor.ev_is_charging', 'on') -%}
+            {%- set ev_src = state_attr('sensor.ev_is_charging', 'source_status') or 'not_set' -%}
+            {%- if ev_src in ['not_found', 'unavailable', 'not_recognised'] and not ev_on -%}
+              {%- set ns.c = ns.c + [{'id': 'ev_sensor', 'label': 'EV stop trigger', 'result': 'warning',
+                   'info': {'not_found': ev ~ ' does not exist: check the entity id on the Settings view',
+                            'unavailable': ev ~ ' has no value now, so the batteries do not stop for the car',
+                            'not_recognised': ev ~ ' says "' ~ state_attr('sensor.ev_is_charging', 'source_state') ~ '", which HBC+ does not know, so the batteries do not stop for the car. Use a sensor that is on or charging while the car charges'}[ev_src]}] -%}
+            {%- else -%}
+              {%- set ns.c = ns.c + [{'id': 'ev', 'label': 'EV stop trigger', 'result': 'warning' if ev_on else 'ok',
+                   'info': 'active: it overrides every strategy, phase detection is skipped' if ev_on else ('not set' if ev_src == 'not_set' else 'not active')}] -%}
+            {%- endif -%}
+            {#- Shared phase without protection (v1.3.2) -#}
+            {%- set sp = is_state('binary_sensor.hbc_phase_unprotected', 'on') -%}
+            {%- set ns.c = ns.c + [{'id': 'shared_phase', 'label': 'Shared phase', 'result': 'warning' if sp else 'ok',
+                 'info': (state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or []) | join('; ') ~ ' can exceed the battery circuit limit: set the phase guard to Enforce' if sp
+                         else ('no phase carries two batteries' if is_state('binary_sensor.hbc_phase_shared', 'off') else 'guard on Enforce, or together within the battery circuit limit')}] -%}
             {{ ns.c }}
           errors: "{{ checks | selectattr('result', 'eq', 'error') | list | count }}"
           warnings: "{{ checks | selectattr('result', 'eq', 'warning') | list | count }}"
@@ -1626,7 +1710,7 @@ automation:
             grid fuse {{ states('input_number.house_battery_phase_limit_w') | int(0) }} W,
             circuit {{ states('input_number.house_battery_phase_circuit_limit_w') | int(0) }} W.
 
-  # Overload -> Full stop (HBC+ 2026-11-15). When a phase stays overloaded (the alarms below turn on after 10 s)
+  # Overload -> Full stop (HBC+ 2026-11-15). When a phase stays overloaded (hbc_phase_lN_battery_overload turns on after 10 s)
   # and the batteries on that phase are part of the cause, Home Assistant sets the strategy to Full stop. The
   # Strategy arbiter treats that as a manual choice, so HBC itself stops the batteries and HA does not fight
   # Node-RED. If HBC is not running (heartbeat stale), HA also stops the batteries on that phase directly
@@ -1639,13 +1723,19 @@ automation:
   # batteries. On Off it does nothing.
   - id: hbc_phase_overload_full_stop
     alias: "HBC+: Full stop when a phase stays overloaded by the batteries"
-    mode: single
+    mode: queued   # v1.3.2: a second phase that overloads is handled too
+    max: 5
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.hbc_phase_limit_exceeded
-          - binary_sensor.hbc_phase_circuit_limit_exceeded
+          - binary_sensor.hbc_phase_l1_battery_overload
+          - binary_sensor.hbc_phase_l2_battery_overload
+          - binary_sensor.hbc_phase_l3_battery_overload
         to: "on"
+      # v1.3.2: the guard is switched to Enforce while a phase is already overloaded
+      - trigger: state
+        entity_id: input_select.house_battery_phase_guard_mode
+        to: "Enforce"
     conditions:
       - condition: state
         entity_id: input_select.marstek_master_battery_mode
@@ -1657,13 +1747,9 @@ automation:
         value_template: "{{ bad_phases | count > 0 }}"
     variables:
       bad_phases: >-
-        {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
-        {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
         {% set ns = namespace(bad=[]) %}
         {% for n in [1, 2, 3] %}
-          {% set p1 = states('sensor.p1_meter_power_phase_' ~ n) | float(0) %}
-          {% set b = states('sensor.hbc_phase_l' ~ n ~ '_battery_power') | float(0) %}
-          {% if b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) %}
+          {% if is_state('binary_sensor.hbc_phase_l' ~ n ~ '_battery_overload', 'on') %}
             {% set ns.bad = ns.bad + ['L' ~ n] %}
           {% endif %}
         {% endfor %}
@@ -1716,15 +1802,16 @@ automation:
           name: HBC+ phase overload
           message: >-
             Phase {{ bad_phases | join(', ') }} overloaded for 10 s with the batteries part of the cause.
-            {{ 'Strategy ' ~ before ~ ' -> Full stop.' if enforce else 'Guard on Monitor: nothing changed (on Enforce: ' ~ before ~ ' -> Full stop).' }}
+            {{ ('Strategy ' ~ before ~ ' -> Full stop.' if before != 'Full stop' else 'Strategy was already Full stop.') if enforce else 'Guard on Monitor: nothing changed (on Enforce: ' ~ before ~ ' -> Full stop).' }}
       - action: persistent_notification.create
         data:
           notification_id: hbc_phase_overload
           title: "{{ 'HBC+: phase overload - Full stop' if enforce else 'HBC+: phase overload (Monitor)' }}"
           message: >-
             Phase {{ bad_phases | join(', ') }} stayed above its limit for 10 s, with the batteries part of the
-            cause. {% if enforce %}HBC+ switched from {{ before }} to Full stop. Check the Phase guard view, then choose
-            your strategy again.{% else %}The phase guard is on Monitor, so HBC+ changed nothing; on Enforce it would have
+            cause. {% if enforce and before == 'Full stop' %}HBC+ was already on Full stop: check that the
+            batteries follow (Phase guard view, Modbus).{% elif enforce %}HBC+ switched from {{ before }} to Full stop.
+            Check the Phase guard view, then choose your strategy again.{% else %}The phase guard is on Monitor, so HBC+ changed nothing; on Enforce it would have
             switched from {{ before }} to Full stop. Check the grid fuse and battery circuit under Phase guard settings
             (Settings view) before you switch to Enforce.{% endif %}
       - action: script.hbc_notify
@@ -1733,7 +1820,7 @@ automation:
           title: "{{ 'HBC+: phase overload - Full stop' if enforce else 'HBC+: phase overload (Monitor)' }}"
           message: >-
             Phase {{ bad_phases | join(', ') }} overloaded by the batteries;
-            {{ 'strategy ' ~ before ~ ' -> Full stop.' if enforce else 'guard on Monitor, nothing changed (on Enforce: ' ~ before ~ ' -> Full stop).' }}
+            {{ ('strategy ' ~ before ~ ' -> Full stop.' if before != 'Full stop' else 'already on Full stop, check that the batteries follow.') if enforce else 'guard on Monitor, nothing changed (on Enforce: ' ~ before ~ ' -> Full stop).' }}
 
 # Recorder exclusions for this package are in hbc_control.yaml: Home Assistant allows `recorder: exclude:` in one
 # package only (a second one makes that package fail to load).
@@ -1905,21 +1992,26 @@ automation:
       - condition: template
         value_template: "{{ not is_state('input_select.house_battery_calibration_mode', 'Off') and bats | count > 0 }}"
     actions:
+      # v1.3.2: values still saved here come from a calibration that was cut short, so they are your real settings.
+      # They are kept; only the cutoffs of batteries that are not in there yet are added.
       - action: input_text.set_value
         target:
           entity_id: input_text.hbc_calibration_saved
         data:
           value: >-
+            {%- set old = states('input_text.hbc_calibration_saved') -%}
+            {%- set old = old if old is mapping else (old | from_json if (old | string).startswith('{') else {}) -%}
             {%- set ns = namespace(co={}) -%}
             {%- for i in bats -%}
               {%- set ns.co = dict(ns.co, **{(i | string): states('input_number.marstek_m' ~ i ~ '_charging_cutoff_capacity') | float(100) | int}) -%}
             {%- endfor -%}
-            {{ {'st': states('input_datetime.house_battery_deadline_start'),
+            {%- set new = {'st': states('input_datetime.house_battery_deadline_start'),
                 'en': states('input_datetime.house_battery_deadline_end'),
                 'g': states('input_select.house_battery_deadline_goal'),
                 'h': states('input_boolean.house_battery_deadline_hold_after_target'),
                 'pv': states('input_boolean.house_battery_deadline_reserve_pv'),
-                'co': ns.co} | to_json }}
+                'co': ns.co} -%}
+            {{ dict(dict(new, **old), co=dict(ns.co, **old.get('co', {}))) | to_json }}
       - repeat:
           for_each: "{{ bats }}"
           sequence:
@@ -1983,6 +2075,43 @@ automation:
               title: "HBC+: battery calibration not started"
               message: >-
                 The Strategy arbiter did not accept Charge Deadline: {{ res.result if res is defined and res.result is defined else 'HBC+ not running' }}.
+
+  # v1.3.2: Home Assistant restarted while a calibration was being set up (settings saved, cutoffs perhaps already
+  # at 100 %, but not 'running' yet). The finish automation below only handles a running one, so put the settings back.
+  - id: hbc_calibration_recover
+    alias: "HBC+ calibration: put settings back after an interrupted start"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - delay: "00:02:00"
+      - variables:
+          raw: "{{ states('input_text.hbc_calibration_state') }}"
+          st: "{{ raw if raw is mapping else (raw | from_json if (raw | string).startswith('{') else {}) }}"
+          saved: "{{ states('input_text.hbc_calibration_saved') | string }}"
+      - condition: template
+        value_template: "{{ saved not in ['', 'unknown', 'unavailable'] and st.get('p') != 'running' }}"
+      - action: script.hbc_strategy_release
+        continue_on_error: true
+        data:
+          requester: calibration
+          reason: "calibration start interrupted"
+      - action: script.hbc_calibration_restore
+      # the block it was starting is over or halfway: plan again at the next 15:05
+      - if: "{{ st.get('p') == 'planned' and (st.get('d', '') ~ ' ' ~ st.get('s', '')) <= now().strftime('%Y-%m-%d %H:%M') }}"
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.hbc_calibration_state
+            data:
+              value: "{{ {'p': 'idle', 't': st.get('t', 0) | int(0)} | to_json }}"
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC+: battery calibration interrupted"
+          message: >-
+            Home Assistant restarted while a calibration was starting. Charge Deadline settings and charge cutoffs are back.
 
   # End of a calibration: full, past the block, a manual strategy choice, or an HA restart.
   - id: hbc_calibration_finish

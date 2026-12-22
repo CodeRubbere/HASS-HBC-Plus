@@ -200,7 +200,7 @@ First, on the **Settings** view, in the *Setup* checklist, set **Number of batte
 ## After installing
 
 - **Commissioning:** leave the phase guard on *Monitor* for a few days, then switch to *Enforce*; see [Commissioning](user-guide.en.md#commissioning-from-monitor-to-enforce).
-- **Securing:** shield the Node-RED editor, MQTT and the dashboard; see [Securing your setup](user-guide.en.md#securing-your-setup).
+- **Securing:** shield the Node-RED editor, MQTT and the dashboard; see [Securing your setup](user-guide.en.md#securing-your-setup). Restrict with an ACL in your broker who may write to `hbc/#`, and leave *Allow MQTT requests* on the *Settings* view off unless another device asks HBC+ for strategies.
 - **Choosing a strategy:** *Schedule*, *Price* and *External*; see [Choosing a strategy](user-guide.en.md#choosing-a-strategy).
 - **Flows or automations of your own** that want to request a strategy: see [Strategy requests](user-guide.en.md#strategy-requests-from-your-own-flows-and-home-assistant).
 

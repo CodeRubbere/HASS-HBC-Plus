@@ -200,7 +200,7 @@ Zet eerst op de view **Instellingen**, in de checklist *Installatie*, **Aantal b
 ## Na de installatie
 
 - **In bedrijf nemen:** laat de fasebewaking een paar dagen op *Monitor* staan en zet hem daarna op *Enforce*; zie [In bedrijf nemen](gebruikershandleiding.nl.md#in-bedrijf-nemen-van-monitor-naar-enforce).
-- **Beveiligen:** scherm de Node-RED-editor, MQTT en het dashboard af; zie [Je installatie beveiligen](gebruikershandleiding.nl.md#je-installatie-beveiligen).
+- **Beveiligen:** scherm de Node-RED-editor, MQTT en het dashboard af; zie [Je installatie beveiligen](gebruikershandleiding.nl.md#je-installatie-beveiligen). Beperk met een ACL in je broker wie naar `hbc/#` mag schrijven, en laat *MQTT-aanvragen toestaan* op de view *Instellingen* uit, tenzij een ander apparaat HBC+ om strategieën vraagt.
 - **Een strategie kiezen:** *Schedule*, *Price* en *External*; zie [Een strategie kiezen](gebruikershandleiding.nl.md#een-strategie-kiezen).
 - **Eigen flows of automatiseringen** die een strategie willen aanvragen: zie [Strategie-aanvragen](gebruikershandleiding.nl.md#strategie-aanvragen-vanuit-eigen-flows-en-home-assistant).
 
