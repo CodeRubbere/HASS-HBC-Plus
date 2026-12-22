@@ -93,7 +93,7 @@ Every route ends with the same layout in Home Assistant. Only `hbc_config.yaml` 
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboard logo, served as /local/hbc-plus/…
 
-Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.3")
+Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.3.1")
 Dashboard   paste dashboards/hbc_plus.yaml (Dutch: hbc_plus.nl.yaml), URL home-battery-control-plus
 ```
 
@@ -193,7 +193,7 @@ First, on the **Settings** view, in the *Setup* checklist, set **Number of batte
 4. **Control mode.** On the Overview, choose *Control mode* **Manual** and the mode **Self-consumption** or **Solar only**: a safe start. *Schedule*, *Price* and *External* come later.
 5. **Master mode.** Press **HBC+** under *Controller* on the Overview (*Master Battery Mode* = **Full control**). Only now does HBC+ steer the batteries. To hand them back to their own firmware, press *Battery* (*Marstek control*).
 6. **Notifications.** On the *Settings* view, under *Notifications*, put your notify action in *Notify targets* (e.g. `notify.mobile_app_<phone>`; several comma-separated; empty = `notify.notify`) and press *Send a test notification*. A typo in the name gives no notification, only an error in the HA log. When HBC+ sends a notification is listed in [Notifications](user-guide.en.md#notifications).
-7. **Self-test.** On the *Batteries* view, section *Battery phase test*, press **Run full test**. It checks the installation and measures which phase each battery is on; each battery charges briefly at 800 W for it. See [Setup self-test](user-guide.en.md#setup-self-test).
+7. **Self-test.** On the *Batteries* view, section *Battery phase test*, press **Measure phases**. It first runs the setup check (its result is on the *Settings* view, section *Setup check*) and then measures which phase each battery is on; each battery charges briefly at 800 W for it. See [Setup self-test](user-guide.en.md#setup-self-test).
 
 **Done when** the *Setup* checklist is complete, **HBC+** is active under *Controller*, the test notification arrived and the self-test shows *All checks passed*.
 
@@ -208,7 +208,7 @@ First, on the **Settings** view, in the *Setup* checklist, set **Number of batte
 
 A new HBC+ version comes as a new release on the [Releases page](https://github.com/CodeRubbere/HASS-HBC-Plus/releases); download it as in [Download the release](#download-the-release). Your settings are kept: they live in the helpers, and Home Assistant restores them after a restart.
 
-**Minor and patch releases.** A minor release (1.3 → 1.4) replaces every part: all packages, all flows and the dashboard. A patch release (1.3.0 → 1.3.1) only replaces the parts it changed; its release notes name the files, and you copy only those. HBC+ checks that every part is of the same release: *HBC+ version mismatch* on the Overview and the *Versions* status box on the Settings view tell you which part is older (*Show details* lists every part). Patch numbers may differ between parts. The update notice compares GitHub with the newest version you have installed, and after a patch release it lists every part you still have to copy.
+**Minor and patch releases.** A minor release (1.3 → 1.4) replaces every part: all packages, all flows and the dashboard. A patch release (1.3.0 → 1.3.1) only replaces the parts it changed; its release notes name the files, and you copy only those. HBC+ checks that every part is of the same release: *HBC+ version mismatch* on the Overview and the *Software versions* status box on the Settings view tell you which part is older (*Show details* lists every part). Patch numbers may differ between parts. The update notice compares GitHub with the newest version you have installed, and after a patch release it lists every part you still have to copy.
 
 1. **Back up** as in Step 1.
 2. **Read the release notes** for files that were renamed or removed, and delete those from your HA `packages/` folder (in v1.3: the seven package files became six in `packages/hbc_plus/`, see [Updating from v1.2](user-guide.en.md#updating-from-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` and `nodered_heartbeat.yaml` became `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` and `hbc_heartbeat.yaml`).
@@ -259,7 +259,7 @@ Dashboard: URL home-battery                         → new dashboard, URL home-
 5. **Packages.**
    1. **Rename** your own `house_battery_control_config.yaml` to `hbc_config.yaml`, in your HA `packages/` folder. It keeps your P1 alias with its `unique_id: p1_meter_power`, so the entity id stays `sensor.p1_meter_power`. The `hbc_config.yaml` in this repository is for new HBC+ installations: do not copy it over your renamed file.
    2. **Add the phase sensors** to your renamed `hbc_config.yaml`. Take the three *phase* aliases (`P1 meter power phase 1` … `3`) from option A (or option B) of the repository's `hbc_config.yaml`, put them under the `- sensor:` list of your existing `template:` block, and fill in your own sensors. Do not take the first alias of option A (`P1 meter power`): you already have it, and a second one would become `sensor.p1_meter_power_2`.
-   3. **Delete** `house_battery_control.yaml` from your HA `packages/` folder. With both HBC and HBC+ packages present, Home Assistant sees duplicate ids and refuses them.
+   3. **Delete** `house_battery_control.yaml` from your HA `packages/` folder. With both HBC and HBC+ packages present, Home Assistant sees duplicate ids and refuses them. Also remove any HBC entities you once copied into `configuration.yaml` or another file (search `/config` for `house_battery_strategy`). Check after the restart: `input_select.house_battery_strategy` (*Developer tools* → *States*) must offer *Self-test* and *Charge Deadline*; does it still show *Charge Dynamic*, the old definition is still active. The setup check (*Settings* view) also looks for the old files: *Old HBC files*.
    4. **Copy** the folder `packages/hbc_plus/` (not `hbc_config.yaml`) and the folder `www/hbc-plus/` as in [Step 2](#step-2--home-assistant-packages). *Check configuration* and restart Home Assistant.
    5. Run the script **HBC+ phase guard: apply defaults** once. Then put back the PID values you wrote down in step 2 (*PID Control* view, preset *Custom*).
 6. **Node-RED.**

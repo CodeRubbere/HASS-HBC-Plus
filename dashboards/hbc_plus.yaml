@@ -507,7 +507,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & control (v1.3.0)
+            heading: Status & control (v1.3.1)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: heading
@@ -989,7 +989,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.0' -%} {%- set inst =
+              {%- set dash = '1.3.1' -%} {%- set inst =
               states('sensor.hbc_package_version') -%} {%- set dn =
               (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
               {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
@@ -1159,9 +1159,9 @@ views:
                     state: 'on'
                   - condition: numeric_state
                     entity: sensor.hbc_release_dashboard_number
-                    above: 10300
+                    above: 10301
             content: >-
-              {%- set dash = '1.3.0' -%}
+              {%- set dash = '1.3.1' -%}
 
               {%- set u = 'binary_sensor.hbc_update_available' -%}
 
@@ -1195,6 +1195,201 @@ views:
 
 
               [Open release notes]({{ state_attr(u, 'release_url') }})
+          - type: tile
+            entity: sensor.hbc_self_test_open_errors
+            name: Self-test found errors
+            icon: mdi:alert-circle-outline
+            color: red
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_selftest_details
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_selftest_details
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-error-color, 219, 68, 55), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--error-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: numeric_state
+                entity: sensor.hbc_self_test_open_errors
+                above: 0
+          - type: tile
+            entity: sensor.hbc_self_test_open_warnings
+            name: Self-test has warnings
+            icon: mdi:alert-outline
+            color: orange
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_selftest_details
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_selftest_details
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: numeric_state
+                entity: sensor.hbc_self_test_open_warnings
+                above: 0
+              - condition: numeric_state
+                entity: sensor.hbc_self_test_open_errors
+                below: 1
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.3.1: errors and warnings of the last self-test
+              (sensor.hbc_self_test_open_errors / _warnings) -#}
+
+              {%- set err = state_attr('sensor.hbc_self_test_open_errors',
+              'items') or [] -%}
+
+              {%- set items = err +
+              (state_attr('sensor.hbc_self_test_open_warnings', 'items') or [])
+              -%}
+
+              {%- set n = items | count -%}
+
+              {%- set f = state_attr('sensor.hbc_self_test_status', 'finished')
+              -%}
+
+              {%- set ts = as_timestamp(f, none) if f else none -%}
+
+              <ha-alert alert-type="{{ 'error' if err else 'warning' }}" title="{{ n }} check{{ 's need' if n
+              != 1 else ' needs' }} attention"><br>{% for i in items %}{{ '❌' if i.result ==
+              'error' else '⚠️' }} <b>{{
+              i.label }}</b>: {{ i.info }}<br>{% endfor %}<br>{% if ts %}<font
+              color="grey">Tested {{ ts | timestamp_custom('%d-%m %H:%M')
+              }}.</font> {% endif %}{% if items | rejectattr('id', 'eq',
+              'phase_map') | list %}Fixed? Press <b>Run setup check</b> on the
+              Settings view: this message stays until the next check.{% endif %}</ha-alert>
+
+
+              {% if items | rejectattr('id', 'eq', 'phase_map') | list
+              %}[Open Settings](/home-battery-control-plus/advanced-settings){% endif %}{%
+              if items | selectattr('id', 'eq', 'phase_map') | list %}
+              [Open Batteries](/home-battery-control-plus/batteries){% endif %}
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_selftest_details
+                state: 'on'
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.hbc_self_test_open_errors
+                    above: 0
+                  - condition: numeric_state
+                    entity: sensor.hbc_self_test_open_warnings
+                    above: 0
+          - type: tile
+            entity: sensor.hbc_marketplace
+            name: Marketplace items not found
+            icon: mdi:alert-outline
+            color: orange
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_missing_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_missing_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: numeric_state
+                entity: sensor.hbc_marketplace
+                above: 0
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.3.1: Marketplace items HBC+ needs but does not find
+              (sensor.hbc_marketplace). Standard cards only, so it also shows
+              without card-mod, fold-entity-row and browser_mod -#}
+
+              {%- set items = (state_attr('sensor.hbc_marketplace', 'items') or
+              []) | selectattr('status', 'eq', 'not found') | list -%}
+
+              {%- set n = items | count -%}
+
+              {%- set k = {'Integration': 'Integration'} -%}
+
+              <ha-alert alert-type="warning" title="{{ n }} Marketplace item{{
+              's' if n != 1 else '' }} not found"><br>{% for i in items %}<b>{{
+              i.name }}</b> <font color="grey">({{ k.get(i.type, i.type)
+              }})</font><br>{% endfor %}Without {{ 'it' if n == 1 else 'them'
+              }}, parts of HBC+ or this dashboard do not work. Install {{ 'it'
+              if n == 1 else 'them' }} from the <b>Marketplace</b> and reload
+              the browser.{% if items | selectattr('name', 'eq', 'browser_mod')
+              | list %} For browser_mod, also restart Home Assistant and add the
+              integration <b>Browser Mod</b>.{% endif %}<br><br>Already
+              installed? Then enable its update entity: that is how HBC+ finds
+              it.</ha-alert>
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_missing_info
+                state: 'on'
+              - condition: numeric_state
+                entity: sensor.hbc_marketplace
+                above: 0
           - type: tile
             entity: sensor.hbc_component_updates
             name: Newer versions of Marketplace items, apps or controllers
@@ -1269,7 +1464,7 @@ views:
                 is_state('input_boolean.house_battery_control_has_node_red', 'on'),
                 states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable'],
                 is_state('input_select.marstek_master_battery_mode', 'Full control'),
-                states('sensor.hbc_self_test_status') in ['ok', 'warning'] ] -%}
+                states('sensor.hbc_self_test_status') in ['ok', 'warnings'] ] -%}
               <ha-alert alert-type="info" title="Setup: {{ checks | select |
               list | count }} of {{ checks | count }} steps done"><br>Finish the
               setup on the Settings view.</ha-alert>
@@ -1280,70 +1475,6 @@ views:
               - condition: state
                 entity: input_boolean.house_battery_control_onboarding_finished
                 state_not: 'on'
-          - type: tile
-            entity: update.cheapest_energy_hours_update
-            name: Cheapest Energy Hours not installed
-            icon: mdi:information-outline
-            color: blue
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            icon_tap_action:
-              action: perform-action
-              perform_action: input_boolean.toggle
-              target:
-                entity_id: input_boolean.hbc_show_steering_info
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    background: rgba(var(--rgb-info-color, 3, 155, 229), 0.12) !important;
-                    border: none !important;
-                    --tile-color: var(--info-color, #039be5) !important;
-                    --tile-info-primary-font-weight: 700 !important;
-                    --tile-info-primary-font-size: 16px !important;
-                    --tile-icon-opacity: 0 !important;
-                  }
-                ha-tile-icon$: |
-                  .container::before { opacity: 0 !important; }
-                  .container { background: none !important; }
-            visibility:
-              - condition: or
-                conditions:
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unavailable
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unknown
-          - type: markdown
-            text_only: true
-            content: >-
-              <ha-alert alert-type="info">This strategy uses [the Cheapest Hours
-              integration from
-              TheFes](https://github.com/TheFes/cheapest-energy-hours/tree/main?tab=readme-ov-file#how-to-install).
-
-              Please install via Marketplace or follow his
-              instructions.</ha-alert>
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_steering_info
-                state: 'on'
-              - condition: or
-                conditions:
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unavailable
-                  - condition: state
-                    entity: update.cheapest_energy_hours_update
-                    state: unknown
           - type: tile
             entity: input_select.marstek_master_battery_mode
             name: HBC+ is not steering the batteries
@@ -8467,10 +8598,10 @@ views:
         type: markdown
         text_only: true
         content: |-
-          {%- set dash = '1.3.0' -%} <center><img
+          {%- set dash = '1.3.1' -%} <center><img
             src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
             Battery Control Plus" height="72"></center>
-    max_columns: 4
+    max_columns: 3
   - type: sections
     icon: mdi:math-integral-box
     path: self-consumption
@@ -10480,33 +10611,34 @@ views:
           - type: heading
             heading: Battery phase test
             heading_style: title
-            icon: mdi:clipboard-check-outline
+            icon: mdi:sine-wave
           - type: heading
             icon: mdi:information
-            heading: Check the setup and the phase map
+            heading: How the phase test works
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Check the setup and the phase map
+                  title: How the phase test works
                   content:
                     type: markdown
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **One button checks the whole setup.**
+                      **Measures on which phase each battery is connected.**
 
 
-                      - **Check setup only**: checks that everything HBC+ needs
-                      is there and working (P1 meter, batteries, Full control,
-                      Node-RED, prices…). The batteries do not move.
+                      - One battery at a time charges at 800 W for about 35 s;
+                      HBC+ sees on which phase the power rises.
 
-                      - **Run full test**: also measures on which phase each
-                      battery is connected, by charging one battery at a time at
-                      800 W for about 35 s.
+                      - It takes 1 to 3 minutes per battery. Your strategy takes
+                      over again afterwards.
+
+                      - The setup check on the Settings view runs first. If it
+                      finds a problem that is in the way, nothing is measured.
 
 
                       The test never changes your phase map. When a measured
@@ -10527,92 +10659,92 @@ views:
           - type: markdown
             text_only: true
             content: >-
+              {#- v1.3.1: phase test, part 2 of the self-test; keeps its own
+              result and date -#}
+
               {%- set st = states('sensor.hbc_self_test_status') -%}
 
-              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
-              [] -%}
-
-              {%- set okc = c | selectattr('result', 'eq', 'ok') | list | count
-              -%}
-
-              {%- set bad = c | rejectattr('result', 'eq', 'ok') | list -%}
-
               {%- set p = states('sensor.hbc_self_test_phases') -%}
-
-              {%- set same = state_attr('sensor.hbc_self_test_phases', 'run_id')
-              == state_attr('sensor.hbc_self_test_status', 'run_id') -%}
 
               {%- set bs = state_attr('sensor.hbc_self_test_phases',
               'batteries') or [] -%}
 
-              {%- set f = state_attr('sensor.hbc_self_test_status', 'finished')
-              -%}
+              {%- set why = state_attr('sensor.hbc_self_test_phases', 'reason')
+              or '' -%}
 
-              {%- set ts = as_timestamp(f, none) if f else none -%}
+              {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_phases',
+              'finished'), none) -%}
 
-              {%- set when = '' if ts is none else ((('today ' if ts |
+              {%- set when = '' if ts is none else (('today ' if ts |
               timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
-              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')))
-              -%}
+              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
 
-              {%- set ptxt = {'ok': 'all batteries on the expected phase',
-              'mismatch': 'a battery is on another phase', 'uncertain': 'a phase
-              is not certain', 'skipped': 'phase detection skipped',
-              'not_started': 'phase detection did not start', 'timeout': 'phase
-              detection timed out', 'aborted': 'phase detection stopped',
-              'error': 'phase detection failed'}.get(p, '') if same else 'phases
-              not measured' -%}
+              {%- set ns = namespace(ids=[], lines=[], m=[]) -%}
 
-              {%- set ns = namespace(ids=[], lines=[]) -%}
-
-              {%- for b in bs if same -%}
+              {%- for b in bs -%}
                 {%- set cur = states('input_select.marstek_' ~ (b.id | lower) ~ '_phase') -%}
-                {%- if b.measured and cur in ['L1', 'L2', 'L3'] and b.measured != cur -%}
+                {%- set ns.m = ns.m + [b.id ~ ' ' ~ (b.measured if b.certain and b.measured else 'not certain')] -%}
+                {%- if b.certain and b.measured in ['L1', 'L2', 'L3'] and cur in ['L1', 'L2', 'L3'] and b.measured != cur -%}
                   {%- set ns.ids = ns.ids + [b.id] -%}
                   {%- set ns.lines = ns.lines + ['<b>' ~ b.id ~ '</b>: phase map ' ~ cur ~ ', measured ' ~ b.measured ~ '. Press <b>Apply phase map</b>.'] -%}
                 {%- endif -%}
               {%- endfor -%}
 
+              {%- set last = '<br><b>Last run:</b> <font color="grey">' ~ when ~
+              '</font>' if when else '' -%}
+
+              {%- set meas = '<br><b>Measured:</b> <font color="grey">' ~ ns.m |
+              join(' · ') ~ '</font>' if ns.m else '' -%}
+
               {%- if st == 'running' -%}
 
-              <ha-alert alert-type="info" title="Test running"><br>{{ 'Measuring
-              phases: one battery at a time charges at 800 W.' if
-              is_state_attr('sensor.hbc_self_test_status', 'step',
-              'phase_detection') else 'Running the checks…' }}</ha-alert>
+              {%- if is_state_attr('sensor.hbc_self_test_status', 'step',
+              'phase_detection') -%}
 
-              {%- elif not c -%}
-
-              <ha-alert alert-type="info" title="Not run yet"><br>Press <b>Run
-              full test</b> once after installing or changing
-              batteries.</ha-alert>
+              <ha-alert alert-type="info"
+              title="Measuring phases"><br>One battery at a time charges at 800 W.</ha-alert>
 
               {%- else -%}
 
-              {%- set typ = 'error' if st == 'errors' else ('warning' if st in
-              ['warnings', 'aborted'] or bad or ns.ids else 'success') -%}
-
-              {%- set n_bad = bad | count -%}
-
-              {%- set title = 'Test stopped' if st == 'aborted'
-                   else ((n_bad ~ ' check' ~ ('s need' if n_bad != 1 else ' needs') ~ ' attention') if n_bad
-                   else ((ns.ids | join(', ') ~ ' on another phase') if ns.ids else 'All checks passed')) -%}
-              <ha-alert alert-type="{{ typ }}" title="{{ title
-              }}"><br><b>Checks:</b> <font color="grey">{{ okc }} of {{ c |
-              count }} passed</font>{{ ('<br><b>Status:</b> <font color="grey">'
-              ~ ptxt ~ '</font>') if ptxt }}{{ ('<br><b>Last run:</b> <font
-              color="grey">' ~ when ~ '</font>') if when }}
-
-              {%- for x in bad %}<br>{{ '❌' if x.result == 'error' else '⚠️' }}
-              <b>{{ x.label }}</b>: {{ x.info }}{% endfor -%}
-
-              {%- for m in ns.lines %}<br>⚠️ {{ m }}{% endfor -%}
-
-              </ha-alert>
+              <ha-alert alert-type="info"
+              title="Setup check running"><br>Checking the setup first…</ha-alert>
 
               {%- endif -%}
+
+              {%- elif p in ['unknown', 'unavailable'] -%}
+
+              <ha-alert alert-type="info"
+              title="Phases not measured yet"><br>Press <b>Measure phases</b> once after installing or changing batteries.</ha-alert>
+
+              {%- elif p in ['ok', 'mismatch'] -%}
+
+              <ha-alert alert-type="{{ 'warning' if ns.ids else 'success' }}"
+              title="{{ (ns.ids | join(', ') ~ ' on another phase') if ns.ids else
+              'All batteries on the expected phase' }}">{{ meas }}{{ last }}{% for m in ns.lines
+              %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="warning" title="{{ {'uncertain': 'Not every phase is certain', 'skipped': 'Not measured', 'not_started': 'Phase test did not start', 'timeout': 'Phase test timed out', 'aborted': 'Phase test stopped', 'error': 'Phase test failed'}.get(p,
+              'Phase test: ' ~ p) }}">{{ meas }}{% if p == 'skipped'
+              %}<br><b>The setup check found something that is in the way:</b> {{ why |
+              replace('not possible, see: ', '') }}. Fix it on the Settings view, then measure again.{% elif p ==
+              'uncertain' %}<br>Measure again when the power use in the house is steady.{% elif why
+              %}<br><b>Reason:</b> {{ why }}{% endif %}{{ last }}{% for m in
+              ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+
+              {%- endif -%}
+
+              {%- if p == 'skipped' and st != 'running' %}
+
+
+
+              [Open Settings](/home-battery-control-plus/advanced-settings)
+
+              {%- endif %}
           - type: tile
             entity: script.hbc_selftest_run
-            name: Run full test
+            name: Measure phases
             icon: mdi:play-circle-outline
             hide_state: true
             vertical: false
@@ -10626,7 +10758,7 @@ views:
                 phase_detection: true
               confirmation:
                 text: >-
-                  Run the full test? Each battery in turn charges at 800 W,
+                  Measure the phases? Each battery in turn charges at 800 W,
                   about 1 to 3 minutes per battery; your strategy takes over
                   again afterwards.
             icon_tap_action:
@@ -10636,37 +10768,9 @@ views:
                 phase_detection: true
               confirmation:
                 text: >-
-                  Run the full test? Each battery in turn charges at 800 W,
+                  Measure the phases? Each battery in turn charges at 800 W,
                   about 1 to 3 minutes per battery; your strategy takes over
                   again afterwards.
-            visibility:
-              - condition: state
-                entity: sensor.hbc_self_test_status
-                state_not: running
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: tile
-            entity: script.hbc_selftest_run
-            name: Check setup only
-            icon: mdi:clipboard-list-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: 6
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: script.hbc_selftest_run
-              data:
-                phase_detection: false
-            icon_tap_action:
-              action: perform-action
-              perform_action: script.hbc_selftest_run
-              data:
-                phase_detection: false
             visibility:
               - condition: state
                 entity: sensor.hbc_self_test_status
@@ -10701,7 +10805,7 @@ views:
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
           - type: tile
-            entity: input_boolean.hbc_show_selftest_details
+            entity: input_boolean.hbc_show_phase_test_details
             name: Show details
             icon: mdi:chevron-down
             hide_state: true
@@ -10715,7 +10819,7 @@ views:
               action: toggle
             visibility:
               - condition: state
-                entity: input_boolean.hbc_show_selftest_details
+                entity: input_boolean.hbc_show_phase_test_details
                 state_not: 'on'
             card_mod:
               style: |
@@ -10723,7 +10827,7 @@ views:
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
           - type: tile
-            entity: input_boolean.hbc_show_selftest_details
+            entity: input_boolean.hbc_show_phase_test_details
             name: Hide details
             icon: mdi:chevron-up
             hide_state: true
@@ -10737,7 +10841,7 @@ views:
               action: toggle
             visibility:
               - condition: state
-                entity: input_boolean.hbc_show_selftest_details
+                entity: input_boolean.hbc_show_phase_test_details
                 state: 'on'
             card_mod:
               style: |
@@ -10769,43 +10873,13 @@ views:
                 }
           - type: markdown
             content: >-
-              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
-              [] -%}
-
-              {%- set icon = {'ok': '✅', 'warning': '⚠️', 'error': '❌'} -%}
-
               {%- set bs = state_attr('sensor.hbc_self_test_phases',
               'batteries') or [] -%}
 
               {%- set notes = bs | selectattr('note', 'defined') |
               selectattr('note') | list | count > 0 -%}
 
-              {%- if c %}
-
-              | Check | | Details |
-
-              | :--- | :---: | :--- |
-
-              {% for x in c -%}
-
-              {%- set info = 'running' if x.id == 'flow' and x.result == 'ok'
-                   else ('automatic' if x.id == 'price' and x.result == 'ok' and (x.info | string).startswith('not pinned') else x.info) -%}
-              | {{ x.label }} | {{ icon.get(x.result, x.result) }} | {{ info |
-              string | replace('|', '/') }} |
-
-              {% endfor %}
-
-              {%- else %}
-
-              No test run yet.
-
-              {% endif %}
-
               {%- if bs %}
-
-
-              **Phases**
-
 
               | Battery | Phase map | Measured | Measured rise (W){{ ' | Note'
               if notes }} |
@@ -10829,6 +10903,10 @@ views:
 
               {% endfor %}
 
+              {%- else %}
+
+              Phases not measured yet.
+
               {%- endif %}
 
 
@@ -10837,7 +10915,7 @@ views:
               states('input_select.house_battery_phase_sharing') }}
             visibility:
               - condition: state
-                entity: input_boolean.hbc_show_selftest_details
+                entity: input_boolean.hbc_show_phase_test_details
                 state: 'on'
             card_mod:
               style: |
@@ -14140,12 +14218,12 @@ views:
           - type: markdown
             content: >-
               {% set s = states('sensor.hbc_self_test_status') %}{% if s in
-              ['ok', 'warning'] %}<ha-alert alert-type="success"
+              ['ok', 'warnings'] %}<ha-alert alert-type="success"
               title="Self-test"><br><b>Last result:</b> <font color="grey">{{ s
               }}</font></ha-alert>{% elif s == 'running' %}<ha-alert
               title="Self-test"><br>Running…</ha-alert>{% else %}<ha-alert
-              title="Run the self-test"><br>With Full control on, run the
-              self-test on the Batteries view (Battery phase test): it checks
+              title="Run the self-test"><br>With Full control on, press
+              <b>Measure phases</b> on the Batteries view: it checks
               the setup and measures the phase of every battery.</ha-alert>{%
               endif %}
             card_mod:
@@ -14315,7 +14393,7 @@ views:
 
                 ('Controller', is_state('input_select.marstek_master_battery_mode', 'Full control'), 'HBC+ (Full control)'),
 
-                ('Self-test', states('sensor.hbc_self_test_status') in ['ok', 'warning'], states('sensor.hbc_self_test_status')) ] -%}
+                ('Self-test', states('sensor.hbc_self_test_status') in ['ok', 'warnings'], states('sensor.hbc_self_test_status')) ] -%}
 
               {%- set todo = c | rejectattr('1') | list -%}
 
@@ -14354,7 +14432,7 @@ views:
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
           - type: heading
-            heading: Versions
+            heading: Software versions
             heading_style: title
             icon: mdi:tag-multiple-outline
           - type: heading
@@ -14406,7 +14484,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.0' -%}
+              {%- set dash = '1.3.1' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -14529,7 +14607,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.0' -%}
+              {%- set dash = '1.3.1' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -14661,6 +14739,212 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: Setup check
+            heading_style: title
+            icon: mdi:clipboard-check-outline
+          - type: heading
+            icon: mdi:information
+            heading: What is checked
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: What is checked
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Checks that everything HBC+ needs is there and working.**
+
+
+                      - P1 meter, batteries, Full control, Node-RED, prices,
+                      notifications and old HBC files.
+
+                      - The batteries do not move. It takes at most about 10
+                      seconds.
+
+                      - Run it after installing or updating, and after fixing
+                      something: the result is a snapshot.
+
+
+                      Which phase each battery is on is measured by the *Battery
+                      phase test* on the Batteries view.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#setup-self-test)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.3.1: setup check, part 1 of the self-test -#}
+
+              {%- set st = states('sensor.hbc_self_test_status') -%}
+
+              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
+              [] -%}
+
+              {%- set okc = c | selectattr('result', 'eq', 'ok') | list | count
+              -%}
+
+              {%- set bad = c | rejectattr('result', 'eq', 'ok') | list -%}
+
+              {%- set n_bad = bad | count -%}
+
+              {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_status',
+              'finished'), none) -%}
+
+              {%- set when = '' if ts is none else (('today ' if ts |
+              timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
+              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
+
+              {%- if st == 'running' and not c -%}
+
+              <ha-alert alert-type="info"
+              title="Check running"><br>Running the checks…</ha-alert>
+
+              {%- elif not c -%}
+
+              <ha-alert alert-type="info" title="{{ 'Check stopped' if st ==
+              'aborted' else 'Not run yet' }}"><br>Press <b>Run setup check</b> after installing or updating HBC+.</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="{{ 'success' if not bad else ('error' if bad
+              | selectattr('result', 'eq', 'error') | list else 'warning')
+              }}" title="{{ (n_bad ~ ' check' ~ ('s need' if n_bad != 1 else ' needs') ~ ' attention')
+              if n_bad else ('All ' ~ (c | count) ~ ' checks passed') }}"><br>{{
+              ('<b>Checks:</b> <font color="grey">' ~ okc ~ ' of ' ~ (c | count) ~ ' passed</font><br>')
+              if n_bad }}{{ '<b>Last run:</b> <font color="grey">' ~
+              when ~ '</font>' if when and st != 'running' }}
+
+              {%- for x in bad %}<br>{{ '❌' if x.result == 'error' else '⚠️' }}
+              <b>{{ x.label }}</b>: {{ x.info }}{% endfor -%}
+
+              </ha-alert>
+
+              {%- endif -%}
+          - type: tile
+            entity: script.hbc_selftest_run
+            name: Run setup check
+            icon: mdi:clipboard-list-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: 6
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: script.hbc_selftest_run
+              data:
+                phase_detection: false
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.hbc_selftest_run
+              data:
+                phase_detection: false
+            visibility:
+              - condition: state
+                entity: sensor.hbc_self_test_status
+                state_not: running
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: input_boolean.hbc_show_selftest_details
+            name: Show details
+            icon: mdi:chevron-down
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: 6
+              rows: 1
+            tap_action:
+              action: toggle
+            icon_tap_action:
+              action: toggle
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_selftest_details
+                state_not: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: input_boolean.hbc_show_selftest_details
+            name: Hide details
+            icon: mdi:chevron-up
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: 6
+              rows: 1
+            tap_action:
+              action: toggle
+            icon_tap_action:
+              action: toggle
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_selftest_details
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: markdown
+            content: >-
+              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
+              [] -%}
+
+              {%- set icon = {'ok': '✅', 'warning': '⚠️', 'error': '❌'} -%}
+
+              {%- if c %}
+
+              | Check | | Details |
+
+              | :--- | :---: | :--- |
+
+              {% for x in c -%}
+
+              {%- set info = 'running' if x.id == 'flow' and x.result == 'ok'
+                   else ('automatic' if x.id == 'price' and x.result == 'ok' and (x.info | string).startswith('not pinned') else x.info) -%}
+              | {{ x.label }} | {{ icon.get(x.result, x.result) }} | {{ info |
+              string | replace('|', '/') }} |
+
+              {% endfor %}
+
+              {%- else %}
+
+              No test run yet.
+
+              {% endif %}
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_selftest_details
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: heading
             heading: Notifications
             heading_style: title
             icon: mdi:cellphone-message
@@ -14755,108 +15039,6 @@ views:
                   data:
                     title: 'HBC+: test'
                     message: Test notification from the Settings view.
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: heading
-            heading: EV stop trigger
-            heading_style: title
-            icon: mdi:power-plug-off
-          - type: heading
-            icon: mdi:information
-            heading: Using the EV stop trigger
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: Using the EV stop trigger
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **Keeps the batteries out of the car.** While the trigger
-                      is on it overrules every control mode and strategy; only a
-                      manual *Stop* stays.
-
-
-                      - **EV is charging entity_id**: an input_boolean or on/off
-                      sensor that is on while the car charges, for example
-                      `binary_sensor.ev_charging`. Empty = no trigger.
-
-                      - **Trigger strategy**: *Full stop* (default) stops every
-                      battery; *Standby / peak shave* keeps them idle but still
-                      shaves above the grid limits.
-
-
-                      Example: the car charges at 11 kW from 23:00. Without the
-                      trigger, Self-consumption would empty the batteries into
-                      the car; with *Full stop* they stay at 0 W until the car
-                      is done.
-
-
-                      The *EV stop trigger* tile below shows whether it is on
-                      now: *on* = the trigger strategy runs.
-
-
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#choosing-a-strategy)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set id =
-              states('input_text.house_battery_strategy_ev_sensor_entity_id') |
-              trim -%}
-
-              {%- set strat =
-              states('input_select.house_battery_strategy_ev_stop_trigger_strategy')
-              -%}
-
-              {%- if id in ['', 'unknown', 'unavailable'] -%}
-
-              <ha-alert alert-type="info" title="Not set up"><br>The batteries
-              never stop for the car. Enter the sensor that is on while your car
-              charges below.</ha-alert>
-
-              {%- elif states(id) in ['unknown', 'unavailable'] -%}
-
-              <ha-alert alert-type="warning" title="EV charging sensor not
-              found"><br>{{ id }} has no value. Check the entity id
-              below.</ha-alert>
-
-              {%- elif is_state(id, 'on') -%}
-
-              <ha-alert alert-type="warning" title="Active: {{ strat }}"><br>The
-              car is charging, so the batteries run {{ strat }} instead of your
-              strategy.</ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="success" title="Car not charging"><br>{{
-              strat }} when it starts.</ha-alert>
-
-              {%- endif -%}
-          - type: entities
-            entities:
-              - entity: input_text.house_battery_strategy_ev_sensor_entity_id
-                name: EV charging sensor
-                secondary_info: none
-              - entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
-                name: When the car charges
             card_mod:
               style: |
                 ha-card {
@@ -14996,7 +15178,109 @@ views:
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
-    max_columns: 4
+          - type: heading
+            heading: EV stop trigger
+            heading_style: title
+            icon: mdi:power-plug-off
+          - type: heading
+            icon: mdi:information
+            heading: Using the EV stop trigger
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Using the EV stop trigger
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Keeps the batteries out of the car.** While the trigger
+                      is on it overrules every control mode and strategy; only a
+                      manual *Stop* stays.
+
+
+                      - **EV is charging entity_id**: an input_boolean or on/off
+                      sensor that is on while the car charges, for example
+                      `binary_sensor.ev_charging`. Empty = no trigger.
+
+                      - **Trigger strategy**: *Full stop* (default) stops every
+                      battery; *Standby / peak shave* keeps them idle but still
+                      shaves above the grid limits.
+
+
+                      Example: the car charges at 11 kW from 23:00. Without the
+                      trigger, Self-consumption would empty the batteries into
+                      the car; with *Full stop* they stay at 0 W until the car
+                      is done.
+
+
+                      The *EV stop trigger* tile below shows whether it is on
+                      now: *on* = the trigger strategy runs.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#choosing-a-strategy)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set id =
+              states('input_text.house_battery_strategy_ev_sensor_entity_id') |
+              trim -%}
+
+              {%- set strat =
+              states('input_select.house_battery_strategy_ev_stop_trigger_strategy')
+              -%}
+
+              {%- if id in ['', 'unknown', 'unavailable'] -%}
+
+              <ha-alert alert-type="info" title="Not set up"><br>The batteries
+              never stop for the car. Enter the sensor that is on while your car
+              charges below.</ha-alert>
+
+              {%- elif states(id) in ['unknown', 'unavailable'] -%}
+
+              <ha-alert alert-type="warning" title="EV charging sensor not
+              found"><br>{{ id }} has no value. Check the entity id
+              below.</ha-alert>
+
+              {%- elif is_state(id, 'on') -%}
+
+              <ha-alert alert-type="warning" title="Active: {{ strat }}"><br>The
+              car is charging, so the batteries run {{ strat }} instead of your
+              strategy.</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="success" title="Car not charging"><br>{{
+              strat }} when it starts.</ha-alert>
+
+              {%- endif -%}
+          - type: entities
+            entities:
+              - entity: input_text.house_battery_strategy_ev_sensor_entity_id
+                name: EV charging sensor
+                secondary_info: none
+              - entity: input_select.house_battery_strategy_ev_stop_trigger_strategy
+                name: When the car charges
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+    max_columns: 3
   - type: sections
     title: Logging
     icon: mdi:spider-outline

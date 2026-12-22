@@ -69,6 +69,11 @@ input_boolean:
     icon: mdi:update
     initial: false   # collapsed by default: off after every HA restart
     # on: the Overview shows which Marketplace items, apps or external controllers have a newer version
+  hbc_show_missing_info:
+    name: "HBC+ show missing info"
+    icon: mdi:store-alert-outline
+    initial: false   # collapsed by default: off after every HA restart
+    # on: the Overview shows which Marketplace items HBC+ needs were not found (sensor.hbc_marketplace)
   hbc_show_steering_info:
     name: "HBC+ show steering info"
     icon: mdi:information-outline
@@ -79,11 +84,16 @@ input_boolean:
     icon: mdi:view-dashboard-outline
     initial: true   # default: on after every HA restart
     # on: the 2nd column shows Now; off ("Control mode" badge): the control mode settings
+  hbc_show_phase_test_details:
+    name: "HBC+ show phase test details"
+    icon: mdi:sine-wave
+    initial: false   # collapsed by default: off after every HA restart
+    # on: the Batteries view shows the table of the battery phase test
   hbc_show_selftest_details:
     name: "HBC+ show self-test details"
     icon: mdi:clipboard-text-outline
     initial: false   # collapsed by default: off after every HA restart
-    # on: the Batteries (new) view shows every check and the phase table, not only the summary
+    # on: the Settings view shows every check of the setup check; the Overview shows the self-test alert details
   hbc_show_phase_details:
     name: "HBC+ show phase details"
     icon: mdi:sine-wave
@@ -462,7 +472,7 @@ template:
       - name: "HBC version hbc_dashboard"
         unique_id: hbc_version_hbc_dashboard
         icon: mdi:tag-outline
-        state: "1.3.0"
+        state: "1.3.1"
 
   # v1.3 2026-11-30, changed 2026-12-05: on when the HELIOS strategy flow is not active in Node-RED. Since 5 Dec 2026
   # 'HBC+ Strategy Helios' is an HBC+ tab (in hbc-plus-all-flows.json, replacing the placeholder): Node-RED reports
@@ -1048,7 +1058,9 @@ automation:
           - input_boolean.hbc_show_alert_info
           - input_boolean.hbc_show_steering_info
           - input_boolean.hbc_show_update_info
+          - input_boolean.hbc_show_missing_info
           - input_boolean.hbc_show_selftest_details
+          - input_boolean.hbc_show_phase_test_details
         to: "on"
         for: "00:05:00"
     actions:

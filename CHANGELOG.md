@@ -3,6 +3,51 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.3.1] – 22 December 2026
+
+Every part is 1.3.1: all six package files, the Node-RED flows and the dashboard (EN/NL).
+
+### Added
+- **Self-test: old HBC files** — new check *Old HBC files* looks in `/config/packages` (subfolders too) for package files
+  left over from HBC: `house_battery_control.yaml` gives an error that says to delete it, `house_battery_control_config.yaml`
+  a warning that says to rename it to `hbc_config.yaml`. New `shell_command.hbc_find_old_files` (read only) in
+  `hbc_battery.yaml`.
+- **Alert: Self-test found errors / has warnings** — a line under *Status & control* on the Overview when the last
+  self-test has something to fix: red with errors (such as *Old HBC files*), orange with only warnings; tap it for the
+  list (new `sensor.hbc_self_test_open_errors` and `sensor.hbc_self_test_open_warnings` in `hbc_battery.yaml`).
+- **Alert: Marketplace items not found** — an orange line under *Status & control* on the Overview when HBC+ does not find
+  a Marketplace item it needs (Cheapest Energy Hours, card-mod, apexcharts-card, fold-entity-row, browser_mod); tap it to
+  see which (`sensor.hbc_marketplace`, new `input_boolean.hbc_show_missing_info` in `hbc_dashboard.yaml`). Replaces the
+  separate *Cheapest Energy Hours not installed* alert. User guide: the red *Configuration error* cards are now in the
+  troubleshooting table too.
+- **Ko-fi support button** — under *Info & guides* on the Overview, a button to support HBC+ on Ko-fi. Display only.
+
+### Changed
+- **Overview: at most three columns** — was four. *Batteries*, *Prices* or *Strategies* (one at a time) is the third
+  column. Same cards, same order.
+- **Settings view: three columns** — *Price guard settings* moved to the top of the 3rd column, above
+  *EV stop trigger*; *Notifications* moved to the 2nd column, below *Setup check*.
+- **Self-test split in two sections** — *Setup check* (button *Run setup check*) is now on the Settings view, also during
+  onboarding; *Battery phase test* (button *Measure phases*, before: *Run full test*) stays on the Batteries view and still
+  runs the setup check first. Each has its own result, date and details (new
+  `input_boolean.hbc_show_phase_test_details` in `hbc_dashboard.yaml`). Scripts and flow unchanged.
+- **Settings view: *Versions* is now *Software versions*** — heading only; Dutch dashboard: *Softwareversies*.
+- **Node-RED tab names carry the full version** — *HBC+ Self-test v1.3.1* instead of *… v1.3*, and the
+  *How this flow works* / *Part of HBC+* notes too. `tools/set-version.py` now renames the tabs (and the tab names quoted
+  in the packages and current docs) on every flows bump, also on a patch; `tools/check-versions.py` checks vX.Y.Z.
+  Updating: delete every *HBC+* tab and import `node-red/hbc-plus-all-flows.json`, as always.
+
+### Fixed
+- **Self-test: phase result stays after a setup check** — the *Battery phase test* box said *phases not measured* after
+  every setup check, also when they had been measured before. It now keeps the last measured result, with its date.
+- **Self-test with warnings counts as done** — the setup status (Overview and Settings) and Step 9 looked for `warning`, but
+  the sensor says `warnings`, so the self-test stayed an open step.
+- **Self-test: strategy options** — the check (now *Strategy options*) tests every v1.3 option of
+  `input_select.house_battery_strategy`, not only *Self-test*, and says why one is missing: the old HBC definition
+  still active next to HBC+ (with the version `hbc_control.yaml` reports), or a stale `hbc_control.yaml`. Before, it
+  always said *copy hbc_control.yaml v1.3*, also when that file was already 1.3.0. User guide (check table,
+  troubleshooting) and the *Migrating from HBC* step updated.
+
 ## [1.3.0] – 22 December 2026
 
 Includes everything in 1.2.1 and 1.2.2.

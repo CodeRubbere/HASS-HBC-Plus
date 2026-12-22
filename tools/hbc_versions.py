@@ -4,7 +4,7 @@ Where HBC+ keeps its version, per part:
   packages   packages/hbc_plus/hbc_<name>.yaml  sensor 'HBC version hbc_<name>'   state: "X.Y.Z"
              (not packages/hbc_config.yaml: that file is the user's own)
   flows      node-red/*.json                 const VERSION = 'X.Y.Z' (every 'HBC+ version' node and
-                                             'HBC+ health'), tab names '<tab> vX.Y', and the
+                                             'HBC+ health'), tab names '<tab> vX.Y.Z', and the
                                              EXPECTED_PACKAGES list in 'HBC+ health'
   dashboard  dashboards/hbc_plus.yaml        (and the Dutch dashboards/hbc_plus.nl.yaml, same numbers)
                                              {%- set dash = 'X.Y.Z' -%} in every card that needs it (the
@@ -130,7 +130,7 @@ def collect(root):
                 if m:
                     out['flows'][f'{f} EXPECTED_PACKAGES'] = json.loads(m.group(2))
         for lab in tab_labels(data):
-            m = re.search(r' v(\d+\.\d+)$', lab)
+            m = re.search(r' v(\d+\.\d+\.\d+)$', lab)
             out['flows'][f'{f} tab "{lab}"'] = m.group(1) if m else None
     out['package_lists'] = [json.loads(m.group(2)) for m in PKG_LIST_RE.finditer(
         read(package_path(root, 'hbc_control')))]
