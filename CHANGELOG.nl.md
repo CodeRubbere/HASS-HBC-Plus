@@ -4,7 +4,7 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
-## [1.3.1] – gepland (datum volgt)
+## [1.3.1] – 22 december 2026
 
 Elk onderdeel is 1.3.1: alle zes packagebestanden, de Node-RED-flows en het dashboard (EN/NL).
 
@@ -22,8 +22,12 @@ Elk onderdeel is 1.3.1: alle zes packagebestanden, de Node-RED-flows en het dash
   fold-entity-row, browser_mod); tik erop om te zien welk (`sensor.hbc_marketplace`, nieuw
   `input_boolean.hbc_show_missing_info` in `hbc_dashboard.yaml`). Vervangt de aparte melding *Cheapest Energy Hours niet
   geïnstalleerd*. Gebruikershandleiding: ook de rode kaarten *Configuratiefout* staan nu bij problemen oplossen.
+- **Ko-fi-steunknop** — onder *Info en handleidingen* op het Overzicht, een knop om HBC+ te steunen via Ko-fi. Alleen
+  weergave.
 
 ### Gewijzigd
+- **Overzicht: hoogstens drie kolommen** — was vier. *Batterijen*, *Prijzen* of *Strategieën* (één tegelijk) is de derde
+  kolom. Dezelfde kaarten, dezelfde volgorde.
 - **View Instellingen: drie kolommen** — *Instellingen prijsbewaking* staat nu boven aan de 3e kolom, boven
   *EV-stoptrigger*; *Meldingen* staat nu in de 2e kolom, onder *Installatiecontrole*.
 - **Zelftest gesplitst in twee secties** — *Installatiecontrole* (knop *Installatie controleren*) staat nu op de view

@@ -3,7 +3,7 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
-## [1.3.1] – planned (date to follow)
+## [1.3.1] – 22 December 2026
 
 Every part is 1.3.1: all six package files, the Node-RED flows and the dashboard (EN/NL).
 
@@ -20,8 +20,11 @@ Every part is 1.3.1: all six package files, the Node-RED flows and the dashboard
   see which (`sensor.hbc_marketplace`, new `input_boolean.hbc_show_missing_info` in `hbc_dashboard.yaml`). Replaces the
   separate *Cheapest Energy Hours not installed* alert. User guide: the red *Configuration error* cards are now in the
   troubleshooting table too.
+- **Ko-fi support button** — under *Info & guides* on the Overview, a button to support HBC+ on Ko-fi. Display only.
 
 ### Changed
+- **Overview: at most three columns** — was four. *Batteries*, *Prices* or *Strategies* (one at a time) is the third
+  column. Same cards, same order.
 - **Settings view: three columns** — *Price guard settings* moved to the top of the 3rd column, above
   *EV stop trigger*; *Notifications* moved to the 2nd column, below *Setup check*.
 - **Self-test split in two sections** — *Setup check* (button *Run setup check*) is now on the Settings view, also during
