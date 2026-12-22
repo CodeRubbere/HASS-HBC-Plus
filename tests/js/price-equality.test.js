@@ -35,6 +35,8 @@ function scenario(seed) {
     const dataAll = { list, start: d0.toISOString(), hours: 24 * days, datapoints: dp };
     if (r() < 0.7) dataAll.sell = sell;
     if (r() < 0.5) dataAll.market = market;
+    // sources without sell prices: null for every interval (Price split), or for some
+    if (dataAll.sell && r() < 0.4) { const all = r() < 0.6; dataAll.sell = sell.map(v => (all || r() < 0.3) ? null : v); }
     const strategies = ['Charge', 'Sell', 'Self-consumption', 'Charge PV', 'Zero import', 'Standby / peak shave'];
     const dynamic = {
         min_delta_cents: pick([0, 3, 5, 8, 12, '7', undefined]),
@@ -93,4 +95,16 @@ test('Determine price strategy: without the HBC+ Library tab it runs the baselin
     assert.strictEqual(res.out.dynamic.strategy, base);
     assert.match(res.rec.status[res.rec.status.length - 1].text, /HBC\+ Library missing/);
     assert.strictEqual(res.rec.error.length, 1);
+});
+
+test('priceMarks: an unknown sell price stays unknown in the marks and counts as the buy price', () => {
+    const d0 = new Date(2027, 0, 5);
+    const list = Array.from({ length: 24 }, (_, h) => (h < 4 ? 5 : h > 17 && h < 21 ? 40 : 20));
+    const go = (sell) => lib.priceMarks({ minDeltaCents: 5, dataAll: { list, sell, start: d0.toISOString(), hours: 24, datapoints: 24 },
+        strategy: { HIGH: 'Sell', LOW: 'Charge', NEUTRAL: 'Self-consumption' }, nowMs: d0.getTime() });
+    const unknown = go(list.map(() => null)), copy = go(list.slice());
+    assert.ok(unknown.intervals.every(iv => iv.sell === null && iv.neg !== 'export'));
+    assert.deepStrictEqual(unknown.intervals.map(iv => iv.mark), copy.intervals.map(iv => iv.mark));
+    assert.strictEqual(unknown.avgNetSpread, copy.avgNetSpread);
+    assert.ok(unknown.intervals.some(iv => iv.mark === 'high'));
 });

@@ -49,10 +49,16 @@ const priceStatus = msg.dynamic.stale ? 'stale' : 'ok';
 // Each datapoint covers (hours / datapoints) hours.
 const prices = dataAll.list; // cents/kWh — already converted by "Convert price" node
 const n = prices.length;
-// HBC+ v1.2: the sell price per interval (Price split guarantees one; sell = buy for sources
-// without a separate export price). The HIGH side of a pair is valued at the sell price only
+// HBC+ v1.2: the sell price per interval. The HIGH side of a pair is valued at the sell price only
 // when the expensive strategy is Sell; otherwise at the buy price it avoids.
-const sells = (Array.isArray(dataAll.sell) && dataAll.sell.length === n) ? dataAll.sell : prices;
+// HBC+ v1.3 (2026-12-21): only the Grid Clock feed has sell prices. Every other source gets null
+// (unknown) from Price split instead of a copy of the buy price, which was wrong once NL net
+// metering ends. sellsRaw keeps null for the marks (no export price, no export_negative); sells
+// values an unknown sell price at the buy price, exactly how v1.1 valued Sell.
+const sellsRaw = (Array.isArray(dataAll.sell) && dataAll.sell.length === n)
+    ? dataAll.sell.map(v => (v === null || v === undefined || !Number.isFinite(Number(v))) ? null : Number(v))
+    : prices.map(() => null);
+const sells = sellsRaw.map((v, i) => v === null ? prices[i] : v);
 // HBC+ v1.3: the bare market price per interval (Grid Clock 'spot'), null for other sources. Display and
 // other flows (e.g. HELIOS) only: Dynamic does not use it for its marks.
 const markets = (Array.isArray(dataAll.market) && dataAll.market.length === n) ? dataAll.market : null;
@@ -122,8 +128,8 @@ for (let i = 0; i < n; i++) {
     const iStart = new Date(startTime.getTime() + i * intervalMs);
     const iEnd = new Date(iStart.getTime() + intervalMs);
     // neg (HBC+ v1.2): 'import' = paid to take power, 'export' = feeding in costs money.
-    const neg = prices[i] < 0 ? 'import' : (sells[i] < 0 ? 'export' : null);
-    intervals[i] = { start: iStart, end: iEnd, price: prices[i], sell: sells[i], market: markets ? (markets[i] ?? null) : null, neg, mark: null, is_now: false };
+    const neg = prices[i] < 0 ? 'import' : (sellsRaw[i] !== null && sellsRaw[i] < 0 ? 'export' : null);
+    intervals[i] = { start: iStart, end: iEnd, price: prices[i], sell: sellsRaw[i], market: markets ? (markets[i] ?? null) : null, neg, mark: null, is_now: false };
 }
 
 // Group interval indices by local calendar day (key = Y-M-D in local TZ).
@@ -331,7 +337,7 @@ const lowPrices = intervals
     .sort((a, b) => a - b); // Cheapest first
 const highPrices = intervals
     .filter(iv => iv.mark === 'high')
-    .map(iv => (sellSplit ? iv.sell : iv.price))
+    .map(iv => (sellSplit && iv.sell !== null ? iv.sell : iv.price))
     .sort((a, b) => b - a); // Most expensive first
 
 // Only calculate spread over actual completed cycles (pairs)

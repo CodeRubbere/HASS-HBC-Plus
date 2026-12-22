@@ -131,8 +131,8 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 3. **Back up** Node-RED (*Export → All flows*) and Home Assistant.
 4. Check that `configuration.yaml` has `packages: !include_dir_named packages` under `homeassistant:`. Copy the folder `packages/hbc_plus/` and `packages/hbc_config.yaml` to your HA `packages/` folder, and `www/hbc-plus/` to your HA `www/` folder. Different P1 sensor names? Set them in `hbc_config.yaml` (option A or B). Check the configuration, restart HA, and run the script **HBC+ phase guard: apply defaults** once.
 5. Import `node-red/hbc-plus-all-flows.json` in Node-RED, check that the *HA System* server node has **Expose to global context** on, and Deploy.
-6. Add a dashboard named *Home Battery Control Plus* (**the URL must be `home-battery-control-plus`**) with the contents of `dashboards/hbc_plus.yaml` (Dutch: `dashboards/hbc_plus.nl.yaml`), make it *Admin only* (anyone who can open it can steer the batteries), set the phase of each battery on the **Batteries** view (*Settings* under each battery), and grid fuse and battery circuit on the **Settings** view (*Phase guard settings* → *Limits*).
-7. Set *Notify targets* on the **Settings** view and press *Send a test notification*; run the self-test once on the **Batteries** view (*Battery phase test*).
+6. Add a dashboard named *Home Battery Control Plus* (**the URL must be `home-battery-control-plus`**) with the contents of `dashboards/hbc_plus.yaml` (Dutch: `dashboards/hbc_plus.nl.yaml`), make it *Admin only* (anyone who can open it can steer the batteries), set the phase of each battery on the **Batteries** view (*Settings* under each battery), and grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*).
+7. Set *Notify targets* on the **Settings** view and press *Send a test notification*; run the self-test once on the **Batteries** view (*Battery phase test* → *Measure phases*).
 8. Press **HBC+** under *Controller* on the Overview to let HBC+ steer, and pick a *Control mode* (*Manual* → *Self-consumption* is a safe start).
 9. Run the phase guard in **Monitor** for a few days, then switch to **Enforce**.
 
@@ -187,7 +187,7 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
 
 **Testing the update check before a release:** push the branch with its `versions.json`, then in Home Assistant
 set `sensor.hbc_latest_version` to the branch name (*Developer tools* → *States*, for example `feature/v1.3`).
-HBC+ fetches the manifest from that branch, and the Overview and the *Versions* box on the Settings view show
+HBC+ fetches the manifest from that branch, and the Overview and the *Software versions* box on the Settings view show
 what differs. The next release check (at most 6 hours, or a restart) puts the sensor back.
 
 ## License

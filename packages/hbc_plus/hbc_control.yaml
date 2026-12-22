@@ -150,6 +150,11 @@ input_boolean:
   #   name: Enable peak shaving during EV charge
   #   icon: mdi:ev-station
 
+  # Strategy requests over MQTT (hbc/arbiter/request), v1.3.2: off by default, no 'initial' so your choice survives a restart
+  hbc_allow_mqtt_requests:
+    name: Allow MQTT requests
+    icon: mdi:lock-open-variant-outline
+
   # Insights
   house_battery_control_is_debug_mode:
     name: Insight mode
@@ -960,7 +965,7 @@ input_text:
     icon: mdi:strategy
 
   house_battery_strategy_ev_sensor_entity_id:
-    name: "EV is charging entity_id (input_boolean)"
+    name: "EV is charging entity_id"
     icon: mdi:identifier
 
   house_battery_strategy_solar_forecast_entity_id:
@@ -1408,7 +1413,8 @@ template:
   # each downloaded item: matched by its GitHub repository (attribute release_url) or by its default entity id.
   # State: how many are not found. Attribute items: per item name, type, installed and latest version, and status
   # ok, update (a newer version is out) or not found (not downloaded through the Marketplace, or its update entity
-  # is disabled; HBC+ cannot check it then). Shown in the Versions details on the Settings view.
+  # is disabled; HBC+ cannot check it then). Shown in the Software versions details on the Settings view
+  # and, when above 0, as a warning on the Overview under Status & control (v1.3.1).
   - sensor:
       - name: "HBC Marketplace"
         unique_id: hbc_marketplace
@@ -1460,7 +1466,7 @@ template:
             {{ ns.out }}
 
   # HBC+ v1.3: the apps and services HBC+ needs. MQTT: set up (it owns entities) and connected (HBC+'s own MQTT
-  # sensors turn unavailable when the broker connection drops). Node-RED: running, judged by the heartbeat
+  # sensors turn unavailable when the broker connection drops; sensor.hbc_last_run, which never expires). Node-RED: running, judged by the heartbeat
   # (sensor.hbc_last_run, a new timestamp every run), so no heartbeat for 11 minutes means it stopped. Not by
   # sensor.hbc_health: HA's MQTT sensor does not write an unchanged payload again, so its last_reported stands
   # still while Node-RED keeps republishing the same health report. With the Supervisor, the Mosquitto broker
@@ -1473,7 +1479,7 @@ template:
         icon: mdi:application-cog-outline
         state: >
           {%- set mq = integration_entities('mqtt') | count > 0 -%}
-          {%- set h = states.sensor.hbc_health -%}
+          {%- set h = states.sensor.hbc_last_run -%}
           {%- set mq_up = mq and h is not none and h.state != 'unavailable' -%}
           {%- set r = states.sensor.hbc_last_run -%}
           {%- set nr = r is not none and r.state not in ['unknown', 'unavailable', '']
@@ -1482,7 +1488,7 @@ template:
         attributes:
           items: >
             {%- set mq = integration_entities('mqtt') | count > 0 -%}
-            {%- set h = states.sensor.hbc_health -%}
+            {%- set h = states.sensor.hbc_last_run -%}
             {%- set mq_up = mq and h is not none and h.state != 'unavailable' -%}
             {%- set r = states.sensor.hbc_last_run -%}
             {%- set age = ((now() - r.last_reported).total_seconds() / 60) | round(0) | int
@@ -1714,17 +1720,46 @@ template:
             Charging ({{capacity_kwh | round(2)}} kWh{{ pct }})
           {% endif %}
 
-      # EV stop trigger
+      # EV stop trigger: always 'on' or 'off', whatever words your sensor uses (v1.3.2). Before, it copied the state and
+      # only an exact 'on' counted: a charger that says 'charging' never stopped the batteries.
+      #   - on: 'on', 'charging', 'true', '1' and the like (any upper or lower case)
+      #   - no value (unknown / unavailable): an active trigger stays on for 5 minutes (a charger or car integration
+      #     that drops out for a moment), then off
+      # Attribute source_status: ok | not_set | not_found | unavailable | not_recognised (used by the setup check and the dashboard)
       - name: "EV is charging"
         unique_id: ev_is_charging
         icon: mdi:ev-station
         state: >
-          {% set entity_id = states('input_text.house_battery_strategy_ev_sensor_entity_id') %}
-          {% if entity_id is none or entity_id == '' %}
+          {%- set id = states('input_text.house_battery_strategy_ev_sensor_entity_id') | trim -%}
+          {%- set e = states[id] if id is match('^[a-z0-9_]+[.][a-z0-9_]+$') else none -%}
+          {%- set v = (e.state | lower | trim | replace(' ', '_') | replace('-', '_')) if e else '' -%}
+          {%- if v in ['on', 'true', '1', 'yes', 'charging', 'charge', 'starting', 'smart_charging', 'connected_charging', 'c', 'c2', 'laden', 'laadt', 'opladen', 'aan', 'ja'] -%}
+            on
+          {%- elif v in ['unknown', 'unavailable'] and this is defined and this.state == 'on' and (now() - e.last_changed).total_seconds() < 300 -%}
+            on
+          {%- else -%}
             off
-          {% else %}
-            {{ states(entity_id) }}
-          {% endif %}
+          {%- endif -%}
+        attributes:
+          source_status: >
+            {%- set id = states('input_text.house_battery_strategy_ev_sensor_entity_id') | trim -%}
+            {%- set e = states[id] if id is match('^[a-z0-9_]+[.][a-z0-9_]+$') else none -%}
+            {%- set v = (e.state | lower | trim | replace(' ', '_') | replace('-', '_')) if e else '' -%}
+            {%- set known = ['on', 'true', '1', 'yes', 'charging', 'charge', 'starting', 'smart_charging', 'connected_charging', 'c', 'c2', 'laden', 'laadt', 'opladen', 'aan', 'ja']
+             + ['off', 'false', '0', 'no', 'idle', 'standby', 'ready', 'available', 'preparing', 'finishing',
+             'connected', 'connected_requesting', 'connected_finished', 'disconnected', 'unplugged', 'plugged', 'plugged_in', 'not_charging', 'not_connected',
+             'awaiting_start', 'awaiting_authorization', 'ready_to_charge', 'waiting', 'paused', 'suspended', 'suspendedev', 'suspendedevse',
+             'complete', 'completed', 'charging_complete', 'finished', 'done', 'stopped', 'no_power', 'full', 'error', 'faulted',
+             'a', 'a1', 'a2', 'b', 'b1', 'b2', 'c1', 'uit', 'nee', 'niet_verbonden', 'verbonden', 'klaar', 'gestopt', 'gepauzeerd'] -%}
+            {%- if id in ['', 'unknown', 'unavailable'] -%}not_set
+            {%- elif not e -%}not_found
+            {%- elif v in ['unknown', 'unavailable'] -%}unavailable
+            {%- elif v in known -%}ok
+            {%- else -%}not_recognised
+            {%- endif -%}
+          source_state: >
+            {%- set id = states('input_text.house_battery_strategy_ev_sensor_entity_id') | trim -%}
+            {{ states[id].state if id is match('^[a-z0-9_]+[.][a-z0-9_]+$') and states[id] else '' }}
 
       # Strategy charge | how much energy still needs to be charged to reach the target reserve
       - name: "Charge remaining energy"
@@ -2135,7 +2170,8 @@ automation:
 # MQTT entry (HBC+ v1.3): the same request as JSON on hbc/arbiter/request (not retained), e.g.
 #   {"requester": "hpvc", "action": "hold", "strategy": "Charge PV", "reason": "...", "timeout_min": 60}
 # Every answer of the arbiter to a request from HA or MQTT is published on hbc/arbiter/result.
-# Restrict who may publish on hbc/# in your MQTT broker (user guide, "Securing your setup").
+# Only while input_boolean.hbc_allow_mqtt_requests is on (v1.3.2, off by default): anyone who may publish on that topic
+# can hold a strategy. Also restrict who may publish on hbc/# in your MQTT broker (user guide, "Securing your setup").
   - id: hbc_arbiter_mqtt_request
     alias: "HBC+: strategy request via MQTT"
     mode: queued
@@ -2146,6 +2182,18 @@ automation:
     variables:
       req: "{{ trigger.payload_json if trigger.payload_json is defined and trigger.payload_json is mapping else {} }}"
     actions:
+      - if: "{{ not is_state('input_boolean.hbc_allow_mqtt_requests', 'on') }}"
+        then:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: hbc.arbiter
+              message: "HBC+ MQTT request refused: Allow MQTT requests is off (Settings view)"
+          - action: mqtt.publish
+            data:
+              topic: hbc/arbiter/result
+              payload: '{"ok": false, "result": "rejected: Allow MQTT requests is off in HBC+"}'
+          - stop: MQTT requests are not allowed
       - if: "{{ req | count == 0 }}"
         then:
           - action: system_log.write
@@ -2221,7 +2269,9 @@ automation:
             {% set ns = namespace(firmware=[], hold=[], seen=[]) %}
             {% for i in range(1, count + 1) %}
               {% set ph = states('input_select.hbc_b' ~ i ~ '_phase') %}
-              {% if enforce and ph in ['L1', 'L2', 'L3'] and ph in ns.seen %}
+              {% if states('input_select.hbc_b' ~ i ~ '_type') in ['Measure only', 'Not used'] %}
+                {# takes no commands: nothing to hand back #}
+              {% elif enforce and ph in ['L1', 'L2', 'L3'] and ph in ns.seen %}
                 {% set ns.hold = ns.hold + [i] %}
               {% else %}
                 {% set ns.firmware = ns.firmware + [i] %}
@@ -2254,21 +2304,137 @@ automation:
               slots: "{{ plan.firmware }}"
               mode: firmware
               work_mode: anti-feed
+      # 3. v1.3.2: read back what the batteries really did (it used to report every battery as handed over). Up to 40 s:
+      #    RS485 off for a battery handed back, RS485 on + forcible stop for a phase partner. Stops waiting when the
+      #    heartbeat is back: the Master Switch flow then takes over again. Marstek batteries are
+      #    read back exactly; the other types take the command without an answer, so there 'available' decides.
+      - wait_template: &hbc_fallback_done >-
+          {%- set ns = namespace(n=0) -%}
+          {%- for i in plan.firmware + plan.hold -%}
+            {%- if is_state('input_select.hbc_b' ~ i ~ '_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
+              {%- set d = states('input_text.hbc_b' ~ i ~ '_device') -%}
+              {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m' ~ i -%}
+              {%- if not (is_state('select.' ~ d ~ '_rs485_control_mode', 'disable') if i in plan.firmware else
+                          is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') and is_state('select.' ~ d ~ '_forcible_charge_discharge', 'stop')) -%}
+                {%- set ns.n = ns.n + 1 -%}
+              {%- endif -%}
+            {%- elif not is_state('binary_sensor.hbc_b' ~ i ~ '_available', 'on') -%}{%- set ns.n = ns.n + 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ is_state('binary_sensor.hbc_heartbeat_stale', 'off') or ns.n == 0 }}
+        timeout: "00:00:40"
+        continue_on_timeout: true
+      - variables:
+          open: &hbc_fallback_open >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in plan.firmware + plan.hold -%}
+              {%- if is_state('input_select.hbc_b' ~ i ~ '_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
+                {%- set d = states('input_text.hbc_b' ~ i ~ '_device') -%}
+                {%- set d = d if d | length > 0 and d not in ['unknown', 'unavailable'] else 'marstek_m' ~ i -%}
+                {%- if not (is_state('select.' ~ d ~ '_rs485_control_mode', 'disable') if i in plan.firmware else
+                            is_state('select.' ~ d ~ '_rs485_control_mode', 'enable') and is_state('select.' ~ d ~ '_forcible_charge_discharge', 'stop')) -%}
+                  {%- set ns.l = ns.l + [i] -%}
+                {%- endif -%}
+              {%- elif not is_state('binary_sensor.hbc_b' ~ i ~ '_available', 'on') -%}{%- set ns.l = ns.l + [i] -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          again: "{{ {'firmware': plan.firmware | select('in', open) | list, 'hold': plan.hold | select('in', open) | list} }}"
+      # 4. one more try for the batteries that did not follow, only while HBC+ is still stopped and in Full control
+      - if:
+          - condition: template
+            value_template: >-
+              {{ open | count > 0 and is_state('binary_sensor.hbc_heartbeat_stale', 'on') and is_state('input_select.hbc_master_mode', 'Full control') }}
+        then:
+          - if:
+              - condition: template
+                value_template: "{{ again.hold | count > 0 }}"
+            then:
+              - action: script.hbc_battery_command
+                continue_on_error: true
+                data:
+                  slots: "{{ again.hold }}"
+                  mode: stop
+              - delay: "00:00:05"
+          - if:
+              - condition: template
+                value_template: "{{ again.firmware | count > 0 }}"
+            then:
+              - action: script.hbc_battery_command
+                continue_on_error: true
+                data:
+                  slots: "{{ again.firmware }}"
+                  mode: firmware
+                  work_mode: anti-feed
+          - wait_template: *hbc_fallback_done
+            timeout: "00:00:40"
+            continue_on_timeout: true
+      # 5. what to report
+      - variables:
+          open: *hbc_fallback_open
+          back: "{{ is_state('binary_sensor.hbc_heartbeat_stale', 'off') }}"
+          cause: >-
+            {%- set p1 = states.sensor.p1_meter_power -%}
+            {%- set err_at = as_timestamp(state_attr('sensor.hbc_health', 'last_error_at'), 0) -%}
+            {%- if not has_value('sensor.p1_meter_power') -%}
+              the P1 meter gives no value (sensor.p1_meter_power): check its power, network and integration.
+            {%- elif p1 and (now() - p1.last_updated).total_seconds() > 240 -%}
+              the P1 value has not changed for {{ ((now() - p1.last_updated).total_seconds() / 60) | int }} minutes (sensor.p1_meter_power): check the P1 meter.
+            {%- elif now().timestamp() - err_at < 900 -%}
+              HBC+ logged an error: {{ state_attr('sensor.hbc_health', 'last_error') }}
+            {%- else -%}
+              Node-RED stopped or lost its connection to Home Assistant: check that it runs, and its log.
+            {%- endif -%}
+          result: >-
+            {%- if back -%}HBC+ controls the batteries again.{%- else -%}
+            On their own firmware (anti-feed): {{ plan.firmware | reject('in', open) | list | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
+            {%- if plan.hold | reject('in', open) | list | count > 0 %} Stopped (phase partner): {{ plan.hold | reject('in', open) | list | map('regex_replace', '^', 'B') | join(', ') }}.{% endif -%}
+            {%- if open | count > 0 %} NOT CONFIRMED: {{ open | map('regex_replace', '^', 'B') | join(', ') }} - may still run the last command. Check the battery itself (power, Modbus or network, app).{% endif -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in (plan.firmware + plan.hold) | reject('in', open) if not is_state('input_select.hbc_b' ~ i ~ '_type', ['Marstek Venus E (Modbus)', 'Marstek Venus E (RS-485)']) -%}
+              {%- set ns.l = ns.l + ['B' ~ i] -%}
+            {%- endfor -%}
+            {%- if ns.l | count > 0 %} {{ ns.l | join(', ') }}: command sent; this type gives no confirmation.{% endif -%}
+            {%- endif -%}
       - action: logbook.log
         data:
           name: HBC+ heartbeat fallback
           message: >-
-            HBC heartbeat stale since {{ states('sensor.hbc_last_run') }}.
-            Firmware anti-feed (forcible stop, RS485 off): {{ plan.firmware | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
-            Kept under HBC+ control + stop: {{ plan.hold | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
+            {{ 'HBC+ was stopped for a moment and runs again.' if back else 'No HBC heartbeat for more than 5 minutes.' }}
+            {{ result }} Likely cause: {{ cause }}
+      - if:
+          - condition: template
+            value_template: "{{ open | count > 0 and not back }}"
+        then:
+          - action: persistent_notification.create
+            continue_on_error: true
+            data:
+              notification_id: hbc_fallback
+              title: "HBC stopped - not every battery confirmed"
+              message: "{{ result }} Likely cause: {{ cause }}"
       - action: script.hbc_notify
         continue_on_error: true
         data:
-          title: "HBC stopped - batteries on firmware"
+          title: >-
+            {{ 'HBC stopped for a moment - running again' if back else
+               ('HBC stopped - batteries on firmware' if open | count == 0 else 'HBC stopped - not every battery confirmed') }}
           message: >-
-            No HBC heartbeat since {{ as_timestamp(states('sensor.hbc_last_run'), 0) | timestamp_custom('%d-%m %H:%M') }}.
-            Anti-feed: {{ plan.firmware | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
-            Stopped (phase partner): {{ plan.hold | map('regex_replace', '^', 'B') | join(', ') or 'none' }}.
+            Last HBC heartbeat: {{ as_timestamp(states('sensor.hbc_last_run'), 0) | timestamp_custom('%d-%m %H:%M') }}.
+            {{ result }} Likely cause: {{ cause }}
+
+  # v1.3.2: the heartbeat is back, HBC+ controls the batteries again: remove the notice of the fallback above
+  - id: hbc_heartbeat_fallback_clear
+    alias: "HBC+: clear the fallback notice when the heartbeat is back"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.hbc_heartbeat_stale
+        to: "off"
+        for: "00:00:30"
+    actions:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: hbc_fallback
 
   # HBC+ health alert (2026-11-15): HBC keeps logging errors (sensor.hbc_health = error: 3 or more errors in
   # the last 10 minutes) for 5 minutes. The details are in the Node-RED log. Dismissed when it is ok again.
@@ -2990,6 +3156,9 @@ mqtt:
     - name: "HBC health"
       unique_id: hbc_health
       state_topic: hbc/health
+      # v1.3.2: the message is retained, so without this the last status stayed when Node-RED stopped. HBC+ sends it at
+      # least every 5 minutes; after 15 minutes without one the sensor is unavailable.
+      expire_after: 900
       value_template: "{{ value_json.status | default('unknown') }}"
       json_attributes_topic: hbc/health
       icon: mdi:stethoscope

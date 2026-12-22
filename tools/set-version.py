@@ -14,8 +14,9 @@ then write the CHANGELOG and the guides by hand.
 What it changes:
   packages   the state of sensor hbc_version_<name>
   flows      const VERSION in every 'HBC+ version' node and in 'HBC+ health'; the EXPECTED_PACKAGES
-             list (kept in step with packages/); on a minor release also every tab name
-             '<tab> vX.Y', references to it, and 'Part of **HBC+ vX.Y**' / 'HBC+ vX.Y (open the'
+             list (kept in step with packages/); every tab name '<tab> vX.Y.Z' and references
+             to it (also in the packages and the current docs), and 'Part of **HBC+ vX.Y.Z**' /
+             'HBC+ vX.Y.Z (open the'
   dashboard  the dash constants (header, version card, update card, Versions table), the version in the
              Overview heading 'Status & control (vX.Y.Z)', and the numbers in
              the visibility conditions of the version card and the update card (incl. the
@@ -33,6 +34,13 @@ import json
 import os
 import re
 import sys
+
+TAB_VER_RE = re.compile(r' v\d+\.\d+(?:\.\d+)?$')
+# files outside node-red/ that quote tab names (history: CHANGELOGs and release notes are left alone)
+TAB_REF_FILES = ['README.md', 'README.nl.md', 'node-red/README.md', 'docs/user-guide.en.md',
+                 'docs/gebruikershandleiding.nl.md', 'docs/installation.en.md', 'docs/installatie.nl.md',
+                 'docs/hbc-plus-for-dummies.en.md', 'docs/hbc-plus-voor-dummies.nl.md',
+                 'dashboards/hbc_plus.yaml', 'dashboards/hbc_plus.nl.yaml']
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hbc_versions import (planned_leftovers, release_rules, manifest, CONST_PY_RE, DRIVERS_DIR, DRIVERS_PART, MANIFEST_VER_RE, drivers_versions, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
@@ -123,23 +131,35 @@ def main():
                 sys.exit(f'{p}: writing it back would reformat the file; export it from Node-RED again first')
             subs = [(CONST_RE, lambda m: m.group(1) + new + m.group(3)),
                     (EXPECTED_RE, lambda m: m.group(1) + json.dumps(pk) + m.group(3))]
-            pairs = []
-            if minor:
-                for lab in all_labels:
-                    base = re.sub(r' v\d+\.\d+$', '', lab)
-                    pairs.append((f'{base} v{old_mm}', f'{base} v{mm(new)}'))
-                pairs += [(f'Part of **HBC+ v{old_mm}**', f'Part of **HBC+ v{mm(new)}**'),
-                          (f'HBC+ v{old_mm} (open the', f'HBC+ v{mm(new)} (open the')]
+            pairs = []   # (regex, replacement): tab names carry the full flows version (vX.Y.Z), on every flows bump
+            for lab in all_labels:
+                base = TAB_VER_RE.sub('', lab)
+                pairs.append((re.compile(re.escape(base) + r' v\d+\.\d+(?:\.\d+)?(?![\d.]*\d)'), f'{base} v{new}'))
+            pairs += [(re.compile(r'Part of \*\*HBC\+ v\d+\.\d+(?:\.\d+)?\*\*'), f'Part of **HBC+ v{new}**'),
+                      (re.compile(r'HBC\+ v\d+\.\d+(?:\.\d+)? \(open the'), f'HBC+ v{new} (open the')]
             for n in data:
                 for k in strings(n):
                     v = n[k]
                     for rx, fn in subs:
                         v = rx.sub(fn, v)
-                    for a, b in pairs:
-                        v = v.replace(a, b)
+                    for rx, b in pairs:
+                        v = rx.sub(lambda m, b=b: b, v)
                     n[k] = v
             write(p, dump_flows(data))
         changed.append('node-red/*.json')
+        # tab names quoted in the packages and the current docs follow the flows
+        tab_pairs = pairs[:len(all_labels)]
+        for f in TAB_REF_FILES + [os.path.relpath(package_path(root, x), root) for x in pk]:
+            p = os.path.join(root, f)
+            if not os.path.exists(p):
+                continue
+            s0 = read(p)
+            s1 = s0
+            for rx, b in tab_pairs:
+                s1 = rx.sub(lambda m, b=b: b, s1)
+            if s1 != s0:
+                write(p, s1)
+                changed.append(f + ' (tab names)')
     # dashboard
     if 'dashboard' in parts:
         for d in DASHBOARDS:

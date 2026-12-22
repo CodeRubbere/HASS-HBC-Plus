@@ -121,7 +121,7 @@ Daarna:
 - **Fase van elke batterij** — open op het tabblad **Batterijen** de *instellingen* onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
 - **Zekeringen** — open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: de netzekering per fase is je hoofdzekering, de batterijgroep is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
 - **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`) en druk op **Test**. Je hoort een bericht te krijgen.
-- **Zelftest** — druk op het tabblad **Batterijen**, onder *Fasetest batterijen*, op **Volledige test starten**. Elke batterij laadt kort met 800 W, één voor één; HBC+ controleert alles en meet de fases. Een groen vak met alle controles geslaagd is wat je wilt zien.
+- **Zelftest** — druk op het tabblad **Batterijen**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle … controles geslaagd* onder *Installatiecontrole* op het tabblad **Instellingen**.
 
 ### Starten!
 
@@ -249,7 +249,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 | *HBC+ heeft een probleem gelogd* | Tik erop: je ziet wat er misging en, bij bekende problemen, hoe je het oplost |
 | *Geen energieprijzen* | Kijk op het Overzicht bij *Tariefbron*; met Grid Clock vertelt het vak waarom |
 | Tikken op een grijze ⓘ-regel doet niets | browser_mod ontbreekt: installeer hem, herstart, voeg de integratie *Browser Mod* toe, herlaad de browser |
-| Onder *Versies* staat *… te controleren* | Een deel van HBC+ is van een andere versie: kopieer alle bestanden van dezelfde release opnieuw |
+| Onder *Softwareversies* staat *… te controleren* | Een deel van HBC+ is van een andere versie: kopieer alle bestanden van dezelfde release opnieuw |
 | Er komt geen testmelding | Controleer de naam onder *Meldingsdoelen*: die moet precies je notify-actie zijn |
 
 Kom je er niet uit? Open het tabblad **Logging** en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).

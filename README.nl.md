@@ -131,8 +131,8 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 3. **Maak een back-up** van Node-RED (*Export → All flows*) en Home Assistant.
 4. Controleer dat `configuration.yaml` onder `homeassistant:` de regel `packages: !include_dir_named packages` heeft. Kopieer de map `packages/hbc_plus/` en `packages/hbc_config.yaml` naar de map `packages/` van HA, en `www/hbc-plus/` naar de map `www/` van HA. Andere namen voor je P1-sensoren? Stel ze in `hbc_config.yaml` in (optie A of B). Controleer de configuratie, herstart HA en draai één keer het script **HBC+ phase guard: apply defaults**.
 5. Importeer `node-red/hbc-plus-all-flows.json` in Node-RED, controleer dat de servernode *HA System* **Expose to global context** aan heeft, en deploy.
-6. Voeg een dashboard toe met de naam *Home Battery Control Plus* (**de URL moet `home-battery-control-plus` zijn**) met de inhoud van `dashboards/hbc_plus.nl.yaml` (Nederlands) of `dashboards/hbc_plus.yaml` (Engels), maak het *Alleen beheerder* (iedereen die het kan openen, kan de batterijen aansturen), stel de fase van elke batterij in op de view **Batteries** (*Settings* onder elke batterij), en de netzekering en batterijgroep op de view **Settings** (*Phase guard settings* → *Limits*).
-7. Stel *Notify targets* in op de view **Settings** en druk op *Send a test notification*; draai één keer de zelftest op de view **Batteries** (*Battery phase test*).
+6. Voeg een dashboard toe met de naam *Home Battery Control Plus* (**de URL moet `home-battery-control-plus` zijn**) met de inhoud van `dashboards/hbc_plus.nl.yaml` (Nederlands) of `dashboards/hbc_plus.yaml` (Engels), maak het *Alleen beheerder* (iedereen die het kan openen, kan de batterijen aansturen), stel de fase van elke batterij in op de view **Batteries** (*Settings* onder elke batterij), en de netzekering en batterijgroep op de view **Phase guard** (*Phase guard settings* → *Limits*).
+7. Stel *Notify targets* in op de view **Settings** en druk op *Send a test notification*; draai één keer de zelftest op de view **Batteries** (*Fasetest batterijen* → *Fasen meten*).
 8. Druk op **HBC+** onder *Controller* op de Overview om HBC+ te laten sturen, en kies een *Control mode* (*Manual* → *Self-consumption* is een veilig begin).
 9. Laat de fasebewaking een paar dagen op **Monitor** draaien en zet hem daarna op **Enforce**.
 
@@ -187,7 +187,7 @@ Elk onderdeel van HBC+ heeft een eigen versie; `tools/` houdt ze kloppend. Eén 
 
 **De update-check testen vóór een release:** push de branch met zijn `versions.json`, en zet in Home Assistant
 `sensor.hbc_latest_version` op de naam van de branch (*Ontwikkelhulpmiddelen* → *Toestanden*, bijvoorbeeld
-`feature/v1.3`). HBC+ haalt het manifest dan van die branch, en de Overview en de lijst *Versions* op de view
+`feature/v1.3`). HBC+ haalt het manifest dan van die branch, en de Overview en de lijst *Softwareversies* op de view
 Settings tonen wat er verschilt. De volgende release-check (hooguit 6 uur, of een herstart) zet de sensor terug.
 
 ## Licentie

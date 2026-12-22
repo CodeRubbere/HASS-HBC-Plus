@@ -66,6 +66,19 @@ user guide; a migration script copies your settings.
   and the quarters where they differ (`sensor.hbc_replay_day`).
 
 ### Changed
+- **Taken over from v1.3.0** — no made-up sell price: only Grid Clock gives a sell price, any other tariff source gives none
+  (`sensor.hbc_energy_export_price_now` unavailable, no sell line, the price guard only checks the buy price; Price still values
+  *Sell* at the buy price), also in `lib/hbc_strategy.js`; an empty Grid Clock supplier list fills again within minutes;
+  *Info & guides* also under *Prices* and *Strategies* on the Overview; the GitHub feature request form.
+- **Also from v1.3.1** — self-test checks *Old HBC files* (`shell_command.hbc_find_old_files`, read only) and *Strategy options*
+  (all options, and why one is missing); *Versions* on the Settings view is now *Software versions*; Node-RED tab names carry
+  the full version (*HBC+ Self-test v2.0.0*); a Ko-fi link under the GitHub star on the Overview.
+- **Taken over from v1.3.1** — alerts on the Overview for self-test errors and warnings and for Marketplace items that are
+  not found (replaces *Cheapest Energy Hours not installed*); the self-test split into *Setup check* (Settings view) and
+  *Battery phase test* (Batteries view), each with its own result and date; a self-test with warnings counts as done; the
+  Settings view in three columns. In v2.0 the self-test alert lists each battery (B1–B6) once and leaves out type
+  suggestions for unused slots. New `sensor.hbc_self_test_open_errors`, `sensor.hbc_self_test_open_warnings`,
+  `input_boolean.hbc_show_missing_info`, `input_boolean.hbc_show_phase_test_details`.
 - Battery ids are B1–B6 everywhere (were M1–M6).
 - *Determine price strategy* (Price) and *Pick period* (Schedule) call the shared planners in *HBC+ Library*; the
   tests check they decide exactly as before. Without that tab Price runs its baseline strategy and Schedule its old
@@ -81,6 +94,24 @@ user guide; a migration script copies your settings.
 - *PID Output* is a whole number.
 
 ### Fixed
+- **Taken over from v1.3.2** — *Export peak shaving* no longer charges the batteries from the grid; *Sell* and *Charge* at
+  full power stop each battery at its own cutoff (it may run again 2 % away from it), and *Set Batteries* refuses any
+  setpoint past a cutoff; a phase overloaded by the batteries leads to *Full stop* also while another phase has an alarm, or
+  when the guard is switched to *Enforce* during an overload (new `binary_sensor.hbc_phase_l1_battery_overload` … `l3`); a
+  priority battery above the number of batteries no longer stops the control loop; new *P1 watchdog* on the Start tab: 30 s
+  without P1 data, or a value that has not changed for 2 minutes, stops every battery and shows *No P1 data* in *Health*;
+  *Health* now also counts *Battery not driven* (no or too old data), a failed phase planner or guard, a stuck write lock and
+  unreadable settings; the heartbeat fallback reads back what each battery did, tries once more and names the ones that are
+  *NOT CONFIRMED*, with the likely cause; the EV stop trigger also accepts states such as *charging*, holds for 5 minutes
+  when its sensor drops out and warns about a state it does not know; new alert and setup check *Shared phase* when
+  batteries on one phase can exceed the battery circuit limit and the guard is not on *Enforce*
+  (`binary_sensor.hbc_phase_unprotected`); strategy requests over MQTT are off by default (**switch on *Allow MQTT requests* on
+  the *Settings* view if you use `hbc/arbiter/request`**, `input_boolean.hbc_allow_mqtt_requests`); on *Enforce* the phase guard
+  also checks the last setpoints within 15 W of the grid target; late replies of an abandoned write cycle no longer count for the
+  next one; Grid Clock prices below -200 or above 500 ct/kWh are not used; the charge cutoffs come back when Home Assistant
+  restarted while a calibration was starting; *Health* is unavailable when nothing came in for 15 minutes; in the GitHub workflow
+  only the release job may write, and the actions are pinned to a commit; *Default to* and *I want to use* under Price are
+  now *Select strategy*.
 - **Marstek battery power is the AC side** — the Marstek driver fills `sensor.hbc_bN_power` with the same AC value as
   HBC+ 1.3 (size from `sensor.marstek_mN_ac_power`, sign from the DC power `sensor.marstek_mN_battery_power`; DC alone
   only when the AC power is missing). The energy counters and the round-trip efficiency are now AC to AC, so the

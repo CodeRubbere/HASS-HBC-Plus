@@ -69,6 +69,11 @@ input_boolean:
     icon: mdi:update
     initial: false   # collapsed by default: off after every HA restart
     # on: the Overview shows which Marketplace items, apps or external controllers have a newer version
+  hbc_show_missing_info:
+    name: "HBC+ show missing info"
+    icon: mdi:store-alert-outline
+    initial: false   # collapsed by default: off after every HA restart
+    # on: the Overview shows which Marketplace items HBC+ needs were not found (sensor.hbc_marketplace)
   hbc_show_steering_info:
     name: "HBC+ show steering info"
     icon: mdi:information-outline
@@ -79,11 +84,16 @@ input_boolean:
     icon: mdi:view-dashboard-outline
     initial: true   # default: on after every HA restart
     # on: the 2nd column shows Now; off ("Control mode" badge): the control mode settings
+  hbc_show_phase_test_details:
+    name: "HBC+ show phase test details"
+    icon: mdi:sine-wave
+    initial: false   # collapsed by default: off after every HA restart
+    # on: the Batteries view shows the table of the battery phase test
   hbc_show_selftest_details:
     name: "HBC+ show self-test details"
     icon: mdi:clipboard-text-outline
     initial: false   # collapsed by default: off after every HA restart
-    # on: the Batteries (new) view shows every check and the phase table, not only the summary
+    # on: the Settings view shows every check of the setup check; the Overview shows the self-test alert details
   hbc_show_phase_details:
     name: "HBC+ show phase details"
     icon: mdi:sine-wave
@@ -362,14 +372,13 @@ template:
             {%- set s = states('input_text.hbc_strategy_arbiter') -%}
             {%- set j = s | from_json if s.startswith('{') else {} -%}
             {%- set holds = (j.get('h') or {}).items() | selectattr('1.a') | list -%}
-            {%- set ev = states('input_text.house_battery_strategy_ev_sensor_entity_id') -%}
             {#- only on Enforce: there the overload switches to Full stop; on Monitor and Off nothing changes (the alert says so) -#}
             {%- if is_state('input_select.house_battery_phase_guard_mode', 'Enforce')
                    and (is_state('binary_sensor.hbc_phase_limit_exceeded', 'on') or is_state('binary_sensor.hbc_phase_circuit_limit_exceeded', 'on')) -%}
               Safety: phase overload
             {%- elif holds | selectattr('0', 'eq', 'guard') | list | count > 0 -%}
               Safety: Oscillation Guard holds Full stop
-            {%- elif ev not in ['', 'unknown', 'unavailable'] and is_state(ev, 'on') -%}
+            {%- elif is_state('sensor.ev_is_charging', 'on') -%}
               EV charging: {{ states('input_select.house_battery_strategy_ev_stop_trigger_strategy') }}
             {%- elif is_state('sensor.hbc_price_guard', 'override') -%}
               Negative price: {{ state_attr('sensor.hbc_price_guard', 'action') or state_attr('sensor.hbc_price_guard', 'reason') }}
@@ -1050,7 +1059,9 @@ automation:
           - input_boolean.hbc_show_alert_info
           - input_boolean.hbc_show_steering_info
           - input_boolean.hbc_show_update_info
+          - input_boolean.hbc_show_missing_info
           - input_boolean.hbc_show_selftest_details
+          - input_boolean.hbc_show_phase_test_details
         to: "on"
         for: "00:05:00"
     actions:

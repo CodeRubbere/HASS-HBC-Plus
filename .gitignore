@@ -5,6 +5,8 @@
 .vscode/
 .idea/
 *.swp
+# LibreOffice lock files (they hold your name and computer name)
+.~lock.*#
 # local backups / secrets
 *.bak
 secrets.yaml

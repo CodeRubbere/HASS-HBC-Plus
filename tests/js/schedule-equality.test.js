@@ -31,7 +31,9 @@ function scenario(seed) {
 
 function run(code, sc) {
     const res = runFunction(code, { msg: JSON.parse(JSON.stringify(sc.msg)), flowInit: JSON.parse(JSON.stringify(sc.flowInit)), contextInit: Object.assign({}, sc.contextInit), globals: { hbc_lib: lib }, nowMs: sc.nowMs });
-    return JSON.parse(JSON.stringify({ out: res.out, status: res.rec.status, warn: res.rec.warn, error: res.rec.error }));
+    // Since v1.3.2 the node sends its warnings through the HBC+ logger (they count in Health): same text, other route.
+    const warn = res.rec.warn.concat(res.rec.log.filter(([, level]) => level === 'warn').map(([text]) => text));
+    return JSON.parse(JSON.stringify({ out: res.out, status: res.rec.status, warn, error: res.rec.error }));
 }
 
 test('Pick period: library version equals the v2.0 node on 5000 generated cases', () => {

@@ -146,13 +146,24 @@ template:
   - sensor:
       # The sell price of the interval we are in right now: what an exported kWh earns.
       # Same source and same interval as sensor.hbc_energy_price_now (the buy price), from
-      # the `sell` field Dynamic adds to every mark. Equal to the buy price for every source
-      # without separate sell prices (net metering).
+      # the `sell` field Dynamic adds to every mark. HBC+ v1.3 (2026-12-21): only the Grid Clock
+      # feed has sell prices; with any other source `sell` is null and this sensor is unavailable
+      # (before, it showed a copy of the buy price, which is wrong once NL net metering ends).
       - name: "HBC energy export price now"
         unique_id: hbc_energy_export_price_now
         unit_of_measurement: "ct/kWh"
         icon: mdi:transmission-tower-export
-        availability: "{{ has_value('sensor.hbc_energy_prices_data') }}"
+        availability: >-
+          {%- set now_ts = as_timestamp(now()) -%}
+          {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+          {%- set ns = namespace(p=none) -%}
+          {%- for iv in marks -%}
+            {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                   and now_ts < as_timestamp(iv.end, 0) -%}
+              {%- set ns.p = iv.sell if iv.sell is defined else none -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ has_value('sensor.hbc_energy_prices_data') and ns.p is number }}
         state: >-
           {%- set now_ts = as_timestamp(now()) -%}
           {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
@@ -160,10 +171,10 @@ template:
           {%- for iv in marks -%}
             {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
                    and now_ts < as_timestamp(iv.end, 0) -%}
-              {%- set ns.p = iv.sell if iv.sell is defined else iv.price -%}
+              {%- set ns.p = iv.sell if iv.sell is defined else none -%}
             {%- endif -%}
           {%- endfor -%}
-          {{ (ns.p | float(0)) | round(2) if ns.p is not none else 'unknown' }}
+          {{ (ns.p | float(0)) | round(2) if ns.p is number else 'unknown' }}
         attributes:
           # true when this interval has a sell price that differs from the buy price
           separate: >-
@@ -172,7 +183,7 @@ template:
             {%- set ns = namespace(s=false) -%}
             {%- for iv in marks -%}
               {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
-                     and now_ts < as_timestamp(iv.end, 0) and iv.sell is defined -%}
+                     and now_ts < as_timestamp(iv.end, 0) and iv.sell is defined and iv.sell is number -%}
                 {%- set ns.s = (iv.sell | float(0)) != (iv.price | float(0)) -%}
               {%- endif -%}
             {%- endfor -%}
@@ -227,6 +238,7 @@ template:
 
   - sensor:
       # normal / export_negative / import_negative for the current quarter, from Dynamic's marks.
+      # export_negative needs a known sell price (Grid Clock feed); without one only the buy price counts.
       - name: "HBC price state"
         unique_id: hbc_price_state
         icon: mdi:cash-clock
@@ -239,8 +251,8 @@ template:
           {%- for iv in marks -%}
             {%- if as_timestamp(iv.start, 0) <= now_ts and now_ts < as_timestamp(iv.end, 0) -%}
               {%- set buy = iv.price | float(0) -%}
-              {%- set sell = (iv.sell if iv.sell is defined and iv.sell is not none else iv.price) | float(0) -%}
-              {%- set ns.s = 'import_negative' if buy < imp else ('export_negative' if sell < exp else 'normal') -%}
+              {%- set sell = iv.sell if iv.sell is defined and iv.sell is number else none -%}
+              {%- set ns.s = 'import_negative' if buy < imp else ('export_negative' if sell is number and sell < exp else 'normal') -%}
             {%- endif -%}
           {%- endfor -%}
           {{ ns.s }}
@@ -254,8 +266,8 @@ template:
             {%- set ns = namespace(cur=none, until=none, done=false) -%}
             {%- for iv in marks if not ns.done -%}
               {%- set buy = iv.price | float(0) -%}
-              {%- set sell = (iv.sell if iv.sell is defined and iv.sell is not none else iv.price) | float(0) -%}
-              {%- set s = 'import_negative' if buy < imp else ('export_negative' if sell < exp else 'normal') -%}
+              {%- set sell = iv.sell if iv.sell is defined and iv.sell is number else none -%}
+              {%- set s = 'import_negative' if buy < imp else ('export_negative' if sell is number and sell < exp else 'normal') -%}
               {%- if ns.cur is none and as_timestamp(iv.start, 0) <= now_ts and now_ts < as_timestamp(iv.end, 0) -%}
                 {%- set ns.cur = s -%}{%- set ns.until = iv.end -%}
               {%- elif ns.cur is not none -%}
@@ -273,8 +285,8 @@ template:
             {%- set ns = namespace(prev=none, nxt=none) -%}
             {%- for iv in marks if ns.nxt is none -%}
               {%- set buy = iv.price | float(0) -%}
-              {%- set sell = (iv.sell if iv.sell is defined and iv.sell is not none else iv.price) | float(0) -%}
-              {%- set neg = buy < imp or sell < exp -%}
+              {%- set sell = iv.sell if iv.sell is defined and iv.sell is number else none -%}
+              {%- set neg = buy < imp or (sell is number and sell < exp) -%}
               {%- if as_timestamp(iv.start, 0) > now_ts and neg and ns.prev == false -%}
                 {%- set ns.nxt = iv.start -%}
               {%- endif -%}

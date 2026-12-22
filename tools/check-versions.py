@@ -47,8 +47,8 @@ def check(root, tag=None):
         flows = next(iter(fl.values()))
         parts['node-red flows'] = flows
         for k, x in tabs.items():
-            if x != mm(flows):
-                errors.append(f'node-red: {k} should end in v{mm(flows)}')
+            if x != flows:
+                errors.append(f'node-red: {k} should end in v{flows}')
     for k, x in exp.items():
         if x != package_names(root):
             errors.append(f'node-red: {k} = {x}, packages/hbc_plus/ has {package_names(root)}')

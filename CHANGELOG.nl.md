@@ -69,6 +69,21 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   inhoud, de instellingen van het model en de kwartieren waarin ze verschillen (`sensor.hbc_replay_day`).
 
 ### Gewijzigd
+- **Overgenomen uit v1.3.0** — geen verzonnen terugleverprijs: alleen Grid Clock geeft een terugleverprijs, elke andere
+  tariefbron geeft er geen (`sensor.hbc_energy_export_price_now` niet beschikbaar, geen terugleverlijn, de prijsbewaking kijkt
+  alleen naar de inkoopprijs; Price waardeert *Sell* nog steeds tegen de inkoopprijs), ook in `lib/hbc_strategy.js`; een lege
+  leverancierslijst van Grid Clock vult zich binnen enkele minuten weer; *Info en handleidingen* ook onder *Prijzen* en
+  *Strategieën* op het Overzicht; het GitHub-formulier voor functieverzoeken.
+- **Ook uit v1.3.1** — zelftestcontroles *Old HBC files* (`shell_command.hbc_find_old_files`, alleen lezen) en *Strategy options*
+  (alle opties, en waarom er een ontbreekt); *Versies* op de view Instellingen heet nu *Softwareversies*; de Node-RED-tabbladen
+  dragen de volledige versie (*HBC+ Self-test v2.0.0*); een Ko-fi-link onder de GitHub-ster op het Overzicht.
+- **Overgenomen uit v1.3.1** — meldingen op het Overzicht voor fouten en waarschuwingen van de zelftest en voor
+  Marketplace-onderdelen die niet gevonden zijn (vervangt *Cheapest Energy Hours niet geïnstalleerd*); de zelftest gesplitst
+  in *Installatiecontrole* (view Instellingen) en *Fasetest batterijen* (view Batterijen), elk met een eigen uitslag en datum;
+  een zelftest met waarschuwingen telt als gedaan; de view Instellingen in drie kolommen. In v2.0 noemt de zelftestmelding
+  elke batterij (B1–B6) één keer en laat ze typesuggesties voor ongebruikte slots weg. Nieuw
+  `sensor.hbc_self_test_open_errors`, `sensor.hbc_self_test_open_warnings`, `input_boolean.hbc_show_missing_info`,
+  `input_boolean.hbc_show_phase_test_details`.
 - Batterij-ids zijn overal B1–B6 (was M1–M6).
 - *Determine price strategy* (Price) en *Pick period* (Schedule) roepen de gedeelde planners in *HBC+ Library* aan; de
   tests controleren dat ze precies zo beslissen als voorheen. Zonder dat tabblad draait Price zijn basisstrategie en
@@ -84,6 +99,26 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 - *PID Output* is een heel getal.
 
 ### Opgelost
+- **Overgenomen uit v1.3.2** — teruglever-peakshaving laadt de batterijen niet meer van het net; *Sell* en *Charge* op vol
+  vermogen stoppen elke batterij op haar eigen cutoff (ze mag weer draaien zodra ze er 2 % vanaf is), en *Set Batteries*
+  weigert elk setpoint voorbij een cutoff; een fase die door de batterijen overbelast is leidt tot *Full stop*, ook als een
+  andere fase al een alarm heeft of als de fasebewaking tijdens een overbelasting naar *Enforce* gaat (nieuw:
+  `binary_sensor.hbc_phase_l1_battery_overload` … `l3`); een voorrangsbatterij boven het aantal batterijen legt de regellus
+  niet meer stil; nieuwe *P1 watchdog* op het Start-tabblad: 30 s zonder P1-gegevens, of een waarde die 2 minuten niet
+  verandert, zet elke batterij stil en toont *No P1 data* in *Health*; *Health* telt nu ook *Battery not driven* (geen of
+  te oude gegevens), een mislukte faseplanner of fasebewaking, een vastzittende schrijfvergrendeling en onleesbare
+  instellingen; de heartbeat-fallback leest terug wat elke batterij deed, probeert het nog één keer en noemt de batterijen die
+  *NOT CONFIRMED* zijn, met de waarschijnlijke oorzaak; de EV-stoptrigger accepteert ook een status als *charging*, blijft
+  5 minuten aan als zijn sensor wegvalt en waarschuwt bij een status die hij niet kent; nieuwe melding en
+  installatiecontrole *Shared phase* als batterijen op één fase boven de batterijgroep-limiet kunnen komen en de
+  fasebewaking niet op *Enforce* staat (`binary_sensor.hbc_phase_unprotected`); strategie-aanvragen via MQTT
+  staan standaard uit (**zet *MQTT-aanvragen toestaan* aan op de view *Instellingen* als je `hbc/arbiter/request` gebruikt**,
+  `input_boolean.hbc_allow_mqtt_requests`); op *Enforce* controleert de fasebewaking ook de laatste setpoints binnen 15 W van het
+  netdoel; late antwoorden van een afgebroken schrijfronde tellen niet meer mee voor de volgende; Grid Clock-prijzen onder -200
+  of boven 500 ct/kWh worden niet gebruikt; de laadcutoffs komen terug als Home Assistant herstartte terwijl een kalibratie
+  startte; *Health* is niet beschikbaar als er 15 minuten niets binnenkwam; in de GitHub-workflow mag alleen de release-job
+  schrijven, en staan de acties vast op een commit; *Standaard* en *Ik wil gebruiken* bij Price heten nu
+  *Kies strategie*.
 - **Marstek-batterijvermogen is de AC-kant** — de Marstek-driver vult `sensor.hbc_bN_power` met dezelfde AC-waarde als
   HBC+ 1.3 (grootte uit `sensor.marstek_mN_ac_power`, teken uit het DC-vermogen `sensor.marstek_mN_battery_power`; DC
   alleen als het AC-vermogen ontbreekt). De energietellers en het round-trip-rendement zijn nu AC naar AC, dus het
