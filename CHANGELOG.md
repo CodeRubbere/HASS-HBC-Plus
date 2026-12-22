@@ -97,7 +97,7 @@ user guide; a migration script copies your settings.
 - **Taken over from v1.3.2** — *Export peak shaving* no longer charges the batteries from the grid; *Sell* and *Charge* at
   full power stop each battery at its own cutoff (it may run again 2 % away from it), and *Set Batteries* refuses any
   setpoint past a cutoff; a phase overloaded by the batteries leads to *Full stop* also while another phase has an alarm, or
-  when the guard is switched to *Enforce* during an overload (new `binary_sensor.hbc_phase_l1_battery_overload` … `l3`); a
+  when the guard is switched to *Enforce* during an overload and the guard has not solved it within 20 s (new `binary_sensor.hbc_phase_l1_battery_overload` … `l3`); a
   priority battery above the number of batteries no longer stops the control loop; new *P1 watchdog* on the Start tab: 30 s
   without P1 data, or a value that has not changed for 2 minutes, stops every battery and shows *No P1 data* in *Health*;
   *Health* now also counts *Battery not driven* (no or too old data), a failed phase planner or guard, a stuck write lock and
@@ -111,7 +111,10 @@ user guide; a migration script copies your settings.
   next one; Grid Clock prices below -200 or above 500 ct/kWh are not used; the charge cutoffs come back when Home Assistant
   restarted while a calibration was starting; *Health* is unavailable when nothing came in for 15 minutes; in the GitHub workflow
   only the release job may write, and the actions are pinned to a commit; *Default to* and *I want to use* under Price are
-  now *Select strategy*.
+  now *Select strategy*; on *Enforce* an offline battery no longer stops its partner on the same phase: it counts at its full
+  power on the battery circuit, and the partner gets what is left; the *Flow trace* box on the Logging view is no longer empty
+  before the first *Live*; no more 404 warning for `versions.json` at every start;
+  *Last run* under *Replay* is no longer empty before the first replay.
 - **Marstek battery power is the AC side** — the Marstek driver fills `sensor.hbc_bN_power` with the same AC value as
   HBC+ 1.3 (size from `sensor.marstek_mN_ac_power`, sign from the DC power `sensor.marstek_mN_battery_power`; DC alone
   only when the AC power is missing). The energy counters and the round-trip efficiency are now AC to AC, so the

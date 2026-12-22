@@ -15225,12 +15225,12 @@ views:
 
               ## <font color="{{ col }}">{{ {'done': 'Done', 'running': 'Running', 'stopped': 'Stopped', 'error': 'Error', 'idle': 'No replay running'}.get(s, 'Not run yet') }}</font>
 
-              <font color="grey"><small>{% if a.period_from %}{{ a.period_from }} to {{ a.period_to }} · {{ a.strategies }}{% endif %}
-              {%- if s == 'running' %} · {{ a.progress_pct | default(0) }} %{% if a.eta_s is number and a.eta_s > 0 %} · {{ (a.eta_s / 60) | round(0, 'ceil') | int }} min left{% endif %}{% endif %}
-              {%- if a.model_error_pct is number %} · model error {{ a.model_error_pct }} %{% endif %}</small></font>
-              {%- if a.message %}
+              <font color="grey"><small>{% if a.get('period_from') %}{{ a.get('period_from') }} to {{ a.get('period_to') }} · {{ a.get('strategies') }}{% endif %}
+              {%- if s == 'running' %} · {{ a.get('progress_pct', 0) }} %{% if a.get('eta_s') is number and a.get('eta_s') > 0 %} · {{ (a.get('eta_s') / 60) | round(0, 'ceil') | int }} min left{% endif %}{% endif %}
+              {%- if a.get('model_error_pct') is number %} · model error {{ a.get('model_error_pct') }} %{% endif %}</small></font>
+              {%- if a.get('message') %}
 
-              <small>{{ a.message }}</small>
+              <small>{{ a.get('message') }}</small>
               {%- endif %}
               {%- if s in ['unknown', 'unavailable'] %}
 
@@ -15719,7 +15719,7 @@ views:
           ### Settings
 
 
-          **Setup**, **Price guard**, **Notifications** and **EV stop trigger**.
+          **Setup**, **Price guard**, **Notifications**, **MQTT requests** and **EV stop trigger**.
     sections:
       - type: grid
         cards:
@@ -17267,6 +17267,8 @@ views:
 
               ***
 
+              {% if state_attr('sensor.home_battery_control_trace', 'start') is none or state_attr('sensor.home_battery_control_trace', 'end') is none %}No trace yet. Press **Live** at the top.{% else %}
+
               {% set history = state_attr('sensor.home_battery_control_trace',
               'history') or [] %} {% set start_ts =
               state_attr('sensor.home_battery_control_trace', 'start') %} {% set
@@ -17305,7 +17307,7 @@ views:
 
 
               **Total `{{ "{:.3f}".format(total_dt) }}s`** spent in strategy
-              flows
+              flows{% endif %}
             card_mod:
               style: |
                 ha-card {

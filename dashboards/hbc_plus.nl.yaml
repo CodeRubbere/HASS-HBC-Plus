@@ -15265,12 +15265,12 @@
 
                 ## <font color="{{ col }}">{{ {'done': 'Klaar', 'running': 'Bezig', 'stopped': 'Gestopt', 'error': 'Fout', 'idle': 'Geen replay bezig'}.get(s, 'Nog niet gedraaid') }}</font>
 
-                <font color="grey"><small>{% if a.period_from %}{{ a.period_from }} tot {{ a.period_to }} · {{ a.strategies }}{% endif %}
-                {%- if s == 'running' %} · {{ a.progress_pct | default(0) }} %{% if a.eta_s is number and a.eta_s > 0 %} · {{ (a.eta_s / 60) | round(0, 'ceil') | int }} min te gaan{% endif %}{% endif %}
-                {%- if a.model_error_pct is number %} · modelfout {{ a.model_error_pct }} %{% endif %}</small></font>
-                {%- if a.message %}
+                <font color="grey"><small>{% if a.get('period_from') %}{{ a.get('period_from') }} tot {{ a.get('period_to') }} · {{ a.get('strategies') }}{% endif %}
+                {%- if s == 'running' %} · {{ a.get('progress_pct', 0) }} %{% if a.get('eta_s') is number and a.get('eta_s') > 0 %} · {{ (a.get('eta_s') / 60) | round(0, 'ceil') | int }} min te gaan{% endif %}{% endif %}
+                {%- if a.get('model_error_pct') is number %} · modelfout {{ a.get('model_error_pct') }} %{% endif %}</small></font>
+                {%- if a.get('message') %}
 
-                <small>{{ a.message }}</small>
+                <small>{{ a.get('message') }}</small>
                 {%- endif %}
                 {%- if s in ['unknown', 'unavailable'] %}
 
@@ -15759,7 +15759,7 @@
             ### Instellingen
 
 
-            **Installatie**, **prijsbewaking**, **meldingen** en
+            **Installatie**, **prijsbewaking**, **meldingen**, **MQTT-aanvragen** en
             **EV-stoptrigger**.
       sections:
         - type: grid
@@ -17319,6 +17319,8 @@
 
                 ***
 
+                {% if state_attr('sensor.home_battery_control_trace', 'start') is none or state_attr('sensor.home_battery_control_trace', 'end') is none %}Nog geen trace. Druk bovenaan op **Live**.{% else %}
+
                 {% set history = state_attr('sensor.home_battery_control_trace',
                 'history') or [] %} {% set start_ts =
                 state_attr('sensor.home_battery_control_trace', 'start') %} {% set
@@ -17356,7 +17358,7 @@
                 {% endfor %} | ✔️ | Start thuisbatterij | `Klaar` |
 
 
-                **Totaal `{{ "{:.3f}".format(total_dt) }}s`** in strategieflows
+                **Totaal `{{ "{:.3f}".format(total_dt) }}s`** in strategieflows{% endif %}
               card_mod:
                 style: |
                   ha-card {

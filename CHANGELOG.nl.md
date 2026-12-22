@@ -102,7 +102,8 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 - **Overgenomen uit v1.3.2** — teruglever-peakshaving laadt de batterijen niet meer van het net; *Sell* en *Charge* op vol
   vermogen stoppen elke batterij op haar eigen cutoff (ze mag weer draaien zodra ze er 2 % vanaf is), en *Set Batteries*
   weigert elk setpoint voorbij een cutoff; een fase die door de batterijen overbelast is leidt tot *Full stop*, ook als een
-  andere fase al een alarm heeft of als de fasebewaking tijdens een overbelasting naar *Enforce* gaat (nieuw:
+  andere fase al een alarm heeft of als de fasebewaking tijdens een overbelasting naar *Enforce* gaat en die niet binnen
+  20 s oplost (nieuw:
   `binary_sensor.hbc_phase_l1_battery_overload` … `l3`); een voorrangsbatterij boven het aantal batterijen legt de regellus
   niet meer stil; nieuwe *P1 watchdog* op het Start-tabblad: 30 s zonder P1-gegevens, of een waarde die 2 minuten niet
   verandert, zet elke batterij stil en toont *No P1 data* in *Health*; *Health* telt nu ook *Battery not driven* (geen of
@@ -118,7 +119,10 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   of boven 500 ct/kWh worden niet gebruikt; de laadcutoffs komen terug als Home Assistant herstartte terwijl een kalibratie
   startte; *Health* is niet beschikbaar als er 15 minuten niets binnenkwam; in de GitHub-workflow mag alleen de release-job
   schrijven, en staan de acties vast op een commit; *Standaard* en *Ik wil gebruiken* bij Price heten nu
-  *Kies strategie*.
+  *Kies strategie*; op *Enforce* legt een offline batterij haar partner op dezelfde fase niet meer stil: ze telt op de
+  batterijgroep mee op haar volle vermogen, en de partner krijgt wat er over is; het vak *Flow-trace* op de view Logging is
+  niet meer leeg voor de eerste *Live*; geen 404-waarschuwing voor `versions.json` meer bij elke start;
+  *Laatste run* onder *Replay* is niet meer leeg voor de eerste replay.
 - **Marstek-batterijvermogen is de AC-kant** — de Marstek-driver vult `sensor.hbc_bN_power` met dezelfde AC-waarde als
   HBC+ 1.3 (grootte uit `sensor.marstek_mN_ac_power`, teken uit het DC-vermogen `sensor.marstek_mN_battery_power`; DC
   alleen als het AC-vermogen ontbreekt). De energietellers en het round-trip-rendement zijn nu AC naar AC, dus het
