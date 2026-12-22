@@ -9463,6 +9463,18 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9566,6 +9578,18 @@ views:
               (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}</font>
+
+              {%- endif -%}
 
               {%- endif -%}
             card_mod:
@@ -9675,6 +9699,18 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9782,6 +9818,18 @@ views:
               (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}</font>
+
+              {%- endif -%}
 
               {%- endif -%}
             card_mod:
@@ -9891,6 +9939,18 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9998,6 +10058,18 @@ views:
               (states('number.' ~ m ~ '_max_discharge_power') | float(0) / 1000)
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
+
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}</font>
+
+              {%- endif -%}
 
               {%- endif -%}
             card_mod:
@@ -13038,6 +13110,9 @@ views:
                       sensor has the wrong sign.
 
 
+                      With two or more batteries, a table shows each battery by itself. ⚠️ means 5 points or more below the others. A battery needs 5 kWh charged in the week. HBC+ does not change anything because of it.
+
+
                       From the efficiency HBC+ suggests a *Minimum spread*: the
                       price gap a cheap and an expensive quarter need before a
                       charge-and-discharge cycle pays. At 85 % and an expensive
@@ -13118,6 +13193,41 @@ views:
                 ha-markdown$: >
                   font[color="grey"] { color: var(--secondary-text-color)
                   !important; }
+          - type: markdown
+            show_empty: false
+            content: |-
+              {%- set ns = namespace(r=[], w=[]) -%}
+              {%- macro kwh(v) -%}{{ (v | round(1) ~ ' kWh') if v is number else '–' }}{%- endmacro -%}
+              {%- for i in range(1, 7) if i <= states('input_number.house_battery_count') | int(0) -%}
+                {%- set e = 'sensor.hbc_m' ~ i ~ '_round_trip_efficiency' -%}
+                {%- set st = state_attr(e, 'status') or ('wait' if states[e] else 'missing') -%}
+                {%- if st -%}
+                  {%- set v = states(e) | float(0) | round(0) | int -%}
+                  {%- set fd = as_datetime(state_attr(e, 'first_value') or now().date() | string).strftime('%-d %b') -%}
+                  {%- set txt = {'ok': v ~ ' %', 'low': '**' ~ v ~ ' %** ⚠️', 'check': '**' ~ v ~ ' %** ⚠️', 'little': 'too little used',
+                                 'changed': 'changed, wait a week', 'collecting': 'first value ' ~ fd, 'wait': 'starts at 00:05', 'missing': 'no sensor: update hbc_savings.yaml'}.get(st, '–') -%}
+                  {%- set ns.r = ns.r + ['| M' ~ i ~ ' | ' ~ txt ~ ' | ' ~ kwh(state_attr(e, 'charged_kwh')) ~ ' | ' ~ kwh(state_attr(e, 'discharged_kwh')) ~ ' |'] -%}
+                  {%- if st == 'low' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ' is 5 points or more below the other batteries (' ~ (state_attr(e, 'other_batteries') | round(0) | int) ~ ' %). A battery that is mostly idle also scores lower, because its standby use counts more.'] -%}{%- endif -%}
+                  {%- if st == 'check' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ': check this value and the power sensors of this battery.'] -%}{%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if ns.r | count > 1 -%}
+              {%- set a = 'sensor.hbc_round_trip_efficiency' -%}
+              {%- set av = states(a) | float(none) -%}
+              | Battery | Efficiency | In | Out |
+              |:--|--:|--:|--:|
+              {{ ns.r | join('\n') }}
+              | **All** | **{{ (av | round(0) | int ~ ' %') if av is not none else '–' }}** | {{ kwh(state_attr(a, 'charged_kwh')) }} | {{ kwh(state_attr(a, 'discharged_kwh')) }} |
+              {%- for w in ns.w %}
+
+              ⚠️ {{ w }}
+              {%- endfor -%}
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             entity: sensor.hbc_suggested_minimum_spread
             name: Use the suggested Minimum spread
@@ -15094,6 +15204,7 @@ views:
                   action: perform-action
                   perform_action: script.hbc_notify
                   data:
+                    direct: true
                     title: 'HBC+: test'
                     message: Test notification from the Settings view.
             card_mod:

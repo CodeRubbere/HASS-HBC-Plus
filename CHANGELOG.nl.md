@@ -6,8 +6,8 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 
 ## [1.3.2] – gepland (datum volgt)
 
-Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml` en het dashboard
-(EN/NL). De andere onderdelen blijven 1.3.1.
+Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`,
+`hbc_deadline_charge.yaml`, `hbc_savings.yaml` en het dashboard (EN/NL). Alleen `hbc_prices.yaml` blijft 1.3.1.
 
 ### Toegevoegd
 - **P1-bewaking** — zonder P1-gegevens gedurende 30 seconden, of met een netvermogen dat 2 minuten lang helemaal niet
@@ -19,6 +19,11 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
 - **Melding: Gedeelde fase zonder bescherming** — een oranje regel onder *Status & bediening* en een regel *Shared phase* in de
   installatiecontrole, als twee of meer batterijen op één fase samen boven de batterijgroep-limiet kunnen komen en de
   fasebewaking niet op *Enforce* staat (nieuw `binary_sensor.hbc_phase_unprotected`).
+- **Installatiecontrole: Time zone** — een waarschuwing als Node-RED in een andere tijdzone draait dan Home Assistant (in Docker
+  vaak UTC). Price koos dan zijn goedkope uren op de verkeerde dag en tijd. De installatiehandleiding zegt hoe je het instelt.
+- **Rendement per batterij** — een tabel op de view *Besparing* en een regel op de kaart van elke batterij, met ⚠️ bij een batterij die
+  5 punten of meer onder de andere zit. De eerste waarde komt na 6 dagen. Alleen informatie. Nieuw: `sensor.hbc_mN_round_trip_efficiency`,
+  `sensor.hbc_mN_charge_energy` en `sensor.hbc_mN_discharge_energy`.
 
 ### Gewijzigd
 - **Strategie-aanvragen via MQTT staan standaard uit** — nieuwe schakelaar *MQTT-aanvragen toestaan* op de view *Instellingen*
@@ -31,6 +36,9 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
   controleert ook de versie in de titel en inleiding van de handleidingen.
 
 ### Opgelost
+- **Rendement en besparing gebruikten het DC-vermogen van de batterijen** — de verliezen van de omvormer ontbraken: het rendement stond
+  een paar procent te hoog en de voorgestelde *Minimum spread* te laag. Ze gebruiken nu het AC-vermogen, zoals de handleiding al zei.
+  De eerste week na de update schuift het rendement stap voor stap naar de nieuwe waarde. De verbruiksvoorspelling gebruikt dezelfde tellers.
 - **Teruglever-peakshaving laadde de batterijen van het net** — met teruglever-peakshaving aan stuurden *Solar only*, *Zero
   import* en *Standby* (ook vanuit Schedule en Price) de netafname op tot de terugleveringsgrens. Ze houden de teruglevering nu eronder.
 - **Sell en Charge op vol vermogen negeerden de cutoff van een losse batterij** — een batterij op haar eigen ontlaad- of
@@ -67,6 +75,13 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
 - ***Health* hield zijn laatste waarde nadat Node-RED stopte** — hij is nu niet beschikbaar als er 15 minuten niets binnenkwam.
 - **View Logging: lege *Flow-trace*** — het vak bleef leeg tot *Live* een keer aan was geweest. Het zegt nu wat je moet doen.
 - **404-waarschuwing bij elke start** — de versiecontrole vroeg GitHub om `versions.json` voordat de nieuwste versie bekend was.
+- **Charge Deadline op de dag dat de klok verspringt** — bij Price schoven de goedkope uren op die twee dagen per jaar een uur
+  op: in maart werd het laatste goedkope uur gemist, in oktober konden ze allemaal wegvallen.
+- **Huidige prijs nadat Node-RED stopte** — `sensor.hbc_energy_price_now` hield de laatste prijs vast. De sensor volgt nu de klok
+  door de prijslijst, en is niet beschikbaar als de lijst geen prijs voor nu heeft.
+- `sensor.deadline_cheap_blocks_tomorrow` gaf uren met de eenheid minuten. Nu zijn het minuten.
+- **Eén fout meldingsdoel hield de andere tegen** — Home Assistant stopt een script bij een actie die niet bestaat: latere doelen
+  kregen niets en de installatiecontrole eindigde met een fout. Elk doel krijgt nu een eigen run (nieuw: `script.hbc_notify_send`).
 - **Gebruikershandleiding** — de inleiding noemde nog v1.2.
 
 ## [1.3.1] – 22 december 2026

@@ -162,6 +162,7 @@ Home Assistant restores these values after every later restart, so your own chan
 3. **Check the server node.** Menu ☰ → *Configuration nodes* → under *server*, double-click *HA System* (or your own server node if you kept it):
    - Node-RED app: *Using the Home Assistant Add-on* is on; no address or token needed.
    - Node-RED installation of your own: enter the Home Assistant address (*Base URL*) and a *long-lived access token* (create one in Home Assistant under your profile → *Security*).
+   - Node-RED installation of your own (for example Docker): give Node-RED the time zone of Home Assistant, in Docker with the environment variable `TZ` (`TZ=Europe/Amsterdam`), and restart it. Price takes its days and hours from Node-RED's clock. The Node-RED app follows Home Assistant by itself; *Run setup check* checks it (*Time zone*).
    - Switch on **Expose to global context**. *Read HA states (fast)*, the HBC+ planner and guard, and *Prepare request* in Price read the Home Assistant states from it. After a fresh import it is already on; on a server node you kept it often is not.
 
    <!-- screenshot: server node HA System with the Expose to global context checkbox -->

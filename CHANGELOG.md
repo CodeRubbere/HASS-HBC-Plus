@@ -5,8 +5,9 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
 
 ## [1.3.2] – planned (date to be set)
 
-Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml` and the dashboard (EN/NL).
-The other parts stay 1.3.1.
+Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`, `hbc_deadline_charge.yaml`,
+`hbc_savings.yaml` and the dashboard (EN/NL).
+Only `hbc_prices.yaml` stays 1.3.1.
 
 ### Added
 - **P1 watchdog** — without P1 data for 30 seconds, or with a grid power that has not changed at all for 2 minutes, HBC+
@@ -18,6 +19,11 @@ The other parts stay 1.3.1.
 - **Alert: Shared phase without protection** — an orange line under *Status & control* and a *Shared phase* line in the
   setup check, when two or more batteries on one phase can together go above the battery circuit limit and the phase guard
   is not on *Enforce* (new `binary_sensor.hbc_phase_unprotected`).
+- **Setup check: Time zone** — a warning when Node-RED runs in another time zone than Home Assistant (often UTC in Docker).
+  Price then picked its cheap hours by the wrong day and hour. The installation guide says how to set it.
+- **Round-trip efficiency per battery** — a table on the *Savings* view and a line on each battery's card, with a ⚠️ for a battery
+  5 points or more below the others. The first value comes after 6 days. Information only. New `sensor.hbc_mN_round_trip_efficiency`,
+  `sensor.hbc_mN_charge_energy` and `sensor.hbc_mN_discharge_energy`.
 
 ### Changed
 - **Strategy requests over MQTT are off by default** — new switch *Allow MQTT requests* on the *Settings* view
@@ -30,6 +36,9 @@ The other parts stay 1.3.1.
   the version in the title and introduction of the guides.
 
 ### Fixed
+- **Efficiency and savings used the DC power of the batteries** — so the losses of the inverter were missing: the efficiency read a few
+  percent too high and the suggested *Minimum spread* too low. They now use the AC power, as the guide already said. In the first
+  week after the update the efficiency moves to its new value step by step. The load forecast uses the same counters.
 - **Export peak shaving charged the batteries from the grid** — with *Export peak shaving* on, *Solar only*, *Zero import*
   and *Standby* (also from Schedule and Price) steered grid import up to the export limit. They now keep export below it.
 - **Sell and Charge at full power ignored the cutoffs of a single battery** — a battery at its own discharging or charging
@@ -60,6 +69,13 @@ The other parts stay 1.3.1.
 - ***Health* kept its last value after Node-RED stopped** — it is now unavailable when nothing came in for 15 minutes.
 - **Logging view: empty *Flow trace*** — the box stayed empty until *Live* had been on once. It now says what to do.
 - **404 warning at every start** — the release check asked GitHub for `versions.json` before it knew the latest version.
+- **Charge Deadline on the day the clock changes** — with Price, the cheap hours shifted by one hour on those two days a year, so
+  the last cheap hour was missed in March and all of them could be missed in October.
+- **Current price after Node-RED stopped** — `sensor.hbc_energy_price_now` kept the last price. It now follows the clock through
+  the price list, and is unavailable when the list has no price for now.
+- `sensor.deadline_cheap_blocks_tomorrow` gave hours with the unit minutes. It now gives minutes.
+- **One wrong notification target blocked the others** — Home Assistant stops a script at an action that does not exist, so later
+  targets got nothing and the setup check ended with an error. Every target now gets its own run (new `script.hbc_notify_send`).
 - **User guide** — the introduction still said v1.2.
 
 ## [1.3.1] – 22 December 2026

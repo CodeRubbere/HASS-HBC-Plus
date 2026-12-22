@@ -2607,6 +2607,19 @@ recorder:
       - sensor.hbc_phase_l1_circuit_load
       - sensor.hbc_phase_l2_circuit_load
       - sensor.hbc_phase_l3_circuit_load
+      # --- Battery power split by sign, per battery (hbc_savings.yaml): only feeds the energy counters ---
+      - sensor.hbc_m1_charge_power
+      - sensor.hbc_m1_discharge_power
+      - sensor.hbc_m2_charge_power
+      - sensor.hbc_m2_discharge_power
+      - sensor.hbc_m3_charge_power
+      - sensor.hbc_m3_discharge_power
+      - sensor.hbc_m4_charge_power
+      - sensor.hbc_m4_discharge_power
+      - sensor.hbc_m5_charge_power
+      - sensor.hbc_m5_discharge_power
+      - sensor.hbc_m6_charge_power
+      - sensor.hbc_m6_discharge_power
       # --- Battery calibration (hbc_battery.yaml) ---
       # Display-only: keep the minute-by-minute status out of the database.
       - sensor.hbc_calibration_status
@@ -2794,6 +2807,12 @@ script:
         selector:
           text:
             multiline: true
+      direct:
+        name: Direct
+        description: "Call the targets in this script, so a wrong target gives an error on the dashboard (used by the test button)"
+        default: false
+        selector:
+          boolean:
     variables:
       raw: "{{ states('input_text.house_battery_notify_targets') }}"
       parts: >-
@@ -2810,14 +2829,59 @@ script:
               level: warning
               logger: hbc.notify
               message: "HBC+ notify: ignored invalid targets {{ dropped | join(', ') }}"
-      - repeat:
-          for_each: "{{ targets }}"
-          sequence:
-            - action: "{{ repeat.item }}"
-              continue_on_error: true
-              data:
-                title: "{{ title }}"
-                message: "{{ message }}"
+      # v1.3.2: Home Assistant ends the whole script when an action does not exist, also with continue_on_error. So
+      # every target gets its own run of script.hbc_notify_send: a wrong one stops neither the others nor the caller.
+      - if: "{{ direct | default(false) | bool(false) }}"
+        then:
+          - repeat:
+              for_each: "{{ targets }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    title: "{{ title }}"
+                    message: "{{ message }}"
+        else:
+          - repeat:
+              for_each: "{{ targets }}"
+              sequence:
+                - action: script.turn_on
+                  target:
+                    entity_id: script.hbc_notify_send
+                  data:
+                    variables:
+                      notify_action: "{{ repeat.item }}"
+                      title: "{{ title }}"
+                      message: "{{ message }}"
+
+  hbc_notify_send:
+    alias: "HBC+: send a notification to one target"
+    description: "Used by script.hbc_notify, one run per target. Use script.hbc_notify yourself."
+    icon: mdi:message-arrow-right-outline
+    mode: parallel
+    max: 20
+    fields:
+      notify_action:
+        name: Notify action
+        required: true
+        selector:
+          text:
+      title:
+        name: Title
+        required: true
+        selector:
+          text:
+      message:
+        name: Message
+        required: true
+        selector:
+          text:
+            multiline: true
+    sequence:
+      - action: "{{ notify_action }}"
+        data:
+          title: "{{ title }}"
+          message: "{{ message }}"
 
 mqtt:
   # ---- hbc_heartbeat ----

@@ -370,6 +370,8 @@ The energy comes from `sensor.p1_meter_power` and `sensor.marstek_mN_battery_pow
 
 **Round-trip efficiency.** Once a day (00:05) HBC+ saves the battery energy counters and the stored energy. Over 7 days: (energy out + change in stored energy) / energy in, measured at the battery's AC side. It needs 8 daily snapshots, so after installing (or after a long HA outage) the value stays *unknown* for the first 7 days; the status box on the *Savings* view shows how many snapshots are in (with a bar) and the date the first value comes. A restart of Home Assistant does not reset the count: the snapshots are kept in `sensor.hbc_round_trip_efficiency_snapshots` and restored. With less than 5 kWh charged in the window the value stays *unknown*; above 100 % or below 50 % a warning points to the sign of the power sensors.
 
+**Efficiency per battery** (v1.3.2). With two or more batteries, a table under the status box on the *Savings* view shows for each battery the efficiency and the energy in and out over the same 7 days; the battery's card on the *Batteries* view shows it too. Measuring starts at the first 00:05 after installing or updating (until then the table says *starts at 00:05*); the first value comes 6 days later, and the table and the card show that date. *Too little used*: less than 5 kWh charged in that time. ⚠️: the battery is 5 points or more below the other batteries together, or its value is above 100 % or below 50 % (then check its power sensors). A battery that is mostly idle also scores lower, because its standby use counts more. After you replace a battery, the value comes back when the old snapshots are gone (a week). It is information only: HBC+ does not change the battery order or the power because of it.
+
 **Suggested Minimum spread.** A charge/discharge cycle pays when the expensive price minus the cheap price is at least (1 − efficiency) × expensive price + wear cost. HBC+ fills in the average of the quarters Price marks *high* (or the most expensive 25 % of the list) and `input_number.house_battery_wear_cost` (default 0), rounded up to whole cents. It is never applied automatically: *Use the suggested Minimum spread* on the *Savings* view sets *Minimum spread*; the button only shows when there is a suggestion. *Wear cost* is in the folded *Settings* row under the efficiency card.
 
 **Price uses measured efficiency** (`input_boolean.house_battery_dynamic_use_efficiency`, off by default). Price normally pairs a cheap and an expensive quarter when the price gap is at least *Minimum spread*. With this switch on it takes the losses out first: a pair counts when efficiency × expensive price − cheap price is at least *Minimum spread*, which then means the profit you want per kWh after losses. The loss grows with the price level, so at the same 15 ct gap a pair at 10/25 ct still earns 11.25 ct per kWh at 85 % efficiency, a pair at 30/45 ct only 8.25 ct. *Grid cycle profit today* then shows the result after losses too. Because the loss is already counted, the suggested spread becomes the wear cost only. While the efficiency is still *unknown*, or with the switch off, Price pairs exactly as in v1.2. Turn it on once the efficiency has a week or two of data.
@@ -509,6 +511,7 @@ These settings are on the **Batteries** view, under *Battery life*. *Charging or
 | Node-RED heartbeat | `binary_sensor.hbc_heartbeat_stale` is off |
 | HBC+ health | `sensor.hbc_health` is `ok` |
 | Node-RED self-test flow | the tab answers within 10 s and sees the HA states (*Expose to global context* on) |
+| Time zone | Node-RED runs in the same time zone as Home Assistant (since v1.3.2). ⚠️: set the time zone of Node-RED, see [Step 3](installation.en.md#step-3--node-red-flows) |
 | Price sensor | not pinned, or the pinned sensor has a value |
 | Notification targets | every entry looks like `notify.<name>` |
 | Strategy arbiter | the hold and release scripts and `input_text.hbc_strategy_arbiter` exist |
@@ -1098,6 +1101,7 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | --- | --- | --- |
 | `input_text.house_battery_notify_targets` | `hbc_control.yaml` | Where HBC+ notifications go: notify actions, comma-separated; empty = `notify.notify` (v1.3) |
 | `script.hbc_notify` | `hbc_control.yaml` | Sends an HBC+ notification (`title`, `message`) to every target; used by all HBC+ automations and the Oscillation Guard (v1.3) |
+| `script.hbc_notify_send` | `hbc_control.yaml` | One target of `script.hbc_notify`, so a wrong target stops no other notification (v1.3.2) |
 | `script.hbc_strategy_hold`, `script.hbc_strategy_release` | `hbc_control.yaml` | Hold or release a strategy through the Strategy arbiter from HA (v1.3); the same over MQTT `hbc/arbiter/request`, answers on `hbc/arbiter/result` (MQTT only with `input_boolean.hbc_allow_mqtt_requests` on) |
 | `input_boolean.hbc_allow_mqtt_requests` | `hbc_control.yaml` | Accept strategy requests over MQTT; off by default (v1.3.2) |
 | `sensor.hbc_strategy_holds` | `hbc_control.yaml` | Number of active holds; attributes `base` and `holds` (requester, strategy, active, expires) (v1.3) |
@@ -1114,6 +1118,8 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | `sensor.hbc_pv_stored_energy_month`, `sensor.hbc_grid_charged_energy_month` | `hbc_savings.yaml` | Stored PV and grid charging per month (kWh) |
 | `sensor.hbc_grid_import_energy`, `…_grid_export_energy`, `sensor.hbc_battery_charge_energy`, `…_discharge_energy` | `hbc_savings.yaml` | Energy counters (kWh) |
 | `sensor.hbc_round_trip_efficiency` | `hbc_savings.yaml` | Round-trip efficiency over 7 days (%), with `warning` |
+| `sensor.hbc_m1_round_trip_efficiency` … `m6` | `hbc_savings.yaml` | v1.3.2: round-trip efficiency of one battery (%), with `status` (`ok`, `low`, `check`, `little`, `collecting`, `changed`) |
+| `sensor.hbc_m1_charge_energy`, `…_discharge_energy` … `m6` | `hbc_savings.yaml` | v1.3.2: energy counters per battery (kWh, AC side) |
 | `sensor.hbc_suggested_minimum_spread`, `input_number.house_battery_wear_cost`, `script.hbc_apply_suggested_spread` | `hbc_savings.yaml` | Suggested *Minimum spread* (attribute `basis`: `loss_in_spread` or `wear_only`), wear cost, and the script that applies the suggestion |
 | `input_boolean.house_battery_dynamic_use_efficiency` | `hbc_savings.yaml` | Price pairs on efficiency × high − low (off by default) |
 | `input_boolean.house_battery_control_power_limit_import_follow_peak`, `input_number.house_battery_control_power_limit_import_follow_band` | `hbc_control.yaml` | *Follow month peak* (off by default) and *Bandwidth before raising* (0–2000 W, step 50) |

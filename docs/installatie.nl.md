@@ -162,6 +162,7 @@ Home Assistant zet deze waarden na elke volgende herstart terug; je eigen wijzig
 3. **Servernode controleren.** Menu ☰ → *Configuration nodes* → dubbelklik onder *server* op *HA System* (of op je eigen servernode als je die hield):
    - Node-RED-app: *Using the Home Assistant Add-on* staat aan; adres en token hoef je niet in te vullen.
    - Eigen Node-RED-installatie: vul het adres van Home Assistant (*Base URL*) en een *long-lived access token* in (aan te maken in Home Assistant via je profiel → *Beveiliging*).
+   - Eigen Node-RED-installatie (bijvoorbeeld Docker): geef Node-RED de tijdzone van Home Assistant, in Docker met de omgevingsvariabele `TZ` (`TZ=Europe/Amsterdam`), en herstart Node-RED. Price gebruikt voor dagen en uren de klok van Node-RED. De Node-RED-app volgt Home Assistant vanzelf; *Installatie controleren* kijkt het na (*Time zone*).
    - Zet **Expose to global context** aan. *Read HA states (fast)*, de planner en guard van HBC+ en *Prepare request* in Price lezen daaruit de toestanden van Home Assistant. Na een verse import staat het al aan; bij een servernode die je hield vaak niet.
 
    <!-- screenshot: servernode HA System met het vinkje Expose to global context -->
