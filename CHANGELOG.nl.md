@@ -39,7 +39,11 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
   setpoint dat een batterij voorbij haar cutoff brengt.
 - **Overbelasting terwijl een ander alarm aan stond** — een fase die alleen door het huisverbruik overbelast was, verborg een
   tweede fase die door de batterijen overbelast raakte, zodat *Full stop* niet volgde. Elke fase werkt nu apart, en ook het
-  omzetten van de fasebewaking naar *Enforce* tijdens een overbelasting.
+  omzetten van de fasebewaking naar *Enforce* tijdens een overbelasting: de fasebewaking krijgt dan 20 seconden om die op te
+  lossen voordat *Full stop* volgt.
+- **Een batterij die offline was, legde haar gezonde partner stil** — op *Enforce*, als ze een fase delen. De offline batterij
+  telt op de batterijgroep nu mee op haar volle vermogen, en de partner krijgt wat er over is (980 W bij een batterij van
+  2500 W en een groep van 16 A).
 - **Voorrangsbatterij boven het aantal batterijen** — bijvoorbeeld M5 bij twee batterijen legde de regellus stil. HBC+
   gebruikt nu M1 en toont een waarschuwing.
 - **Een batterij die offline was, liet *Health* op ok staan** — *Battery not driven*, een mislukte faseplanner of
@@ -61,6 +65,8 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
 - **Laadcutoffs konden op 100 % blijven staan** — als Home Assistant herstartte terwijl een batterijkalibratie startte. De
   bewaarde instellingen worden nu 2 minuten na de herstart teruggezet, en een nieuwe kalibratie overschrijft ze nooit.
 - ***Health* hield zijn laatste waarde nadat Node-RED stopte** — hij is nu niet beschikbaar als er 15 minuten niets binnenkwam.
+- **View Logging: lege *Flow-trace*** — het vak bleef leeg tot *Live* een keer aan was geweest. Het zegt nu wat je moet doen.
+- **404-waarschuwing bij elke start** — de versiecontrole vroeg GitHub om `versions.json` voordat de nieuwste versie bekend was.
 - **Gebruikershandleiding** — de inleiding noemde nog v1.2.
 
 ## [1.3.1] – 22 december 2026

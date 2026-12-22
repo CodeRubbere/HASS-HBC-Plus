@@ -14015,7 +14015,7 @@ views:
         content: |
           ### Settings
 
-          **Setup**, **Price guard**, **Notifications** and **EV stop trigger**.
+          **Setup**, **Price guard**, **Notifications**, **MQTT requests** and **EV stop trigger**.
     sections:
       - type: grid
         cards:
@@ -15464,6 +15464,8 @@ views:
 
               ***
 
+              {% if state_attr('sensor.home_battery_control_trace', 'start') is none or state_attr('sensor.home_battery_control_trace', 'end') is none %}No trace yet. Press **Live** at the top.{% else %}
+
               {% set history = state_attr('sensor.home_battery_control_trace',
               'history') or [] %} {% set start_ts =
               state_attr('sensor.home_battery_control_trace', 'start') %} {% set
@@ -15502,7 +15504,7 @@ views:
 
 
               **Total `{{ "{:.3f}".format(total_dt) }}s`** spent in strategy
-              flows
+              flows{% endif %}
             card_mod:
               style: |
                 ha-card {

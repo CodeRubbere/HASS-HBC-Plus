@@ -1723,7 +1723,7 @@ automation:
   # batteries. On Off it does nothing.
   - id: hbc_phase_overload_full_stop
     alias: "HBC+: Full stop when a phase stays overloaded by the batteries"
-    mode: queued   # v1.3.2: a second phase that overloads is handled too
+    mode: parallel   # v1.3.2: a second phase that overloads is handled too, also during the 20 s wait below
     max: 5
     triggers:
       - trigger: state
@@ -1736,6 +1736,7 @@ automation:
       - trigger: state
         entity_id: input_select.house_battery_phase_guard_mode
         to: "Enforce"
+        id: enforce
     conditions:
       - condition: state
         entity_id: input_select.marstek_master_battery_mode
@@ -1755,6 +1756,23 @@ automation:
         {% endfor %}
         {{ ns.bad }}
     actions:
+      # v1.3.2: just switched to Enforce during an overload: the phase guard now lowers the batteries itself within a few
+      # seconds. Give it 20 s (the batteries report their power every few seconds) and only stop when the overload stays.
+      - if: "{{ trigger.id == 'enforce' }}"
+        then:
+          - delay: "00:00:20"
+      - variables:
+          bad_phases: >-
+            {% set ns = namespace(bad=[]) %}
+            {% for n in [1, 2, 3] %}
+              {% if is_state('binary_sensor.hbc_phase_l' ~ n ~ '_battery_overload', 'on') %}
+                {% set ns.bad = ns.bad + ['L' ~ n] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.bad }}
+      - condition: template
+        value_template: >-
+          {{ bad_phases | count > 0 and (trigger.id != 'enforce' or is_state('input_select.house_battery_phase_guard_mode', 'Enforce')) }}
       - variables:
           enforce: "{{ is_state('input_select.house_battery_phase_guard_mode', 'Enforce') }}"
           before: "{{ states('input_select.house_battery_strategy') }}"

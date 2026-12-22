@@ -93,7 +93,7 @@ Every route ends with the same layout in Home Assistant. Only `hbc_config.yaml` 
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboard logo, served as /local/hbc-plus/…
 
-Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.3.1")
+Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.3.2")
 Dashboard   paste dashboards/hbc_plus.yaml (Dutch: hbc_plus.nl.yaml), URL home-battery-control-plus
 ```
 

@@ -1200,7 +1200,7 @@ template:
         unique_id: hbc_release_dashboard_number
         icon: mdi:tag-outline
         availability: >
-          {{ (state_attr('sensor.hbc_release_manifest', 'parts') or {}).get('dashboard', '')
+          {{ has_value('sensor.hbc_release_manifest') and (state_attr('sensor.hbc_release_manifest', 'parts') or {}).get('dashboard', '')
              is match('^\d+\.\d+\.\d+$') }}
         state: >
           {%- set p = state_attr('sensor.hbc_release_manifest', 'parts').dashboard.split('.') -%}
@@ -1909,7 +1909,7 @@ rest:
   # patch release where only some files changed. Fetched with the release check (start, every 6 hours, and
   # right after a new release is seen); an older release without versions.json simply gives no manifest.
   - resource_template: >-
-      https://raw.githubusercontent.com/CodeRubbere/HASS-HBC-Plus/{{ states('sensor.hbc_latest_version') }}/versions.json
+      https://raw.githubusercontent.com/CodeRubbere/HASS-HBC-Plus/{{ states('sensor.hbc_latest_version') if has_value('sensor.hbc_latest_version') else 'main' }}/versions.json
     scan_interval: 21600
     timeout: 15
     headers:
@@ -1918,8 +1918,9 @@ rest:
       - name: "HBC release manifest"
         unique_id: hbc_release_manifest
         icon: mdi:format-list-checks
-        # value_json is missing when GitHub answers with plain text (no release known yet, or no versions.json)
-        value_template: "{{ value_json.release | default('unknown') if value_json is defined else 'unknown' }}"
+        # value_json is missing when GitHub answers with plain text (no versions.json). No release known yet (Home Assistant
+        # just started): the file of 'main' is asked, so there is no 404 warning in the log, but it is not used.
+        value_template: "{{ value_json.release | default('unknown') if value_json is defined and has_value('sensor.hbc_latest_version') else 'unknown' }}"
         json_attributes:
           - parts
 

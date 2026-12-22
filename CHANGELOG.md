@@ -38,7 +38,9 @@ The other parts stay 1.3.1.
   setpoint that would take a battery past its cutoff.
 - **Overload while another alarm was on** — a phase overloaded by the house load alone hid a second phase overloaded by the
   batteries, so *Full stop* did not follow. Every phase now triggers by itself, and so does switching the phase guard to
-  *Enforce* during an overload.
+  *Enforce* during an overload: the phase guard then gets 20 seconds to solve it before *Full stop*.
+- **An offline battery stopped its healthy partner** — on *Enforce*, when they share a phase. The offline battery now counts at
+  its full power on the battery circuit, and the partner gets what is left (980 W with a 2500 W battery and a 16 A circuit).
 - **Priority battery above the number of batteries** — for example M5 with two batteries stopped the control loop. HBC+ now
   uses M1 and shows a warning.
 - **An offline battery left *Health* on ok** — *Battery not driven*, a failed phase planner or phase guard, a stuck write lock
@@ -56,6 +58,8 @@ The other parts stay 1.3.1.
 - **Charge cutoffs could stay at 100 %** — when Home Assistant restarted while a battery calibration was starting. The saved
   settings are now put back 2 minutes after the restart, and a new calibration never overwrites them.
 - ***Health* kept its last value after Node-RED stopped** — it is now unavailable when nothing came in for 15 minutes.
+- **Logging view: empty *Flow trace*** — the box stayed empty until *Live* had been on once. It now says what to do.
+- **404 warning at every start** — the release check asked GitHub for `versions.json` before it knew the latest version.
 - **User guide** — the introduction still said v1.2.
 
 ## [1.3.1] – 22 December 2026

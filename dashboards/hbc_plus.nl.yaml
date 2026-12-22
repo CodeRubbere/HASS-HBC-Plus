@@ -14058,7 +14058,7 @@ views:
           ### Instellingen
 
 
-          **Installatie**, **prijsbewaking**, **meldingen** en
+          **Installatie**, **prijsbewaking**, **meldingen**, **MQTT-aanvragen** en
           **EV-stoptrigger**.
     sections:
       - type: grid
@@ -15519,6 +15519,8 @@ views:
 
               ***
 
+              {% if state_attr('sensor.home_battery_control_trace', 'start') is none or state_attr('sensor.home_battery_control_trace', 'end') is none %}Nog geen trace. Druk bovenaan op **Live**.{% else %}
+
               {% set history = state_attr('sensor.home_battery_control_trace',
               'history') or [] %} {% set start_ts =
               state_attr('sensor.home_battery_control_trace', 'start') %} {% set
@@ -15556,7 +15558,7 @@ views:
               {% endfor %} | ✔️ | Start thuisbatterij | `Klaar` |
 
 
-              **Totaal `{{ "{:.3f}".format(total_dt) }}s`** in strategieflows
+              **Totaal `{{ "{:.3f}".format(total_dt) }}s`** in strategieflows{% endif %}
             card_mod:
               style: |
                 ha-card {
