@@ -12,7 +12,7 @@ This project is designed for hobbyists who want full control over their home bat
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Current version: v1.3.0** (22 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
+**Current version: v1.3.1** (22 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
 
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
