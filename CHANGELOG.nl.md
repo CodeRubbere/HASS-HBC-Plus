@@ -4,9 +4,43 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
-## [Unreleased]
+## [1.3.1] – gepland (datum volgt)
+
+Elk onderdeel is 1.3.1: alle zes packagebestanden, de Node-RED-flows en het dashboard (EN/NL).
+
+### Toegevoegd
+- **Zelftest: oude HBC-bestanden** — de nieuwe controle *Old HBC files* zoekt in `/config/packages` (ook in submappen)
+  naar packagebestanden die van HBC zijn overgebleven: `house_battery_control.yaml` geeft een fout met de melding om het
+  te verwijderen, `house_battery_control_config.yaml` een waarschuwing met de melding om het te hernoemen naar
+  `hbc_config.yaml`. Nieuw: `shell_command.hbc_find_old_files` (alleen lezen) in `hbc_battery.yaml`.
+- **Melding: Zelftest vond fouten / heeft waarschuwingen** — een regel onder *Status & bediening* op het Overzicht als de
+  laatste zelftest iets vond om op te lossen: rood bij fouten (zoals *Old HBC files*), oranje bij alleen waarschuwingen;
+  tik erop voor de lijst (nieuw `sensor.hbc_self_test_open_errors` en `sensor.hbc_self_test_open_warnings` in
+  `hbc_battery.yaml`).
+- **Melding: Marketplace-onderdelen niet gevonden** — een oranje regel onder *Status & bediening* op het Overzicht als
+  HBC+ een Marketplace-onderdeel dat het nodig heeft niet vindt (Cheapest Energy Hours, card-mod, apexcharts-card,
+  fold-entity-row, browser_mod); tik erop om te zien welk (`sensor.hbc_marketplace`, nieuw
+  `input_boolean.hbc_show_missing_info` in `hbc_dashboard.yaml`). Vervangt de aparte melding *Cheapest Energy Hours niet
+  geïnstalleerd*. Gebruikershandleiding: ook de rode kaarten *Configuratiefout* staan nu bij problemen oplossen.
+
+### Gewijzigd
+- **View Instellingen: drie kolommen** — *Instellingen prijsbewaking* staat nu boven aan de 3e kolom, boven
+  *EV-stoptrigger*; *Meldingen* staat nu in de 2e kolom, onder *Installatiecontrole*.
+- **Zelftest gesplitst in twee secties** — *Installatiecontrole* (knop *Installatie controleren*) staat nu op de view
+  Instellingen, ook tijdens de onboarding; *Fasetest batterijen* (knop *Fasen meten*, eerder *Volledige test starten*) blijft
+  op de view Batterijen en draait nog steeds eerst de installatiecontrole. Elk heeft een eigen uitslag, datum en details
+  (nieuw `input_boolean.hbc_show_phase_test_details` in `hbc_dashboard.yaml`). Scripts en flow ongewijzigd.
+- **View Instellingen: *Versies* heet nu *Softwareversies*** — alleen de kop; Engels dashboard: *Software versions*.
+- **Node-RED-tabbladnamen dragen de volledige versie** — *HBC+ Self-test v1.3.1* in plaats van *… v1.3*, en de
+  notities *How this flow works* / *Part of HBC+* ook. `tools/set-version.py` hernoemt de tabbladen (en de tabbladnamen
+  in de packages en de huidige docs) nu bij elke flows-bump, ook bij een patch; `tools/check-versions.py` controleert vX.Y.Z.
+  Bijwerken: verwijder elk *HBC+*-tabblad en importeer `node-red/hbc-plus-all-flows.json`, zoals altijd.
 
 ### Opgelost
+- **Zelftest: het faseresultaat blijft na een installatiecontrole** — het vak *Fasetest batterijen* toonde na elke
+  installatiecontrole *fasen niet gemeten*, ook als ze eerder wel gemeten waren. Het houdt nu het laatste resultaat, met datum.
+- **Zelftest met waarschuwingen telt als gedaan** — de installatiestatus (Overzicht en Instellingen) en stap 9 zochten naar
+  `warning`, maar de sensor zegt `warnings`, dus de zelftest bleef een open stap.
 - **Zelftest: strategie-opties** — de controle (nu *Strategy options*) test alle v1.3-opties van
   `input_select.house_battery_strategy`, niet alleen *Self-test*, en zegt waarom er een ontbreekt: de oude
   HBC-definitie staat nog naast HBC+ (met de versie die `hbc_control.yaml` meldt), of `hbc_control.yaml` is verouderd.

@@ -40,8 +40,9 @@
 ###########################################################################################################
 # HBC+ v1.3 - setup self-test (F8)
 #
-# One button (Batteries view, Battery phase test) checks that everything HBC+ needs is there and working,
-# and measures per battery which phase it is connected to.
+# Two parts: the setup check (Settings view, Run setup check) checks that everything HBC+ needs is there and
+# working; the battery phase test (Batteries view, Measure phases) runs that check first and then measures per
+# battery which phase it is connected to.
 #
 #   script.hbc_selftest_run             run the test (field phase_detection, default true)
 #   script.hbc_selftest_abort           stop a running test; the batteries go back to your strategy
@@ -50,9 +51,11 @@
 #   sensor.hbc_self_test_phases         ok / mismatch / uncertain / skipped / not_started / timeout /
 #                                       aborted / error, attribute batteries (measured, current, delta per phase)
 #   sensor.hbc_self_test_phase_changes  number of batteries whose measured phase differs from the phase map now
+#   sensor.hbc_self_test_open_errors    number of errors of the last test to show on the Overview, attribute items
+#   sensor.hbc_self_test_open_warnings  the same for the warnings
 #
 # Part 1, the checks, runs in HA and does not move the batteries. Part 2, phase detection, needs Node-RED:
-# the tab 'HBC+ Self-test v1.3' (node-red/03 self-test (HBC+).json). The script holds the strategy
+# the tab 'HBC+ Self-test v1.3.1' (node-red/03 self-test (HBC+).json). The script holds the strategy
 # 'Self-test' through the Strategy arbiter (requester selftest, priority 90); Node-RED then lets one battery
 # at a time charge at 800 W for about 35 s and looks on which P1 phase the import rises. About 1 minute per
 # battery, up to 3 minutes when the house load changes during a measurement. Each battery takes about 9 Wh.
@@ -225,7 +228,7 @@ template:
       - name: "HBC version hbc_battery"
         unique_id: hbc_version_hbc_battery
         icon: mdi:tag-outline
-        state: "1.3.0"
+        state: "1.3.1"
 
   # HBC+ v1.3 (2026-12-17): power per battery, + = discharging (delivering to the house or the grid), - = charging.
   # Size from the AC side (|ac_power|), sign from DC battery_power (> 0 = charging), whatever sign the battery's
@@ -623,6 +626,42 @@ template:
           {%- endfor -%}
           {{ ns.n }}
 
+  # v1.3.1: the self-test errors that stay until you fix them and run the checks again, for the Overview (Status &
+  # control). Leaves out what the Overview already watches live (P1, heartbeat, master mode, price, health): the test
+  # is a snapshot, so those would keep showing after they are solved. State: how many. Attribute items: label, info.
+  - sensor:
+      - name: "HBC+ self-test open errors"
+        unique_id: hbc_self_test_open_errors
+        icon: mdi:clipboard-alert-outline
+        state: >-
+          {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'error')
+             | rejectattr('id', 'in', ['p1', 'heartbeat', 'master', 'price', 'health']) | list | count }}
+        attributes:
+          items: >-
+            {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'error')
+               | rejectattr('id', 'in', ['p1', 'heartbeat', 'master', 'price', 'health']) | list }}
+      # Warnings: without the live ones (also the EV stop trigger), and without the per-phase P1 check while the phase
+      # guard is Off (single-phase installs have no other phases). Adds batteries measured on another phase than set.
+      - name: "HBC+ self-test open warnings"
+        unique_id: hbc_self_test_open_warnings
+        icon: mdi:clipboard-alert-outline
+        state: >-
+          {%- set skip = ['p1', 'heartbeat', 'master', 'price', 'health', 'ev']
+                         + (['p1_phases'] if is_state('input_select.house_battery_phase_guard_mode', 'Off') else []) -%}
+          {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'warning')
+             | rejectattr('id', 'in', skip) | list | count
+             + (1 if states('sensor.hbc_self_test_phase_changes') | int(0) > 0 else 0) }}
+        attributes:
+          items: >-
+            {%- set skip = ['p1', 'heartbeat', 'master', 'price', 'health', 'ev']
+                           + (['p1_phases'] if is_state('input_select.house_battery_phase_guard_mode', 'Off') else []) -%}
+            {%- set ch = states('sensor.hbc_self_test_phase_changes') | int(0) -%}
+            {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'warning')
+               | rejectattr('id', 'in', skip) | list
+               + ([{'id': 'phase_map', 'label': 'Phase map', 'result': 'warning',
+                    'info': ch ~ (' battery' if ch == 1 else ' batteries') ~ ' measured on another phase than set: check and apply the phase map on the Batteries view'}]
+                  if ch > 0 else []) }}
+
   # ---- hbc_calibration ----
 
   # When each battery last reached its charge cutoff (cutoff - 1 %). Starts counting on a new installation,
@@ -926,6 +965,18 @@ template:
           soc: "{{ states('sensor.marstek_m6_battery_state_of_charge') }}"
           cutoff: "{{ states('input_number.marstek_m6_discharging_cutoff_capacity') | int(11) }}-{{ states('input_number.marstek_m6_charging_cutoff_capacity') | int(100) }} %"
 
+shell_command:
+  # ---- hbc_selftest ----
+  # Read only: lists old HBC package files, and hbc_config.yaml, anywhere under /config/packages.
+  # First line of the answer: 'searched', or 'nofolder' when there is no packages folder.
+  # Exact names only: Home Assistant does not load names such as *.yaml.bak, nor hidden folders.
+  hbc_find_old_files: >-
+    cd /config 2>/dev/null || true;
+    if [ -d packages ]; then echo searched;
+    find -L packages -not -path "*/.*" "(" -name "house_battery_control.yaml"
+    -o -name "house_battery_control?config.yaml" -o -name "hbc_config.yaml" ")" 2>/dev/null | sort;
+    else echo nofolder; fi
+
 script:
   # ---- hbc_phase_guard ----
   hbc_phase_guard_defaults:
@@ -1060,7 +1111,7 @@ script:
         event_data:
           run_id: "{{ run_id }}"
           step: checks
-      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.3', group Flow check)
+      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.3.1', group Flow check)
       - event: hbc_selftest_flow_check
         event_data:
           run_id: "{{ run_id }}"
@@ -1071,6 +1122,11 @@ script:
         continue_on_timeout: true
       - variables:
           flow: "{{ wait.trigger.event.data if wait.trigger else {} }}"
+      # --- old HBC package files (what templates cannot see: the files themselves)
+      - action: shell_command.hbc_find_old_files
+        continue_on_error: true
+        response_variable: old_files
+      - variables:
           checks: >-
             {%- set ns = namespace(c=[], miss=[], ph=[]) -%}
             {%- set bad = ['unknown', 'unavailable'] -%}
@@ -1126,9 +1182,9 @@ script:
             {#- Node-RED flow check -#}
             {%- if not flow -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
-                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.3' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
+                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.3.1' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
                             if is_state('binary_sensor.hbc_heartbeat_stale', 'off')
-                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.3' imported?")}] -%}
+                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.3.1' imported?")}] -%}
             {%- elif not flow.global_states -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
                    'info': "no HA states in global context: turn on 'Expose to global context' on the HA server node"}] -%}
@@ -1180,6 +1236,21 @@ script:
                                ~ '): delete house_battery_control.yaml and any other definition of house_battery_strategy from /config (search for it), keep only packages/hbc_plus/hbc_control.yaml, restart HA'
                                if opt_old
                          else 'missing ' ~ opt_miss | join(', ') ~ ' (' ~ ctl_txt ~ '): copy packages/hbc_plus/hbc_control.yaml from the release again, check that no other file defines house_battery_strategy, restart HA'))}] -%}
+            {#- old HBC package files, by file name (shell_command.hbc_find_old_files) -#}
+            {%- set of_out = ((old_files.stdout | default('', true)) if old_files is defined and old_files is mapping else '').split('\n')
+                             | map('trim') | reject('eq', '') | list -%}
+            {%- set of_ctl = of_out | select('match', '^(.*/)?house_battery_control\.yaml$') | list -%}
+            {%- set of_cfg = of_out | select('match', '^(.*/)?house_battery_control.config\.yaml$') | list -%}
+            {%- set of_new = of_out | select('match', '^(.*/)?hbc_config\.yaml$') | list -%}
+            {%- set of_txt = ([] if not of_ctl else ['delete ' ~ of_ctl | join(', ') ~ ' (old HBC package, replaced by packages/hbc_plus/)'])
+                             + ([] if not of_cfg else
+                                ['rename ' ~ of_cfg | join(', ') ~ ' to hbc_config.yaml (your own sensors: do not delete it)'] if not of_new else
+                                [of_cfg | join(', ') ~ ' and ' ~ of_new | join(', ') ~ ' both exist: put your own sensors in hbc_config.yaml, then delete the old file']) -%}
+            {%- set ns.c = ns.c + [{'id': 'old_files', 'label': 'Old HBC files',
+                 'result': 'error' if of_ctl else ('warning' if of_cfg or 'searched' not in of_out else 'ok'),
+                 'info': (of_txt | join('; ') ~ '. Then restart HA') if of_txt
+                         else ('none found' if 'searched' in of_out
+                         else 'not checked: folder /config/packages not found; look for house_battery_control.yaml yourself')}] -%}
             {#- EV stop trigger -#}
             {%- set ev = states('input_text.house_battery_strategy_ev_sensor_entity_id') | trim -%}
             {%- set ev_on = ev not in bad and ev != '' and states(ev) in ['on', 'true', 'True', '1'] -%}
@@ -1304,7 +1375,7 @@ script:
             {%- elif phases == 'uncertain' %}Not every phase could be measured; run the test again when the house load is steady.
             {%- elif phases == 'not run' %}Phase detection not run.
             {%- else %}Phase detection: {{ phases }}.{% endif %}
-            Details: Advanced settings → Self-test.
+            Details: Settings → Setup check, and Batteries → Battery phase test.
 
   hbc_selftest_abort:
     alias: "HBC+: stop the self-test"

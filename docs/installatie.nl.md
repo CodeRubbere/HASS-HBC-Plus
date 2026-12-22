@@ -93,7 +93,7 @@ Elke route eindigt met dezelfde indeling in Home Assistant. Alleen `hbc_config.y
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboardlogo, aangeboden als /local/hbc-plus/…
 
-Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.3")
+Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.3.1")
 Dashboard   plak dashboards/hbc_plus.nl.yaml (Engels: hbc_plus.yaml), URL home-battery-control-plus
 ```
 
@@ -193,7 +193,7 @@ Zet eerst op de view **Instellingen**, in de checklist *Installatie*, **Aantal b
 4. **Control mode.** Kies op het Overzicht *Control mode* **Manual** en de modus **Self-consumption** of **Solar only**: een veilige start. *Schedule*, *Price* en *External* komen later.
 5. **Mastermodus.** Druk op **HBC+** onder *Controller* op het Overzicht (*Master Battery Mode* = **Full control**). Pas nu stuurt HBC+ de batterijen. Wil je ze teruggeven aan hun eigen firmware, druk dan op *Batterij* (*Marstek control*).
 6. **Meldingen.** Zet op de view *Instellingen*, onder *Meldingen*, je notify-actie bij *Meldingsdoelen* (bijv. `notify.mobile_app_<telefoon>`; meerdere met komma's gescheiden; leeg = `notify.notify`) en druk op *Stuur een testmelding*. Een typfout in de naam geeft geen melding, alleen een fout in het HA-log. Wanneer HBC+ een melding stuurt, staat in [Meldingen](gebruikershandleiding.nl.md#meldingen).
-7. **Zelftest.** Druk op de view *Batterijen*, sectie *Fasetest batterijen*, op **Volledige test starten**. De test controleert de installatie en meet op welke fase elke batterij zit; elke batterij laadt daarvoor kort met 800 W. Zie [Zelftest bij installatie](gebruikershandleiding.nl.md#zelftest-bij-installatie).
+7. **Zelftest.** Druk op de view *Batterijen*, sectie *Fasetest batterijen*, op **Fasen meten**. De test draait eerst de installatiecontrole (uitslag op de view *Instellingen*, sectie *Installatiecontrole*) en meet dan op welke fase elke batterij zit; elke batterij laadt daarvoor kort met 800 W. Zie [Zelftest bij installatie](gebruikershandleiding.nl.md#zelftest-bij-installatie).
 
 **Klaar als** de checklist *Installatie* helemaal af is, onder *Controller* **HBC+** actief is, de testmelding binnenkwam en de zelftest *Alle controles geslaagd* toont.
 
@@ -208,7 +208,7 @@ Zet eerst op de view **Instellingen**, in de checklist *Installatie*, **Aantal b
 
 Een nieuwe HBC+-versie komt als nieuwe release op de [Releases-pagina](https://github.com/CodeRubbere/HASS-HBC-Plus/releases); download die zoals bij [De release downloaden](#de-release-downloaden). Je instellingen blijven behouden: ze staan in de helpers, en Home Assistant zet ze na een herstart terug.
 
-**Minor- en patchreleases.** Een minorrelease (1.3 → 1.4) vervangt elk onderdeel: alle packages, alle flows en het dashboard. Een patchrelease (1.3.0 → 1.3.1) vervangt alleen de onderdelen die veranderd zijn; de release notes noemen de bestanden, en je kopieert alleen die. HBC+ controleert of elk onderdeel van dezelfde release is: *HBC+ version mismatch* op het Overzicht en het statusvak *Versies* op de view Instellingen zeggen welk onderdeel ouder is (*Toon details* toont elk onderdeel). Patchnummers mogen per onderdeel verschillen. De updatemelding vergelijkt GitHub met de nieuwste versie die je geïnstalleerd hebt, en noemt na een patchrelease elk onderdeel dat je nog moet kopiëren.
+**Minor- en patchreleases.** Een minorrelease (1.3 → 1.4) vervangt elk onderdeel: alle packages, alle flows en het dashboard. Een patchrelease (1.3.0 → 1.3.1) vervangt alleen de onderdelen die veranderd zijn; de release notes noemen de bestanden, en je kopieert alleen die. HBC+ controleert of elk onderdeel van dezelfde release is: *HBC+ version mismatch* op het Overzicht en het statusvak *Softwareversies* op de view Instellingen zeggen welk onderdeel ouder is (*Toon details* toont elk onderdeel). Patchnummers mogen per onderdeel verschillen. De updatemelding vergelijkt GitHub met de nieuwste versie die je geïnstalleerd hebt, en noemt na een patchrelease elk onderdeel dat je nog moet kopiëren.
 
 1. **Maak een back-up** zoals in stap 1.
 2. **Lees de release notes** op hernoemde of verwijderde bestanden, en verwijder die uit de map `packages/` van HA (in v1.3: de zeven packagebestanden werden er zes in `packages/hbc_plus/`, zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` en `nodered_heartbeat.yaml` werden `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` en `hbc_heartbeat.yaml`).
@@ -259,7 +259,7 @@ Dashboard: URL home-battery                              → nieuw dashboard, UR
 5. **Packages.**
    1. **Hernoem** je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml`, in de map `packages/` van HA. Daarin blijft je P1-alias met zijn `unique_id: p1_meter_power`, dus de entity-id blijft `sensor.p1_meter_power`. De `hbc_config.yaml` in deze repository is voor nieuwe HBC+-installaties: kopieer die niet over je hernoemde bestand heen.
    2. **Voeg de fasesensoren toe** aan je hernoemde `hbc_config.yaml`. Neem de drie *phase*-aliassen (`P1 meter power phase 1` … `3`) uit optie A (of optie B) van de `hbc_config.yaml` uit de repository, zet ze onder de `- sensor:`-lijst van je bestaande `template:`-blok en vul je eigen sensoren in. Neem de eerste alias van optie A (`P1 meter power`) níet over: die heb je al, en een tweede zou `sensor.p1_meter_power_2` worden.
-   3. **Verwijder** `house_battery_control.yaml` uit de map `packages/` van HA. Met HBC- én HBC+-packages ziet Home Assistant dubbele id's en weigert ze. Haal ook HBC-entiteiten weg die je ooit in `configuration.yaml` of een ander bestand hebt gezet (zoek in `/config` naar `house_battery_strategy`). Controleer na de herstart: `input_select.house_battery_strategy` (*Ontwikkelaarshulpmiddelen* → *Statussen*) moet *Self-test* en *Charge Deadline* bieden; toont hij nog *Charge Dynamic*, dan is de oude definitie nog actief.
+   3. **Verwijder** `house_battery_control.yaml` uit de map `packages/` van HA. Met HBC- én HBC+-packages ziet Home Assistant dubbele id's en weigert ze. Haal ook HBC-entiteiten weg die je ooit in `configuration.yaml` of een ander bestand hebt gezet (zoek in `/config` naar `house_battery_strategy`). Controleer na de herstart: `input_select.house_battery_strategy` (*Ontwikkelaarshulpmiddelen* → *Statussen*) moet *Self-test* en *Charge Deadline* bieden; toont hij nog *Charge Dynamic*, dan is de oude definitie nog actief. De installatiecontrole (view *Instellingen*) zoekt ook naar de oude bestanden: *Old HBC files*.
    4. **Kopieer** de map `packages/hbc_plus/` (niet `hbc_config.yaml`) en de map `www/hbc-plus/` zoals in [Stap 2](#stap-2--home-assistant-packages). *Configuratie controleren* en Home Assistant herstarten.
    5. Voer het script **HBC+ phase guard: apply defaults** één keer uit. Zet daarna de PID-waarden uit stap 2 terug (view *PID-regeling*, preset *Custom*).
 6. **Node-RED.**

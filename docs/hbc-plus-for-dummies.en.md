@@ -131,7 +131,7 @@ Then:
 - **Phase of each battery** — on the **Batteries** view, open *Settings* under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
 - **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
 - **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`) and press **Test**. You should get a message.
-- **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Run full test**. Each battery charges briefly at 800 W, one at a time; HBC+ checks everything and measures the phases. Green *All checks passed* is what you want.
+- **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All 13 checks passed* under *Setup check* on the **Settings** view.
 
 *Exactly how: [Steps 5 and 6 in the installation guide](installation.en.md#step-5--set-your-phase-map-and-fuse).*
 
@@ -261,7 +261,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | The supplier list only shows *Market price (no supplier)* | Wait a few minutes: HBC+ loads the list again by itself. Still empty? Check that Home Assistant has internet |
 | *No connection to Home Assistant* | Usually Home Assistant is restarting or updating: wait a few minutes. Does it last? Restart the Node-RED app and check in Node-RED that the Home Assistant nodes say *connected* |
 | Tapping a grey ⓘ line does nothing | browser_mod is missing: install it, restart, add the *Browser Mod* integration, reload the browser |
-| A box says *… to check* under *Versions* | One part of HBC+ is of another version: copy all files of the same release again |
+| A box says *… to check* under *Software versions* | One part of HBC+ is of another version: copy all files of the same release again |
 | No test notification arrives | Check the name in *Notify targets*: it must be exactly your notify action |
 
 Still stuck? Tap *User guide* under *Info & guides* at the bottom of the Overview, open the **Logging** view and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Questions or bugs: [open an issue](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).

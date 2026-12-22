@@ -1088,7 +1088,7 @@ template:
       - name: "HBC version hbc_control"
         unique_id: hbc_version_hbc_control
         icon: mdi:tag-outline
-        state: "1.3.0"
+        state: "1.3.1"
 
   # Summary: the NEWEST HBC+ version found in the packages (sensor.hbc_version_*) and the flows
   # (sensor.hbc_health, attribute flows_version). A minor release replaces every part; a patch release only
@@ -1237,7 +1237,8 @@ template:
   # each downloaded item: matched by its GitHub repository (attribute release_url) or by its default entity id.
   # State: how many are not found. Attribute items: per item name, type, installed and latest version, and status
   # ok, update (a newer version is out) or not found (not downloaded through the Marketplace, or its update entity
-  # is disabled; HBC+ cannot check it then). Shown in the Versions details on the Settings view.
+  # is disabled; HBC+ cannot check it then). Shown in the Versions details on the Settings view
+  # and, when above 0, as a warning on the Overview under Status & control (v1.3.1).
   - sensor:
       - name: "HBC Marketplace"
         unique_id: hbc_marketplace
