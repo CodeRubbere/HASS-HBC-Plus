@@ -128,7 +128,7 @@ Open het dashboard en ga naar het tabblad **Instellingen** (tandwiel). Loop de c
 
 Daarna:
 
-- **Fase van elke batterij** — open op het tabblad **Batterijen** de *instellingen* onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
+- **Fase van elke batterij** — open op het tabblad **Batterijen** *Instellingen Marstek M1* (M2, M3 …) onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
 - **Zekeringen** — open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: de netzekering per fase is je hoofdzekering, de batterijgroep is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
 - **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`) en druk op **Test**. Je hoort een bericht te krijgen.
 - **Zelftest** — druk op het tabblad **Batterijen**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle 13 controles geslaagd* onder *Installatiecontrole* op het tabblad **Instellingen**.

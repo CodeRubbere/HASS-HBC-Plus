@@ -21,7 +21,7 @@ Only `hbc_prices.yaml` stays 1.3.1.
   is not on *Enforce* (new `binary_sensor.hbc_phase_unprotected`).
 - **Setup check: Time zone** — a warning when Node-RED runs in another time zone than Home Assistant (often UTC in Docker).
   Price then picked its cheap hours by the wrong day and hour. The installation guide says how to set it.
-- **Round-trip efficiency per battery** — a table on the *Savings* view and a line on each battery's card, with a ⚠️ for a battery
+- **Round-trip efficiency per battery** — a table on the *Savings* view (folded under *Battery details*) and a line on each battery's card, with a ⚠️ for a battery
   5 points or more below the others. The first value comes after 6 days. Information only. New `sensor.hbc_mN_round_trip_efficiency`,
   `sensor.hbc_mN_charge_energy` and `sensor.hbc_mN_discharge_energy`.
 
@@ -32,6 +32,8 @@ Only `hbc_prices.yaml` stays 1.3.1.
   keep working.
 - **Price: one name for the strategy choice** — *Default to* (*Regular period*) and *I want to use* (*Cheap periods*,
   *Expensive periods*) are now *Select strategy*. Name only.
+- **Batteries view: clearer settings rows** — each battery and the calibration now have one folded line with its own name
+  (*Marstek M1 settings*, *Battery calibration settings*); tap the line to open it.
 - **GitHub workflow** — only the release job may write, and the actions are pinned to a commit. `tools/check-docs.py` also checks
   the version in the title and introduction of the guides.
 

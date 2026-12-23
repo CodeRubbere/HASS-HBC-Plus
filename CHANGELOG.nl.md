@@ -21,7 +21,7 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
   fasebewaking niet op *Enforce* staat (nieuw `binary_sensor.hbc_phase_unprotected`).
 - **Installatiecontrole: Time zone** — een waarschuwing als Node-RED in een andere tijdzone draait dan Home Assistant (in Docker
   vaak UTC). Price koos dan zijn goedkope uren op de verkeerde dag en tijd. De installatiehandleiding zegt hoe je het instelt.
-- **Rendement per batterij** — een tabel op de view *Besparing* en een regel op de kaart van elke batterij, met ⚠️ bij een batterij die
+- **Rendement per batterij** — een tabel op de view *Besparing* (ingeklapt onder *Batterijdetails*) en een regel op de kaart van elke batterij, met ⚠️ bij een batterij die
   5 punten of meer onder de andere zit. De eerste waarde komt na 6 dagen. Alleen informatie. Nieuw: `sensor.hbc_mN_round_trip_efficiency`,
   `sensor.hbc_mN_charge_energy` en `sensor.hbc_mN_discharge_energy`.
 
@@ -32,6 +32,8 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
   zelf blijven werken.
 - **Price: één naam voor de strategiekeuze** — *Standaard* (gewone periode) en *Ik wil gebruiken* (goedkope en dure periodes)
   heten nu *Kies strategie*. Alleen de naam.
+- **View Batterijen: duidelijkere instellingenregels** — elke batterij en de kalibratie hebben nu één ingeklapte regel met een eigen
+  naam (*Instellingen Marstek M1*, *Instellingen batterijkalibratie*); tik op de regel om hem te openen.
 - **GitHub-workflow** — alleen de release-job mag schrijven, en de acties staan vast op een commit. `tools/check-docs.py`
   controleert ook de versie in de titel en inleiding van de handleidingen.
 

@@ -1294,19 +1294,20 @@ views:
 
               {%- set ts = as_timestamp(f, none) if f else none -%}
 
-              <ha-alert alert-type="{{ 'error' if err else 'warning' }}" title="{{ n }} check{{ 's need' if n
-              != 1 else ' needs' }} attention"><br>{% for i in items %}{{ '❌' if i.result ==
-              'error' else '⚠️' }} <b>{{
-              i.label }}</b>: {{ i.info }}<br>{% endfor %}<br>{% if ts %}<font
-              color="grey">Tested {{ ts | timestamp_custom('%d-%m %H:%M')
-              }}.</font> {% endif %}{% if items | rejectattr('id', 'eq',
-              'phase_map') | list %}Fixed? Press <b>Run setup check</b> on the
-              Settings view: this message stays until the next check.{% endif %}</ha-alert>
+              <ha-alert alert-type="{{ 'error' if err else 'warning' }}"
+              title="{{ n }} check{{ 's need' if n != 1 else ' needs' }}
+              attention"><br>{% for i in items %}{{ '❌' if i.result == 'error'
+              else '⚠️' }} <b>{{ i.label }}</b>: {{ i.info }}<br>{% endfor
+              %}<br>{% if ts %}<font color="grey">Tested {{ ts |
+              timestamp_custom('%d-%m %H:%M') }}.</font> {% endif %}{% if items
+              | rejectattr('id', 'eq', 'phase_map') | list %}Fixed? Press <b>Run
+              setup check</b> on the Settings view: this message stays until the
+              next check.{% endif %}</ha-alert>
 
 
-              {% if items | rejectattr('id', 'eq', 'phase_map') | list
-              %}[Open Settings](/home-battery-control-plus/advanced-settings){% endif %}{%
-              if items | selectattr('id', 'eq', 'phase_map') | list %}
+              {% if items | rejectattr('id', 'eq', 'phase_map') | list %}[Open
+              Settings](/home-battery-control-plus/advanced-settings){% endif
+              %}{% if items | selectattr('id', 'eq', 'phase_map') | list %}
               [Open Batteries](/home-battery-control-plus/batteries){% endif %}
             visibility:
               - condition: state
@@ -1361,12 +1362,20 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {#- v1.3.2: two batteries on one phase that together can exceed the battery circuit, guard not on Enforce -#}
+              {#- v1.3.2: two batteries on one phase that together can exceed
+              the battery circuit, guard not on Enforce -#}
 
-              <ha-alert alert-type="warning" title="Shared phase without protection"><br>{% for p in state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or [] %}<b>{{ p }}</b><br>{% endfor %}Together
-              these batteries can go above the battery circuit limit ({{ states('input_number.house_battery_phase_circuit_limit_w') | int(0) }}
-              W). The phase guard is on <b>{{ states('input_select.house_battery_phase_guard_mode') }}</b>, so nothing keeps
-              them within it.<br><br>Set <b>Guard mode</b> to <b>Enforce</b>, or lower the max power of these batteries.</ha-alert>
+              <ha-alert alert-type="warning" title="Shared phase without
+              protection"><br>{% for p in
+              state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or []
+              %}<b>{{ p }}</b><br>{% endfor %}Together these batteries can go
+              above the battery circuit limit ({{
+              states('input_number.house_battery_phase_circuit_limit_w') |
+              int(0) }} W). The phase guard is on <b>{{
+              states('input_select.house_battery_phase_guard_mode') }}</b>, so
+              nothing keeps them within it.<br><br>Set <b>Guard mode</b> to
+              <b>Enforce</b>, or lower the max power of these
+              batteries.</ha-alert>
 
 
               [Open Phase guard](/home-battery-control-plus/phases)
@@ -2852,9 +2861,21 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
-                  -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
-                  (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none)
+                  -%} {%- set st = p.strategy if p.strategy is defined else []
+                  -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t |
+                  string, 0) <= now().timestamp() and loop.index0 < st | count
+                  -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor
+                  -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z':
+                  'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ':
+                  'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items
+                  = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit',
+                  '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'),
+                  ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C',
+                  '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'),
+                  ('Full stop', '#e53935')] -%} {% for t, c in items -%} <font
+                  color="{{ c }}">■</font> {% if t == a %}**{{ t }}** (now){%
+                  else %}{{ t }}{% endif %} · {% endfor -%} <font
                   color="#616161">■</font> No data · faded: HELIOS not running
                   {%- else -%} No HELIOS plan found
                   (input_number.helios_optimizer_energy_plan), so the bars show
@@ -4417,8 +4438,8 @@ views:
                       **What runs outside the cheap and expensive quarters.**
 
 
-                      *Select strategy* is the mode for every quarter HBC+ did not
-                      mark cheap or expensive: Solar only, Self-consumption,
+                      *Select strategy* is the mode for every quarter HBC+ did
+                      not mark cheap or expensive: Solar only, Self-consumption,
                       Zero import, Standby or Stop. It is also what runs when
                       there are no prices.
 
@@ -5298,9 +5319,21 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
-                  -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
-                  (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none)
+                  -%} {%- set st = p.strategy if p.strategy is defined else []
+                  -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t |
+                  string, 0) <= now().timestamp() and loop.index0 < st | count
+                  -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor
+                  -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z':
+                  'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ':
+                  'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items
+                  = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit',
+                  '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'),
+                  ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C',
+                  '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'),
+                  ('Full stop', '#e53935')] -%} {% for t, c in items -%} <font
+                  color="{{ c }}">■</font> {% if t == a %}**{{ t }}** (now){%
+                  else %}{{ t }}{% endif %} · {% endfor -%} <font
                   color="#616161">■</font> No data · faded: HELIOS not running
                   {%- else -%} No HELIOS plan found
                   (input_number.helios_optimizer_energy_plan), so the bars show
@@ -5660,9 +5693,9 @@ views:
                       discharge cutoff, 100 % at the charging cutoff, negative
                       below the cutoff. Example: *02:10 hours (2.25 kWh · 50%)*.
 
-                      - **Battery power**: all batteries together, measured at the
-                      battery's AC side (what it draws from the house); negative
-                      is charging.
+                      - **Battery power**: all batteries together, measured at
+                      the battery's AC side (what it draws from the house);
+                      negative is charging.
 
                       - **PV power**: your solar power sensor from *Settings →
                       Setup*, or *Not defined*.
@@ -5711,8 +5744,10 @@ views:
             vertical: false
             features_position: bottom
             card_mod:
-              style: |
-                {% set bat = states('sensor.house_total_battery_power') | float(0) %}
+              style: >
+                {% set bat = states('sensor.house_total_battery_power') |
+                float(0) %}
+
                 ha-card {
                   border: 2px solid {{ '#8bc34a' if bat > 20 else 'rgba(var(--rgb-primary-text-color), 0.22)' }} !important;
                 }
@@ -6556,7 +6591,9 @@ views:
               action: url
               url_path: https://ko-fi.com/I1C32BQGZP
           - type: markdown
-            content: '[![Keep HBC+ charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            content: >-
+              [![Keep HBC+
+              charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
       - type: grid
         cards:
@@ -6579,42 +6616,119 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
+                    content: >-
                       **The price list.**
 
-                      Per interval: today's and tomorrow's price in ct/kWh, the plan and the trend. Tomorrow's prices fill in once they are published, usually in the afternoon.
 
-                      **The Plan columns.** The *Plan* line above the list says whose plan they show: HBC+'s own price marks, Batterijplan (control mode *External* with *Batterijplan*) or HELIOS (*External* with *HELIOS*). A — means there is no plan for that interval.
+                      Per interval: today's and tomorrow's price in ct/kWh, the
+                      plan and the trend. Tomorrow's prices fill in once they
+                      are published, usually in the afternoon.
+
+
+                      **The Plan columns.** The *Plan* line above the list says
+                      whose plan they show: HBC+'s own price marks, Batterijplan
+                      (control mode *External* with *Batterijplan*) or HELIOS
+                      (*External* with *HELIOS*). A — means there is no plan for
+                      that interval.
+
 
                       **HBC+ price marks**
+
                       - 🟢 **Cheap**: one of the cheap intervals of the day.
-                      - 🔴 **Expensive**: one of the expensive intervals of the day.
+
+                      - 🔴 **Expensive**: one of the expensive intervals of the
+                      day.
+
                       - — **Regular**: neither cheap nor expensive.
 
+
                       **Batterijplan**
-                      - <font color="#3b82f6"><ha-icon icon="mdi:square"></ha-icon></font> **Charge from grid**: the batteries charge from the grid.
-                      - <font color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: the batteries supply the house.
-                      - <font color="#f59e0b"><ha-icon icon="mdi:square"></ha-icon></font> **Hold**: the batteries keep their charge and stay idle.
-                      - <font color="#ec4899"><ha-icon icon="mdi:square"></ha-icon></font> **Feed in**: the batteries sell energy to the grid.
-                      - <font color="#94a3b8"><ha-icon icon="mdi:square"></ha-icon></font> **Solar only**: the batteries charge only from surplus solar.
+
+                      - <font color="#3b82f6"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Charge from grid**:
+                      the batteries charge from the grid.
+
+                      - <font color="#22c55e"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Discharge**: the
+                      batteries supply the house.
+
+                      - <font color="#f59e0b"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Hold**: the
+                      batteries keep their charge and stay idle.
+
+                      - <font color="#ec4899"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Feed in**: the
+                      batteries sell energy to the grid.
+
+                      - <font color="#94a3b8"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Solar only**: the
+                      batteries charge only from surplus solar.
+
 
                       **HELIOS**
-                      - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: buy at a low price for a profit, charging the batteries from the grid.
-                      - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: charge because the batteries are below their minimum SoC.
-                      - <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Limit**: charge with solar only, but below the maximum charge power even with enough solar.
-                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar**: charge with solar only, never from the grid.
-                      - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: sell at a high price for a profit, discharging the batteries to the grid.
-                      - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: discharge because the batteries are above their maximum SoC.
-                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (self-consumption; NOM-A, NOM-B, NOM-Z): prevents import/export.
-                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (zero export; NOM-CS, NOM-CN, NOM-CZ): the batteries are empty, so they do not discharge.
-                      - <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (zero import; NOM-D, NOM-DZ): the batteries are full, so they do not charge.
-                      - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: no grid activity; peak shaving may apply.
-                      - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: an interval in the past, no strategy.
-                      - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Red**: *Unknown* (HELIOS has not determined a strategy yet) or a name HBC+ does not know.
 
-                      Close the list by tapping the highlighted **Prices** badge again.
+                      - <font color="#4caf50"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Buy**: buy at a low
+                      price for a profit, charging the batteries from the grid.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
+                      - <font color="#8bc34a"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Charge**: charge
+                      because the batteries are below their minimum SoC.
+
+                      - <font color="#cdaa39"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Charge Limit**:
+                      charge with solar only, but below the maximum charge power
+                      even with enough solar.
+
+                      - <font color="#cddc39"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Charge Solar**:
+                      charge with solar only, never from the grid.
+
+                      - <font color="#ff9800"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Sell**: sell at a
+                      high price for a profit, discharging the batteries to the
+                      grid.
+
+                      - <font color="#9c27b0"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Discharge**:
+                      discharge because the batteries are above their maximum
+                      SoC.
+
+                      - <font color="#00bcd4"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **NOM**
+                      (self-consumption; NOM-A, NOM-B, NOM-Z): prevents
+                      import/export.
+
+                      - <font color="#009688"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **NOM-C** (zero
+                      export; NOM-CS, NOM-CN, NOM-CZ): the batteries are empty,
+                      so they do not discharge.
+
+                      - <font color="#3f51b5"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **NOM-D** (zero
+                      import; NOM-D, NOM-DZ): the batteries are full, so they do
+                      not charge.
+
+                      - <font color="#9e9e9e"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Standby**: no grid
+                      activity; peak shaving may apply.
+
+                      - <font color="#e0e0e0"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Skipped**: an
+                      interval in the past, no strategy.
+
+                      - <font color="#ff0000"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Red**: *Unknown*
+                      (HELIOS has not determined a strategy yet) or a name HBC+
+                      does not know.
+
+
+                      Close the list by tapping the highlighted **Prices** badge
+                      again.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -6668,8 +6782,13 @@ views:
               (its plan chart legend) -#} {%- set bp_col = {'L': '#3b82f6', 'O':
               '#22c55e', 'H': '#f59e0b', 'V': '#ec4899', 'Z': '#94a3b8'} -%} {#-
               HELIOS strategy colours (its dashboard legend) -#} {%- set he_col
-              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge': '#9c27b0', 'NOM-A': '#00bcd4', 'Buy': '#4caf50', 'Charge': '#8bc34a', 'Charge Limit': '#cdaa39', 'Charge Solar': '#cddc39', 'NOM-B': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688', 'NOM-D': '#3f51b5', 'Standby': '#9e9e9e', 'NOM-CZ': '#009688', 'NOM-DZ': '#3f51b5', 'NOM-Z': '#00bcd4'} -%}
-              {%- if mode == 'bp' %}
+              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge':
+              '#9c27b0', 'NOM-A': '#00bcd4', 'Buy': '#4caf50', 'Charge':
+              '#8bc34a', 'Charge Limit': '#cdaa39', 'Charge Solar': '#cddc39',
+              'NOM-B': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688',
+              'NOM-D': '#3f51b5', 'Standby': '#9e9e9e', 'NOM-CZ': '#009688',
+              'NOM-DZ': '#3f51b5', 'NOM-Z': '#00bcd4'} -%} {%- if mode == 'bp'
+              %}
 
 
               **Plan:** Batterijplan {%- elif mode == 'bp_none' %}
@@ -6702,10 +6821,12 @@ views:
               mode == 'helios' -%} <font color="#4caf50"><ha-icon
               icon="mdi:square"></ha-icon></font> Buy  <font
               color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font>
-              Charge <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> Charge Limit  <font color="#cddc39"><ha-icon
-              icon="mdi:square"></ha-icon></font> Charge Solar  <font
-              color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> Sell
-              <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font>
+              Charge <font color="#cdaa39"><ha-icon
+              icon="mdi:square"></ha-icon></font> Charge Limit  <font
+              color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font>
+              Charge Solar  <font color="#ff9800"><ha-icon
+              icon="mdi:square"></ha-icon></font> Sell <font
+              color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font>
               Discharge  <font color="#00bcd4"><ha-icon
               icon="mdi:square"></ha-icon></font> NOM <font
               color="#009688"><ha-icon icon="mdi:square"></ha-icon></font>
@@ -6835,8 +6956,9 @@ views:
                     scroll-margin-top: 2.5em;
                   }
 
-                  /* Frame drawn inside the cells (inset shadows): a collapsed border sits half
-                  outside the table and Edge on Windows clips its right edge at the scroll box */
+                  /* Frame drawn inside the cells (inset shadows): a collapsed
+                  border sits half outside the table and Edge on Windows clips
+                  its right edge at the scroll box */
 
                   tbody tr:has(td b) td {
                     box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color);
@@ -6996,7 +7118,9 @@ views:
                   - condition: state
                     entity: sensor.hbc_steered_by
                     state: HELIOS
-            content: '[![Keep HBC+ charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            content: >-
+              [![Keep HBC+
+              charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
         visibility:
           - condition: state
@@ -8647,7 +8771,9 @@ views:
               action: url
               url_path: https://ko-fi.com/I1C32BQGZP
           - type: markdown
-            content: '[![Keep HBC+ charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            content: >-
+              [![Keep HBC+
+              charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
     cards: []
     header:
@@ -9406,9 +9532,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9467,7 +9593,9 @@ views:
 
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
 
               {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
 
@@ -9485,12 +9613,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Settings
+                  type: attribute
+                  entity: input_select.marstek_m1_phase
+                  attribute: settings
+                  name: Marstek M1 settings
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9522,9 +9655,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9583,7 +9716,9 @@ views:
 
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
 
               {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
 
@@ -9601,12 +9736,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Settings
+                  type: attribute
+                  entity: input_select.marstek_m2_phase
+                  attribute: settings
+                  name: Marstek M2 settings
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9642,9 +9782,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9703,7 +9843,9 @@ views:
 
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
 
               {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
 
@@ -9721,12 +9863,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Settings
+                  type: attribute
+                  entity: input_select.marstek_m3_phase
+                  attribute: settings
+                  name: Marstek M3 settings
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9762,9 +9909,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9823,7 +9970,9 @@ views:
 
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
 
               {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
 
@@ -9841,12 +9990,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Settings
+                  type: attribute
+                  entity: input_select.marstek_m4_phase
+                  attribute: settings
+                  name: Marstek M4 settings
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9882,9 +10036,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9943,7 +10097,9 @@ views:
 
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
 
               {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
 
@@ -9961,12 +10117,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Settings
+                  type: attribute
+                  entity: input_select.marstek_m5_phase
+                  attribute: settings
+                  name: Marstek M5 settings
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -10002,9 +10163,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -10063,7 +10224,9 @@ views:
 
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re, 'status') in ['low', 'check'] else '' }}</font>
+              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
 
               {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
 
@@ -10081,12 +10244,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Settings
+                  type: attribute
+                  entity: input_select.marstek_m6_phase
+                  attribute: settings
+                  name: Marstek M6 settings
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -10115,6 +10283,8 @@ views:
             heading: Battery life
             heading_style: title
             icon: mdi:medication
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: Charging order
@@ -10484,6 +10654,8 @@ views:
             heading: Battery calibration
             heading_style: title
             icon: mdi:battery-sync
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: How calibration works
@@ -10716,8 +10888,11 @@ views:
                   type: attribute
                   entity: sensor.hbc_calibration_due
                   attribute: settings
-                  name: Settings
+                  name: Battery calibration settings
                   icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
                       hui-generic-entity-row > * { display: none !important; }
@@ -10741,6 +10916,8 @@ views:
             heading: Battery phase test
             heading_style: title
             icon: mdi:sine-wave
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: How the phase test works
@@ -10801,12 +10978,14 @@ views:
               {%- set why = state_attr('sensor.hbc_self_test_phases', 'reason')
               or '' -%}
 
-              {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_phases',
+              {%- set ts =
+              as_timestamp(state_attr('sensor.hbc_self_test_phases',
               'finished'), none) -%}
 
               {%- set when = '' if ts is none else (('today ' if ts |
               timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
-              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
+              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M'))
+              -%}
 
               {%- set ns = namespace(ids=[], lines=[], m=[]) -%}
 
@@ -10830,37 +11009,42 @@ views:
               {%- if is_state_attr('sensor.hbc_self_test_status', 'step',
               'phase_detection') -%}
 
-              <ha-alert alert-type="info"
-              title="Measuring phases"><br>One battery at a time charges at 800 W.</ha-alert>
+              <ha-alert alert-type="info" title="Measuring phases"><br>One
+              battery at a time charges at 800 W.</ha-alert>
 
               {%- else -%}
 
-              <ha-alert alert-type="info"
-              title="Setup check running"><br>Checking the setup first…</ha-alert>
+              <ha-alert alert-type="info" title="Setup check
+              running"><br>Checking the setup first…</ha-alert>
 
               {%- endif -%}
 
               {%- elif p in ['unknown', 'unavailable'] -%}
 
-              <ha-alert alert-type="info"
-              title="Phases not measured yet"><br>Press <b>Measure phases</b> once after installing or changing batteries.</ha-alert>
+              <ha-alert alert-type="info" title="Phases not measured
+              yet"><br>Press <b>Measure phases</b> once after installing or
+              changing batteries.</ha-alert>
 
               {%- elif p in ['ok', 'mismatch'] -%}
 
               <ha-alert alert-type="{{ 'warning' if ns.ids else 'success' }}"
-              title="{{ (ns.ids | join(', ') ~ ' on another phase') if ns.ids else
-              'All batteries on the expected phase' }}">{{ meas }}{{ last }}{% for m in ns.lines
-              %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+              title="{{ (ns.ids | join(', ') ~ ' on another phase') if ns.ids
+              else 'All batteries on the expected phase' }}">{{ meas }}{{ last
+              }}{% for m in ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
 
               {%- else -%}
 
-              <ha-alert alert-type="warning" title="{{ {'uncertain': 'Not every phase is certain', 'skipped': 'Not measured', 'not_started': 'Phase test did not start', 'timeout': 'Phase test timed out', 'aborted': 'Phase test stopped', 'error': 'Phase test failed'}.get(p,
-              'Phase test: ' ~ p) }}">{{ meas }}{% if p == 'skipped'
-              %}<br><b>The setup check found something that is in the way:</b> {{ why |
-              replace('not possible, see: ', '') }}. Fix it on the Settings view, then measure again.{% elif p ==
-              'uncertain' %}<br>Measure again when the power use in the house is steady.{% elif why
-              %}<br><b>Reason:</b> {{ why }}{% endif %}{{ last }}{% for m in
-              ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+              <ha-alert alert-type="warning" title="{{ {'uncertain': 'Not every
+              phase is certain', 'skipped': 'Not measured', 'not_started':
+              'Phase test did not start', 'timeout': 'Phase test timed out',
+              'aborted': 'Phase test stopped', 'error': 'Phase test
+              failed'}.get(p, 'Phase test: ' ~ p) }}">{{ meas }}{% if p ==
+              'skipped' %}<br><b>The setup check found something that is in the
+              way:</b> {{ why | replace('not possible, see: ', '') }}. Fix it on
+              the Settings view, then measure again.{% elif p == 'uncertain'
+              %}<br>Measure again when the power use in the house is steady.{%
+              elif why %}<br><b>Reason:</b> {{ why }}{% endif %}{{ last }}{% for
+              m in ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
 
               {%- endif -%}
 
@@ -12077,6 +12261,8 @@ views:
             heading: Phase guard settings
             heading_style: title
             icon: mdi:sine-wave
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: Limits and battery selection per phase
@@ -12381,6 +12567,8 @@ views:
             icon: mdi:transmission-tower
             heading: Grid power limits & peak shaving
             heading_style: title
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:transmission-tower-import
             heading: Grid power import limit
@@ -12635,6 +12823,8 @@ views:
           - type: heading
             icon: ''
             heading_style: title
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:transmission-tower-export
             heading: Grid power export limit
@@ -12852,6 +13042,8 @@ views:
             heading: Saving per day, last 30 days
             heading_style: title
             icon: mdi:chart-bar
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: How to read the chart
@@ -13110,7 +13302,10 @@ views:
                       sensor has the wrong sign.
 
 
-                      With two or more batteries, a table shows each battery by itself. ⚠️ means 5 points or more below the others. A battery needs 5 kWh charged in the week. HBC+ does not change anything because of it.
+                      With two or more batteries, a table shows each battery by
+                      itself. ⚠️ means 5 points or more below the others. A
+                      battery needs 5 kWh charged in the week. HBC+ does not
+                      change anything because of it.
 
 
                       From the efficiency HBC+ suggests a *Minimum spread*: the
@@ -13193,36 +13388,75 @@ views:
                 ha-markdown$: >
                   font[color="grey"] { color: var(--secondary-text-color)
                   !important; }
-          - type: markdown
-            show_empty: false
-            content: |-
-              {%- set ns = namespace(r=[], w=[]) -%}
-              {%- macro kwh(v) -%}{{ (v | round(1) ~ ' kWh') if v is number else '–' }}{%- endmacro -%}
-              {%- for i in range(1, 7) if i <= states('input_number.house_battery_count') | int(0) -%}
-                {%- set e = 'sensor.hbc_m' ~ i ~ '_round_trip_efficiency' -%}
-                {%- set st = state_attr(e, 'status') or ('wait' if states[e] else 'missing') -%}
-                {%- if st -%}
-                  {%- set v = states(e) | float(0) | round(0) | int -%}
-                  {%- set fd = as_datetime(state_attr(e, 'first_value') or now().date() | string).strftime('%-d %b') -%}
-                  {%- set txt = {'ok': v ~ ' %', 'low': '**' ~ v ~ ' %** ⚠️', 'check': '**' ~ v ~ ' %** ⚠️', 'little': 'too little used',
-                                 'changed': 'changed, wait a week', 'collecting': 'first value ' ~ fd, 'wait': 'starts at 00:05', 'missing': 'no sensor: update hbc_savings.yaml'}.get(st, '–') -%}
-                  {%- set ns.r = ns.r + ['| M' ~ i ~ ' | ' ~ txt ~ ' | ' ~ kwh(state_attr(e, 'charged_kwh')) ~ ' | ' ~ kwh(state_attr(e, 'discharged_kwh')) ~ ' |'] -%}
-                  {%- if st == 'low' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ' is 5 points or more below the other batteries (' ~ (state_attr(e, 'other_batteries') | round(0) | int) ~ ' %). A battery that is mostly idle also scores lower, because its standby use counts more.'] -%}{%- endif -%}
-                  {%- if st == 'check' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ': check this value and the power sensors of this battery.'] -%}{%- endif -%}
-                {%- endif -%}
-              {%- endfor -%}
-              {%- if ns.r | count > 1 -%}
-              {%- set a = 'sensor.hbc_round_trip_efficiency' -%}
-              {%- set av = states(a) | float(none) -%}
-              | Battery | Efficiency | In | Out |
-              |:--|--:|--:|--:|
-              {{ ns.r | join('\n') }}
-              | **All** | **{{ (av | round(0) | int ~ ' %') if av is not none else '–' }}** | {{ kwh(state_attr(a, 'charged_kwh')) }} | {{ kwh(state_attr(a, 'discharged_kwh')) }} |
-              {%- for w in ns.w %}
+          - type: entities
+            visibility:
+              - condition: numeric_state
+                entity: input_number.house_battery_count
+                above: 1
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: attribute
+                  entity: sensor.hbc_round_trip_efficiency
+                  attribute: settings
+                  name: Battery details
+                  icon: mdi:table
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
+                  card_mod:
+                    style: |
+                      hui-generic-entity-row > * { display: none !important; }
+                open: false
+                padding: 0
+                entities:
+                  - type: custom:hui-markdown-card
+                    text_only: true
+                    content: >-
+                      {%- set ns = namespace(r=[], w=[]) -%}
 
-              ⚠️ {{ w }}
-              {%- endfor -%}
-              {%- endif -%}
+                      {%- macro kwh(v) -%}{{ (v | round(1) ~ ' kWh') if v is number else
+                      '–' }}{%- endmacro -%}
+
+                      {%- for i in range(1, 7) if i <=
+                      states('input_number.house_battery_count') | int(0) -%}
+                        {%- set e = 'sensor.hbc_m' ~ i ~ '_round_trip_efficiency' -%}
+                        {%- set st = state_attr(e, 'status') or ('wait' if states[e] else 'missing') -%}
+                        {%- if st -%}
+                          {%- set v = states(e) | float(0) | round(0) | int -%}
+                          {%- set fd = as_datetime(state_attr(e, 'first_value') or now().date() | string).strftime('%-d %b') -%}
+                          {%- set txt = {'ok': v ~ ' %', 'low': '**' ~ v ~ ' %** ⚠️', 'check': '**' ~ v ~ ' %** ⚠️', 'little': 'too little used',
+                                         'changed': 'changed, wait a week', 'collecting': 'first value ' ~ fd, 'wait': 'starts at 00:05', 'missing': 'no sensor: update hbc_savings.yaml'}.get(st, '–') -%}
+                          {%- set ns.r = ns.r + ['| M' ~ i ~ ' | ' ~ txt ~ ' | ' ~ kwh(state_attr(e, 'charged_kwh')) ~ ' | ' ~ kwh(state_attr(e, 'discharged_kwh')) ~ ' |'] -%}
+                          {%- if st == 'low' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ' is 5 points or more below the other batteries (' ~ (state_attr(e, 'other_batteries') | round(0) | int) ~ ' %). A battery that is mostly idle also scores lower, because its standby use counts more.'] -%}{%- endif -%}
+                          {%- if st == 'check' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ': check this value and the power sensors of this battery.'] -%}{%- endif -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+
+                      {%- if ns.r | count > 1 -%}
+
+                      {%- set a = 'sensor.hbc_round_trip_efficiency' -%}
+
+                      {%- set av = states(a) | float(none) -%}
+
+                      | Battery | Efficiency | In | Out |
+
+                      |:--|--:|--:|--:|
+
+                      {{ ns.r | join('\n') }}
+
+                      | **All** | **{{ (av | round(0) | int ~ ' %') if av is not none
+                      else '–' }}** | {{ kwh(state_attr(a, 'charged_kwh')) }} | {{
+                      kwh(state_attr(a, 'discharged_kwh')) }} |
+
+                      {%- for w in ns.w %}
+
+
+                      ⚠️ {{ w }}
+
+                      {%- endfor -%}
+
+                      {%- endif -%}
             card_mod:
               style: |
                 ha-card {
@@ -14122,10 +14356,12 @@ views:
       card:
         type: markdown
         text_only: true
-        content: |
+        content: >
           ### Settings
 
-          **Setup**, **Price guard**, **Notifications**, **MQTT requests** and **EV stop trigger**.
+
+          **Setup**, **Price guard**, **Notifications**, **MQTT requests** and
+          **EV stop trigger**.
     sections:
       - type: grid
         cards:
@@ -14390,9 +14626,8 @@ views:
               }}</font></ha-alert>{% elif s == 'running' %}<ha-alert
               title="Self-test"><br>Running…</ha-alert>{% else %}<ha-alert
               title="Run the self-test"><br>With Full control on, press
-              <b>Measure phases</b> on the Batteries view: it checks
-              the setup and measures the phase of every battery.</ha-alert>{%
-              endif %}
+              <b>Measure phases</b> on the Batteries view: it checks the setup
+              and measures the phase of every battery.</ha-alert>{% endif %}
             card_mod:
               style: |
                 ha-card {
@@ -14602,6 +14837,8 @@ views:
             heading: Software versions
             heading_style: title
             icon: mdi:tag-multiple-outline
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: How versions are checked
@@ -14925,7 +15162,8 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Checks that everything HBC+ needs is there and working.**
+                      **Checks that everything HBC+ needs is there and
+                      working.**
 
 
                       - P1 meter, batteries, Full control, Node-RED, prices,
@@ -14970,32 +15208,36 @@ views:
 
               {%- set n_bad = bad | count -%}
 
-              {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_status',
+              {%- set ts =
+              as_timestamp(state_attr('sensor.hbc_self_test_status',
               'finished'), none) -%}
 
               {%- set when = '' if ts is none else (('today ' if ts |
               timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
-              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
+              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M'))
+              -%}
 
               {%- if st == 'running' and not c -%}
 
-              <ha-alert alert-type="info"
-              title="Check running"><br>Running the checks…</ha-alert>
+              <ha-alert alert-type="info" title="Check running"><br>Running the
+              checks…</ha-alert>
 
               {%- elif not c -%}
 
               <ha-alert alert-type="info" title="{{ 'Check stopped' if st ==
-              'aborted' else 'Not run yet' }}"><br>Press <b>Run setup check</b> after installing or updating HBC+.</ha-alert>
+              'aborted' else 'Not run yet' }}"><br>Press <b>Run setup check</b>
+              after installing or updating HBC+.</ha-alert>
 
               {%- else -%}
 
               <ha-alert alert-type="{{ 'success' if not bad else ('error' if bad
-              | selectattr('result', 'eq', 'error') | list else 'warning')
-              }}" title="{{ (n_bad ~ ' check' ~ ('s need' if n_bad != 1 else ' needs') ~ ' attention')
-              if n_bad else ('All ' ~ (c | count) ~ ' checks passed') }}"><br>{{
-              ('<b>Checks:</b> <font color="grey">' ~ okc ~ ' of ' ~ (c | count) ~ ' passed</font><br>')
-              if n_bad }}{{ '<b>Last run:</b> <font color="grey">' ~
-              when ~ '</font>' if when and st != 'running' }}
+              | selectattr('result', 'eq', 'error') | list else 'warning') }}"
+              title="{{ (n_bad ~ ' check' ~ ('s need' if n_bad != 1 else '
+              needs') ~ ' attention') if n_bad else ('All ' ~ (c | count) ~ '
+              checks passed') }}"><br>{{ ('<b>Checks:</b> <font color="grey">' ~
+              okc ~ ' of ' ~ (c | count) ~ ' passed</font><br>') if n_bad }}{{
+              '<b>Last run:</b> <font color="grey">' ~ when ~ '</font>' if when
+              and st != 'running' }}
 
               {%- for x in bad %}<br>{{ '❌' if x.result == 'error' else '⚠️' }}
               <b>{{ x.label }}</b>: {{ x.info }}{% endfor -%}
@@ -15115,6 +15357,8 @@ views:
             heading: Notifications
             heading_style: title
             icon: mdi:cellphone-message
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: Where notifications go
@@ -15216,6 +15460,8 @@ views:
             heading: MQTT requests
             heading_style: title
             icon: mdi:lock-outline
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: Strategy requests over MQTT
@@ -15232,14 +15478,14 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Another device or program can ask HBC+ for a strategy.** It
-                      publishes on the MQTT topic `hbc/arbiter/request`, for example a PV
-                      limiter that asks for *Charge PV*.
+                      **Another device or program can ask HBC+ for a strategy.**
+                      It publishes on the MQTT topic `hbc/arbiter/request`, for
+                      example a PV limiter that asks for *Charge PV*.
 
 
-                      Off by default, because every MQTT client with access to that topic
-                      can use it. Switch it on only when you use it, and limit the topic
-                      in your broker.
+                      Off by default, because every MQTT client with access to
+                      that topic can use it. Switch it on only when you use it,
+                      and limit the topic in your broker.
 
 
                       [More in the user
@@ -15258,11 +15504,16 @@ views:
             content: >-
               {%- if is_state('input_boolean.hbc_allow_mqtt_requests', 'on') -%}
 
-              <ha-alert alert-type="warning" title="Allowed"><br>Every MQTT client that may write <b>hbc/arbiter/request</b> can hold a strategy, such as Sell or Full stop, for up to 24 hours. Limit who may write it in your MQTT broker.</ha-alert>
+              <ha-alert alert-type="warning" title="Allowed"><br>Every MQTT
+              client that may write <b>hbc/arbiter/request</b> can hold a
+              strategy, such as Sell or Full stop, for up to 24 hours. Limit who
+              may write it in your MQTT broker.</ha-alert>
 
               {%- else -%}
 
-              <ha-alert alert-type="success" title="Off"><br>HBC+ refuses every strategy request over MQTT. Requests from Home Assistant itself keep working.</ha-alert>
+              <ha-alert alert-type="success" title="Off"><br>HBC+ refuses every
+              strategy request over MQTT. Requests from Home Assistant itself
+              keep working.</ha-alert>
 
               {%- endif -%}
           - type: entities
@@ -15412,6 +15663,8 @@ views:
             heading: EV stop trigger
             heading_style: title
             icon: mdi:power-plug-off
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: Using the EV stop trigger
@@ -15434,8 +15687,9 @@ views:
 
 
                       - **EV is charging entity_id**: an input_boolean or on/off
-                      sensor that is on (or says charging) while the car charges, for example
-                      `binary_sensor.ev_charging`. Empty = no trigger.
+                      sensor that is on (or says charging) while the car
+                      charges, for example `binary_sensor.ev_charging`. Empty =
+                      no trigger.
 
                       - **Trigger strategy**: *Full stop* (default) stops every
                       battery; *Standby / peak shave* keeps them idle but still
@@ -15492,10 +15746,14 @@ views:
               found"><br>{{ id }} has no value. Check the entity id
               below.</ha-alert>
 
-              {%- elif is_state_attr('sensor.ev_is_charging', 'source_status', 'not_recognised') -%}
+              {%- elif is_state_attr('sensor.ev_is_charging', 'source_status',
+              'not_recognised') -%}
 
-              <ha-alert alert-type="warning" title="EV charging sensor not recognised"><br>{{ id }} says "{{ states(id) }}", which HBC+ does not know, so the batteries do not stop for the
-              car. Use a sensor that is <b>on</b> or <b>charging</b> while the car charges.</ha-alert>
+              <ha-alert alert-type="warning" title="EV charging sensor not
+              recognised"><br>{{ id }} says "{{ states(id) }}", which HBC+ does
+              not know, so the batteries do not stop for the car. Use a sensor
+              that is <b>on</b> or <b>charging</b> while the car
+              charges.</ha-alert>
 
               {%- else -%}
 
@@ -15575,7 +15833,9 @@ views:
 
               ***
 
-              {% if state_attr('sensor.home_battery_control_trace', 'start') is none or state_attr('sensor.home_battery_control_trace', 'end') is none %}No trace yet. Press **Live** at the top.{% else %}
+              {% if state_attr('sensor.home_battery_control_trace', 'start') is
+              none or state_attr('sensor.home_battery_control_trace', 'end') is
+              none %}No trace yet. Press **Live** at the top.{% else %}
 
               {% set history = state_attr('sensor.home_battery_control_trace',
               'history') or [] %} {% set start_ts =
