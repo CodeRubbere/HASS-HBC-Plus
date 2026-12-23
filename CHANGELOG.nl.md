@@ -4,6 +4,105 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.3.2] – 24 december 2026
+
+Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`,
+`hbc_deadline_charge.yaml`, `hbc_savings.yaml` en het dashboard (EN/NL). Alleen `hbc_prices.yaml` blijft 1.3.1.
+
+### Toegevoegd
+- **P1-bewaking** — zonder P1-gegevens gedurende 30 seconden, of met een netvermogen dat 2 minuten lang helemaal niet
+  verandert, zet HBC+ nu elke batterij stil en toont *Health* *No P1 data*. Voorheen hielden de batterijen tot ongeveer
+  6 minuten hun laatste opdracht, zonder fasebewaking. Blijft P1 5 minuten weg, dan geeft Home Assistant de batterijen
+  terug aan hun firmware, zoals voorheen. Nieuwe nodes *every 10 s* en *P1 watchdog* op het Start-tabblad.
+- **Overbelastingsalarm per fase** — nieuw: `binary_sensor.hbc_phase_l1_battery_overload` … `l3` in `hbc_battery.yaml`:
+  aan als de batterijen die fase 10 s overbelasten.
+- **Melding: Gedeelde fase zonder bescherming** — een oranje regel onder *Status & bediening* en een regel *Shared phase* in de
+  installatiecontrole, als twee of meer batterijen op één fase samen boven de batterijgroep-limiet kunnen komen en de
+  fasebewaking niet op *Enforce* staat (nieuw `binary_sensor.hbc_phase_unprotected`).
+- **Installatiecontrole: Time zone** — een waarschuwing als Node-RED in een andere tijdzone draait dan Home Assistant (in Docker
+  vaak UTC). Price koos dan zijn goedkope uren op de verkeerde dag en tijd. De installatiehandleiding zegt hoe je het instelt.
+- **Rendement per batterij** — een tabel op de view *Besparing* (ingeklapt onder *Batterijdetails*) en een regel op de kaart van elke batterij, met ⚠️ bij een batterij die
+  5 punten of meer onder de andere zit. De eerste waarde komt na 6 dagen. Alleen informatie. Nieuw: `sensor.hbc_mN_round_trip_efficiency`,
+  `sensor.hbc_mN_charge_energy` en `sensor.hbc_mN_discharge_energy`.
+- **Meldingsdoelen: notify-entiteiten werken ook** — Home Assistant (2026.5 en nieuwer) geeft elke telefoon en tablet met de
+  Companion-app een notify-entiteit (`notify.mijn_telefoon`) naast de notify-actie (`notify.mobile_app_mijn_telefoon`).
+  *Meldingsdoelen* accepteert nu allebei; de entiteit gaf de reparatie *onbekende actie* en geen melding. Gewijzigd:
+  `script.hbc_notify` en `script.hbc_notify_send` in `hbc_control.yaml`.
+- **Info en handleidingen: link naar Problemen oplossen** — boven *Logging*, direct naar dat deel van de gebruikershandleiding.
+- **Badge Info en handleidingen** — naast *Strategieën*: is hij gemarkeerd, dan staat het blok *Info en handleidingen* in de derde
+  kolom, onder *Batterijen*, *Prijzen* of *Strategieën*, of los als alle drie dicht zijn. Standaard uit: na elke herstart en bij het
+  aanzetten van *Dashboard mode*. Nieuw: `input_boolean.hbc_show_info` in `hbc_dashboard.yaml`.
+
+### Gewijzigd
+- **Strategie-aanvragen via MQTT staan standaard uit** — nieuwe schakelaar *MQTT-aanvragen toestaan* op de view *Instellingen*
+  (`input_boolean.hbc_allow_mqtt_requests`). **Gebruik je ze (`hbc/arbiter/request`)? Zet hem dan aan na de update.** Zolang hij
+  uit staat, weigert HBC+ elke aanvraag via MQTT, met een antwoord op `hbc/arbiter/result`. Aanvragen vanuit Home Assistant
+  zelf blijven werken.
+- **Price: één naam voor de strategiekeuze** — *Standaard* (gewone periode) en *Ik wil gebruiken* (goedkope en dure periodes)
+  heten nu *Kies strategie*. Alleen de naam.
+- **View Batterijen: duidelijkere instellingenregels** — elke batterij en de kalibratie hebben nu één ingeklapte regel met een eigen
+  naam (*Instellingen Marstek M1*, *Instellingen batterijkalibratie*); tik op de regel om hem te openen.
+- **Legenda bij de grafieken: dezelfde iconen als de prijsmarkeringen** — de legenda van de grafieken van HBC+, HELIOS en
+  Batterijplan gebruikt nu de iconen van de tabel *Prijsmarkeringen*, even groot: bolletjes voor HBC+, vierkantjes voor HELIOS en
+  Batterijplan, op één lijn met de tekst. *Terugleverprijs* staat niet meer in de legenda van HBC+; de regel eronder noemt de lijn
+  al. Alleen weergave.
+- **Nederlandse teksten in gewonere taal** — labels en uitleg op het Nederlandse dashboard, en de termen in de Nederlandse
+  handleidingen. Onder meer *Minimum spread* heet nu *Minimaal prijsverschil*, *Netzekering per fase* *Hoofdzekering per fase*,
+  *Venster vanaf* *Laden vanaf* en *Netvermogensgrens afname* *Maximale afname*. De meldingen van de fasebewaking en de tijdsduur
+  in foutmeldingen zijn nu ook Nederlands. De knoppen (*Self-consumption*, *Charge*, *Price* …) blijven Engels. Beide dashboards
+  noemen nu negen installatiestappen in plaats van zes. Alleen tekst.
+- **GitHub-workflow** — alleen de release-job mag schrijven, en de acties staan vast op een commit. `tools/check-docs.py`
+  controleert ook de versie in de titel en inleiding van de handleidingen.
+
+### Opgelost
+- **Rendement en besparing gebruikten het DC-vermogen van de batterijen** — de verliezen van de omvormer ontbraken: het rendement stond
+  een paar procent te hoog en de voorgestelde *Minimum spread* te laag. Ze gebruiken nu het AC-vermogen, zoals de handleiding al zei.
+  De eerste week na de update schuift het rendement stap voor stap naar de nieuwe waarde. De verbruiksvoorspelling gebruikt dezelfde tellers.
+- **Teruglever-peakshaving laadde de batterijen van het net** — met teruglever-peakshaving aan stuurden *Solar only*, *Zero
+  import* en *Standby* (ook vanuit Schedule en Price) de netafname op tot de terugleveringsgrens. Ze houden de teruglevering nu eronder.
+- **Sell en Charge op vol vermogen negeerden de cutoff van een losse batterij** — een batterij op haar eigen ontlaad- of
+  laadcutoff bleef draaien tot alle batterijen samen het doel haalden. Ze stopt nu, en mag weer draaien zodra haar SoC 2 %
+  van de cutoff af is. Staat elke batterij op haar cutoff, dan geldt het doel als bereikt. *Set Batteries* weigert ook elk
+  setpoint dat een batterij voorbij haar cutoff brengt.
+- **Overbelasting terwijl een ander alarm aan stond** — een fase die alleen door het huisverbruik overbelast was, verborg een
+  tweede fase die door de batterijen overbelast raakte, zodat *Full stop* niet volgde. Elke fase werkt nu apart, en ook het
+  omzetten van de fasebewaking naar *Enforce* tijdens een overbelasting: de fasebewaking krijgt dan 20 seconden om die op te
+  lossen voordat *Full stop* volgt.
+- **Een batterij die offline was, legde haar gezonde partner stil** — op *Enforce*, als ze een fase delen. De offline batterij
+  telt op de batterijgroep nu mee op haar volle vermogen, en de partner krijgt wat er over is (980 W bij een batterij van
+  2500 W en een groep van 16 A).
+- **Voorrangsbatterij boven het aantal batterijen** — bijvoorbeeld M5 bij twee batterijen legde de regellus stil. HBC+
+  gebruikt nu M1 en toont een waarschuwing.
+- **Een batterij die offline was, liet *Health* op ok staan** — *Battery not driven*, een mislukte faseplanner of
+  fasebewaking, een vastzittende schrijfvergrendeling en onleesbare instellingen kwamen alleen in het Node-RED-log. Ze tellen
+  nu mee in *Health*, met een tip, zodat het Overzicht ze toont; herhaalde fouten komen ook op je telefoon.
+- **De fallback meldde elke batterij als overgedragen** — als HBC+ stopt, leest Home Assistant nu terug wat elke batterij deed,
+  probeert het nog één keer, en zegt welke batterij *NOT CONFIRMED* is, met de waarschijnlijke oorzaak (P1-meter, een
+  HBC+-fout, Node-RED).
+- **EV-stop werkte alleen met een sensor die *on* zegt** — *charging*, *true*, *1* en dergelijke tellen nu ook. Valt de sensor
+  even weg, dan blijft de trigger 5 minuten aan. Een status die HBC+ niet kent, geeft een waarschuwing op de view Instellingen
+  en in de installatiecontrole.
+- **De fasebewaking sloeg een tick over vlak bij het netdoel** — binnen 15 W van het doel geeft de strategie geen nieuwe
+  setpoints, en de fasebewaking keek dan ook niet. Op *Enforce* controleert ze nu de laatste setpoints en verlaagt ze als een
+  fase geen ruimte meer heeft.
+- **Late antwoorden telden mee voor de verkeerde schrijfronde** — een traag antwoord van een afgebroken ronde kon de volgende te
+  vroeg afronden.
+- **Onmogelijke Grid Clock-prijzen werden geaccepteerd** — een prijs onder -200 of boven 500 ct/kWh beëindigt de prijslijst nu
+  daar, met een waarschuwing. Met de prijsbewaking aan kon een foute negatieve prijs het laden starten.
+- **Laadcutoffs konden op 100 % blijven staan** — als Home Assistant herstartte terwijl een batterijkalibratie startte. De
+  bewaarde instellingen worden nu 2 minuten na de herstart teruggezet, en een nieuwe kalibratie overschrijft ze nooit.
+- ***Health* hield zijn laatste waarde nadat Node-RED stopte** — hij is nu niet beschikbaar als er 15 minuten niets binnenkwam.
+- **View Logging: lege *Flow-trace*** — het vak bleef leeg tot *Live* een keer aan was geweest. Het zegt nu wat je moet doen.
+- **404-waarschuwing bij elke start** — de versiecontrole vroeg GitHub om `versions.json` voordat de nieuwste versie bekend was.
+- **Charge Deadline op de dag dat de klok verspringt** — bij Price schoven de goedkope uren op die twee dagen per jaar een uur
+  op: in maart werd het laatste goedkope uur gemist, in oktober konden ze allemaal wegvallen.
+- **Huidige prijs nadat Node-RED stopte** — `sensor.hbc_energy_price_now` hield de laatste prijs vast. De sensor volgt nu de klok
+  door de prijslijst, en is niet beschikbaar als de lijst geen prijs voor nu heeft.
+- `sensor.deadline_cheap_blocks_tomorrow` gaf uren met de eenheid minuten. Nu zijn het minuten.
+- **Eén fout meldingsdoel hield de andere tegen** — Home Assistant stopt een script bij een actie die niet bestaat: latere doelen
+  kregen niets en de installatiecontrole eindigde met een fout. Elk doel krijgt nu een eigen run (nieuw: `script.hbc_notify_send`).
+- **Gebruikershandleiding** — de inleiding noemde nog v1.2.
+
 ## [1.3.1] – 22 december 2026
 
 Elk onderdeel is 1.3.1: alle zes packagebestanden, de Node-RED-flows en het dashboard (EN/NL).
@@ -246,9 +345,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
   flowbestand heet nu `02 strategy-schedule (HBC+).json` (was `02 strategy-timed (HBC+).json`). Importeren van
   `hbc-plus-all-flows.json` blijft hetzelfde; importeer je tabbladbestanden los, gebruik dan de nieuwe namen.
 - **View Besparing** — drie getallen (vandaag, deze maand, dit jaar) in groen of rood vervangen de tegels; elke kop
-  (Besparing, Rondgangsrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
+  (Besparing, Batterijrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
   uitleg opent. Eén grafiek *Besparing per dag, laatste 30 dagen* (groen bespaard, rood meer gekost) vervangt de
-  grafiek met/zonder. Rondgangsrendement krijgt een statusvak (verzamelde momentopnamen met een balk, een
+  grafiek met/zonder. Batterijrendement krijgt een statusvak (verzamelde momentopnamen met een balk, een
   waarschuwing, of het rendement met de voorgestelde *Minimum spread*); *Voorstel overnemen* verschijnt alleen als er
   een voorstel is en *Slijtagekosten* is verhuisd naar een ingeklapte regel *Instellingen*. *Geladen per maand* toont
   deze maand als één balk (opgeslagen zon en van het net) boven de grafiek van 12 maanden.
@@ -453,7 +552,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   €-as), energie (*Geladen per maand* met deze maand in de kop van de grafiek, rendement) en de verbruiksvoorspelling
   (de grafiek in kW met de komende 24 uur en de dure kwartieren in de kop; de twee losse tegels zijn weg). Geen
   *N/A* meer in de koppen van grafieken, één legendaregel per grafiek, en getallen met een punt voor duizendtallen en
-  een komma voor decimalen. *Rondgangsrendement meten* en *Voorspelling klaar · niet gebruikt* zijn blauw
+  een komma voor decimalen. *Batterijrendement meten* en *Voorspelling klaar · niet gebruikt* zijn blauw
   (informatie), niet meer amber of groen. Alleen het dashboard.
 - **Instellingen fasebewaking op de view Fasebewaking** — verplaatst van de view Instellingen, na L1 · L2 · L3. De
   overbelastingsalarmen en de status zijn één kaart: *Alle fases binnen de grenzen* met de bewakingsmodus, batterijen

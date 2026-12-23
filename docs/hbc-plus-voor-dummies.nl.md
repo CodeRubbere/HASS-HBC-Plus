@@ -123,14 +123,14 @@ Open het dashboard en ga naar het tabblad **Instellingen** (tandwiel). Loop de c
 1. **Aantal batterijen** — hoeveel je er hebt (1–6).
 2. **Netvermogenssensor** — hoort *Ingesteld* te tonen. Zo niet, ga terug naar stap 3 en kijk naar `hbc_config.yaml`.
 3. **Zonnepanelensensor** — optioneel: de sensor van je zonnepanelen in W, zodat het thuisverbruik klopt.
-4. **Node-RED** — hoort *Ingesteld en script gedeployed* te tonen.
+4. **Node-RED** — hoort *Ingesteld, de flows zijn actief* te tonen.
 5. … en de rest van de lijst.
 
 Daarna:
 
-- **Fase van elke batterij** — open op het tabblad **Batterijen** de *instellingen* onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
-- **Zekeringen** — open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: de netzekering per fase is je hoofdzekering, de batterijgroep is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
-- **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`) en druk op **Test**. Je hoort een bericht te krijgen.
+- **Fase van elke batterij** — open op het tabblad **Batterijen** *Instellingen Marstek M1* (M2, M3 …) onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
+- **Zekeringen** — open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: *Hoofdzekering per fase* is de hoofdzekering in je meterkast, *Batterijgroep* is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
+- **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`; de notify-entiteit `notify.mijn_telefoon` werkt ook) en druk op **Test**. Je hoort een bericht te krijgen.
 - **Zelftest** — druk op het tabblad **Batterijen**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle 13 controles geslaagd* onder *Installatiecontrole* op het tabblad **Instellingen**.
 
 *Precies hoe: [Stap 5 en 6 in de installatiehandleiding](installatie.nl.md#stap-5--fasekaart-en-zekering-instellen).*
@@ -222,7 +222,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 
 **De grijze regels met ⓘ** openen een korte uitleg met een voorbeeld. **Regels met ⌄** klappen instellingen uit die je zelden wijzigt. Wat je openklapt, klapt na 5 minuten vanzelf weer dicht.
 
-**Dashboard mode** (staat na elke herstart aan) houdt het Overzicht rustig: alleen wat je moet zien. De badges staan in twee rijen: bovenaan wat HBC+ doet, eronder de schakelaars. Druk op *Configure* om alle instellingen te zien en op *Dashboard* om terug te gaan; met de badges *Batterijen*, *Prijzen* en *Strategieën* zie je een extra kolom (amber zolang hij open is).
+**Dashboard mode** (staat na elke herstart aan) houdt het Overzicht rustig: alleen wat je moet zien. De badges staan in twee rijen: bovenaan wat HBC+ doet, eronder de schakelaars. Druk op *Configure* om alle instellingen te zien en op *Dashboard* om terug te gaan; met de badges *Batterijen*, *Prijzen* en *Strategieën* zie je een extra kolom (amber zolang hij open is). Met *Info en handleidingen* toon of verberg je de links naar de handleidingen.
 
 **Blauw kader = wat er nu draait.** De kaart met een blauw kader is wat HBC+ nu doet: het actieve tijdvak (*Schedule*), de prijsklasse van dit kwartier (*Price*) en de strategie in de kolom *Strategieën*. In Dashboard mode toont die kolom alleen de strategie die draait.
 
@@ -242,7 +242,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 
 ## 6. Goed om te weten
 
-- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ waardeert terugleveren dan tegen de inkoopprijs. In Nederland stopt de saldering op 1 januari 2027, kies daar dus Grid Clock voor de juiste terugleverprijzen.
+- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ rekent bij terugleveren dan met de inkoopprijs. In Nederland stopt de saldering op 1 januari 2027, kies daar dus Grid Clock voor de juiste terugleverprijzen.
 - **Batterijkalibratie.** Een batterij die 14 dagen niet vol is geweest, wordt één keer tot 100 % geladen in de goedkoopste nachturen, zodat zijn laadtoestand klopt. Gaat vanzelf; je krijgt een melding.
 - **Negatieve prijzen.** De *prijsbewaking* kan je zonnestroom opslaan in plaats van te betalen om hem terug te leveren. Staat standaard uit; zet hem aan onder *Instellingen prijsbewaking*.
 - **Elektrische auto.** Stel op het tabblad Instellingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
@@ -262,7 +262,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | *No connection to Home Assistant* | Meestal wordt Home Assistant herstart of bijgewerkt: wacht een paar minuten. Duurt het langer? Herstart de Node-RED-app en controleer in Node-RED of de Home Assistant-nodes *connected* tonen |
 | Tikken op een grijze ⓘ-regel doet niets | browser_mod ontbreekt: installeer hem, herstart, voeg de integratie *Browser Mod* toe, herlaad de browser |
 | Onder *Softwareversies* staat *… te controleren* | Een deel van HBC+ is van een andere versie: kopieer alle bestanden van dezelfde release opnieuw |
-| Er komt geen testmelding | Controleer de naam onder *Meldingsdoelen*: die moet precies je notify-actie zijn |
+| Er komt geen testmelding | Controleer de naam onder *Meldingsdoelen*: die moet precies je notify-actie of notify-entiteit zijn |
 
 Kom je er niet uit? Tik op *Gebruikershandleiding* onder *Info en handleidingen* onderaan het Overzicht, open het tabblad **Logging** en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
@@ -290,8 +290,8 @@ Alle details: [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken).
 | **Monitor / Enforce** | De fasebewaking kijkt alleen / grijpt echt in |
 | **Strategie** | Wat de batterijen doen: Self-consumption, Charge, Sell, … |
 | **Goedkoop / duur kwartier** | Een blok van 15 minuten dat HBC+ als goedkoop of duur heeft gemarkeerd |
-| **Minimum spread** | Hoeveel goedkoper de goedkope prijs moet zijn dan de dure, voordat inkopen en later gebruiken loont |
-| **SoC** | State of charge: hoe vol een batterij is, in %. Bij zijn instellingen bedoelt HBC+ de *netto SoC*, het bruikbare deel (zoals netto loon: na aftrek van de reserve): 0 % als de batterij bij de reserve komt die hij houdt (zijn ontlaadgrens, bijvoorbeeld 11 %), 100 % bij zijn laadgrens. Onder de ontlaadgrens zie je een negatief %. Dat bedoelen *Charge until SoC* en *Sell until SoC*. De batterijkaarten op de Overview tonen de *bruto SoC*, zoals de batterij hem zelf meldt; tik op de badge *Bruto SoC* naast *Batterijwaarden* voor de netto SoC |
+| **Minimaal prijsverschil** | Hoeveel goedkoper de goedkope prijs moet zijn dan de dure, voordat inkopen en later gebruiken loont |
+| **SoC** | State of charge: hoe vol een batterij is, in %. Bij zijn instellingen bedoelt HBC+ de *netto SoC*, het bruikbare deel (zoals netto loon: na aftrek van de reserve): 0 % als de batterij bij de reserve komt die hij houdt (zijn ontlaadgrens, bijvoorbeeld 11 %), 100 % bij zijn laadgrens. Onder de ontlaadgrens zie je een negatief %. Dat bedoelen *Charge until SoC* en *Sell until SoC*. De batterijkaarten op het Overzicht tonen de *bruto SoC*, zoals de batterij hem zelf meldt; tik op de badge *Bruto SoC* naast *Batterijwaarden* voor de netto SoC |
 | **PID** | De rekenmethode die soepel naar 0 W regelt; laat hem op *Safe* |
 | **P1-meter** | De datapoort van je slimme meter; de sensor die HBC+ leest |
 | **Node-RED-tabblad** | Eén flow in Node-RED; HBC+ heeft er 16 |

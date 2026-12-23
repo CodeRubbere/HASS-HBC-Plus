@@ -503,11 +503,63 @@ views:
                 background: rgba(255, 193, 7, 0.15) !important;
                 border: 2px solid #ffc107 !important;
               }
+      - type: entity
+        entity: input_boolean.hbc_show_info
+        name: Info en handleidingen
+        icon: mdi:book-open-page-variant
+        show_name: true
+        show_state: false
+        show_icon: true
+        tap_action:
+          action: toggle
+        visibility:
+          - condition: state
+            entity: input_boolean.hbc_show_info
+            state: 'off'
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-border-color: rgba(var(--rgb-primary-text-color), 0.22);
+                --ha-card-border-width: 2px;
+                --badge-color: var(--state-inactive-color) !important;
+              }
+            ha-badge$: |
+              .badge {
+                border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+              }
+      - type: entity
+        entity: input_boolean.hbc_show_info
+        name: Info en handleidingen
+        icon: mdi:book-open-page-variant
+        show_name: true
+        show_state: false
+        show_icon: true
+        color: amber
+        tap_action:
+          action: toggle
+        visibility:
+          - condition: state
+            entity: input_boolean.hbc_show_info
+            state: 'on'
+        card_mod:
+          style:
+            .: |
+              ha-badge {
+                --ha-card-background: rgba(255, 193, 7, 0.15);
+                --ha-card-border-color: #ffc107;
+                --ha-card-border-width: 2px;
+              }
+            ha-badge$: |
+              .badge {
+                background: rgba(255, 193, 7, 0.15) !important;
+                border: 2px solid #ffc107 !important;
+              }
     sections:
       - type: grid
         cards:
           - type: heading
-            heading: Status & bediening (v1.3.1)
+            heading: Status & bediening (v1.3.2)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: heading
@@ -539,7 +591,7 @@ views:
                       van Marketplace-items, apps of controllers.
 
 
-                      Staat hier niets, dan is alles in orde. **Klik op een
+                      Staat hier niets? Dan is alles in orde. **Klik op een
                       item** voor meer details: wat er gebeurde, wanneer, en hoe
                       je het oplost.
 
@@ -624,7 +676,8 @@ views:
               'error') else 'warning' }}">{{ e }} fout{{ 'en' if e != 1 }} en {{
               w }} waarschuwing{{ 'en' if w != 1 }} in de laatste 10
               minuten.<br><br><b>Laatste{{ ' om ' ~ (at |
-              as_local).strftime('%H:%M') ~ ' (' ~ relative_time(at) ~ '
+              as_local).strftime('%H:%M') ~ ' (' ~ ([1, ((now() -
+              at).total_seconds() / 60) | round(0) | int] | max) ~ ' min
               geleden)' if at else '' }}:</b><br><i>{{ last | e }}</i>{% if hint
               %}<br><br><b>Oplossing:</b><br>{{ hint | e }}{% endif
               %}<br><small>Oorzaak opgelost? Deze melding verdwijnt vanzelf na
@@ -695,7 +748,8 @@ views:
               (p1.last_updated if p1 is not none else none)) -%} {%- set
               p1_stale = not p1_ok or p1_at is none or (now() -
               p1_at).total_seconds() > 300 -%} <ha-alert alert-type="error">Geen
-              goede regelcyclus {{ 'sinds ' ~ relative_time(t) if t else 'sinds
+              goede regelcyclus {{ 'sinds ' ~ (t | as_local).strftime('%d-%m
+              %H:%M') if t else 'sinds
               Home Assistant startte' }}. Home Assistant heeft de batterijen
               teruggegeven aan hun eigen firmware. {% if p1_stale -%} {%- if not
               p1_ok -%} De P1-meter (sensor.p1_meter_power) is {{ p1.state if p1
@@ -938,7 +992,7 @@ views:
               'until') -%} {%- if u %} tot {{ as_timestamp(u) |
               timestamp_custom('%H:%M') }}{% endif %} ({{ {'export_negative':
               'terugleveren kost geld',
-                  'import_negative': 'je krijgt betaald om af te nemen'}.get(states('sensor.hbc_price_state'), 'lage prijzen') }}) · [Instellingen prijsbewaking](/home-battery-control-plus/advanced-settings)
+                  'import_negative': 'je krijgt geld toe bij afname'}.get(states('sensor.hbc_price_state'), 'lage prijzen') }}) · [Instellingen prijsbewaking](/home-battery-control-plus/advanced-settings)
             visibility:
               - condition: state
                 entity: sensor.hbc_price_guard
@@ -993,7 +1047,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.1' -%} {%- set inst =
+              {%- set dash = '1.3.2' -%} {%- set inst =
               states('sensor.hbc_package_version') -%} {%- set dn =
               (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
               {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
@@ -1079,8 +1133,8 @@ views:
             text_only: true
             content: >-
               <ha-alert alert-type="warning">HBC+ heeft geen prijzen voor het
-              huidige kwartier, dus Price draait zijn stand voor de <i>gewone
-              periode</i>. Controleer hieronder de <b>Tariefbron</b>: met Grid
+              huidige kwartier, dus Price gebruikt nu de strategie van de
+              <i>gewone periode</i>. Controleer hieronder de <b>Tariefbron</b>: met Grid
               Clock toont de feedregel de reden; met een andere bron controleer
               je of die integratie de prijzen van vandaag heeft.</ha-alert>
             visibility:
@@ -1163,9 +1217,9 @@ views:
                     state: 'on'
                   - condition: numeric_state
                     entity: sensor.hbc_release_dashboard_number
-                    above: 10301
+                    above: 10302
             content: >-
-              {%- set dash = '1.3.1' -%}
+              {%- set dash = '1.3.2' -%}
 
               {%- set u = 'binary_sensor.hbc_update_available' -%}
 
@@ -1202,7 +1256,7 @@ views:
               [Open release notes]({{ state_attr(u, 'release_url') }})
           - type: tile
             entity: sensor.hbc_self_test_open_errors
-            name: Zelftest vond fouten
+            name: 'Zelftest: fouten gevonden'
             icon: mdi:alert-circle-outline
             color: red
             hide_state: true
@@ -1240,7 +1294,7 @@ views:
                 above: 0
           - type: tile
             entity: sensor.hbc_self_test_open_warnings
-            name: Zelftest heeft waarschuwingen
+            name: 'Zelftest: waarschuwingen'
             icon: mdi:alert-outline
             color: orange
             hide_state: true
@@ -1299,20 +1353,22 @@ views:
 
               {%- set ts = as_timestamp(f, none) if f else none -%}
 
-              <ha-alert alert-type="{{ 'error' if err else 'warning' }}" title="{{ n }} controle{{ 's vragen'
-              if n != 1 else ' vraagt' }} aandacht"><br>{% for i in items
-              %}{{ '❌' if i.result ==
-              'error' else '⚠️' }} <b>{{ i.label }}</b>: {{ i.info }}<br>{% endfor %}<br>{% if ts
-              %}<font color="grey">Getest op {{ ts | timestamp_custom('%d-%m
-              %H:%M') }}.</font> {% endif %}{% if items | rejectattr('id', 'eq',
-              'phase_map') | list %}Opgelost? Druk op <b>Installatie controleren</b> op de
-              view Instellingen: deze melding blijft tot de volgende controle.{% endif %}</ha-alert>
+              <ha-alert alert-type="{{ 'error' if err else 'warning' }}"
+              title="{{ n }} controle{{ 's vragen' if n != 1 else ' vraagt' }}
+              aandacht"><br>{% for i in items %}{{ '❌' if i.result == 'error'
+              else '⚠️' }} <b>{{ i.label }}</b>: {{ i.info }}<br>{% endfor
+              %}<br>{% if ts %}<font color="grey">Getest op {{ ts |
+              timestamp_custom('%d-%m %H:%M') }}.</font> {% endif %}{% if items
+              | rejectattr('id', 'eq', 'phase_map') | list %}Opgelost? Druk op
+              <b>Installatie controleren</b> op het tabblad Instellingen: deze
+              melding blijft tot de volgende controle.{% endif %}</ha-alert>
 
 
-              {% if items | rejectattr('id', 'eq', 'phase_map') | list
-              %}[Open Instellingen](/home-battery-control-plus/advanced-settings){% endif %}{%
-              if items | selectattr('id', 'eq', 'phase_map') | list %}
-              [Open Batterijen](/home-battery-control-plus/batteries){% endif %}
+              {% if items | rejectattr('id', 'eq', 'phase_map') | list %}[Open
+              Instellingen](/home-battery-control-plus/advanced-settings){%
+              endif %}{% if items | selectattr('id', 'eq', 'phase_map') | list
+              %} [Open Batterijen](/home-battery-control-plus/batteries){% endif
+              %}
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_selftest_details
@@ -1325,6 +1381,71 @@ views:
                   - condition: numeric_state
                     entity: sensor.hbc_self_test_open_warnings
                     above: 0
+          - type: tile
+            entity: binary_sensor.hbc_phase_unprotected
+            name: Gedeelde fase zonder bescherming
+            icon: mdi:alert-outline
+            color: orange
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            icon_tap_action:
+              action: perform-action
+              perform_action: input_boolean.toggle
+              target:
+                entity_id: input_boolean.hbc_show_alert_info
+            card_mod:
+              style:
+                .: |
+                  ha-card {
+                    background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.15) !important;
+                    border: none !important;
+                    --tile-color: var(--warning-color) !important;
+                    --tile-info-primary-font-weight: 700 !important;
+                    --tile-info-primary-font-size: 16px !important;
+                    --tile-icon-opacity: 0 !important;
+                  }
+                ha-tile-icon$: |
+                  .container::before { opacity: 0 !important; }
+                  .container { background: none !important; }
+            visibility:
+              - condition: state
+                entity: binary_sensor.hbc_phase_unprotected
+                state: 'on'
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.3.2: two batteries on one phase that together can exceed
+              the battery circuit, guard not on Enforce -#}
+
+              <ha-alert alert-type="warning" title="Gedeelde fase zonder
+              bescherming"><br>{% for p in
+              state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or []
+              %}<b>{{ p }}</b><br>{% endfor %}Samen kunnen deze batterijen boven
+              de batterijgroep-limiet komen ({{
+              states('input_number.house_battery_phase_circuit_limit_w') |
+              int(0) }} W). De fasebewaking staat op <b>{{
+              states('input_select.house_battery_phase_guard_mode') }}</b>, dus
+              niets houdt ze eronder.<br><br>Zet de fasebewaking op
+              <b>Enforce</b>, of verlaag het maximale vermogen van deze
+              batterijen.</ha-alert>
+
+
+              [Open Fasebewaking](/home-battery-control-plus/phases)
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_alert_info
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.hbc_phase_unprotected
+                state: 'on'
           - type: tile
             entity: sensor.hbc_marketplace
             name: Marketplace-onderdelen niet gevonden
@@ -1382,9 +1503,9 @@ views:
               gevonden"><br>{% for i in items %}<b>{{ i.name }}</b> <font
               color="grey">({{ k.get(i.type, i.type) }})</font><br>{% endfor
               %}Zonder {{ 'dit onderdeel' if n == 1 else 'deze onderdelen' }}
-              werkt een deel van HBC+ of dit dashboard niet. Installeer {{
-              'het' if n == 1 else 'ze' }} via de <b>Marketplace</b> en herlaad
-              de browser.{% if items | selectattr('name', 'eq', 'browser_mod') |
+              werkt een deel van HBC+ of dit dashboard niet. Installeer {{ 'het'
+              if n == 1 else 'ze' }} via de <b>Marketplace</b> en herlaad de
+              browser.{% if items | selectattr('name', 'eq', 'browser_mod') |
               list %} Herstart voor browser_mod ook Home Assistant en voeg de
               integratie <b>Browser Mod</b> toe.{% endif %}<br><br>Al
               geïnstalleerd? Schakel dan de update-entiteit in: daaraan herkent
@@ -1473,7 +1594,7 @@ views:
                 states('sensor.hbc_self_test_status') in ['ok', 'warnings'] ] -%}
               <ha-alert alert-type="info" title="Installatie: {{ checks | select
               | list | count }} van {{ checks | count }} stappen klaar"><br>Rond
-              de installatie af op de view Instellingen.</ha-alert>
+              de installatie af op het tabblad Instellingen.</ha-alert>
 
 
               [Open Instellingen](/home-battery-control-plus/advanced-settings)
@@ -1524,8 +1645,8 @@ views:
             content: >-
               <ha-alert alert-type="info">{% if
               is_state('input_select.marstek_master_battery_mode', 'Marstek
-              control') -%} De Marstek-firmware draait de werkmodus die je in de
-              Marstek-app koos. {%- else -%} De Marstek-firmware draait zijn
+              control') -%} De Marstek-firmware gebruikt de werkmodus die je in de
+              Marstek-app koos. {%- else -%} De Marstek-firmware staat in de
               handmatige modus (het schema in de Marstek-app). {%- endif %} Kies
               Full control om HBC+ te laten sturen met de control mode
               hieronder.</ha-alert>
@@ -1654,8 +1775,8 @@ views:
               'V': 'terugleveren', 'Z': 'alleen zon'} -%} <ha-alert
               alert-type="info">Nu: <b>{{ t.get(a, 'nog geen plan') }}</b>.</br>
 
-              Batterijplan zet elk kwartier de Price-standen; je eigen standen
-              komen terug als Batterijplan Live uitgaat of je HBC+ Price
+              Batterijplan bepaalt elk kwartier de Price-strategieën; je eigen
+              keuzes komen terug als Batterijplan Live uitgaat of je HBC+ Price
               verlaat. {%- if state_attr('sensor.batterijplan_zon_voor_hbc',
               'modus') == 'laaddoel' %} De zonnevoorspelling van HBC+ wordt
               vervangen door het laaddoel van Batterijplan. {%- endif
@@ -1696,16 +1817,16 @@ views:
                       aan, volgens de control mode hieronder.
 
                       - **Batterij** (*Marstek control*): de Marstek-firmware
-                      stuurt de batterijen in de werkstand uit de Marstek-app.
+                      stuurt de batterijen in de werkmodus uit de Marstek-app.
                       HBC+ stuurt niet.
 
                       - **Handmatig** (*Manual control*): de Marstek-firmware in
-                      zijn handmatige stand. HBC+ stuurt niet.
+                      de handmatige modus. HBC+ stuurt niet.
 
 
                       De badge **Controller** bovenaan toont wie de batterijen
                       aanstuurt: *HBC+*, *Battery* of *Manual*. Bij control mode
-                      *External* blijft hij *HBC+*; de badge **Control mode**
+                      *External* blijft dat *HBC+*; de badge **Control mode**
                       zegt dan *Helios* of *Batterijplan*. Is die controller
                       niet geïnstalleerd, niet Live of zonder plan, dan stoppen
                       de batterijen (Full stop).
@@ -1749,16 +1870,16 @@ views:
                       aan, volgens de control mode hieronder.
 
                       - **Batterij** (*Marstek control*): de Marstek-firmware
-                      stuurt de batterijen in de werkstand uit de Marstek-app.
+                      stuurt de batterijen in de werkmodus uit de Marstek-app.
                       HBC+ stuurt niet.
 
                       - **Handmatig** (*Manual control*): de Marstek-firmware in
-                      zijn handmatige stand. HBC+ stuurt niet.
+                      de handmatige modus. HBC+ stuurt niet.
 
 
                       De badge **Controller** bovenaan toont wie de batterijen
                       aanstuurt: *HBC+*, *Battery* of *Manual*. Bij control mode
-                      *External* blijft hij *HBC+*; de badge **Control mode**
+                      *External* blijft dat *HBC+*; de badge **Control mode**
                       zegt dan *Helios* of *Batterijplan*. Is die controller
                       niet geïnstalleerd, niet Live of zonder plan, dan stoppen
                       de batterijen (Full stop).
@@ -1802,16 +1923,16 @@ views:
                       aan, volgens de control mode hieronder.
 
                       - **Batterij** (*Marstek control*): de Marstek-firmware
-                      stuurt de batterijen in de werkstand uit de Marstek-app.
+                      stuurt de batterijen in de werkmodus uit de Marstek-app.
                       HBC+ stuurt niet.
 
                       - **Handmatig** (*Manual control*): de Marstek-firmware in
-                      zijn handmatige stand. HBC+ stuurt niet.
+                      de handmatige modus. HBC+ stuurt niet.
 
 
                       De badge **Controller** bovenaan toont wie de batterijen
                       aanstuurt: *HBC+*, *Battery* of *Manual*. Bij control mode
-                      *External* blijft hij *HBC+*; de badge **Control mode**
+                      *External* blijft dat *HBC+*; de badge **Control mode**
                       zegt dan *Helios* of *Batterijplan*. Is die controller
                       niet geïnstalleerd, niet Live of zonder plan, dan stoppen
                       de batterijen (Full stop).
@@ -1855,16 +1976,16 @@ views:
                       aan, volgens de control mode hieronder.
 
                       - **Batterij** (*Marstek control*): de Marstek-firmware
-                      stuurt de batterijen in de werkstand uit de Marstek-app.
+                      stuurt de batterijen in de werkmodus uit de Marstek-app.
                       HBC+ stuurt niet.
 
                       - **Handmatig** (*Manual control*): de Marstek-firmware in
-                      zijn handmatige stand. HBC+ stuurt niet.
+                      de handmatige modus. HBC+ stuurt niet.
 
 
                       De badge **Controller** bovenaan toont wie de batterijen
                       aanstuurt: *HBC+*, *Battery* of *Manual*. Bij control mode
-                      *External* blijft hij *HBC+*; de badge **Control mode**
+                      *External* blijft dat *HBC+*; de badge **Control mode**
                       zegt dan *Helios* of *Batterijplan*. Is die controller
                       niet geïnstalleerd, niet Live of zonder plan, dan stoppen
                       de batterijen (Full stop).
@@ -1908,16 +2029,16 @@ views:
                       aan, volgens de control mode hieronder.
 
                       - **Batterij** (*Marstek control*): de Marstek-firmware
-                      stuurt de batterijen in de werkstand uit de Marstek-app.
+                      stuurt de batterijen in de werkmodus uit de Marstek-app.
                       HBC+ stuurt niet.
 
                       - **Handmatig** (*Manual control*): de Marstek-firmware in
-                      zijn handmatige stand. HBC+ stuurt niet.
+                      de handmatige modus. HBC+ stuurt niet.
 
 
                       De badge **Controller** bovenaan toont wie de batterijen
                       aanstuurt: *HBC+*, *Battery* of *Manual*. Bij control mode
-                      *External* blijft hij *HBC+*; de badge **Control mode**
+                      *External* blijft dat *HBC+*; de badge **Control mode**
                       zegt dan *Helios* of *Batterijplan*. Is die controller
                       niet geïnstalleerd, niet Live of zonder plan, dan stoppen
                       de batterijen (Full stop).
@@ -1961,16 +2082,16 @@ views:
                       aan, volgens de control mode hieronder.
 
                       - **Batterij** (*Marstek control*): de Marstek-firmware
-                      stuurt de batterijen in de werkstand uit de Marstek-app.
+                      stuurt de batterijen in de werkmodus uit de Marstek-app.
                       HBC+ stuurt niet.
 
                       - **Handmatig** (*Manual control*): de Marstek-firmware in
-                      zijn handmatige stand. HBC+ stuurt niet.
+                      de handmatige modus. HBC+ stuurt niet.
 
 
                       De badge **Controller** bovenaan toont wie de batterijen
                       aanstuurt: *HBC+*, *Battery* of *Manual*. Bij control mode
-                      *External* blijft hij *HBC+*; de badge **Control mode**
+                      *External* blijft dat *HBC+*; de badge **Control mode**
                       zegt dan *Helios* of *Batterijplan*. Is die controller
                       niet geïnstalleerd, niet Live of zonder plan, dan stoppen
                       de batterijen (Full stop).
@@ -2127,21 +2248,21 @@ views:
                       zolang de Controller **HBC+** is.
 
 
-                      - **Manual**: je kiest één stand: Self-consumption, Solar
+                      - **Manual**: je kiest één strategie: Self-consumption, Solar
                       only, Zero import, Standby, Charge, Charge deadline, Sell
                       of Stop.
 
-                      - **Schedule**: een stand per tijdsperiode.
+                      - **Schedule**: een strategie per tijdsperiode.
 
-                      - **Price**: een stand per prijsklasse: goedkoop, gewoon
+                      - **Price**: een strategie per prijsklasse: goedkoop, gewoon
                       of duur.
 
-                      - **External**: een externe regelaar beslist, *HELIOS* of
-                      *Batterijplan*; de badge Control mode noemt hem dan. Met
-                      geen van beide gekozen draait HBC+ Price zelf.
+                      - **External**: een externe controller beslist, *HELIOS* of
+                      *Batterijplan*; de badge Control mode laat zien welke.
+                      Kies je geen van beide, dan gebruikt HBC+ gewoon Price.
 
 
-                      Een knop indrukken verlaat Dashboard mode, zodat de
+                      Als je op een knop drukt, gaat Dashboard mode uit, zodat de
                       instellingen van je keuze in de 2e kolom verschijnen.
 
 
@@ -2483,12 +2604,11 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Wat er nu draait.**
+                      **Wat er nu actief is.**
 
 
-                      De badge **Strategie** bovenaan toont de stand die de
-                      batterijen nu draaien. Met Schedule of Price is dat de
-                      stand van de huidige periode.
+                      De badge **Strategie** bovenaan toont de strategie die nu
+                      actief is. Met Schedule of Price is dat de strategie van de huidige periode.
 
 
                       Daaronder toont de prijsgrafiek de prijzen van vandaag en
@@ -2496,7 +2616,8 @@ views:
                       en *Duur*. De markering die nu geldt, staat vet.
 
 
-                      Soms houdt iets een tijdje een andere stand vast: de
+                      Soms is tijdelijk een andere strategie actief,
+                      bijvoorbeeld door de
                       kalibratie, de zelftest, de Oscillation Guard, de
                       prijsbewaking, een fase-overbelasting of je eigen scripts.
                       Status & bediening toont dan een **Override**, en je
@@ -2531,21 +2652,28 @@ views:
                   state_attr(d, 'mark_now') -%} {%- set marks = state_attr(d,
                   'marks') or [] -%} {%- set negs = marks | selectattr('neg',
                   'defined') | map(attribute='neg') | select | list -%} {%- set
-                  items = [('Cheap', '#4caf50', 'Goedkoop'), ('Regular',
-                  '#9e9e9e', 'Gewoon'), ('Expensive', '#f44336', 'Duur')] -%} {%
-                  for k, c, t in items -%} <font color="{{ c }}">■</font> {% if
-                  k == m %}**{{ t }}** (nu){% else %}{{ t }}{% endif %} · {%
-                  endfor -%} {%- if 'export' in negs %}<font
-                  color="#9c27b0">■</font> Terugleveren kost geld · {% endif -%}
-                  {%- if 'import' in negs %}<font color="#4a148c">■</font>
-                  Betaald om af te nemen · {% endif -%} <font
-                  color="#009ac7">■</font> Huidig kwartier {%- if
-                  is_state('binary_sensor.hbc_sell_prices_separate', 'on') %} ·
-                  <font color="#455a64">━</font> Terugleverprijs{% endif %}
+                  items = [('Cheap', '🟢', 'Goedkoop'), ('Regular', '<font
+                  color="#9e9e9e"><ha-icon icon="mdi:circle"></ha-icon></font>',
+                  'Gewoon'), ('Expensive', '🔴', 'Duur')] -%} {% for k, c, t in
+                  items -%} {{ c }} {% if k == m %}**{{ t }}** (nu){% else %}{{
+                  t }}{% endif %} · {% endfor -%} {%- if 'export' in negs
+                  %}<font color="#9c27b0"><ha-icon
+                  icon="mdi:circle"></ha-icon></font> Terugleveren kost geld ·
+                  {% endif -%} {%- if 'import' in negs %}<font
+                  color="#4a148c"><ha-icon icon="mdi:circle"></ha-icon></font>
+                  Geld toe bij afname · {% endif -%} <font
+                  color="#009ac7"><ha-icon icon="mdi:circle"></ha-icon></font>
+                  Huidig kwartier
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
               - type: custom:apexcharts-card
                 card_mod:
                   style: >
@@ -2804,17 +2932,36 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
-                  -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
-                  (nu){% else %}{{ t }}{% endif %} · {% endfor -%} <font
-                  color="#616161">■</font> Geen gegevens · vervaagd: HELIOS
-                  draaide niet {%- else -%} Geen HELIOS-plan gevonden
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none)
+                  -%} {%- set st = p.strategy if p.strategy is defined else []
+                  -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t |
+                  string, 0) <= now().timestamp() and loop.index0 < st | count
+                  -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor
+                  -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z':
+                  'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ':
+                  'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items
+                  = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit',
+                  '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'),
+                  ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C',
+                  '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'),
+                  ('Full stop', '#e53935')] -%} {% for t, c in items -%} <font
+                  color="{{ c }}"><ha-icon icon="mdi:square"></ha-icon></font>
+                  {% if t == a %}**{{ t }}** (nu){% else %}{{ t }}{% endif %} ·
+                  {% endfor -%} <font color="#616161"><ha-icon
+                  icon="mdi:square"></ha-icon></font> Geen gegevens · vervaagd:
+                  HELIOS draaide niet {%- else -%} Geen HELIOS-plan gevonden
                   (input_number.helios_optimizer_energy_plan), dus de staven
                   tonen de gewone prijsmarkeringen. {%- endif -%}
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -2826,15 +2973,22 @@ views:
                   set items = [('L', '#3b82f6', 'Laden van het net'), ('O',
                   '#22c55e', 'Ontladen'), ('H', '#f59e0b', 'Vasthouden'), ('V',
                   '#ec4899', 'Terugleveren'), ('Z', '#94a3b8', 'Alleen zon')]
-                  -%} {% for k, c, t in items -%} <font color="{{ c }}">■</font>
-                  {% if k == a %}**{{ t }}** (nu){% else %}{{ t }}{% endif %} ·
-                  {% endfor -%} <font color="#616161">■</font> Geen gegevens ·
-                  vervaagd: niet Live (schaduwplan van Batterijplan, of wat HBC+
-                  draaide)
+                  -%} {% for k, c, t in items -%} <font color="{{ c }}"><ha-icon
+                  icon="mdi:square"></ha-icon></font> {% if k == a %}**{{ t }}**
+                  (nu){% else %}{{ t }}{% endif %} · {% endfor -%} <font
+                  color="#616161"><ha-icon icon="mdi:square"></ha-icon></font>
+                  Geen gegevens · vervaagd: niet Live (schaduwplan van
+                  Batterijplan, of wat HBC+ draaide)
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -3175,11 +3329,10 @@ views:
                       HBC+ de marktprijs.
 
                       - **Andere bronnen**: een prijsintegratie in Home
-                      Assistant. Die geven geen terugleverprijs: HBC+ waardeert
-                      Sell dan tegen de inkoopprijs en de prijsbewaking kijkt
-                      alleen naar de inkoopprijs. Kies Grid Clock voor de
-                      juiste terugleverprijzen als de saldering stopt (1 januari
-                      2027).
+                      Assistant. Die geven geen terugleverprijs: HBC+ rekent bij
+                      Sell dan met de inkoopprijs en de prijsbewaking kijkt
+                      alleen naar de inkoopprijs. Kies Grid Clock voor de juiste
+                      terugleverprijzen als de salderingsregeling stopt (1 januari 2027).
 
 
                       De regel *Grid Clock-feed* hoort `ok` of `not modified` te
@@ -3246,10 +3399,10 @@ views:
 
               <ha-alert alert-type="{{ 'success' if marks else 'warning' }}"
               title="{{ src }}"><br>{{ until }}<br>Deze bron geeft geen
-              terugleverprijs, dus HBC+ toont geen terugleverprijs en waardeert
-              Sell tegen de inkoopprijs. Kies <b>Grid Clock</b> als bron voor
-              tariefgegevens voor de juiste terugleverprijzen als de saldering
-              stopt (1 januari 2027).</ha-alert>
+              terugleverprijs, dus HBC+ toont geen terugleverprijs en rekent bij
+              Sell met de inkoopprijs. Kies <b>Grid Clock</b> als bron voor
+              tariefgegevens voor de juiste terugleverprijzen als de
+              salderingsregeling stopt (1 januari 2027).</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -3396,7 +3549,7 @@ views:
                       - **Stop**: elke batterij stopt, 0 W.
 
 
-                      Doelen en wat er daarna draait, staan onder
+                      De doelen en wat er daarna gebeurt, staan onder
                       **Strategieën**.
 
 
@@ -3760,25 +3913,24 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Een stand per tijdsperiode.**
+                      **Een strategie per tijdsperiode.**
 
 
                       Periode A staat altijd aan; zet B tot en met E aan als je
                       ze nodig hebt. Elke periode heeft een begin, een eind en
-                      een stand.
+                      een strategie.
 
 
-                      De eerste ingeschakelde periode waarin het huidige
-                      tijdstip valt, wint. Een periode waarvan het eind vóór het
-                      begin ligt, loopt over middernacht. Buiten alle periodes
-                      draait *Rest van de dag*. Het tijdvak dat nu draait, heeft
-                      een blauw kader, en het blauwe vak erboven noemt het samen
+                      Overlappen er periodes, dan geldt de eerste die aan staat.
+                      Ligt het eind vóór het begin, dan loopt de periode door na
+                      middernacht. Buiten alle periodes geldt *Rest van de dag*.
+                      Het tijdvak dat nu actief is, heeft een blauw kader, en het blauwe vak erboven noemt het samen
                       met de andere tijdvakken.
 
 
                       Voorbeeld: periode A 23:00–07:00 *Charge*, periode B
                       17:00–21:00 *Sell*, rest van de dag *Self-consumption*. Om
-                      03:00 draait A; om 12:00 de rest van de dag.
+                      03:00 geldt A, om 12:00 de rest van de dag.
 
 
                       [Meer in de
@@ -4196,8 +4348,8 @@ views:
                 entity: input_select.hbc_control_mode
                 state: Schedule
             content: >-
-              <small>De eerste ingeschakelde periode waar de tijd in valt, wint;
-              een periode met een eindtijd vóór de begintijd loopt over
+              <small>Overlappen er periodes, dan geldt de eerste die aan staat;
+              een periode met een eindtijd vóór de begintijd loopt door na
               middernacht. De modusnamen hier zijn nog de interne (Charge PV =
               Solar only, Full stop = Stop).</small>
             card_mod:
@@ -4229,28 +4381,28 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Een stand per prijsklasse.**
+                      **Een strategie per prijsklasse.**
 
 
                       Elke dag koppelt HBC+ de goedkoopste en de duurste
                       kwartieren van vandaag en morgen, van de uitersten naar
                       binnen. Een paar telt alleen als het prijsverschil
-                      minstens *Minimum spread* is (in ct/kWh): stel die zo in
-                      dat hij je batterijverliezen dekt.
+                      minstens zo groot is als het *Minimaal prijsverschil* (in
+                      ct/kWh): stel dat zo in dat het je batterijverliezen dekt.
 
 
-                      Het kwartier waarin je zit, bepaalt dan de stand: zie
+                      Het kwartier waarin je zit, bepaalt dan de strategie: zie
                       *Gewone periode*, *Goedkope periodes* en *Dure periodes*
                       hieronder. De klasse van het huidige kwartier heeft een
                       blauw kader. De prijzen komen van de *Tariefbron* onder
                       Status & bediening.
 
 
-                      Voorbeeld: *Minimum spread* 5 ct. Een kwartier van 22 ct
+                      Voorbeeld: *Minimaal prijsverschil* 5 ct. Een kwartier van 22 ct
                       en een van 30 ct vormen een paar (8 ct verschil); 22 en 25
-                      ct niet (3 ct). Hij begint op 0 ct (geen minimum); met
-                      ongeveer 85 % rendement neem je minstens 15 % van de dure
-                      prijs, of het voorstel op het tabblad Besparing.
+                      ct niet (3 ct). Standaard 0 ct (geen minimum). Kies bij
+                      ongeveer 85 % rendement minstens 15 % van de dure prijs,
+                      of neem het voorstel op het tabblad Besparing over.
 
 
                       [Meer in de
@@ -4327,7 +4479,7 @@ views:
               {%- if not marks -%}
 
               <ha-alert alert-type="warning" title="Nog geen prijzen"><br>Price
-              draait {{ reg }} tot er prijzen zijn.<br>Controleer de tariefbron
+              gebruikt {{ reg }} tot er prijzen zijn.<br>Controleer de tariefbron
               hierboven.</ha-alert>
 
               {%- else -%}
@@ -4349,7 +4501,7 @@ views:
           - type: entities
             entities:
               - entity: input_number.house_battery_strategy_dynamic_threshold_delta
-                name: Minimum spread
+                name: Minimaal prijsverschil
             card_mod:
               style: |
                 ha-card {
@@ -4374,13 +4526,14 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Wat er draait buiten de goedkope en dure kwartieren.**
+                      **Wat de batterijen doen buiten de goedkope en dure
+                      kwartieren.**
 
 
-                      *Default to* is de stand voor elk kwartier dat HBC+ niet
-                      als goedkoop of duur markeerde: Solar only,
-                      Self-consumption, Zero import, Standby of Stop. Het is ook
-                      wat er draait als er geen prijzen zijn.
+                      *Kies strategie* is de strategie voor elk kwartier dat HBC+
+                      niet als goedkoop of duur markeerde: Solar only,
+                      Self-consumption, Zero import, Standby of Stop. HBC+
+                      gebruikt die ook als er geen prijzen zijn.
 
 
                       [Meer in de
@@ -4402,7 +4555,7 @@ views:
           - type: entities
             entities:
               - entity: input_select.house_battery_strategy_dynamic_default
-                name: Standaard
+                name: Kies strategie
             card_mod:
               style: >
                 {#- v1.3: blue frame while this is the price class of the
@@ -4446,10 +4599,10 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Wat er draait in de goedkope kwartieren.**
+                      **Wat de batterijen doen in de goedkope kwartieren.**
 
 
-                      *I want to use*: Charge, Solar only, Charge deadline of
+                      *Kies strategie*: Charge, Solar only, Charge deadline of
                       Standby.
 
 
@@ -4480,7 +4633,7 @@ views:
           - type: entities
             entities:
               - entity: input_select.house_battery_strategy_dynamic_cheapest
-                name: Ik wil gebruiken
+                name: Kies strategie
               - entity: input_number.house_battery_strategy_dynamic_cheapest_hrs
                 name: 'Max. # goedkope uren'
             card_mod:
@@ -4526,17 +4679,18 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Wat er draait in de dure kwartieren.**
+                      **Wat de batterijen doen in de dure kwartieren.**
 
 
-                      *I want to use*: Self-consumption, Sell, Zero import of
+                      *Kies strategie*: Self-consumption, Sell, Zero import of
                       Standby.
 
 
                       *Max. # dure uren* begrenst hoeveel uur per dag als duur
                       wordt gemarkeerd (0 = geen grens). Met *Sell* telt een
-                      kwartier pas als duur als zijn terugleverprijs de goedkope
-                      inkoopprijs met minstens *Minimum spread* verslaat.
+                      kwartier pas als duur als zijn terugleverprijs minstens
+                      het *Minimaal prijsverschil* hoger is dan de goedkope
+                      inkoopprijs.
 
 
                       Voorbeeld: *Max. # dure uren* 2 bewaart de batterijen voor
@@ -4561,7 +4715,7 @@ views:
           - type: entities
             entities:
               - entity: input_select.house_battery_strategy_dynamic_expensive
-                name: Ik wil gebruiken
+                name: Kies strategie
               - entity: input_number.house_battery_strategy_dynamic_expensive_hrs
                 name: 'Max. # dure uren'
             card_mod:
@@ -4615,36 +4769,35 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Een externe regelaar beslist.**
+                      **Een externe controller beslist.**
 
 
                       - **HELIOS**: de HELIOS Optimizer plant wat de batterijen
                       doen.
 
-                      - **Batterijplan**: Batterijplan zet elk kwartier de
-                      Price-standen van HBC+. HBC+ zet de *Live*-schakelaar van
+                      - **Batterijplan**: Batterijplan bepaalt elk kwartier de
+                      Price-strategieën van HBC+. HBC+ zet de *Live*-schakelaar van
                       Batterijplan voor je aan.
 
 
-                      De knoppen zijn schakelaars en er staat er hooguit één
-                      aan: tik op de andere om te wisselen, tik op de knop die
-                      aan staat om hem uit te zetten. Staan beide uit, dan
-                      draait HBC+ Price zelf met jouw Price-instellingen. Je
-                      eigen Price-standen blijven bewaard en komen terug als je
+                      Je kunt er maar één tegelijk aanzetten: tik op de andere
+                      om te wisselen, of tik nog eens op dezelfde knop om die
+                      uit te zetten. Als beide uit staan, gebruikt HBC+ gewoon
+                      Price met jouw instellingen. Je eigen Price-instellingen
+                      blijven bewaard en komen terug als je
                       een andere control mode kiest.
 
 
                       De badge **Control mode** zegt *Helios* of *Batterijplan*;
                       de badge **Controller** blijft *HBC+*, omdat HBC+ de
-                      batterijen nog steeds aanstuurt. Kan de gekozen regelaar
-                      niet sturen (niet geïnstalleerd, *Live* van Batterijplan
-                      uit, of geen HELIOS-plan), dan stoppen de batterijen (Full
-                      stop) tot hij het weer kan, en een melding hier zegt
-                      waarom; de knop Batterijplan krijgt een rode rand.
+                      batterijen nog steeds aanstuurt. Als de gekozen controller
+                      niet kan sturen (niet geïnstalleerd, *Live* van Batterijplan
+                      uit, of geen HELIOS-plan), stoppen de batterijen (Full
+                      stop) tot dat weer lukt. Een melding hier zegt waarom; de knop Batterijplan krijgt een rode rand.
 
 
-                      Onder elke naam: de versie, *Geïnstalleerd* als hij geen
-                      versie meldt, of *Niet geïnstalleerd*.
+                      Onder elke naam: de versie, *Geïnstalleerd* als de versie
+                      onbekend is, of *Niet geïnstalleerd*.
 
 
                       [Meer in de
@@ -4797,9 +4950,10 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              **Geen externe regelaar gekozen.** HBC+ draait Price zelf, met
+              **Geen externe controller gekozen.** HBC+ gebruikt gewoon Price,
+              met
               jouw Price-instellingen. Tik op **HELIOS** of **Batterijplan** om
-              de aansturing over te dragen; tik nog eens om ze terug te nemen.
+              de aansturing over te dragen; tik nog eens om die terug te nemen.
             visibility:
               - condition: state
                 entity: input_select.hbc_control_mode
@@ -4924,8 +5078,8 @@ views:
             content: >-
               Geen sub-strategie, een onbekende, of meer dan 45 minuten niets
               geschreven. De HELIOS-flow stopt de batterijen (Full stop) en de
-              badge Controller zegt HBC+. HELIOS neemt het weer over zodra hij
-              een nieuw plan schrijft: controleer het op het HELIOS-dashboard,
+              badge Controller zegt HBC+. HELIOS neemt het weer over zodra er
+              een nieuw plan is: controleer het op het HELIOS-dashboard,
               of kies een andere control mode.
             card_mod:
               style: |
@@ -4954,7 +5108,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              **HELIOS** plant elk kwartier de stand en het vermogen. Open het
+              **HELIOS** plant elk kwartier de strategie en het vermogen. Open het
               [HELIOS-dashboard](/helios-optimizer/helios-controls) voor zijn
               plan. Zonder HELIOS-plan stoppen de batterijen (Full stop).
             visibility:
@@ -5087,7 +5241,7 @@ views:
               Installeer Batterijplan via HACS, of kies een andere control
               mode.</ha-alert> {%- elif is_state('switch.batterijplan_live',
               'off') -%} <ha-alert alert-type="warning">Batterijplan Live staat
-              uit. HBC+ zet hem aan als je Batterijplan kiest; blijft hij een
+              uit. HBC+ zet Live aan als je Batterijplan kiest; blijft Live een
               minuut uit, dan stoppen de batterijen (Full stop) tot Live weer
               aan staat. Zet Live aan in Batterijplan, tik twee keer op
               <b>Batterijplan</b> (uit en aan) zodat HBC+ het opnieuw probeert,
@@ -5115,9 +5269,9 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              **Batterijplan** kiest elk kwartier de stand per prijsklasse. Open
-              het [Batterijplan-dashboard](/batterijplan) voor zijn plan. Je
-              eigen Price-standen komen terug als je een andere control mode
+              **Batterijplan** kiest elk kwartier de strategie per prijsklasse. Open
+              het [Batterijplan-dashboard](/batterijplan) voor het plan. Je
+              eigen Price-instellingen komen terug als je een andere control mode
               kiest.
             visibility:
               - condition: state
@@ -5149,7 +5303,7 @@ views:
 
 
                       HBC+ markeert kwartieren nog steeds als goedkoop en duur
-                      met *Minimum spread* en het maximum aantal goedkope en
+                      met *Minimaal prijsverschil* en het maximum aantal goedkope en
                       dure uren, en Batterijplan gebruikt die markeringen.
 
 
@@ -5194,14 +5348,14 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Wat HELIOS plande.**
+                      **Wat HELIOS had gepland.**
 
 
                       De grafiek kleurt de komende kwartieren naar de strategie
-                      die HELIOS plande, met een legenda; tik op een staaf of
-                      beweeg erover om hem te zien. Voorbije kwartieren tonen
-                      wat HELIOS echt draaide, en donkergrijs waar hij niet
-                      stuurde. Zonder HELIOS-plan tonen de staven de gewone
+                      die HELIOS had gepland, met een legenda; tik op een staaf of
+                      beweeg erover om die te zien. Voorbije kwartieren tonen
+                      wat HELIOS echt heeft gedaan; donkergrijs betekent dat
+                      HELIOS toen niet stuurde. Zonder HELIOS-plan tonen de staven de gewone
                       prijsmarkeringen van HBC+.
 
 
@@ -5261,17 +5415,36 @@ views:
                   {%- set p =
                   state_attr('input_number.helios_optimizer_energy_plan',
                   'plan') -%} {%- if p and p.timestamp is defined and
-                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none) -%} {%- set st = p.strategy if p.strategy is defined else [] -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t | string, 0) <= now().timestamp() and loop.index0 < st | count -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z': 'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ': 'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit', '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'), ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C', '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'), ('Full stop', '#e53935')] -%} {% for t, c in items
-                  -%} <font color="{{ c }}">■</font> {% if t == a %}**{{ t }}**
-                  (nu){% else %}{{ t }}{% endif %} · {% endfor -%} <font
-                  color="#616161">■</font> Geen gegevens · vervaagd: HELIOS
-                  draaide niet {%- else -%} Geen HELIOS-plan gevonden
+                  p.timestamp | length > 0 -%} {%- set ns = namespace(s=none)
+                  -%} {%- set st = p.strategy if p.strategy is defined else []
+                  -%} {%- for t in p.timestamp -%}{%- if as_timestamp(t |
+                  string, 0) <= now().timestamp() and loop.index0 < st | count
+                  -%}{%- set ns.s = st[loop.index0] -%}{%- endif -%}{%- endfor
+                  -%} {%- set a = {'NOM-A': 'NOM', 'NOM-B': 'NOM', 'NOM-Z':
+                  'NOM', 'NOM-CS': 'NOM-C', 'NOM-CN': 'NOM-C', 'NOM-CZ':
+                  'NOM-C', 'NOM-DZ': 'NOM-D'}.get(ns.s, ns.s) -%} {%- set items
+                  = [('Buy', '#4caf50'), ('Charge', '#8bc34a'), ('Charge Limit',
+                  '#cdaa39'), ('Charge Solar', '#cddc39'), ('Sell', '#ff9800'),
+                  ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C',
+                  '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'),
+                  ('Full stop', '#e53935')] -%} {% for t, c in items -%} <font
+                  color="{{ c }}"><ha-icon icon="mdi:square"></ha-icon></font>
+                  {% if t == a %}**{{ t }}** (nu){% else %}{{ t }}{% endif %} ·
+                  {% endfor -%} <font color="#616161"><ha-icon
+                  icon="mdi:square"></ha-icon></font> Geen gegevens · vervaagd:
+                  HELIOS draaide niet {%- else -%} Geen HELIOS-plan gevonden
                   (input_number.helios_optimizer_energy_plan), dus de staven
                   tonen de gewone prijsmarkeringen. {%- endif -%}
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -5283,15 +5456,22 @@ views:
                   set items = [('L', '#3b82f6', 'Laden van het net'), ('O',
                   '#22c55e', 'Ontladen'), ('H', '#f59e0b', 'Vasthouden'), ('V',
                   '#ec4899', 'Terugleveren'), ('Z', '#94a3b8', 'Alleen zon')]
-                  -%} {% for k, c, t in items -%} <font color="{{ c }}">■</font>
-                  {% if k == a %}**{{ t }}** (nu){% else %}{{ t }}{% endif %} ·
-                  {% endfor -%} <font color="#616161">■</font> Geen gegevens ·
-                  vervaagd: niet Live (schaduwplan van Batterijplan, of wat HBC+
-                  draaide)
+                  -%} {% for k, c, t in items -%} <font color="{{ c }}"><ha-icon
+                  icon="mdi:square"></ha-icon></font> {% if k == a %}**{{ t }}**
+                  (nu){% else %}{{ t }}{% endif %} · {% endfor -%} <font
+                  color="#616161"><ha-icon icon="mdi:square"></ha-icon></font>
+                  Geen gegevens · vervaagd: niet Live (schaduwplan van
+                  Batterijplan, of wat HBC+ draaide)
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -5625,9 +5805,9 @@ views:
                       onder de ontlaadgrens. Voorbeeld: *02:10 hours (2.25 kWh ·
                       50%)*.
 
-                      - **Batterijvermogen**: alle batterijen samen, gemeten aan de
-                      AC-kant van de batterij (wat die uit het huisnet haalt);
-                      negatief is laden.
+                      - **Batterijvermogen**: alle batterijen samen, gemeten aan
+                      de AC-kant van de batterij (wat die uit het huisnet
+                      haalt); negatief is laden.
 
                       - **Zonnevermogen**: je zonnepanelensensor uit
                       *Instellingen → Installatie*, of *Niet ingesteld*.
@@ -5676,8 +5856,10 @@ views:
             vertical: false
             features_position: bottom
             card_mod:
-              style: |
-                {% set bat = states('sensor.house_total_battery_power') | float(0) %}
+              style: >
+                {% set bat = states('sensor.house_total_battery_power') |
+                float(0) %}
+
                 ha-card {
                   border: 2px solid {{ '#8bc34a' if bat > 20 else 'rgba(var(--rgb-primary-text-color), 0.22)' }} !important;
                 }
@@ -6481,12 +6663,20 @@ views:
                   border: 2px solid var(--primary-color) !important;
                 }
           - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             heading: Info en handleidingen
             heading_style: title
             icon: mdi:book-open-page-variant
             grid_options:
               rows: 1
           - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             icon: mdi:book-open-variant
             heading: Gebruikershandleiding
             heading_style: subtitle
@@ -6494,6 +6684,21 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
           - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            icon: mdi:help-circle-outline
+            heading: Problemen oplossen
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             icon: mdi:spider
             heading_style: subtitle
             tap_action:
@@ -6501,9 +6706,17 @@ views:
               navigation_path: /home-battery-control-plus/problem-solver
             heading: Logging
           - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             content: -----
             text_only: true
           - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             icon: mdi:star-check-outline
             heading: Bevalt HBC+? Geef het een ster
             heading_style: subtitle
@@ -6511,9 +6724,17 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
           - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
             text_only: true
           - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             icon: mdi:coffee-outline
             heading: Blij met HBC+? Steun het via Ko-fi
             heading_style: subtitle
@@ -6521,7 +6742,13 @@ views:
               action: url
               url_path: https://ko-fi.com/I1C32BQGZP
           - type: markdown
-            content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            content: >-
+              [![Houd HBC+
+              opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
       - type: grid
         cards:
@@ -6544,42 +6771,117 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
+                    content: >-
                       **De prijslijst.**
 
-                      Per interval: de prijs van vandaag en morgen in ct/kWh, het plan en de trend. De prijzen van morgen verschijnen zodra ze gepubliceerd zijn, meestal 's middags.
 
-                      **De kolommen Plan.** De regel *Plan* boven de lijst zegt wiens plan ze tonen: de eigen prijsmarkering van HBC+, Batterijplan (regelmodus *Extern* met *Batterijplan*) of HELIOS (*Extern* met *HELIOS*). Een — betekent dat er voor dat interval geen plan is.
+                      Per interval: de prijs van vandaag en morgen in ct/kWh,
+                      het plan en de trend. De prijzen van morgen verschijnen
+                      zodra ze gepubliceerd zijn, meestal 's middags.
+
+
+                      **De kolommen Plan.** De regel *Plan* boven de lijst zegt
+                      wiens plan ze tonen: de eigen prijsmarkering van HBC+,
+                      Batterijplan (control mode *External* met *Batterijplan*) of
+                      HELIOS (*External* met *HELIOS*). Een — betekent dat er voor
+                      dat interval geen plan is.
+
 
                       **Prijsmarkering van HBC+**
-                      - 🟢 **Goedkoop**: een van de goedkope intervallen van de dag.
+
+                      - 🟢 **Goedkoop**: een van de goedkope intervallen van de
+                      dag.
+
                       - 🔴 **Duur**: een van de dure intervallen van de dag.
+
                       - — **Gewoon**: niet goedkoop en niet duur.
 
+
                       **Batterijplan**
-                      - <font color="#3b82f6"><ha-icon icon="mdi:square"></ha-icon></font> **Laden van het net**: de batterijen laden van het net.
-                      - <font color="#22c55e"><ha-icon icon="mdi:square"></ha-icon></font> **Ontladen**: de batterijen leveren aan het huis.
-                      - <font color="#f59e0b"><ha-icon icon="mdi:square"></ha-icon></font> **Vasthouden**: de batterijen houden hun lading vast en staan stil.
-                      - <font color="#ec4899"><ha-icon icon="mdi:square"></ha-icon></font> **Terugleveren**: de batterijen leveren energie terug aan het net.
-                      - <font color="#94a3b8"><ha-icon icon="mdi:square"></ha-icon></font> **Alleen zon**: de batterijen laden alleen met zonne-overschot.
+
+                      - <font color="#3b82f6"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Laden van het net**:
+                      de batterijen laden van het net.
+
+                      - <font color="#22c55e"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Ontladen**: de
+                      batterijen leveren aan het huis.
+
+                      - <font color="#f59e0b"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Vasthouden**: de
+                      batterijen houden hun lading vast en staan stil.
+
+                      - <font color="#ec4899"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Terugleveren**: de
+                      batterijen leveren energie terug aan het net.
+
+                      - <font color="#94a3b8"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Alleen zon**: de
+                      batterijen laden alleen met zonne-overschot.
+
 
                       **HELIOS**
-                      - <font color="#4caf50"><ha-icon icon="mdi:square"></ha-icon></font> **Buy**: inkopen tegen een lage prijs met winst, de batterijen laden van het net.
-                      - <font color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font> **Charge**: laden omdat de batterijen onder hun minimale SoC zitten.
-                      - <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Limit**: laden met alleen zon, maar onder het maximale laadvermogen, ook bij genoeg zon.
-                      - <font color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font> **Charge Solar**: laden met alleen zon, nooit van het net.
-                      - <font color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> **Sell**: verkopen tegen een hoge prijs met winst, de batterijen ontladen naar het net.
-                      - <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font> **Discharge**: ontladen omdat de batterijen boven hun maximale SoC zitten.
-                      - <font color="#00bcd4"><ha-icon icon="mdi:square"></ha-icon></font> **NOM** (zelfverbruik; NOM-A, NOM-B, NOM-Z): voorkomt afname/teruglevering.
-                      - <font color="#009688"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-C** (nul-teruglevering; NOM-CS, NOM-CN, NOM-CZ): de batterijen zijn leeg en ontladen dus niet.
-                      - <font color="#3f51b5"><ha-icon icon="mdi:square"></ha-icon></font> **NOM-D** (nul-afname; NOM-D, NOM-DZ): de batterijen zijn vol en laden dus niet.
-                      - <font color="#9e9e9e"><ha-icon icon="mdi:square"></ha-icon></font> **Standby**: geen netactiviteit; peak shaving kan actief zijn.
-                      - <font color="#e0e0e0"><ha-icon icon="mdi:square"></ha-icon></font> **Skipped**: een interval in het verleden, geen strategie.
-                      - <font color="#ff0000"><ha-icon icon="mdi:square"></ha-icon></font> **Rood**: *Unknown* (HELIOS heeft nog geen strategie bepaald) of een naam die HBC+ niet kent.
 
-                      Sluit de lijst door nog eens op de gemarkeerde badge **Prijzen** te tikken.
+                      - <font color="#4caf50"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Buy**: inkopen tegen
+                      een lage prijs met winst, de batterijen laden van het net.
 
-                      [Meer in de gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#price)
+                      - <font color="#8bc34a"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Charge**: laden
+                      omdat de batterijen onder hun minimale SoC zitten.
+
+                      - <font color="#cdaa39"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Charge Limit**:
+                      laden met alleen zon, maar onder het maximale
+                      laadvermogen, ook bij genoeg zon.
+
+                      - <font color="#cddc39"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Charge Solar**:
+                      laden met alleen zon, nooit van het net.
+
+                      - <font color="#ff9800"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Sell**: verkopen
+                      tegen een hoge prijs met winst, de batterijen ontladen
+                      naar het net.
+
+                      - <font color="#9c27b0"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Discharge**:
+                      ontladen omdat de batterijen boven hun maximale SoC
+                      zitten.
+
+                      - <font color="#00bcd4"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **NOM** (zelfverbruik;
+                      NOM-A, NOM-B, NOM-Z): voorkomt afname/teruglevering.
+
+                      - <font color="#009688"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **NOM-C**
+                      (nul-teruglevering; NOM-CS, NOM-CN, NOM-CZ): de batterijen
+                      zijn leeg en ontladen dus niet.
+
+                      - <font color="#3f51b5"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **NOM-D** (nul-afname;
+                      NOM-D, NOM-DZ): de batterijen zijn vol en laden dus niet.
+
+                      - <font color="#9e9e9e"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Standby**: geen
+                      netactiviteit; peak shaving kan actief zijn.
+
+                      - <font color="#e0e0e0"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Skipped**: een
+                      interval in het verleden, geen strategie.
+
+                      - <font color="#ff0000"><ha-icon
+                      icon="mdi:square"></ha-icon></font> **Rood**: *Unknown*
+                      (HELIOS heeft nog geen strategie bepaald) of een naam die
+                      HBC+ niet kent.
+
+
+                      Sluit de lijst door nog eens op de gemarkeerde badge
+                      **Prijzen** te tikken.
+
+
+                      [Meer in de
+                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#price)
             card_mod:
               style: >
                 .container:focus, .container:focus-visible,
@@ -6633,8 +6935,13 @@ views:
               (its plan chart legend) -#} {%- set bp_col = {'L': '#3b82f6', 'O':
               '#22c55e', 'H': '#f59e0b', 'V': '#ec4899', 'Z': '#94a3b8'} -%} {#-
               HELIOS strategy colours (its dashboard legend) -#} {%- set he_col
-              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge': '#9c27b0', 'NOM-A': '#00bcd4', 'Buy': '#4caf50', 'Charge': '#8bc34a', 'Charge Limit': '#cdaa39', 'Charge Solar': '#cddc39', 'NOM-B': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688', 'NOM-D': '#3f51b5', 'Standby': '#9e9e9e', 'NOM-CZ': '#009688', 'NOM-DZ': '#3f51b5', 'NOM-Z': '#00bcd4'} -%}
-              {%- if mode == 'bp' %}
+              = {'Skipped': '#e0e0e0', 'Sell': '#ff9800', 'Discharge':
+              '#9c27b0', 'NOM-A': '#00bcd4', 'Buy': '#4caf50', 'Charge':
+              '#8bc34a', 'Charge Limit': '#cdaa39', 'Charge Solar': '#cddc39',
+              'NOM-B': '#00bcd4', 'NOM-CS': '#009688', 'NOM-CN': '#009688',
+              'NOM-D': '#3f51b5', 'Standby': '#9e9e9e', 'NOM-CZ': '#009688',
+              'NOM-DZ': '#3f51b5', 'NOM-Z': '#00bcd4'} -%} {%- if mode == 'bp'
+              %}
 
 
               **Plan:** Batterijplan {%- elif mode == 'bp_none' %}
@@ -6667,10 +6974,12 @@ views:
               elif mode == 'helios' -%} <font color="#4caf50"><ha-icon
               icon="mdi:square"></ha-icon></font> Buy  <font
               color="#8bc34a"><ha-icon icon="mdi:square"></ha-icon></font>
-              Charge <font color="#cdaa39"><ha-icon icon="mdi:square"></ha-icon></font> Charge Limit  <font color="#cddc39"><ha-icon
-              icon="mdi:square"></ha-icon></font> Charge Solar  <font
-              color="#ff9800"><ha-icon icon="mdi:square"></ha-icon></font> Sell
-              <font color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font>
+              Charge <font color="#cdaa39"><ha-icon
+              icon="mdi:square"></ha-icon></font> Charge Limit  <font
+              color="#cddc39"><ha-icon icon="mdi:square"></ha-icon></font>
+              Charge Solar  <font color="#ff9800"><ha-icon
+              icon="mdi:square"></ha-icon></font> Sell <font
+              color="#9c27b0"><ha-icon icon="mdi:square"></ha-icon></font>
               Discharge  <font color="#00bcd4"><ha-icon
               icon="mdi:square"></ha-icon></font> NOM <font
               color="#009688"><ha-icon icon="mdi:square"></ha-icon></font>
@@ -6783,7 +7092,7 @@ views:
 
                   p:not(:has(table)) ha-icon {
                     --mdc-icon-size: 1.2em;
-                    vertical-align: -0.2em;
+                    vertical-align: 0.14em;
                   }
 
                   table {
@@ -6800,8 +7109,9 @@ views:
                     scroll-margin-top: 2.5em;
                   }
 
-                  /* Frame drawn inside the cells (inset shadows): a collapsed border sits half
-                  outside the table and Edge on Windows clips its right edge at the scroll box */
+                  /* Frame drawn inside the cells (inset shadows): a collapsed
+                  border sits half outside the table and Edge on Windows clips
+                  its right edge at the scroll box */
 
                   tbody tr:has(td b) td {
                     box-shadow: inset 0 1.5px 0 var(--primary-text-color), inset 0 -1.5px 0 var(--primary-text-color);
@@ -6824,6 +7134,9 @@ views:
                   }
           - type: heading
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6842,6 +7155,9 @@ views:
               rows: 1
           - type: heading
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6861,6 +7177,31 @@ views:
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
           - type: heading
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            icon: mdi:help-circle-outline
+            heading: Problemen oplossen
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6880,6 +7221,9 @@ views:
             heading: Logging
           - type: markdown
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6895,6 +7239,9 @@ views:
             text_only: true
           - type: heading
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6914,6 +7261,9 @@ views:
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
           - type: markdown
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6929,6 +7279,9 @@ views:
             text_only: true
           - type: heading
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6948,6 +7301,9 @@ views:
               url_path: https://ko-fi.com/I1C32BQGZP
           - type: markdown
             visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
               - condition: or
                 conditions:
                   - condition: state
@@ -6959,7 +7315,9 @@ views:
                   - condition: state
                     entity: sensor.hbc_steered_by
                     state: HELIOS
-            content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            content: >-
+              [![Houd HBC+
+              opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
         visibility:
           - condition: state
@@ -7022,7 +7380,7 @@ views:
                       Sell.**
 
 
-                      Deze instellingen tellen telkens als die stand draait:
+                      Deze instellingen gelden zodra die strategie actief is:
                       gekozen onder Manual, of gebruikt door een periode
                       (Schedule) of een prijsklasse (Price).
 
@@ -7043,11 +7401,12 @@ views:
                       stopt *Sell until SoC* 20 % bij ongeveer 29 % bruto SoC.
 
 
-                      Is het doel bereikt, dan draait de strategie onder
+                      Is het doel bereikt, dan schakelt HBC+ over naar de
+                      strategie onder
                       *overschakelen naar*.
 
 
-                      De strategie die nu draait, heeft een blauw kader. In
+                      De strategie die nu actief is, heeft een blauw kader. In
                       Dashboard mode verschijnt alleen die; Self-consumption,
                       Solar only, Zero import, Standby en Stop hebben hier geen
                       instellingen en verschijnen als één blauwe kaart.
@@ -7244,7 +7603,7 @@ views:
                     state: solar forecast
                 row:
                   entity: input_number.house_battery_solar_reserved_for_house
-                  name: Zon gereserveerd voor huis
+                  name: Zonnestroom voor eigen verbruik
               - type: conditional
                 conditions:
                   - entity: input_select.house_battery_strategy_charge_goal
@@ -7875,7 +8234,7 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Wat er draait nadat Charge zijn doel heeft bereikt.**
+                      **Wat er gebeurt als Charge het doel heeft bereikt.**
                       Standaard *Charge PV* (Solar only).
 
 
@@ -8077,37 +8436,39 @@ views:
                       goedkoopste kwartieren.**
 
 
-                      - **Venster vanaf / Klaar om**: de periode waarin hij mag
-                      laden, bijvoorbeeld 00:00–07:00. Draait Price of Schedule
-                      Charge Deadline, dan volgen deze velden vanzelf en zijn ze
-                      verborgen: de goedkope uren van Price (van het eerste
+                      - **Laden vanaf / Klaar om**: de periode waarin de
+                      batterijen mogen laden, bijvoorbeeld 00:00–07:00. Als
+                      Price of Schedule Charge Deadline gebruikt, vult HBC+ deze
+                      velden zelf in en zie je ze niet: de goedkope uren van Price (van het eerste
                       goedkope blok van de dag tot het eind van het laatste), of
                       *Van* en *Tot* van het Schedule-tijdvak dat op Charge
                       deadline staat. Een blok of tijdvak over middernacht
-                      (23:00–03:00) blijft één geheel, zodat hij de hele nacht
-                      laadt. Het vak erboven toont het venster.
+                      (23:00–03:00) blijft één geheel, zodat het laden de hele
+                      nacht door kan gaan. Het vak erboven toont het venster.
 
                       - **Laden tot**: batterijen vol, een laadtoestand (netto
                       SoC: 0 % bij de ontlaadgrens, 100 % bij de laadgrens) of
                       een energiereserve in kWh.
 
-                      - **Rekenen op zon** (standaard uit): trekt de zon die
-                      vandaag nog voorspeld is af van wat hij van het net koopt.
+                      - **Rekening houden met zon** (standaard uit): trekt de
+                      zon die vandaag nog wordt verwacht af van wat je van het
+                      net koopt.
 
                       - **Vasthouden tot deadline**: als het doel bereikt is,
                       het vasthouden tot *Klaar om* in plaats van eerder om te
                       schakelen.
 
-                      - **Prijsgestuurd tempo** (1–5): hoeveel harder het
+                      - **Harder laden bij lage prijs** (1–5): hoeveel harder het
                       goedkoopste kwartier laadt dan het duurste in het venster;
                       3 = drie keer zo hard.
 
-                      - **Daarna**: de stand die draait na *Klaar om*.
+                      - **Daarna**: de strategie na *Klaar om*.
 
 
                       Voorbeeld: 6 kWh te laden, venster 00:00–07:00,
-                      goedkoopste kwartieren 02:00–04:30 → hij laadt in die
-                      kwartieren met ongeveer 2,4 kW en is om 04:30 klaar.
+                      goedkoopste kwartieren 02:00–04:30 → de batterijen laden
+                      in die kwartieren met ongeveer 2,4 kW en zijn om 04:30
+                      klaar.
 
 
                       [Meer in de
@@ -8209,7 +8570,7 @@ views:
                       - Time slot
                 row:
                   entity: input_datetime.house_battery_deadline_start
-                  name: Venster vanaf
+                  name: Laden vanaf
               - type: conditional
                 conditions:
                   - entity: sensor.deadline_pacing
@@ -8226,11 +8587,11 @@ views:
               - entity: input_number.house_battery_deadline_target_energy
                 name: Doel energiereserve
               - entity: input_boolean.house_battery_deadline_reserve_pv
-                name: Rekenen op zon
+                name: Rekening houden met zon
               - entity: input_boolean.house_battery_deadline_hold_after_target
                 name: Vasthouden tot deadline
               - entity: input_number.house_battery_deadline_price_ratio
-                name: Prijsgestuurd tempo
+                name: Harder laden bij lage prijs
               - entity: input_select.house_battery_deadline_reached
                 name: Daarna
             card_mod:
@@ -8446,7 +8807,7 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Wat er draait nadat Sell zijn doel heeft bereikt.**
+                      **Wat er gebeurt als Sell het doel heeft bereikt.**
                       Standaard *Charge PV* (Solar only).
 
 
@@ -8573,6 +8934,117 @@ views:
                       - Price
                       - External
           - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            heading: Info en handleidingen
+            heading_style: title
+            icon: mdi:book-open-page-variant
+            grid_options:
+              rows: 1
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            icon: mdi:book-open-variant
+            heading: Gebruikershandleiding
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            icon: mdi:help-circle-outline
+            heading: Problemen oplossen
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            icon: mdi:spider
+            heading_style: subtitle
+            tap_action:
+              action: navigate
+              navigation_path: /home-battery-control-plus/problem-solver
+            heading: Logging
+          - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            content: -----
+            text_only: true
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            icon: mdi:star-check-outline
+            heading: Bevalt HBC+? Geef het een ster
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
+          - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
+            text_only: true
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            icon: mdi:coffee-outline
+            heading: Blij met HBC+? Steun het via Ko-fi
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://ko-fi.com/I1C32BQGZP
+          - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            content: >-
+              [![Houd HBC+
+              opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
+            text_only: true
+      - type: grid
+        visibility:
+          - condition: state
+            entity: input_boolean.hbc_show_info
+            state: 'on'
+          - condition: state
+            entity: input_boolean.hbc_show_batteries
+            state: 'off'
+          - condition: state
+            entity: input_boolean.house_battery_control_show_price_list
+            state: 'off'
+          - condition: or
+            conditions:
+              - condition: state
+                entity: input_select.marstek_master_battery_mode
+                state_not: Full control
+              - condition: state
+                entity: input_boolean.hbc_show_strategy
+                state: 'off'
+              - condition: state
+                entity: sensor.hbc_steered_by
+                state: HELIOS
+        cards:
+          - type: heading
             heading: Info en handleidingen
             heading_style: title
             icon: mdi:book-open-page-variant
@@ -8585,6 +9057,13 @@ views:
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
+          - type: heading
+            icon: mdi:help-circle-outline
+            heading: Problemen oplossen
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen
           - type: heading
             icon: mdi:spider
             heading_style: subtitle
@@ -8613,7 +9092,9 @@ views:
               action: url
               url_path: https://ko-fi.com/I1C32BQGZP
           - type: markdown
-            content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
+            content: >-
+              [![Houd HBC+
+              opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
     cards: []
     header:
@@ -8621,7 +9102,7 @@ views:
         type: markdown
         text_only: true
         content: |-
-          {%- set dash = '1.3.1' -%} <center><img
+          {%- set dash = '1.3.2' -%} <center><img
             src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
             Battery Control Plus" height="72"></center>
     max_columns: 3
@@ -9373,9 +9854,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9430,6 +9911,20 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Rendement (7 dagen): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Rendement: {{ 'eerste waarde ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d-%-m') if state_attr(re, 'first_value') else 'meting start om 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9440,12 +9935,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Instellingen
+                  type: attribute
+                  entity: input_select.marstek_m1_phase
+                  attribute: settings
+                  name: Instellingen Marstek M1
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9477,9 +9977,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9534,6 +10034,20 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Rendement (7 dagen): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Rendement: {{ 'eerste waarde ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d-%-m') if state_attr(re, 'first_value') else 'meting start om 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9544,12 +10058,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Instellingen
+                  type: attribute
+                  entity: input_select.marstek_m2_phase
+                  attribute: settings
+                  name: Instellingen Marstek M2
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9585,9 +10104,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9642,6 +10161,20 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Rendement (7 dagen): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Rendement: {{ 'eerste waarde ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d-%-m') if state_attr(re, 'first_value') else 'meting start om 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9652,12 +10185,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Instellingen
+                  type: attribute
+                  entity: input_select.marstek_m3_phase
+                  attribute: settings
+                  name: Instellingen Marstek M3
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9693,9 +10231,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9750,6 +10288,20 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Rendement (7 dagen): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Rendement: {{ 'eerste waarde ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d-%-m') if state_attr(re, 'first_value') else 'meting start om 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9760,12 +10312,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Instellingen
+                  type: attribute
+                  entity: input_select.marstek_m4_phase
+                  attribute: settings
+                  name: Instellingen Marstek M4
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9801,9 +10358,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9858,6 +10415,20 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Rendement (7 dagen): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Rendement: {{ 'eerste waarde ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d-%-m') if state_attr(re, 'first_value') else 'meting start om 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9868,12 +10439,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Instellingen
+                  type: attribute
+                  entity: input_select.marstek_m5_phase
+                  attribute: settings
+                  name: Instellingen Marstek M5
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -9909,9 +10485,9 @@ views:
               {%- set soc = states('sensor.' ~ m ~ '_battery_state_of_charge') |
               float(none) -%}
 
-              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power') |
-              float(states('sensor.' ~ m ~ '_battery_power') | float(0) * -1))) |
-              round(0) | int -%}
+              {%- set p = (0 - (states('sensor.hbc_' ~ m[8:] ~ '_battery_power')
+              | float(states('sensor.' ~ m ~ '_battery_power') | float(0) *
+              -1))) | round(0) | int -%}
 
               {%- set lo = states('input_number.' ~ m ~
               '_discharging_cutoff_capacity') | float(11) -%}
@@ -9966,6 +10542,20 @@ views:
               | round(1) }} kW, in {{ (states('number.' ~ m ~
               '_max_charge_power') | float(0) / 1000) | round(1) }} kW</font>
 
+              {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
+
+              {%- if states(re) | float(none) is not none -%}
+
+              {{- '<br>' }}<font color="grey">Rendement (7 dagen): {{ states(re)
+              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
+              'status') in ['low', 'check'] else '' }}</font>
+
+              {%- elif states[re] and state_attr(re, 'status') in ['collecting', none] -%}
+
+              {{- '<br>' }}<font color="grey">Rendement: {{ 'eerste waarde ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d-%-m') if state_attr(re, 'first_value') else 'meting start om 00:05' }}</font>
+
+              {%- endif -%}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9976,12 +10566,17 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: section
-                  label: Instellingen
+                  type: attribute
+                  entity: input_select.marstek_m6_phase
+                  attribute: settings
+                  name: Instellingen Marstek M6
+                  icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
-                      .divider { display: none; }
-                      .label { margin-top: 0 !important; }
+                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -10009,6 +10604,8 @@ views:
           - type: heading
             heading: Levensduur batterijen
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:medication
           - type: heading
             icon: mdi:information
@@ -10379,6 +10976,8 @@ views:
           - type: heading
             heading: Batterijkalibratie
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:battery-sync
           - type: heading
             icon: mdi:information
@@ -10396,20 +10995,20 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Houdt de laadtoestand van de batterij eerlijk.**
+                      **Zorgt dat het laadpercentage blijft kloppen.**
 
 
                       In de winter wordt een batterij soms wekenlang niet vol,
-                      en dan loopt zijn laadtoestand uit de pas. Is een batterij
-                      *Kalibreren na* dagen (standaard 14) niet vol geweest, dan
-                      laadt HBC+ hem één keer tot 100 %.
+                      en dan klopt het laadpercentage niet meer. Als een
+                      batterij langer dan *Kalibreren na* (standaard 14 dagen)
+                      niet vol is geweest, laadt HBC+ die één keer tot 100 %.
 
 
                       Om 15:05, als de prijzen van morgen binnen zijn, kijkt
-                      HBC+ welke batterijen aan de beurt zijn. Vult de zon van
-                      morgen ze, dan wordt er niets gepland. Anders kiest hij
-                      het goedkoopste blok tussen 00:00 en *Vol om* en stuurt je
-                      een melding. Daarna gaan alle instellingen terug. Op
+                      HBC+ welke batterijen aan de beurt zijn. Als de zon ze
+                      morgen vol krijgt, plant HBC+ niets. Anders kiest HBC+ het
+                      goedkoopste blok tussen 00:00 en *Vol om* en stuurt je
+                      een melding. Daarna zet HBC+ alle instellingen terug. Op
                       *Notify* krijg je alleen de melding.
 
 
@@ -10472,8 +11071,8 @@ views:
               {%- elif p == 'running' -%}
 
               <ha-alert alert-type="warning" title="{{ b }} wordt
-              gekalibreerd"><br>Laden tot 100 % tot {{ j.get('e') }}. Je
-              instellingen gaan daarna terug.</ha-alert>
+              gekalibreerd"><br>Laden tot 100 % tot {{ j.get('e') }}. Daarna zet
+              HBC+ je instellingen terug.</ha-alert>
 
               {%- elif p == 'planned' -%}
 
@@ -10490,8 +11089,8 @@ views:
               {%- elif p == 'gave_up' -%}
 
               <ha-alert alert-type="error" title="{{ b }}: kalibratie
-              opgegeven"><br>Na 3 nachten geen volle lading. Hij begint opnieuw
-              zodra de batterij vol is geweest.</ha-alert>
+              opgegeven"><br>Na 3 nachten geen volle lading. HBC+ probeert het
+              weer zodra de batterij vol is geweest.</ha-alert>
 
               {%- elif due -%}
 
@@ -10532,8 +11131,8 @@ views:
                 text: >-
                   Nu tot 100 % laden, van het net tegen de prijzen van vandaag?
                   HBC+ neemt elke batterij die aan de beurt is, of anders de
-                  batterij die het langst niet vol is geweest. Je instellingen
-                  gaan daarna terug.
+                  batterij die het langst niet vol is geweest. Daarna zet HBC+
+                  je instellingen terug.
             icon_tap_action:
               action: perform-action
               perform_action: script.hbc_calibration_now
@@ -10541,8 +11140,8 @@ views:
                 text: >-
                   Nu tot 100 % laden, van het net tegen de prijzen van vandaag?
                   HBC+ neemt elke batterij die aan de beurt is, of anders de
-                  batterij die het langst niet vol is geweest. Je instellingen
-                  gaan daarna terug.
+                  batterij die het langst niet vol is geweest. Daarna zet HBC+
+                  je instellingen terug.
             visibility:
               - condition: state
                 entity: input_select.house_battery_calibration_mode
@@ -10613,8 +11212,11 @@ views:
                   type: attribute
                   entity: sensor.hbc_calibration_due
                   attribute: settings
-                  name: Instellingen
+                  name: Instellingen batterijkalibratie
                   icon: mdi:cog-outline
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
                   card_mod:
                     style: |
                       hui-generic-entity-row > * { display: none !important; }
@@ -10637,6 +11239,8 @@ views:
           - type: heading
             heading: Fasetest batterijen
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:sine-wave
           - type: heading
             icon: mdi:information
@@ -10663,9 +11267,9 @@ views:
                       - Het duurt 1 tot 3 minuten per batterij. Daarna neemt je
                       strategie het weer over.
 
-                      - Eerst draait de installatiecontrole van de view
-                      Instellingen. Vindt die een probleem dat in de weg zit,
-                      dan wordt er niets gemeten.
+                      - Eerst loopt de installatiecontrole van het tabblad
+                      Instellingen. Als die een probleem vindt dat de test
+                      hindert, wordt er niets gemeten.
 
 
                       De test verandert je fasekaart nooit. Wijkt een gemeten
@@ -10699,12 +11303,14 @@ views:
               {%- set why = state_attr('sensor.hbc_self_test_phases', 'reason')
               or '' -%}
 
-              {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_phases',
+              {%- set ts =
+              as_timestamp(state_attr('sensor.hbc_self_test_phases',
               'finished'), none) -%}
 
               {%- set when = '' if ts is none else (('vandaag ' if ts |
               timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
-              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
+              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M'))
+              -%}
 
               {%- set ns = namespace(ids=[], lines=[], m=[]) -%}
 
@@ -10717,8 +11323,8 @@ views:
                 {%- endif -%}
               {%- endfor -%}
 
-              {%- set last = '<br><b>Laatste test:</b> <font color="grey">' ~ when ~
-              '</font>' if when else '' -%}
+              {%- set last = '<br><b>Laatste test:</b> <font color="grey">' ~
+              when ~ '</font>' if when else '' -%}
 
               {%- set meas = '<br><b>Gemeten:</b> <font color="grey">' ~ ns.m |
               join(' · ') ~ '</font>' if ns.m else '' -%}
@@ -10728,37 +11334,42 @@ views:
               {%- if is_state_attr('sensor.hbc_self_test_status', 'step',
               'phase_detection') -%}
 
-              <ha-alert alert-type="info"
-              title="Fasen meten"><br>Telkens laadt één batterij met 800 W.</ha-alert>
+              <ha-alert alert-type="info" title="Fasen meten"><br>Telkens laadt
+              één batterij met 800 W.</ha-alert>
 
               {%- else -%}
 
-              <ha-alert alert-type="info"
-              title="Installatiecontrole loopt"><br>Eerst wordt de installatie gecontroleerd…</ha-alert>
+              <ha-alert alert-type="info" title="Installatiecontrole
+              loopt"><br>Eerst wordt de installatie gecontroleerd…</ha-alert>
 
               {%- endif -%}
 
               {%- elif p in ['unknown', 'unavailable'] -%}
 
-              <ha-alert alert-type="info"
-              title="Fasen nog niet gemeten"><br>Druk na het installeren of wisselen van batterijen één keer op <b>Fasen meten</b>.</ha-alert>
+              <ha-alert alert-type="info" title="Fasen nog niet
+              gemeten"><br>Druk na het installeren of wisselen van batterijen
+              één keer op <b>Fasen meten</b>.</ha-alert>
 
               {%- elif p in ['ok', 'mismatch'] -%}
 
               <ha-alert alert-type="{{ 'warning' if ns.ids else 'success' }}"
-              title="{{ (ns.ids | join(', ') ~ ' op een andere fase') if ns.ids else
-              'Alle batterijen op de verwachte fase' }}">{{ meas }}{{ last }}{% for m in ns.lines
-              %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+              title="{{ (ns.ids | join(', ') ~ ' op een andere fase') if ns.ids
+              else 'Alle batterijen op de verwachte fase' }}">{{ meas }}{{ last
+              }}{% for m in ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
 
               {%- else -%}
 
-              <ha-alert alert-type="warning" title="{{ {'uncertain': 'Niet elke fase is zeker', 'skipped': 'Niet gemeten', 'not_started': 'Fasetest niet gestart', 'timeout': 'Fasetest duurde te lang', 'aborted': 'Fasetest gestopt', 'error': 'Fasetest mislukt'}.get(p,
-              'Fasetest: ' ~ p) }}">{{ meas }}{% if p == 'skipped'
-              %}<br><b>De installatiecontrole vond iets dat in de weg zit:</b> {{ why |
-              replace('not possible, see: ', '') }}. Los het op via de view Instellingen en meet dan opnieuw.{% elif p ==
-              'uncertain' %}<br>Meet opnieuw als het stroomverbruik in huis rustig is.{% elif why
-              %}<br><b>Reden:</b> {{ why }}{% endif %}{{ last }}{% for m in
-              ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+              <ha-alert alert-type="warning" title="{{ {'uncertain': 'Niet elke
+              fase is zeker', 'skipped': 'Niet gemeten', 'not_started':
+              'Fasetest niet gestart', 'timeout': 'Fasetest duurde te lang',
+              'aborted': 'Fasetest gestopt', 'error': 'Fasetest mislukt'}.get(p,
+              'Fasetest: ' ~ p) }}">{{ meas }}{% if p == 'skipped' %}<br><b>De
+              installatiecontrole vond iets dat in de weg zit:</b> {{ why |
+              replace('not possible, see: ', '') }}. Los het op via het tabblad
+              Instellingen en meet dan opnieuw.{% elif p == 'uncertain'
+              %}<br>Meet opnieuw als het stroomverbruik in huis rustig is.{%
+              elif why %}<br><b>Reden:</b> {{ why }}{% endif %}{{ last }}{% for
+              m in ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
 
               {%- endif -%}
 
@@ -10785,9 +11396,9 @@ views:
                 phase_detection: true
               confirmation:
                 text: >-
-                  De fasen meten? Elke batterij laadt om de beurt met
-                  800 W, zo'n 1 tot 3 minuten per batterij; daarna neemt je
-                  strategie het weer over.
+                  De fasen meten? Elke batterij laadt om de beurt met 800 W,
+                  zo'n 1 tot 3 minuten per batterij; daarna neemt je strategie
+                  het weer over.
             icon_tap_action:
               action: perform-action
               perform_action: script.hbc_selftest_run
@@ -10795,9 +11406,9 @@ views:
                 phase_detection: true
               confirmation:
                 text: >-
-                  De fasen meten? Elke batterij laadt om de beurt met
-                  800 W, zo'n 1 tot 3 minuten per batterij; daarna neemt je
-                  strategie het weer over.
+                  De fasen meten? Elke batterij laadt om de beurt met 800 W,
+                  zo'n 1 tot 3 minuten per batterij; daarna neemt je strategie
+                  het weer over.
             visibility:
               - condition: state
                 entity: sensor.hbc_self_test_status
@@ -10888,7 +11499,7 @@ views:
               confirmation:
                 text: >-
                   De gemeten fasen overnemen in de fasekaart (Marstek MN phase)?
-                  Batterijen op Own circuit blijven ongemoeid.
+                  Batterijen op Own circuit veranderen niet.
             visibility:
               - condition: numeric_state
                 entity: sensor.hbc_self_test_phase_changes
@@ -11224,7 +11835,7 @@ views:
           ### Fasebewaking
 
 
-          **Fasebewaking** houdt elke fase onder zijn netzekering en
+          **Fasebewaking** houdt elke fase onder de hoofdzekering en
           batterijgroep, _bijv. één actieve batterij per gedeelde fase_.
 
           **Peak shaving** houdt afname en teruglevering onder een grens, _bijv.
@@ -11274,8 +11885,9 @@ views:
 
                       {%- set dr = state_attr(e, 'discharge_room') -%}
 
-                      **Waarom deze batterij:** {{ state_attr(e, 'reason') or
-                      '—' }}<br>
+                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+
+                      **Waarom deze batterij:** {{ nl(state_attr(e, 'reason') or '—') }}<br>
 
                       **Sinds:** {{ when }}
 
@@ -11298,7 +11910,7 @@ views:
                       oranje vanaf 95%, rood vanaf 100%. <br><br>Voorbeeld: 3500
                       W teruglevering tegen een zekering van 3680 W is 95 %:
                       oranje. *Net t.o.v. zekering* is huis en batterijen samen
-                      tegen *Netzekering per fase*; *Batterijen t.o.v. groep* is
+                      tegen *Hoofdzekering per fase*; *Batterijen t.o.v. groep* is
                       alleen de batterijen tegen *Batterijgroep per fase*.
 
 
@@ -11334,6 +11946,8 @@ views:
               {%- set cr = state_attr(e, 'charge_room') -%}
 
               {%- set dr = state_attr(e, 'discharge_room') -%}
+
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
               {%- set would = (state_attr(e, 'would') or 'ok') | string -%}
 
@@ -11404,7 +12018,7 @@ views:
 
               {%- if mode != 'idle' -%}
 
-              <b>Standby</b> · {{ reason }}
+              <b>Standby</b> · {{ nl(reason) }}
 
               {%- elif ons.w -%}
 
@@ -11435,7 +12049,7 @@ views:
 
               <br><font color="#ff9800">⚠️ <b>{{ 'Zou corrigeren' if
               state_attr(e, 'guard_mode') == 'Monitor' else 'Corrigeert' }}:</b>
-              {{ would }}</font>
+              {{ nl(would) }}</font>
 
               {%- endif %}
 
@@ -11520,8 +12134,9 @@ views:
 
                       {%- set dr = state_attr(e, 'discharge_room') -%}
 
-                      **Waarom deze batterij:** {{ state_attr(e, 'reason') or
-                      '—' }}<br>
+                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+
+                      **Waarom deze batterij:** {{ nl(state_attr(e, 'reason') or '—') }}<br>
 
                       **Sinds:** {{ when }}
 
@@ -11544,7 +12159,7 @@ views:
                       oranje vanaf 95%, rood vanaf 100%. <br><br>Voorbeeld: 3500
                       W teruglevering tegen een zekering van 3680 W is 95 %:
                       oranje. *Net t.o.v. zekering* is huis en batterijen samen
-                      tegen *Netzekering per fase*; *Batterijen t.o.v. groep* is
+                      tegen *Hoofdzekering per fase*; *Batterijen t.o.v. groep* is
                       alleen de batterijen tegen *Batterijgroep per fase*.
 
 
@@ -11580,6 +12195,8 @@ views:
               {%- set cr = state_attr(e, 'charge_room') -%}
 
               {%- set dr = state_attr(e, 'discharge_room') -%}
+
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
               {%- set would = (state_attr(e, 'would') or 'ok') | string -%}
 
@@ -11650,7 +12267,7 @@ views:
 
               {%- if mode != 'idle' -%}
 
-              <b>Standby</b> · {{ reason }}
+              <b>Standby</b> · {{ nl(reason) }}
 
               {%- elif ons.w -%}
 
@@ -11681,7 +12298,7 @@ views:
 
               <br><font color="#ff9800">⚠️ <b>{{ 'Zou corrigeren' if
               state_attr(e, 'guard_mode') == 'Monitor' else 'Corrigeert' }}:</b>
-              {{ would }}</font>
+              {{ nl(would) }}</font>
 
               {%- endif %}
 
@@ -11766,8 +12383,9 @@ views:
 
                       {%- set dr = state_attr(e, 'discharge_room') -%}
 
-                      **Waarom deze batterij:** {{ state_attr(e, 'reason') or
-                      '—' }}<br>
+                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+
+                      **Waarom deze batterij:** {{ nl(state_attr(e, 'reason') or '—') }}<br>
 
                       **Sinds:** {{ when }}
 
@@ -11790,7 +12408,7 @@ views:
                       oranje vanaf 95%, rood vanaf 100%. <br><br>Voorbeeld: 3500
                       W teruglevering tegen een zekering van 3680 W is 95 %:
                       oranje. *Net t.o.v. zekering* is huis en batterijen samen
-                      tegen *Netzekering per fase*; *Batterijen t.o.v. groep* is
+                      tegen *Hoofdzekering per fase*; *Batterijen t.o.v. groep* is
                       alleen de batterijen tegen *Batterijgroep per fase*.
 
 
@@ -11826,6 +12444,8 @@ views:
               {%- set cr = state_attr(e, 'charge_room') -%}
 
               {%- set dr = state_attr(e, 'discharge_room') -%}
+
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
               {%- set would = (state_attr(e, 'would') or 'ok') | string -%}
 
@@ -11896,7 +12516,7 @@ views:
 
               {%- if mode != 'idle' -%}
 
-              <b>Standby</b> · {{ reason }}
+              <b>Standby</b> · {{ nl(reason) }}
 
               {%- elif ons.w -%}
 
@@ -11927,7 +12547,7 @@ views:
 
               <br><font color="#ff9800">⚠️ <b>{{ 'Zou corrigeren' if
               state_attr(e, 'guard_mode') == 'Monitor' else 'Corrigeert' }}:</b>
-              {{ would }}</font>
+              {{ nl(would) }}</font>
 
               {%- endif %}
 
@@ -11977,6 +12597,8 @@ views:
           - type: heading
             heading: Instellingen fasebewaking
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:sine-wave
           - type: heading
             icon: mdi:information
@@ -11998,9 +12620,9 @@ views:
 
 
                       - **Bewakingsmodus**: *Off*, *Monitor* (laat alleen zien
-                      wat hij zou doen) of *Enforce* (grijpt in).
+                      wat er zou gebeuren) of *Enforce* (grijpt in).
 
-                      - **Netzekering per fase**: huis en batterijen samen;
+                      - **Hoofdzekering per fase**: huis en batterijen samen;
                       **Batterijgroep**: alleen de batterijen.
 
                       - **Marge**: blijft vrij onder beide grenzen.
@@ -12142,6 +12764,8 @@ views:
           - type: markdown
             text_only: true
             content: >-
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+
               {%- set mode =
               states('input_select.house_battery_phase_guard_mode') -%}
 
@@ -12171,7 +12795,7 @@ views:
               {%- for ph in ['L1', 'L2', 'L3'] -%}{%- set w =
               (state_attr('sensor.hbc_phase_' ~ (ph | lower) ~ '_active',
               'would') or 'ok') | string -%}{%- if w not in ['ok', 'guard off']
-              -%}{%- set ns.w = ns.w + ['<b>' ~ ph ~ '</b>: ' ~ w] -%}{%- endif
+              -%}{%- set ns.w = ns.w + ['<b>' ~ ph ~ '</b>: ' ~ nl(w)] -%}{%- endif
               -%}{%- endfor -%}
 
               {%- set limits = '<b>Hoofdzekering:</b> <font color="grey">' ~
@@ -12203,7 +12827,7 @@ views:
 
               {%- elif mode == 'Monitor' and (f > 0 or ns.w) -%}
 
-              <ha-alert alert-type="warning" title="{{ f }} bevinding{{ 'en' if
+              <ha-alert alert-type="warning" title="{{ f }} aandachtspunt{{ 'en' if
               f != 1 }} die Enforce zou corrigeren"><br>{{ (ns.w | join('<br>')
               ~ '<br>') if ns.w }}Monitor meldt alleen. Zet
               <b>Bewakingsmodus</b> hieronder op Enforce zodra de fasekaart
@@ -12215,8 +12839,8 @@ views:
               grenzen"><br><b>Bewakingsmodus:</b> <font color="grey">{{ mode
               }}</font><br><b>Batterijen per fase:</b> <font color="grey">{{
               'gedeelde ruimte' if shared else 'één'
-              }}</font><br><b>Bevindingen:</b> <font color="grey">{{ f
-              }}</font><br>{{ limits }}{{ '<br><br>Monitor meldt alleen, hij
+              }}</font><br><b>Aandachtspunten:</b> <font color="grey">{{ f
+              }}</font><br>{{ limits }}{{ '<br><br>Monitor meldt alleen en
               corrigeert niet.' if mode == 'Monitor' }}</ha-alert>
 
               {%- endif -%}
@@ -12243,7 +12867,7 @@ views:
                 padding: 0
                 entities:
                   - entity: input_number.house_battery_phase_limit_w
-                    name: Netzekering per fase
+                    name: Hoofdzekering per fase
                   - entity: input_number.house_battery_phase_circuit_limit_w
                     name: Batterijgroep
                   - entity: input_number.house_battery_phase_margin_w
@@ -12285,16 +12909,18 @@ views:
             icon: mdi:transmission-tower
             heading: Netvermogensgrenzen & peak shaving
             heading_style: title
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:transmission-tower-import
-            heading: Netvermogensgrens afname
+            heading: Maximale afname
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Netvermogensgrens afname
+                  title: Maximale afname
                   content:
                     type: markdown
                     card_mod:
@@ -12306,14 +12932,14 @@ views:
 
                       Aan: de batterijen ontladen om de afname van het net onder
                       deze grens te houden, bijvoorbeeld voor het
-                      capaciteitstarief. Hij bepaalt ook hoe snel Charge laadt:
+                      capaciteitstarief. De grens bepaalt ook hoe snel Charge laadt:
                       het huis plus het laden blijft binnen de grens.
 
 
                       **Maandpiek volgen.** Zodra de hoogste kwartierpiek van
                       deze maand meer dan de *bandbreedte* boven de grens ligt,
-                      staat de maandpiek al vast: daaronder afvlakken verlaagt
-                      de rekening niet meer. De grens gaat dan voor de rest van
+                      staat de maandpiek al vast: daaronder blijven levert je
+                      dan niets meer op. De grens gaat dan voor de rest van
                       de maand omhoog naar die piek, zodat de batterijen hun
                       energie houden. Op de 1e komt de oorspronkelijke grens
                       terug. Nodig: `sensor.p1_meter_peak_demand_current_month`
@@ -12400,7 +13026,7 @@ views:
 
               <ha-alert alert-type="info" title="Peak shaving bij afname staat
               uit"><br>De batterijen begrenzen de afname van het net
-              niet.<br>Charge draait op vol vermogen.</ha-alert>
+              niet.<br>Charge laadt op vol vermogen.</ha-alert>
 
               {%- elif is_state('input_select.hbc_captar_limit_type', 'Quarter
               budget') -%}
@@ -12540,16 +13166,18 @@ views:
           - type: heading
             icon: ''
             heading_style: title
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:transmission-tower-export
-            heading: Netvermogensgrens teruglevering
+            heading: Maximale teruglevering
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Netvermogensgrens teruglevering
+                  title: Maximale teruglevering
                   content:
                     type: markdown
                     card_mod:
@@ -12560,7 +13188,7 @@ views:
 
 
                       Aan: de batterijen houden de teruglevering onder deze
-                      grens. Hij bepaalt ook hoe snel Sell ontlaadt: wat naar
+                      grens. De grens bepaalt ook hoe snel Sell ontlaadt: wat naar
                       het net gaat, blijft binnen de grens.
 
 
@@ -12598,7 +13226,7 @@ views:
 
               <ha-alert alert-type="info" title="Peak shaving bij teruglevering
               staat uit"><br>De batterijen begrenzen de teruglevering
-              niet.<br>Sell draait op vol vermogen.</ha-alert>
+              niet.<br>Sell ontlaadt op vol vermogen.</ha-alert>
 
               {%- else -%}
 
@@ -12658,7 +13286,7 @@ views:
                     content: >-
                       Elk kwartier rekent HBC+ twee rekeningen uit, tegen de
                       inkoop- en terugleverprijs van dat kwartier: wat je
-                      energie **met** de batterijen kostte, en wat hij
+                      energie **met** de batterijen kostte, en wat die
                       **zonder** had gekost. Het verschil is je besparing: groen
                       als de batterijen geld bespaarden, rood als ze meer
                       kostten (bijvoorbeeld op een dag dat ze van het net
@@ -12681,7 +13309,7 @@ views:
                       'quarters_missing') | int(0) -%}
 
                       {%- if m > 0 %} {{ m }} kwartier{{ 'en' if m != 1 }} kon{{
-                      'den' if m != 1 }} niet worden gewaardeerd (Home Assistant
+                      'den' if m != 1 }} niet worden berekend (Home Assistant
                       lag eruit, of geen prijs).{% endif %}
 
 
@@ -12737,7 +13365,7 @@ views:
               Energiekosten vandaag: <b>{{ eur(cw) }}</b> met batterijen · <b>{{
               eur(cwo) }}</b> zonder{%- if m > 0 %}<br><font color="grey">{{ m
               }} kwartier{{ 'en' if m != 1 }} kon{{ 'den' if m != 1 }} niet
-              gewaardeerd worden.</font>{% endif %}
+              berekend worden.</font>{% endif %}
             card_mod:
               style:
                 .: |
@@ -12757,6 +13385,8 @@ views:
           - type: heading
             heading: Besparing per dag, laatste 30 dagen
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:chart-bar
           - type: heading
             icon: mdi:information
@@ -12983,21 +13613,21 @@ views:
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
           - type: heading
-            heading: Rondgangsrendement
+            heading: Batterijrendement
             heading_style: title
             icon: mdi:battery-sync
             grid_options:
               rows: 1
           - type: heading
             icon: mdi:information
-            heading: Wat rondgangsrendement betekent
+            heading: Wat batterijrendement betekent
             heading_style: subtitle
             tap_action:
               action: fire-dom-event
               browser_mod:
                 service: browser_mod.popup
                 data:
-                  title: Wat rondgangsrendement betekent
+                  title: Wat batterijrendement betekent
                   content:
                     type: markdown
                     card_mod:
@@ -13013,15 +13643,21 @@ views:
                       laden 8,5 kWh terug; de rest gaat als warmte verloren.
 
 
-                      Er zijn 8 dagelijkse momentopnamen nodig, dus de eerste
+                      Er zijn 8 dagelijkse metingen nodig, dus de eerste
                       waarde komt na 7 dagen. Met minder dan 5 kWh geladen in
                       een week is er geen waarde. Boven 100 % of onder 50 %
                       betekent meestal dat een vermogenssensor het verkeerde
                       teken heeft.
 
 
-                      Uit het rendement stelt HBC+ een *Minimum spread* voor:
-                      het prijsverschil dat een goedkoop en een duur kwartier
+                      Met twee of meer batterijen toont een tabel elke batterij
+                      apart. ⚠️ betekent 5 punten of meer onder de andere. Een
+                      batterij moet die week 5 kWh geladen hebben. HBC+ past er
+                      niets op aan.
+
+
+                      Uit het rendement stelt HBC+ een *Minimaal prijsverschil*
+                      voor: het verschil dat een goedkoop en een duur kwartier
                       nodig hebben voordat een laad-en-ontlaadcyclus loont. Bij
                       85 % en een dure prijs van 40 ct is dat minstens 6 ct,
                       plus *Slijtagekosten*. Er verandert niets tot je op
@@ -13068,9 +13704,9 @@ views:
               {%- set due = (now() + timedelta(days=8 - n)).strftime('%-d %b')
               -%}
 
-              <ha-alert alert-type="info" title="Rondgangsrendement
-              meten"><br>{{ n }} van 8 dagelijkse momentopnamen<br>{{ bar(n, 8)
-              }}<br>Eerste waarde {{ due }} om 00:05<br>Minimum spread nu {{ cur
+              <ha-alert alert-type="info" title="Batterijrendement
+              meten"><br>{{ n }} van 8 dagelijkse metingen<br>{{ bar(n, 8)
+              }}<br>Eerste waarde {{ due }} om 00:05<br>Minimaal prijsverschil nu {{ cur
               | int }} ct; een voorstel volgt met de eerste waarde.</ha-alert>
 
               {%- elif eta is none -%}
@@ -13090,7 +13726,7 @@ views:
               <ha-alert alert-type="success" title="Rendement {{ eta | round(0)
               | int }} %"><br>Gemeten over de laatste 7 dagen.
 
-              {%- if sug is not none %}<br>Voorgestelde Minimum spread {{ sug |
+              {%- if sug is not none %}<br>Voorgesteld minimaal prijsverschil {{ sug |
               int }} ct (nu {{ cur | int }} ct){{ ': al in gebruik' if sug | int
               == cur | int else '' }}.{% endif %}</ha-alert>
 
@@ -13100,6 +13736,80 @@ views:
                 ha-markdown$: >
                   font[color="grey"] { color: var(--secondary-text-color)
                   !important; }
+          - type: entities
+            visibility:
+              - condition: numeric_state
+                entity: input_number.house_battery_count
+                above: 1
+            entities:
+              - type: custom:fold-entity-row
+                head:
+                  type: attribute
+                  entity: sensor.hbc_round_trip_efficiency
+                  attribute: settings
+                  name: Batterijdetails
+                  icon: mdi:table
+                  tap_action:
+                    action: fire-dom-event
+                    fold_row: true
+                  card_mod:
+                    style: |
+                      hui-generic-entity-row > * { display: none !important; }
+                open: false
+                padding: 0
+                entities:
+                  - type: custom:hui-markdown-card
+                    text_only: true
+                    content: >-
+                      {%- set ns = namespace(r=[], w=[]) -%}
+
+                      {%- macro kwh(v) -%}{{ (v | round(1) ~ ' kWh') if v is number else
+                      '–' }}{%- endmacro -%}
+
+                      {%- for i in range(1, 7) if i <=
+                      states('input_number.house_battery_count') | int(0) -%}
+                        {%- set e = 'sensor.hbc_m' ~ i ~ '_round_trip_efficiency' -%}
+                        {%- set st = state_attr(e, 'status') or ('wait' if states[e] else 'missing') -%}
+                        {%- if st -%}
+                          {%- set v = states(e) | float(0) | round(0) | int -%}
+                          {%- set fd = as_datetime(state_attr(e, 'first_value') or now().date() | string).strftime('%-d-%-m') -%}
+                          {%- set txt = {'ok': v ~ ' %', 'low': '**' ~ v ~ ' %** ⚠️', 'check': '**' ~ v ~ ' %** ⚠️', 'little': 'te weinig gebruikt',
+                                         'changed': 'gewijzigd, wacht een week', 'collecting': 'eerste waarde ' ~ fd, 'wait': 'start om 00:05', 'missing': 'geen sensor: werk hbc_savings.yaml bij'}.get(st, '–') -%}
+                          {%- set ns.r = ns.r + ['| M' ~ i ~ ' | ' ~ txt ~ ' | ' ~ kwh(state_attr(e, 'charged_kwh')) ~ ' | ' ~ kwh(state_attr(e, 'discharged_kwh')) ~ ' |'] -%}
+                          {%- if st == 'low' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ' zit 5 punten of meer onder de andere batterijen (' ~ (state_attr(e, 'other_batteries') | round(0) | int) ~ ' %). Een batterij die vooral stilstaat scoort ook lager, omdat haar eigen verbruik zwaarder telt.'] -%}{%- endif -%}
+                          {%- if st == 'check' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ': controleer deze waarde en de vermogenssensoren van deze batterij.'] -%}{%- endif -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+
+                      {%- if ns.r | count > 1 -%}
+
+                      {%- set a = 'sensor.hbc_round_trip_efficiency' -%}
+
+                      {%- set av = states(a) | float(none) -%}
+
+                      | Batterij | Rendement | Erin | Eruit |
+
+                      |:--|--:|--:|--:|
+
+                      {{ ns.r | join('\n') }}
+
+                      | **Alle** | **{{ (av | round(0) | int ~ ' %') if av is not none
+                      else '–' }}** | {{ kwh(state_attr(a, 'charged_kwh')) }} | {{
+                      kwh(state_attr(a, 'discharged_kwh')) }} |
+
+                      {%- for w in ns.w %}
+
+
+                      ⚠️ {{ w }}
+
+                      {%- endfor -%}
+
+                      {%- endif -%}
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             entity: sensor.hbc_suggested_minimum_spread
             name: Voorstel overnemen
@@ -13181,13 +13891,14 @@ views:
 
                       Met de schakelaar aan laadt Price alleen wat de komende
                       dure kwartieren nodig hebben, plus een marge, in plaats
-                      van altijd in elk goedkoop kwartier te laden. Hij wordt
-                      pas gebruikt als er genoeg dagen geleerd zijn, de goedkope
-                      stand *Charge* is en de dure stand niet *Sell*.
+                      van altijd in elk goedkoop kwartier te laden. HBC+
+                      gebruikt de voorspelling pas als er genoeg dagen geleerd
+                      zijn, de strategie bij goedkoop *Charge* is en die bij
+                      duur niet *Sell*.
 
 
                       Druk na een grote verandering in huis (warmtepomp, EV) op
-                      *Geleerd profiel vergeten*.
+                      *Geleerd verbruik wissen*.
 
 
                       Voorbeeld: de voorspelling voor de komende dure kwartieren
@@ -13247,8 +13958,8 @@ views:
               geleerd"><br>Werkdagen&nbsp;&nbsp;{{ bar(dwd, 7) }}&nbsp;&nbsp;{{
               f(dwd) }} van 7<br>Weekenddagen&nbsp;&nbsp;{{ bar(dwe, 4)
               }}&nbsp;&nbsp;{{ f(dwe) }} van 4<br>Price kan de voorspelling
-              gebruiken zodra beide compleet zijn. Tot dan laadt hij zoals
-              zonder voorspelling.</ha-alert>
+              gebruiken zodra beide compleet zijn. Tot die tijd laadt Price
+              zoals zonder voorspelling.</ha-alert>
 
               {%- elif not on -%}
 
@@ -13431,7 +14142,7 @@ views:
                   - entity: input_number.house_battery_load_forecast_margin
                     name: Marge
                   - type: button
-                    name: Geleerd profiel vergeten
+                    name: Geleerd verbruik wissen
                     icon: mdi:restore
                     action_name: Reset
                     tap_action:
@@ -13439,8 +14150,8 @@ views:
                       perform_action: script.hbc_load_profile_reset
                       confirmation:
                         text: >-
-                          Alles vergeten wat HBC+ over het verbruik van je huis
-                          heeft geleerd? Het leren begint dan opnieuw en duurt
+                          Wil je alles wissen wat HBC+ over je verbruik heeft
+                          geleerd? HBC+ begint dan opnieuw met leren; dat duurt
                           ongeveer twee weken.
             show_header_toggle: false
             card_mod:
@@ -13721,7 +14432,7 @@ views:
           **Besparing** is wat je energie kostte met de batterijen, vergeleken
           met zonder.
 
-          _Rondgangsrendement en de voorgestelde minimum spread helpen je Price
+          _Batterijrendement en het voorgestelde minimale prijsverschil helpen je Price
           af te stellen..._
     dense_section_placement: true
     max_columns: 3
@@ -14001,8 +14712,8 @@ views:
           ### Instellingen
 
 
-          **Installatie**, **prijsbewaking**, **meldingen** en
-          **EV-stoptrigger**.
+          **Installatie**, **prijsbewaking**, **meldingen**, **MQTT-aanvragen**
+          en **EV-stoptrigger**.
     sections:
       - type: grid
         cards:
@@ -14133,8 +14844,8 @@ views:
                 }
           - type: markdown
             content: >-
-              <ha-alert title="Node-RED" alert-type="success"><br>Ingesteld en
-              script gedeployed</ha-alert>
+              <ha-alert title="Node-RED" alert-type="success"><br>Ingesteld, de
+              flows zijn actief</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.house_battery_control_has_node_red
@@ -14251,8 +14962,8 @@ views:
               installatie-instructies hebt doorgenomen en gecontroleerd.
 
 
-              Kies een laadstrategie, bijv. `self-consumption`, kies
-              regelaargevoeligheid `very safe` en je bent klaar!
+              Kies een laadstrategie, bijv. `self-consumption`, kies PID-preset
+              `Safe` en je bent klaar!
             card_mod:
               style: |
                 ha-card {
@@ -14268,9 +14979,10 @@ views:
               title="Zelftest"><br><b>Laatste resultaat:</b> <font
               color="grey">{{ s }}</font></ha-alert>{% elif s == 'running'
               %}<ha-alert title="Zelftest"><br>Bezig…</ha-alert>{% else
-              %}<ha-alert title="Voer de zelftest uit"><br>Druk met Full
-              control aan op <b>Fasen meten</b> op de view Batterijen: dat controleert de installatie en meet de fase van
-              elke batterij.</ha-alert>{% endif %}
+              %}<ha-alert title="Voer de zelftest uit"><br>Druk met Full control
+              aan op <b>Fasen meten</b> op het tabblad Batterijen: dat controleert
+              de installatie en meet de fase van elke batterij.</ha-alert>{%
+              endif %}
             card_mod:
               style: |
                 ha-card {
@@ -14400,14 +15112,14 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **De installatie-checklist.** Zes stappen zetten HBC+ aan
-                      het werk: het aantal batterijen, de netvermogenssensor, de
-                      Node-RED-flows, een tariefbron, *Full control* en één keer
-                      de zelftest.
+                      **De installatie-checklist.** In negen stappen stel je
+                      HBC+ in: van het aantal batterijen, de netvermogenssensor
+                      en de Node-RED-flows tot de tariefbron, *Full control* en
+                      de zelftest. Een paar stappen zijn optioneel.
 
 
-                      Als ze klaar zijn, klapt de checklist weg. *Toon/verberg
-                      onboarding* haalt hem hier terug, net als de
+                      Als alles klaar is, verdwijnt de checklist. Met
+                      *Toon/verberg onboarding* haal je de lijst hier terug, net als de
                       installatiemelding op het Overzicht, bijvoorbeeld na het
                       toevoegen van een batterij of bij een andere prijsbron.
 
@@ -14432,7 +15144,7 @@ views:
 
                 ('Netvermogenssensor', states('sensor.p1_meter_power') not in ['unknown', 'unavailable'], 'gevonden'),
 
-                ('Node-RED', is_state('input_boolean.house_battery_control_has_node_red', 'on'), 'flows gedeployed'),
+                ('Node-RED', is_state('input_boolean.house_battery_control_has_node_red', 'on'), 'flows actief'),
 
                 ('Tariefbron', states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable'], states('input_select.house_battery_strategy_dynamic_data_source')),
 
@@ -14480,6 +15192,8 @@ views:
           - type: heading
             heading: Softwareversies
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:tag-multiple-outline
           - type: heading
             icon: mdi:information
@@ -14508,13 +15222,13 @@ views:
                       naast 1.3.1 is prima, 1.2.2 naast 1.3.0 niet.
 
 
-                      In *Toon details* is een regel in rood van een andere
-                      release of ontbreekt hij; een Marketplace-onderdeel of app
+                      In *Toon details* hoort een rode regel bij een andere
+                      release of ontbreekt dat onderdeel; een Marketplace-onderdeel of app
                       in oranje heeft een nieuwere versie. Home Assistant kijkt
                       bij de start en elke 6 uur op GitHub of er een nieuwe
                       HBC+-release is. Een nieuwer Marketplace-onderdeel, een
                       nieuwere app of externe controller verschijnt ook als
-                      blauwe regel onder *Status & bediening* op de Overview.
+                      blauwe regel onder *Status & bediening* op het Overzicht.
 
 
                       [Meer in de
@@ -14531,7 +15245,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.1' -%}
+              {%- set dash = '1.3.2' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -14656,7 +15370,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.1' -%}
+              {%- set dash = '1.3.2' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -14808,7 +15522,8 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **Controleert of alles wat HBC+ nodig heeft er is en werkt.**
+                      **Controleert of alles wat HBC+ nodig heeft er is en
+                      werkt.**
 
 
                       - P1-meter, batterijen, Full control, Node-RED, prijzen,
@@ -14817,12 +15532,14 @@ views:
                       - De batterijen bewegen niet. Het duurt hooguit zo'n 10
                       seconden.
 
-                      - Draai hem na het installeren of bijwerken, en nadat je
-                      iets hebt opgelost: de uitslag is een momentopname.
+                      - Voer de controle uit na het installeren of bijwerken, en
+                      nadat je
+                      iets hebt opgelost: de uitslag geldt alleen voor dat
+                      moment.
 
 
                       Op welke fase elke batterij zit, meet de *Fasetest
-                      batterijen* op de view Batterijen.
+                      batterijen* op het tabblad Batterijen.
 
 
                       [Meer in de
@@ -14853,32 +15570,38 @@ views:
 
               {%- set n_bad = bad | count -%}
 
-              {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_status',
+              {%- set ts =
+              as_timestamp(state_attr('sensor.hbc_self_test_status',
               'finished'), none) -%}
 
               {%- set when = '' if ts is none else (('vandaag ' if ts |
               timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
-              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
+              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M'))
+              -%}
 
               {%- if st == 'running' and not c -%}
 
-              <ha-alert alert-type="info"
-              title="Controle loopt"><br>Controles lopen…</ha-alert>
+              <ha-alert alert-type="info" title="Controle loopt"><br>Controles
+              lopen…</ha-alert>
 
               {%- elif not c -%}
 
               <ha-alert alert-type="info" title="{{ 'Controle gestopt' if st ==
-              'aborted' else 'Nog niet uitgevoerd' }}"><br>Druk na het installeren of bijwerken van HBC+ op <b>Installatie controleren</b>.</ha-alert>
+              'aborted' else 'Nog niet uitgevoerd' }}"><br>Druk na het
+              installeren of bijwerken van HBC+ op <b>Installatie
+              controleren</b>.</ha-alert>
 
               {%- else -%}
 
               <ha-alert alert-type="{{ 'success' if not bad else ('error' if bad
-              | selectattr('result', 'eq', 'error') | list else 'warning')
-              }}" title="{{ (n_bad ~ ' controle' ~ ('s vragen' if n_bad != 1 else ' vraagt') ~ ' aandacht')
-              if n_bad else ('Alle ' ~ (c | count) ~ ' controles geslaagd') }}"><br>{{
-              ('<b>Controles:</b> <font color="grey">' ~ okc ~ ' van ' ~ (c | count) ~ ' geslaagd</font><br>')
-              if n_bad }}{{ '<b>Laatste controle:</b> <font color="grey">' ~
-              when ~ '</font>' if when and st != 'running' }}
+              | selectattr('result', 'eq', 'error') | list else 'warning') }}"
+              title="{{ (n_bad ~ ' controle' ~ ('s vragen' if n_bad != 1 else '
+              vraagt') ~ ' aandacht') if n_bad else ('Alle ' ~ (c | count) ~ '
+              controles geslaagd') }}"><br>{{ ('<b>Controles:</b> <font
+              color="grey">' ~ okc ~ ' van ' ~ (c | count) ~ '
+              geslaagd</font><br>') if n_bad }}{{ '<b>Laatste controle:</b>
+              <font color="grey">' ~ when ~ '</font>' if when and st !=
+              'running' }}
 
               {%- for x in bad %}<br>{{ '❌' if x.result == 'error' else '⚠️' }}
               <b>{{ x.label }}</b>: {{ x.info }}{% endfor -%}
@@ -14997,6 +15720,8 @@ views:
           - type: heading
             heading: Meldingen
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:cellphone-message
           - type: heading
             icon: mdi:information
@@ -15024,7 +15749,9 @@ views:
                       *Meldingsdoelen*: een of meer notify-acties, gescheiden
                       door komma's. Bijvoorbeeld `notify.mobile_app_telefoon,
                       notify.mobile_app_tablet` stuurt elk bericht naar beide
-                      toestellen. Leeg (standaard) = `notify.notify`.
+                      toestellen. Leeg (standaard) = `notify.notify`. De
+                      notify-entiteit van een toestel werkt ook, bijvoorbeeld
+                      `notify.telefoon`.
 
 
                       Druk na het wijzigen van het veld op **Test**: een typfout
@@ -15089,8 +15816,79 @@ views:
                   action: perform-action
                   perform_action: script.hbc_notify
                   data:
+                    direct: true
                     title: 'HBC+: test'
-                    message: Testmelding vanuit de view Instellingen.
+                    message: Testmelding vanuit het tabblad Instellingen.
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: heading
+            heading: MQTT-aanvragen
+            heading_style: title
+            grid_options:
+              rows: 1
+            icon: mdi:lock-outline
+          - type: heading
+            icon: mdi:information
+            heading: Strategie-aanvragen via MQTT
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Strategie-aanvragen via MQTT
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Een ander apparaat of programma kan HBC+ om een
+                      strategie vragen.** Het publiceert op het MQTT-topic
+                      `hbc/arbiter/request`, bijvoorbeeld een PV-limiter die om
+                      *Charge PV* vraagt.
+
+
+                      Standaard uit, want elke MQTT-client met toegang tot dat
+                      topic kan het gebruiken. Zet dit alleen aan als je het
+                      gebruikt, en beperk het topic in je broker.
+
+
+                      [Meer in de
+                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#je-installatie-beveiligen)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- if is_state('input_boolean.hbc_allow_mqtt_requests', 'on') -%}
+
+              <ha-alert alert-type="warning" title="Toegestaan"><br>Elke
+              MQTT-client die naar <b>hbc/arbiter/request</b> mag schrijven, kan
+              een strategie vasthouden, zoals Sell of Full stop, tot 24 uur
+              lang. Beperk in je MQTT-broker wie dat mag.</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="success" title="Uit"><br>HBC+ weigert elke
+              strategie-aanvraag via MQTT. Aanvragen vanuit Home Assistant zelf
+              blijven werken.</ha-alert>
+
+              {%- endif -%}
+          - type: entities
+            entities:
+              - entity: input_boolean.hbc_allow_mqtt_requests
+                name: MQTT-aanvragen toestaan
             card_mod:
               style: |
                 ha-card {
@@ -15121,19 +15919,19 @@ views:
                       **De prijsbewaking.**
 
 
-                      Zolang de prijzen negatief zijn, verandert hij wat de
+                      Bij negatieve prijzen past de prijsbewaking aan wat de
                       batterijen doen: terugleveren kost geld → zonne-overschot
-                      gaat de batterijen in; je wordt betaald om af te nemen →
+                      gaat de batterijen in; krijg je geld toe bij afname →
                       laden tot vol.
 
 
                       - **Off** (standaard), **Monitor** (laat alleen zien wat
-                      hij zou doen) of **On** (grijpt in).
+                      er zou gebeuren) of **On** (grijpt in).
 
                       - **On** grijpt alleen in met tariefbron *Grid Clock*, de
                       enige bron met echte all-in prijzen.
 
-                      - *Full stop* en de EV-stoptrigger worden nooit overruled.
+                      - *Full stop* en de EV-stoptrigger gaan altijd voor.
 
 
                       Begin een paar dagen met *Monitor*.
@@ -15181,7 +15979,7 @@ views:
 
               <ha-alert alert-type="error" title="Prijsbewaking kan niet
               ingrijpen"><br>On heeft de tariefbron Grid Clock nodig; met {{ src
-              }} laat hij alleen zien wat hij zou doen.</ha-alert>
+              }} laat de prijsbewaking alleen zien wat er zou gebeuren.</ha-alert>
 
               {%- elif mode == 'Off' -%}
 
@@ -15198,7 +15996,7 @@ views:
               {%- else -%}
 
               <ha-alert alert-type="{{ 'warning' if mode == 'On' else 'info' }}"
-              title="{{ 'Betaald om af te nemen' if st == 'import_negative' else
+              title="{{ 'Geld toe bij afname' if st == 'import_negative' else
               'Terugleveren kost geld' }}{{ ' tot ' ~ until if until }}"><br>{{
               'Grijpt in' if mode == 'On' else 'Zou ingrijpen' }}{{ ': ' ~ act
               if act }}.</ha-alert>
@@ -15221,9 +16019,9 @@ views:
                   padding: 0
                   entities:
                     - entity: input_number.house_battery_price_guard_import_threshold
-                      name: Betaald om af te nemen onder
+                      name: Geld toe bij afname onder
                     - entity: input_number.house_battery_price_guard_export_threshold
-                      name: Teruglevering kost geld onder
+                      name: Terugleveren kost geld onder
                     - entity: binary_sensor.hbc_pv_curtail_advised
                       name: PV-begrenzing aangeraden
             state_color: true
@@ -15235,6 +16033,8 @@ views:
           - type: heading
             heading: EV-stoptrigger
             heading_style: title
+            grid_options:
+              rows: 1
             icon: mdi:power-plug-off
           - type: heading
             icon: mdi:information
@@ -15253,14 +16053,14 @@ views:
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
                       **Houdt de batterijen uit de auto.** Zolang de trigger aan
-                      staat, gaat hij voor elke control mode en strategie;
+                      staat, gaat die vóór elke control mode en strategie;
                       alleen een handmatige *Stop* blijft.
 
 
                       - **EV laadt entity_id**: een input_boolean of
-                      aan/uit-sensor die aan staat zolang de auto laadt,
-                      bijvoorbeeld `binary_sensor.ev_charging`. Leeg = geen
-                      trigger.
+                      aan/uit-sensor die aan staat (of charging zegt) zolang de
+                      auto laadt, bijvoorbeeld `binary_sensor.ev_charging`. Leeg
+                      = geen trigger.
 
                       - **Triggerstrategie**: *Full stop* (standaard) stopt elke
                       batterij; *Standby / peak shave* laat ze rusten maar vlakt
@@ -15273,8 +16073,9 @@ views:
                       klaar is.
 
 
-                      De tegel *EV-stoptrigger* hieronder toont of hij nu aan
-                      staat: *aan* = de triggerstrategie draait.
+                      De tegel *EV-stoptrigger* hieronder laat zien of de
+                      trigger nu aan staat: *aan* = de triggerstrategie is
+                      actief.
 
 
                       [Meer in de
@@ -15305,22 +16106,31 @@ views:
               batterijen stoppen nooit voor de auto. Vul hieronder de sensor in
               die aan staat zolang je auto laadt.</ha-alert>
 
+              {%- elif is_state('sensor.ev_is_charging', 'on') -%}
+
+              <ha-alert alert-type="warning" title="Actief: {{ strat }}"><br>De
+              auto laadt, dus {{ strat }} is actief in plaats van je eigen
+              strategie.</ha-alert>
+
               {%- elif states(id) in ['unknown', 'unavailable'] -%}
 
               <ha-alert alert-type="warning" title="EV-laadsensor niet
               gevonden"><br>{{ id }} heeft geen waarde. Controleer hieronder het
               entity id.</ha-alert>
 
-              {%- elif is_state(id, 'on') -%}
+              {%- elif is_state_attr('sensor.ev_is_charging', 'source_status',
+              'not_recognised') -%}
 
-              <ha-alert alert-type="warning" title="Actief: {{ strat }}"><br>De
-              auto laadt, dus de batterijen draaien {{ strat }} in plaats van je
-              strategie.</ha-alert>
+              <ha-alert alert-type="warning" title="EV-laadsensor niet
+              herkend"><br>{{ id }} zegt "{{ states(id) }}", en dat kent HBC+
+              niet, dus de batterijen stoppen niet voor de auto. Gebruik een
+              sensor die <b>on</b> of <b>charging</b> is zolang de auto
+              laadt.</ha-alert>
 
               {%- else -%}
 
               <ha-alert alert-type="success" title="Auto laadt niet"><br>{{
-              strat }} zodra hij begint.</ha-alert>
+              strat }} zodra het laden begint.</ha-alert>
 
               {%- endif -%}
           - type: entities
@@ -15395,6 +16205,10 @@ views:
 
               ***
 
+              {% if state_attr('sensor.home_battery_control_trace', 'start') is
+              none or state_attr('sensor.home_battery_control_trace', 'end') is
+              none %}Nog geen trace. Druk bovenaan op **Live**.{% else %}
+
               {% set history = state_attr('sensor.home_battery_control_trace',
               'history') or [] %} {% set start_ts =
               state_attr('sensor.home_battery_control_trace', 'start') %} {% set
@@ -15432,7 +16246,8 @@ views:
               {% endfor %} | ✔️ | Start thuisbatterij | `Klaar` |
 
 
-              **Totaal `{{ "{:.3f}".format(total_dt) }}s`** in strategieflows
+              **Totaal `{{ "{:.3f}".format(total_dt) }}s`** in strategieflows{%
+              endif %}
             card_mod:
               style: |
                 ha-card {
@@ -15463,10 +16278,10 @@ views:
                       **Wat elke node besliste, en waarom.**
 
 
-                      De laatste 100 uitleggen uit de Node-RED-flows, met tijd,
+                      De laatste 100 meldingen uit de Node-RED-flows, met tijd,
                       flow en node. Waarschuwingen en fouten worden altijd
-                      gelogd; de andere uitleg heeft **Live** (Insights-modus)
-                      nodig.
+                      gelogd; voor de andere meldingen moet **Live**
+                      (Insights-modus) aan staan.
 
 
                       [Meer in de

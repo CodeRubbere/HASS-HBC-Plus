@@ -11,6 +11,7 @@ It cannot judge a translation; it catches a change made in one guide only:
   - the same tables, with the same number of rows
   - a CHANGELOG entry '## [X.Y.Z]' for the version in versions.json, in English and in Dutch
   - in that entry, and in the other pairs: the same sections with the same number of bullets
+  - the title and the introduction of both guides name the version of the release (v1.3.2)
 Exit code 0 = in step, 1 = not (every difference is listed, with the line in each guide).
 """
 import os
@@ -94,12 +95,27 @@ def release_entry(path, rel):
     return '\n'.join(lines[start:end]), start + 1
 
 
+def guide_version(root, mmv):
+    """The title ('# HBC+ vX.Y') and the introduction ('HBC+ (Home Battery Control Plus) vX.Y') of both guides."""
+    errors = []
+    for g in GUIDES:
+        text = read(os.path.join(root, g))
+        for what, pat in (('title', r'^# HBC\+ v(\d+\.\d+)'), ('introduction', r'^HBC\+ \(Home Battery Control Plus\) v(\d+\.\d+)')):
+            m = re.search(pat, text, re.M)
+            if not m:
+                errors.append(f'{g}: no version in the {what}')
+            elif m.group(1) != mmv:
+                errors.append(f'{g}: the {what} says v{m.group(1)}, the release is v{mmv}')
+    return errors
+
+
 def check(root):
     errors = compare(*(outline(os.path.join(root, g)) for g in GUIDES), GUIDES)
     rel = manifest(root)['release']
     pairs = list(PAIRS)
     if rel:
         mmv = '.'.join(rel.split('.')[:2])
+        errors += guide_version(root, mmv)
         pairs.append((f'docs/release-notes/v{mmv}.md', f'docs/release-notes/v{mmv}.nl.md'))
     for a, b in pairs:
         pa, pb = os.path.join(root, a), os.path.join(root, b)

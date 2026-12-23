@@ -93,7 +93,7 @@ Every route ends with the same layout in Home Assistant. Only `hbc_config.yaml` 
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboard logo, served as /local/hbc-plus/…
 
-Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.3.1")
+Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.3.2")
 Dashboard   paste dashboards/hbc_plus.yaml (Dutch: hbc_plus.nl.yaml), URL home-battery-control-plus
 ```
 
@@ -162,6 +162,7 @@ Home Assistant restores these values after every later restart, so your own chan
 3. **Check the server node.** Menu ☰ → *Configuration nodes* → under *server*, double-click *HA System* (or your own server node if you kept it):
    - Node-RED app: *Using the Home Assistant Add-on* is on; no address or token needed.
    - Node-RED installation of your own: enter the Home Assistant address (*Base URL*) and a *long-lived access token* (create one in Home Assistant under your profile → *Security*).
+   - Node-RED installation of your own (for example Docker): give Node-RED the time zone of Home Assistant, in Docker with the environment variable `TZ` (`TZ=Europe/Amsterdam`), and restart it. Price takes its days and hours from Node-RED's clock. The Node-RED app follows Home Assistant by itself; *Run setup check* checks it (*Time zone*).
    - Switch on **Expose to global context**. *Read HA states (fast)*, the HBC+ planner and guard, and *Prepare request* in Price read the Home Assistant states from it. After a fresh import it is already on; on a server node you kept it often is not.
 
    <!-- screenshot: server node HA System with the Expose to global context checkbox -->
@@ -181,7 +182,7 @@ Home Assistant restores these values after every later restart, so your own chan
 
 ### Step 5 — Set your phase map and fuse
 
-First, on the **Settings** view, in the *Setup* checklist, set **Number of batteries** (1–6). Then, on the **Batteries** view, open *Settings* under each battery you have (*Marstek M1* up to that number) and set *Connected to phase* to the phase the battery is physically connected to. On the **Phase guard** view, under *Phase guard settings*, open *Limits* and set *Grid fuse per phase* to your main fuse and *Battery circuit* to the group the batteries of one phase share (A × 230 V; 16 A → 3680 W, the default for both). No separate battery group? Set both to the main fuse. Not sure which phase a battery is on? Once HBC+ runs (Step 6), the [setup self-test](user-guide.en.md#setup-self-test) measures it. Then continue with [Step 6](#step-6--first-start).
+First, on the **Settings** view, in the *Setup* checklist, set **Number of batteries** (1–6). Then, on the **Batteries** view, open *Marstek M1 settings* (M2, M3 … up to that number) under each battery you have and set *Connected to phase* to the phase the battery is physically connected to. On the **Phase guard** view, under *Phase guard settings*, open *Limits* and set *Grid fuse per phase* to your main fuse and *Battery circuit* to the group the batteries of one phase share (A × 230 V; 16 A → 3680 W, the default for both). No separate battery group? Set both to the main fuse. Not sure which phase a battery is on? Once HBC+ runs (Step 6), the [setup self-test](user-guide.en.md#setup-self-test) measures it. Then continue with [Step 6](#step-6--first-start).
 
 **Done when** the **Phase guard** view shows each battery under the right phase, with your values for *Grid fuse per phase* and *Battery circuit*.
 
@@ -192,7 +193,7 @@ First, on the **Settings** view, in the *Setup* checklist, set **Number of batte
 3. **PID preset.** On the PID Control view, choose *Safe* (see [Self-consumption and PID tuning](user-guide.en.md#self-consumption-and-pid-tuning)).
 4. **Control mode.** On the Overview, choose *Control mode* **Manual** and the mode **Self-consumption** or **Solar only**: a safe start. *Schedule*, *Price* and *External* come later.
 5. **Master mode.** Press **HBC+** under *Controller* on the Overview (*Master Battery Mode* = **Full control**). Only now does HBC+ steer the batteries. To hand them back to their own firmware, press *Battery* (*Marstek control*).
-6. **Notifications.** On the *Settings* view, under *Notifications*, put your notify action in *Notify targets* (e.g. `notify.mobile_app_<phone>`; several comma-separated; empty = `notify.notify`) and press *Send a test notification*. A typo in the name gives no notification, only an error in the HA log. When HBC+ sends a notification is listed in [Notifications](user-guide.en.md#notifications).
+6. **Notifications.** On the *Settings* view, under *Notifications*, put your notify action in *Notify targets* (e.g. `notify.mobile_app_<phone>`; several comma-separated; empty = `notify.notify`; the notify entity of your phone works too) and press *Send a test notification*. A typo in the name gives no notification, only an error in the HA log. When HBC+ sends a notification is listed in [Notifications](user-guide.en.md#notifications).
 7. **Self-test.** On the *Batteries* view, section *Battery phase test*, press **Measure phases**. It first runs the setup check (its result is on the *Settings* view, section *Setup check*) and then measures which phase each battery is on; each battery charges briefly at 800 W for it. See [Setup self-test](user-guide.en.md#setup-self-test).
 
 **Done when** the *Setup* checklist is complete, **HBC+** is active under *Controller*, the test notification arrived and the self-test shows *All checks passed*.
@@ -200,7 +201,7 @@ First, on the **Settings** view, in the *Setup* checklist, set **Number of batte
 ## After installing
 
 - **Commissioning:** leave the phase guard on *Monitor* for a few days, then switch to *Enforce*; see [Commissioning](user-guide.en.md#commissioning-from-monitor-to-enforce).
-- **Securing:** shield the Node-RED editor, MQTT and the dashboard; see [Securing your setup](user-guide.en.md#securing-your-setup).
+- **Securing:** shield the Node-RED editor, MQTT and the dashboard; see [Securing your setup](user-guide.en.md#securing-your-setup). Restrict with an ACL in your broker who may write to `hbc/#`, and leave *Allow MQTT requests* on the *Settings* view off unless another device asks HBC+ for strategies.
 - **Choosing a strategy:** *Schedule*, *Price* and *External*; see [Choosing a strategy](user-guide.en.md#choosing-a-strategy).
 - **Flows or automations of your own** that want to request a strategy: see [Strategy requests](user-guide.en.md#strategy-requests-from-your-own-flows-and-home-assistant).
 

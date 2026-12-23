@@ -240,7 +240,7 @@ template:
       - name: "HBC version hbc_deadline_charge"
         unique_id: hbc_version_hbc_deadline_charge
         icon: mdi:tag-outline
-        state: "1.3.1"
+        state: "1.3.2"
 
   - sensor:
       # ---------------------------------------------------------------------------------------------
@@ -321,24 +321,28 @@ template:
         unique_id: hbc_energy_price_now
         unit_of_measurement: "ct/kWh"
         icon: mdi:transmission-tower-import
-        availability: "{{ has_value('sensor.hbc_energy_prices_data') }}"
+        # v1.3.2: by the clock, not by the is_now flag of Node-RED, which stays on the last quarter when Node-RED stops.
+        # No price for now (list has run out) -> unavailable.
+        availability: >-
+          {%- set now_ts = as_timestamp(now()) -%}
+          {%- set ns = namespace(p=none) -%}
+          {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+            {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                   and now_ts < as_timestamp(iv.end, 0) -%}
+              {%- set ns.p = iv.price -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ has_value('sensor.hbc_energy_prices_data') and ns.p is number }}
         state: >-
           {%- set now_ts = as_timestamp(now()) -%}
           {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
           {%- set ns = namespace(p=none) -%}
           {%- for iv in marks -%}
-            {%- if iv.is_now | default(false) -%}
+            {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                   and now_ts < as_timestamp(iv.end, 0) -%}
               {%- set ns.p = iv.price -%}
             {%- endif -%}
           {%- endfor -%}
-          {%- if ns.p is none -%}
-            {%- for iv in marks -%}
-              {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
-                     and now_ts < as_timestamp(iv.end, 0) -%}
-                {%- set ns.p = iv.price -%}
-              {%- endif -%}
-            {%- endfor -%}
-          {%- endif -%}
           {{ (ns.p | float(0)) | round(2) if ns.p is not none else 'unknown' }}
         attributes:
           # 'low' / 'high' / whatever HBC marked this interval, for a conditional row or an
@@ -348,18 +352,11 @@ template:
             {%- set marks = state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
             {%- set ns = namespace(m=none) -%}
             {%- for iv in marks -%}
-              {%- if iv.is_now | default(false) -%}
+              {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
+                     and now_ts < as_timestamp(iv.end, 0) -%}
                 {%- set ns.m = iv.mark -%}
               {%- endif -%}
             {%- endfor -%}
-            {%- if ns.m is none -%}
-              {%- for iv in marks -%}
-                {%- if as_timestamp(iv.start, 0) > 0 and as_timestamp(iv.start, 0) <= now_ts
-                       and now_ts < as_timestamp(iv.end, 0) -%}
-                  {%- set ns.m = iv.mark -%}
-                {%- endif -%}
-              {%- endfor -%}
-            {%- endif -%}
             {{ ns.m if ns.m is not none else 'unknown' }}
 
       # ---------------------------------------------------------------------------------------------
@@ -383,10 +380,11 @@ template:
         # renders its state against the PREVIOUS attributes, so it sums the same runs itself.
         state: >-
             {#- Glue the cheap quarters into runs over ALL dates, then keep the runs that START today:
-                a run from 23:00 to 03:00 stays one run. Times are seconds since today's midnight,
+                a run from 23:00 to 03:00 stays one run. Times are clock times (v1.3.2: also on a day the clock changes),
                 so a time after midnight reads 24:00:00 and up (03:00 tomorrow = 27:00:00). -#}
             {%- set now_ts = as_timestamp(now()) -%}
             {%- set mid = as_timestamp(today_at('00:00:00')) -%}
+            {%- set mid2 = as_timestamp(today_at('00:00:00') + timedelta(days=1)) -%}
             {%- set today = now().strftime('%Y-%m-%d') -%}
             {%- set lows = (state_attr('sensor.hbc_energy_prices_data', 'marks') or [])
                   | selectattr('mark', 'eq', 'low')
@@ -417,7 +415,7 @@ template:
             {%- endif -%}
             {#- runs that start today, plus a run from yesterday evening that is still going (from 00:00) -#}
             {%- set keep = namespace(r=[]) -%}
-            {%- for r in ns.runs if (r.s >= mid and r.s < mid + 86400) or (r.s < mid and r.e > mid) -%}
+            {%- for r in ns.runs if (r.s >= mid and r.s < mid2) or (r.s < mid and r.e > mid) -%}
               {%- set keep.r = keep.r + [dict(r, s=[r.s, mid] | max, q=r.q | selectattr('0', 'ge', mid) | list)] -%}
             {%- endfor -%}
             {%- set runs = keep.r -%}
@@ -429,10 +427,11 @@ template:
         attributes:
           blocks: >-
             {#- Glue the cheap quarters into runs over ALL dates, then keep the runs that START today:
-                a run from 23:00 to 03:00 stays one run. Times are seconds since today's midnight,
+                a run from 23:00 to 03:00 stays one run. Times are clock times (v1.3.2: also on a day the clock changes),
                 so a time after midnight reads 24:00:00 and up (03:00 tomorrow = 27:00:00). -#}
             {%- set now_ts = as_timestamp(now()) -%}
             {%- set mid = as_timestamp(today_at('00:00:00')) -%}
+            {%- set mid2 = as_timestamp(today_at('00:00:00') + timedelta(days=1)) -%}
             {%- set today = now().strftime('%Y-%m-%d') -%}
             {%- set lows = (state_attr('sensor.hbc_energy_prices_data', 'marks') or [])
                   | selectattr('mark', 'eq', 'low')
@@ -463,16 +462,19 @@ template:
             {%- endif -%}
             {#- runs that start today, plus a run from yesterday evening that is still going (from 00:00) -#}
             {%- set keep = namespace(r=[]) -%}
-            {%- for r in ns.runs if (r.s >= mid and r.s < mid + 86400) or (r.s < mid and r.e > mid) -%}
+            {%- for r in ns.runs if (r.s >= mid and r.s < mid2) or (r.s < mid and r.e > mid) -%}
               {%- set keep.r = keep.r + [dict(r, s=[r.s, mid] | max, q=r.q | selectattr('0', 'ge', mid) | list)] -%}
             {%- endfor -%}
             {%- set runs = keep.r -%}
             {%- set out = namespace(l=[]) -%}
             {%- for r in runs if r.e > now_ts -%}
               {%- set bs = [r.s, now_ts] | max -%}
+              {%- set cs = ((bs | as_datetime | as_local).replace(tzinfo=none) - today_at('00:00:00').replace(tzinfo=none)).total_seconds() | int -%}
+              {%- set ce = ((r.e | as_datetime | as_local).replace(tzinfo=none) - today_at('00:00:00').replace(tzinfo=none)).total_seconds() | int -%}
+              {%- set ce = ce if ce > cs else cs + ((r.e - bs) | int) -%}
               {%- set out.l = out.l + [{
-                    'start': '%02d:%02d:%02d' | format(((bs - mid) | int) // 3600, (((bs - mid) | int) % 3600) // 60, ((bs - mid) | int) % 60),
-                    'end': '%02d:%02d:%02d' | format(((r.e - mid) | int) // 3600, (((r.e - mid) | int) % 3600) // 60, ((r.e - mid) | int) % 60),
+                    'start': '%02d:%02d:%02d' | format(cs // 3600, (cs % 3600) // 60, cs % 60),
+                    'end': '%02d:%02d:%02d' | format(ce // 3600, (ce % 3600) // 60, ce % 60),
                     'price': r.p | round(2),
                     'minutes': ((r.e - bs) / 60) | round(0) | int }] -%}
             {%- endfor -%}
@@ -485,10 +487,11 @@ template:
           # This sensor is excluded from the recorder, so the longer attribute costs no rows.
           quarters: >-
             {#- Glue the cheap quarters into runs over ALL dates, then keep the runs that START today:
-                a run from 23:00 to 03:00 stays one run. Times are seconds since today's midnight,
+                a run from 23:00 to 03:00 stays one run. Times are clock times (v1.3.2: also on a day the clock changes),
                 so a time after midnight reads 24:00:00 and up (03:00 tomorrow = 27:00:00). -#}
             {%- set now_ts = as_timestamp(now()) -%}
             {%- set mid = as_timestamp(today_at('00:00:00')) -%}
+            {%- set mid2 = as_timestamp(today_at('00:00:00') + timedelta(days=1)) -%}
             {%- set today = now().strftime('%Y-%m-%d') -%}
             {%- set lows = (state_attr('sensor.hbc_energy_prices_data', 'marks') or [])
                   | selectattr('mark', 'eq', 'low')
@@ -519,16 +522,19 @@ template:
             {%- endif -%}
             {#- runs that start today, plus a run from yesterday evening that is still going (from 00:00) -#}
             {%- set keep = namespace(r=[]) -%}
-            {%- for r in ns.runs if (r.s >= mid and r.s < mid + 86400) or (r.s < mid and r.e > mid) -%}
+            {%- for r in ns.runs if (r.s >= mid and r.s < mid2) or (r.s < mid and r.e > mid) -%}
               {%- set keep.r = keep.r + [dict(r, s=[r.s, mid] | max, q=r.q | selectattr('0', 'ge', mid) | list)] -%}
             {%- endfor -%}
             {%- set runs = keep.r -%}
             {%- set out = namespace(l=[]) -%}
             {%- for r in runs -%}
               {%- for q in r.q if q[2] is not none -%}
+                {%- set cs = ((q[0] | as_datetime | as_local).replace(tzinfo=none) - today_at('00:00:00').replace(tzinfo=none)).total_seconds() | int -%}
+                {%- set ce = ((q[1] | as_datetime | as_local).replace(tzinfo=none) - today_at('00:00:00').replace(tzinfo=none)).total_seconds() | int -%}
+                {%- set ce = ce if ce > cs else cs + ((q[1] - q[0]) | int) -%}
                 {%- set out.l = out.l + [{
-                      'start': '%02d:%02d:%02d' | format(((q[0] - mid) | int) // 3600, (((q[0] - mid) | int) % 3600) // 60, ((q[0] - mid) | int) % 60),
-                      'end': '%02d:%02d:%02d' | format(((q[1] - mid) | int) // 3600, (((q[1] - mid) | int) % 3600) // 60, ((q[1] - mid) | int) % 60),
+                      'start': '%02d:%02d:%02d' | format(cs // 3600, (cs % 3600) // 60, cs % 60),
+                      'end': '%02d:%02d:%02d' | format(ce // 3600, (ce % 3600) // 60, ce % 60),
                       'price': q[2] | round(4) }] -%}
               {%- endfor -%}
             {%- endfor -%}
@@ -561,7 +567,7 @@ template:
               {%- set ns.total = ns.total + (as_timestamp(iv.end, 0) - as_timestamp(iv.start, 0)) / 60 -%}
             {%- endif -%}
           {%- endfor -%}
-          {{ (ns.total / 60) | round(0) | int }}
+          {{ ns.total | round(0) | int }}
         attributes:
           blocks: >-
             {%- set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') -%}
@@ -718,7 +724,7 @@ template:
                 {%- if ns.cs is not none -%}
                   {%- set ns.out = ns.out + [{
                         'start': ns.cs, 'end': ns.ce,
-                        'minutes': (((as_timestamp(today_at('00:00:00')) + ((ns.ce)[:2] | int(0)) * 3600 + ((ns.ce)[3:5] | int(0)) * 60 + ((ns.ce)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((ns.cs)[:2] | int(0)) * 3600 + ((ns.cs)[3:5] | int(0)) * 60 + ((ns.cs)[6:8] | int(0)))) / 60) | round(0) | int }] -%}
+                        'minutes': ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((ns.ce)[:2] | int(0)) * 3600 + ((ns.ce)[3:5] | int(0)) * 60 + ((ns.ce)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((ns.cs)[:2] | int(0)) * 3600 + ((ns.cs)[3:5] | int(0)) * 60 + ((ns.cs)[6:8] | int(0))))) / 60) | round(0) | int }] -%}
                 {%- endif -%}
                 {%- set ns.cs = r.start -%}{%- set ns.ce = r.end -%}
                 {%- set ns.names = ns.names + [r.name] -%}
@@ -727,7 +733,7 @@ template:
             {%- if ns.cs is not none -%}
               {%- set ns.out = ns.out + [{
                     'start': ns.cs, 'end': ns.ce,
-                    'minutes': (((as_timestamp(today_at('00:00:00')) + ((ns.ce)[:2] | int(0)) * 3600 + ((ns.ce)[3:5] | int(0)) * 60 + ((ns.ce)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((ns.cs)[:2] | int(0)) * 3600 + ((ns.cs)[3:5] | int(0)) * 60 + ((ns.cs)[6:8] | int(0)))) / 60) | round(0) | int }] -%}
+                    'minutes': ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((ns.ce)[:2] | int(0)) * 3600 + ((ns.ce)[3:5] | int(0)) * 60 + ((ns.ce)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((ns.cs)[:2] | int(0)) * 3600 + ((ns.cs)[3:5] | int(0)) * 60 + ((ns.cs)[6:8] | int(0))))) / 60) | round(0) | int }] -%}
             {%- endif -%}
             {{ ns.out }}
           # v1.3 2026-12-03: a period past midnight is no longer cut to 23:59:59, so nothing is clamped.
@@ -789,7 +795,7 @@ template:
               {%- if t >= e -%}
                 {{ ('%02d' % ((s[:2] | int(0)) % 24)) ~ s[2:5] }} - {{ ('%02d' % ((e[:2] | int(0)) % 24)) ~ e[2:5] }} (closed)
               {%- else -%}
-                {%- set m = [(((as_timestamp(today_at('00:00:00')) + ((e)[:2] | int(0)) * 3600 + ((e)[3:5] | int(0)) * 60 + ((e)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max -%}
+                {%- set m = [((as_timestamp(today_at('00:00:00') + timedelta(seconds=((e)[:2] | int(0)) * 3600 + ((e)[3:5] | int(0)) * 60 + ((e)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max -%}
                 {{ ('%02d' % ((s[:2] | int(0)) % 24)) ~ s[2:5] }} - {{ ('%02d' % ((e[:2] | int(0)) % 24)) ~ e[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
               {%- endif -%}
             {%- endif -%}
@@ -809,7 +815,7 @@ template:
             {%- else -%}
               {%- set s = left | first -%}
               {%- set st = [s.start, t] | max -%}
-              {%- set m = (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60) | round(0) | int -%}
+              {%- set m = ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60) | round(0) | int -%}
               {{ ('%02d' % ((st[:2] | int(0)) % 24)) ~ st[2:5] }} - {{ ('%02d' % ((s.end[:2] | int(0)) % 24)) ~ s.end[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
             {%- endif -%}
           {%- else -%}
@@ -823,7 +829,7 @@ template:
               {%- if t >= e_eff -%}
                 {{ ('%02d' % ((s_raw[:2] | int(0)) % 24)) ~ s_raw[2:5] }} - {{ ('%02d' % ((e_eff[:2] | int(0)) % 24)) ~ e_eff[2:5] }} (closed)
               {%- else -%}
-                {%- set m = [(((as_timestamp(today_at('00:00:00')) + ((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max -%}
+                {%- set m = [((as_timestamp(today_at('00:00:00') + timedelta(seconds=((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max -%}
                 {{ ('%02d' % ((s_raw[:2] | int(0)) % 24)) ~ s_raw[2:5] }} - {{ ('%02d' % ((e_eff[:2] | int(0)) % 24)) ~ e_eff[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
               {%- endif -%}
             {%- endif -%}
@@ -855,7 +861,7 @@ template:
                   {%- set ns.out = ns.out + [{
                         'start': st,
                         'end': s.end,
-                        'minutes': (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60) | round(0) | int }] -%}
+                        'minutes': ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60) | round(0) | int }] -%}
                 {%- endif -%}
               {%- endfor -%}
               {{ ns.out }}
@@ -950,7 +956,7 @@ template:
               {%- if b | count == 0 or t < (b | first).start or t >= (b | last).end -%}
                 0
               {%- else -%}
-                {{ [(((as_timestamp(today_at('00:00:00')) + (((b | last).end)[:2] | int(0)) * 3600 + (((b | last).end)[3:5] | int(0)) * 60 + (((b | last).end)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
+                {{ [((as_timestamp(today_at('00:00:00') + timedelta(seconds=(((b | last).end)[:2] | int(0)) * 3600 + (((b | last).end)[3:5] | int(0)) * 60 + (((b | last).end)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
               {%- endif -%}
             {%- else -%}
               {%- set s_raw = states('input_datetime.house_battery_deadline_start') -%}
@@ -962,7 +968,7 @@ template:
                 {%- if t < s_raw or t >= e_eff -%}
                   0
                 {%- else -%}
-                  {{ [(((as_timestamp(today_at('00:00:00')) + ((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
+                  {{ [((as_timestamp(today_at('00:00:00') + timedelta(seconds=((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
                 {%- endif -%}
               {%- endif -%}
             {%- endif -%}
@@ -983,7 +989,7 @@ template:
               {%- for s in (state_attr('sensor.deadline_pacing', 'slots') or []) -%}
                 {%- if s.end > t -%}
                   {%- set st = [s.start, t] | max -%}
-                  {%- set ns.m = ns.m + ((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60 -%}
+                  {%- set ns.m = ns.m + (as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60 -%}
                 {%- endif -%}
               {%- endfor -%}
               {{ [ns.m | round(0) | int, 0] | max }}
@@ -994,7 +1000,7 @@ template:
                 0
               {%- else -%}
                 {%- set e_eff = '23:59:59' if e_raw < s_raw else e_raw -%}
-                {{ 0 if t >= e_eff else [(((as_timestamp(today_at('00:00:00')) + ((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
+                {{ 0 if t >= e_eff else [((as_timestamp(today_at('00:00:00') + timedelta(seconds=((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
               {%- endif -%}
             {%- endif -%}
           # Minutes to the end of the window whether or not it has opened yet - this is the
@@ -1009,7 +1015,7 @@ template:
               {%- if b | count == 0 or t >= (b | last).end -%}
                 0
               {%- else -%}
-                {{ [(((as_timestamp(today_at('00:00:00')) + (((b | last).end)[:2] | int(0)) * 3600 + (((b | last).end)[3:5] | int(0)) * 60 + (((b | last).end)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
+                {{ [((as_timestamp(today_at('00:00:00') + timedelta(seconds=(((b | last).end)[:2] | int(0)) * 3600 + (((b | last).end)[3:5] | int(0)) * 60 + (((b | last).end)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
               {%- endif -%}
             {%- else -%}
               {%- set s_raw = states('input_datetime.house_battery_deadline_start') -%}
@@ -1021,7 +1027,7 @@ template:
                 {%- if t >= e_eff -%}
                   0
                 {%- else -%}
-                  {{ [(((as_timestamp(today_at('00:00:00')) + ((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
+                  {{ [((as_timestamp(today_at('00:00:00') + timedelta(seconds=((e_eff)[:2] | int(0)) * 3600 + ((e_eff)[3:5] | int(0)) * 60 + ((e_eff)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int, 0] | max }}
                 {%- endif -%}
               {%- endif -%}
             {%- endif -%}
@@ -1151,7 +1157,7 @@ template:
           {%- else -%}
             {%- set s = left | first -%}
             {%- set st = [s.start, t] | max -%}
-            {%- set m = (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60) | round(0) | int -%}
+            {%- set m = ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60) | round(0) | int -%}
             {{ ('%02d' % ((st[:2] | int(0)) % 24)) ~ st[2:5] }} - {{ ('%02d' % ((s.end[:2] | int(0)) % 24)) ~ s.end[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
           {%- endif -%}
         attributes:
@@ -1173,7 +1179,7 @@ template:
                   | selectattr('end', 'gt', t) | list -%}
             {%- if left | count > 0 -%}
               {%- set s = left | first -%}
-              {{ (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + (([s.start, t] | max)[:2] | int(0)) * 3600 + (([s.start, t] | max)[3:5] | int(0)) * 60 + (([s.start, t] | max)[6:8] | int(0)))) / 60) | round(0) | int }}
+              {{ ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=(([s.start, t] | max)[:2] | int(0)) * 3600 + (([s.start, t] | max)[3:5] | int(0)) * 60 + (([s.start, t] | max)[6:8] | int(0))))) / 60) | round(0) | int }}
             {%- else -%}
               0
             {%- endif -%}
@@ -1186,7 +1192,7 @@ template:
             {%- set ns = namespace(m=0) -%}
             {%- for s in (state_attr('sensor.deadline_pacing', 'slots') or []) -%}
               {%- if s.end > t -%}
-                {%- set ns.m = ns.m + ((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + (([s.start, t] | max)[:2] | int(0)) * 3600 + (([s.start, t] | max)[3:5] | int(0)) * 60 + (([s.start, t] | max)[6:8] | int(0)))) / 60 -%}
+                {%- set ns.m = ns.m + (as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=(([s.start, t] | max)[:2] | int(0)) * 3600 + (([s.start, t] | max)[3:5] | int(0)) * 60 + (([s.start, t] | max)[6:8] | int(0))))) / 60 -%}
               {%- endif -%}
             {%- endfor -%}
             {{ ns.m | round(0) | int }}
@@ -1430,7 +1436,7 @@ template:
           {%- if left | count > 1 -%}
             {%- set s = left[1] -%}
             {%- set st = [s.start, t] | max -%}
-            {%- set m = (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60) | round(0) | int -%}
+            {%- set m = ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60) | round(0) | int -%}
             {{ ('%02d' % ((st[:2] | int(0)) % 24)) ~ st[2:5] }} - {{ ('%02d' % ((s.end[:2] | int(0)) % 24)) ~ s.end[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
           {%- elif left | count == 0 and sl | count > 1 -%}
             {%- set s = sl[1] -%}
@@ -1452,7 +1458,7 @@ template:
           {%- if left | count > 2 -%}
             {%- set s = left[2] -%}
             {%- set st = [s.start, t] | max -%}
-            {%- set m = (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60) | round(0) | int -%}
+            {%- set m = ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60) | round(0) | int -%}
             {{ ('%02d' % ((st[:2] | int(0)) % 24)) ~ st[2:5] }} - {{ ('%02d' % ((s.end[:2] | int(0)) % 24)) ~ s.end[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
           {%- elif left | count == 0 and sl | count > 2 -%}
             {%- set s = sl[2] -%}
@@ -1474,7 +1480,7 @@ template:
           {%- if left | count > 3 -%}
             {%- set s = left[3] -%}
             {%- set st = [s.start, t] | max -%}
-            {%- set m = (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60) | round(0) | int -%}
+            {%- set m = ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60) | round(0) | int -%}
             {{ ('%02d' % ((st[:2] | int(0)) % 24)) ~ st[2:5] }} - {{ ('%02d' % ((s.end[:2] | int(0)) % 24)) ~ s.end[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
           {%- elif left | count == 0 and sl | count > 3 -%}
             {%- set s = sl[3] -%}
@@ -1496,7 +1502,7 @@ template:
           {%- if left | count > 4 -%}
             {%- set s = left[4] -%}
             {%- set st = [s.start, t] | max -%}
-            {%- set m = (((as_timestamp(today_at('00:00:00')) + ((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0))) - (as_timestamp(today_at('00:00:00')) + ((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0)))) / 60) | round(0) | int -%}
+            {%- set m = ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((s.end)[:2] | int(0)) * 3600 + ((s.end)[3:5] | int(0)) * 60 + ((s.end)[6:8] | int(0)))) - as_timestamp(today_at('00:00:00') + timedelta(seconds=((st)[:2] | int(0)) * 3600 + ((st)[3:5] | int(0)) * 60 + ((st)[6:8] | int(0))))) / 60) | round(0) | int -%}
             {{ ('%02d' % ((st[:2] | int(0)) % 24)) ~ st[2:5] }} - {{ ('%02d' % ((s.end[:2] | int(0)) % 24)) ~ s.end[2:5] }} ({{ '%02d:%02d' | format(m // 60, m % 60) }})
           {%- elif left | count == 0 and sl | count > 4 -%}
             {%- set s = sl[4] -%}
@@ -1743,8 +1749,8 @@ template:
             {%- if left > 0.05 -%}
               After last block ({{ left | round(1) }} kWh short)
             {%- elif w_end -%}
-              {%- set mins = (((as_timestamp(today_at('00:00:00')) + ((w_end)[:2] | int(0)) * 3600 + ((w_end)[3:5] | int(0)) * 60 + ((w_end)[6:8] | int(0))) - as_timestamp(now())) / 60) | round(0) | int -%}
-              {{ (as_timestamp(today_at('00:00:00')) + ((w_end)[:2] | int(0)) * 3600 + ((w_end)[3:5] | int(0)) * 60 + ((w_end)[6:8] | int(0))) | timestamp_custom('%H:%M', true) }} ({{ mins // 60 }}:{{ '%02d' % (mins % 60) }})
+              {%- set mins = ((as_timestamp(today_at('00:00:00') + timedelta(seconds=((w_end)[:2] | int(0)) * 3600 + ((w_end)[3:5] | int(0)) * 60 + ((w_end)[6:8] | int(0)))) - as_timestamp(now())) / 60) | round(0) | int -%}
+              {{ as_timestamp(today_at('00:00:00') + timedelta(seconds=((w_end)[:2] | int(0)) * 3600 + ((w_end)[3:5] | int(0)) * 60 + ((w_end)[6:8] | int(0)))) | timestamp_custom('%H:%M', true) }} ({{ mins // 60 }}:{{ '%02d' % (mins % 60) }})
             {%- else -%}
               On plan
             {%- endif -%}
@@ -1754,8 +1760,8 @@ template:
                 power and find the moment the energy runs out. Blocks are already clipped to
                 [now, end] by sensor.deadline_window. -#}
             {%- for b in blocks if ns.eta is none -%}
-              {%- set bs = [(as_timestamp(today_at('00:00:00')) + ((b.start)[:2] | int(0)) * 3600 + ((b.start)[3:5] | int(0)) * 60 + ((b.start)[6:8] | int(0))), as_timestamp(now())] | max -%}
-              {%- set be = (as_timestamp(today_at('00:00:00')) + ((b.end)[:2] | int(0)) * 3600 + ((b.end)[3:5] | int(0)) * 60 + ((b.end)[6:8] | int(0))) -%}
+              {%- set bs = [as_timestamp(today_at('00:00:00') + timedelta(seconds=((b.start)[:2] | int(0)) * 3600 + ((b.start)[3:5] | int(0)) * 60 + ((b.start)[6:8] | int(0)))), as_timestamp(now())] | max -%}
+              {%- set be = as_timestamp(today_at('00:00:00') + timedelta(seconds=((b.end)[:2] | int(0)) * 3600 + ((b.end)[3:5] | int(0)) * 60 + ((b.end)[6:8] | int(0)))) -%}
               {%- set need_s = ns.left / (power / 1000) * 3600 -%}
               {#- 0.05 kWh of slack, the same 'reached' tolerance the flow uses: the plan is
                   rounded to 10 W, so an exact fit would otherwise miss by a few Wh. -#}
@@ -1830,8 +1836,8 @@ template:
                   power and find the moment the energy runs out. Blocks are already clipped to
                   [now, end] by sensor.deadline_window. -#}
               {%- for b in blocks if ns.eta is none -%}
-                {%- set bs = [(as_timestamp(today_at('00:00:00')) + ((b.start)[:2] | int(0)) * 3600 + ((b.start)[3:5] | int(0)) * 60 + ((b.start)[6:8] | int(0))), as_timestamp(now())] | max -%}
-                {%- set be = (as_timestamp(today_at('00:00:00')) + ((b.end)[:2] | int(0)) * 3600 + ((b.end)[3:5] | int(0)) * 60 + ((b.end)[6:8] | int(0))) -%}
+                {%- set bs = [as_timestamp(today_at('00:00:00') + timedelta(seconds=((b.start)[:2] | int(0)) * 3600 + ((b.start)[3:5] | int(0)) * 60 + ((b.start)[6:8] | int(0)))), as_timestamp(now())] | max -%}
+                {%- set be = as_timestamp(today_at('00:00:00') + timedelta(seconds=((b.end)[:2] | int(0)) * 3600 + ((b.end)[3:5] | int(0)) * 60 + ((b.end)[6:8] | int(0)))) -%}
                 {%- set need_s = ns.left / (power / 1000) * 3600 -%}
                 {#- 0.05 kWh of slack, the same 'reached' tolerance the flow uses: the plan is
                     rounded to 10 W, so an exact fit would otherwise miss by a few Wh. -#}

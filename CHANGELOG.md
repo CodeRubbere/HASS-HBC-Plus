@@ -3,6 +3,96 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.3.2] – 24 December 2026
+
+Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`, `hbc_deadline_charge.yaml`,
+`hbc_savings.yaml` and the dashboard (EN/NL).
+Only `hbc_prices.yaml` stays 1.3.1.
+
+### Added
+- **P1 watchdog** — without P1 data for 30 seconds, or with a grid power that has not changed at all for 2 minutes, HBC+
+  now stops every battery and *Health* shows *No P1 data*. Before, the batteries kept their last command for up to about
+  6 minutes, without the phase guard. When P1 stays away for 5 minutes, Home Assistant hands the batteries back to their
+  firmware, as before. New nodes *every 10 s* and *P1 watchdog* on the Start tab.
+- **Battery overload alarm per phase** — new `binary_sensor.hbc_phase_l1_battery_overload` … `l3` in `hbc_battery.yaml`:
+  on when the batteries overload that phase for 10 s.
+- **Alert: Shared phase without protection** — an orange line under *Status & control* and a *Shared phase* line in the
+  setup check, when two or more batteries on one phase can together go above the battery circuit limit and the phase guard
+  is not on *Enforce* (new `binary_sensor.hbc_phase_unprotected`).
+- **Setup check: Time zone** — a warning when Node-RED runs in another time zone than Home Assistant (often UTC in Docker).
+  Price then picked its cheap hours by the wrong day and hour. The installation guide says how to set it.
+- **Round-trip efficiency per battery** — a table on the *Savings* view (folded under *Battery details*) and a line on each battery's card, with a ⚠️ for a battery
+  5 points or more below the others. The first value comes after 6 days. Information only. New `sensor.hbc_mN_round_trip_efficiency`,
+  `sensor.hbc_mN_charge_energy` and `sensor.hbc_mN_discharge_energy`.
+- **Notify targets: notify entities work too** — Home Assistant (2026.5 and newer) gives every phone and tablet with the Companion app
+  a notify entity (`notify.my_phone`) next to its notify action (`notify.mobile_app_my_phone`). *Notify targets* now accepts both;
+  the entity gave the repair *unknown action* and no notification. Changed: `script.hbc_notify` and `script.hbc_notify_send` in `hbc_control.yaml`.
+- **Info & guides: link to Troubleshooting** — above *Logging*, straight to that section of the user guide.
+- **Info & guides badge** — next to *Strategies*: highlighted, the *Info & guides* block shows in the third column, below *Batteries*,
+  *Prices* or *Strategies*, or on its own when all three are closed. Off by default: after every restart and on switching *Dashboard mode* on.
+  New `input_boolean.hbc_show_info` in `hbc_dashboard.yaml`.
+
+### Changed
+- **Strategy requests over MQTT are off by default** — new switch *Allow MQTT requests* on the *Settings* view
+  (`input_boolean.hbc_allow_mqtt_requests`). **Do you use them (`hbc/arbiter/request`)? Switch it on after the update.** While
+  it is off, HBC+ refuses every request over MQTT, with an answer on `hbc/arbiter/result`. Requests from Home Assistant itself
+  keep working.
+- **Price: one name for the strategy choice** — *Default to* (*Regular period*) and *I want to use* (*Cheap periods*,
+  *Expensive periods*) are now *Select strategy*. Name only.
+- **Batteries view: clearer settings rows** — each battery and the calibration now have one folded line with its own name
+  (*Marstek M1 settings*, *Battery calibration settings*); tap the line to open it.
+- **Chart legends: same icons as the price marks** — the legends of the HBC+, HELIOS and Batterijplan charts now use the icons of
+  the *Price marks* table, in the same size: balls for HBC+, squares for HELIOS and Batterijplan,
+  in line with the text. *Sell price* is gone from the HBC+ legend; the line below it already names the sell price line. Display only.
+- **Dutch texts in plainer language** — labels and explanations on the Dutch dashboard, and the terms in the Dutch guides. The
+  phase guard messages and the elapsed time in error messages on the Dutch dashboard are now in Dutch too. The buttons are
+  unchanged. Both dashboards now say nine setup steps instead of six. Text only.
+- **GitHub workflow** — only the release job may write, and the actions are pinned to a commit. `tools/check-docs.py` also checks
+  the version in the title and introduction of the guides.
+
+### Fixed
+- **Efficiency and savings used the DC power of the batteries** — so the losses of the inverter were missing: the efficiency read a few
+  percent too high and the suggested *Minimum spread* too low. They now use the AC power, as the guide already said. In the first
+  week after the update the efficiency moves to its new value step by step. The load forecast uses the same counters.
+- **Export peak shaving charged the batteries from the grid** — with *Export peak shaving* on, *Solar only*, *Zero import*
+  and *Standby* (also from Schedule and Price) steered grid import up to the export limit. They now keep export below it.
+- **Sell and Charge at full power ignored the cutoffs of a single battery** — a battery at its own discharging or charging
+  cutoff kept running until all batteries together reached the goal. It now stops, and may run again once its SoC is 2 %
+  away from the cutoff. When every battery is at its cutoff the goal counts as reached. *Set Batteries* also refuses any
+  setpoint that would take a battery past its cutoff.
+- **Overload while another alarm was on** — a phase overloaded by the house load alone hid a second phase overloaded by the
+  batteries, so *Full stop* did not follow. Every phase now triggers by itself, and so does switching the phase guard to
+  *Enforce* during an overload: the phase guard then gets 20 seconds to solve it before *Full stop*.
+- **An offline battery stopped its healthy partner** — on *Enforce*, when they share a phase. The offline battery now counts at
+  its full power on the battery circuit, and the partner gets what is left (980 W with a 2500 W battery and a 16 A circuit).
+- **Priority battery above the number of batteries** — for example M5 with two batteries stopped the control loop. HBC+ now
+  uses M1 and shows a warning.
+- **An offline battery left *Health* on ok** — *Battery not driven*, a failed phase planner or phase guard, a stuck write lock
+  and unreadable settings only reached the Node-RED log. They now count in *Health*, with a hint, so the Overview shows them;
+  repeated errors also reach your phone.
+- **The fallback reported every battery as handed over** — when HBC+ stops, Home Assistant now reads back what each battery did,
+  tries once more, and says which battery is *NOT CONFIRMED*, with the likely cause (P1 meter, an HBC+ error, Node-RED).
+- **EV stop only worked with a sensor that says *on*** — *charging*, *true*, *1* and the like now count too. A sensor that drops
+  out keeps the trigger on for 5 minutes. A state HBC+ does not know gives a warning on the Settings view and in the setup check.
+- **Phase guard skipped a tick near the grid target** — within 15 W of the target the strategy gives no new setpoints, and the
+  phase guard did not look either. On *Enforce* it now checks the last setpoints and lowers them when a phase has no room left.
+- **Late replies counted for the wrong write cycle** — a slow answer of an abandoned cycle could complete the next one too early.
+- **Impossible Grid Clock prices were accepted** — a price below -200 or above 500 ct/kWh now ends the price list there, with a
+  warning. With the price guard on, a wrong negative price could start charging.
+- **Charge cutoffs could stay at 100 %** — when Home Assistant restarted while a battery calibration was starting. The saved
+  settings are now put back 2 minutes after the restart, and a new calibration never overwrites them.
+- ***Health* kept its last value after Node-RED stopped** — it is now unavailable when nothing came in for 15 minutes.
+- **Logging view: empty *Flow trace*** — the box stayed empty until *Live* had been on once. It now says what to do.
+- **404 warning at every start** — the release check asked GitHub for `versions.json` before it knew the latest version.
+- **Charge Deadline on the day the clock changes** — with Price, the cheap hours shifted by one hour on those two days a year, so
+  the last cheap hour was missed in March and all of them could be missed in October.
+- **Current price after Node-RED stopped** — `sensor.hbc_energy_price_now` kept the last price. It now follows the clock through
+  the price list, and is unavailable when the list has no price for now.
+- `sensor.deadline_cheap_blocks_tomorrow` gave hours with the unit minutes. It now gives minutes.
+- **One wrong notification target blocked the others** — Home Assistant stops a script at an action that does not exist, so later
+  targets got nothing and the setup check ended with an error. Every target now gets its own run (new `script.hbc_notify_send`).
+- **User guide** — the introduction still said v1.2.
+
 ## [1.3.1] – 22 December 2026
 
 Every part is 1.3.1: all six package files, the Node-RED flows and the dashboard (EN/NL).
