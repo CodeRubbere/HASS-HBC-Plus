@@ -89,6 +89,10 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   elke batterij (B1–B6) één keer en laat ze typesuggesties voor ongebruikte slots weg. Nieuw
   `sensor.hbc_self_test_open_errors`, `sensor.hbc_self_test_open_warnings`, `input_boolean.hbc_show_missing_info`,
   `input_boolean.hbc_show_phase_test_details`.
+- **Ook uit v1.3.2** — een nieuwe badge *Info en handleidingen* op het Overzicht, naast *Strategieën*: het blok *Info en
+  handleidingen* staat er alleen zolang hij aan is, onder *Batterijen*, *Prijzen* of *Strategieën* of los. Standaard uit: na elke
+  herstart en bij het aanzetten van *Dashboard mode* (nieuw: `input_boolean.hbc_show_info`). Het blok heeft een link naar
+  *Problemen oplossen*, boven *Logging*.
 - Batterij-ids zijn overal B1–B6 (was M1–M6).
 - *Determine price strategy* (Price) en *Pick period* (Schedule) roepen de gedeelde planners in *HBC+ Library* aan; de
   tests controleren dat ze precies zo beslissen als voorheen. Zonder dat tabblad draait Price zijn basisstrategie en

@@ -82,6 +82,9 @@ user guide; a migration script copies your settings.
   Settings view in three columns. In v2.0 the self-test alert lists each battery (B1–B6) once and leaves out type
   suggestions for unused slots. New `sensor.hbc_self_test_open_errors`, `sensor.hbc_self_test_open_warnings`,
   `input_boolean.hbc_show_missing_info`, `input_boolean.hbc_show_phase_test_details`.
+- **Also from v1.3.2** — a new *Info & guides* badge on the Overview, next to *Strategies*: the *Info & guides* block only shows while
+  it is on, below *Batteries*, *Prices* or *Strategies* or on its own. Off by default: after every restart and on switching
+  *Dashboard mode* on (new `input_boolean.hbc_show_info`). The block has a link to *Troubleshooting*, above *Logging*.
 - Battery ids are B1–B6 everywhere (were M1–M6).
 - *Determine price strategy* (Price) and *Pick period* (Schedule) call the shared planners in *HBC+ Library*; the
   tests check they decide exactly as before. Without that tab Price runs its baseline strategy and Schedule its old
