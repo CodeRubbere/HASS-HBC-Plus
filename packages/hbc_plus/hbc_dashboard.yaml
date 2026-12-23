@@ -106,6 +106,11 @@ input_boolean:
     name: "HBC+ show strategy"
     icon: mdi:strategy
     # the "Strategies" badge toggles the Strategies column (3rd column); off after an HA restart and on entering Dashboard mode
+  hbc_show_info:
+    name: "HBC+ show info & guides"
+    icon: mdi:book-open-page-variant
+    initial: false   # default: off after every HA restart, and again on entering Dashboard mode
+    # the "Info & guides" badge: on shows the Info & guides block in the 3rd column, below the open column or on its own
 
 input_select:
   # ---- hbc_dashboard ----
@@ -1071,7 +1076,7 @@ automation:
   # ("Control mode" badge): 2nd column the Manual / Schedule / Price / External settings. The 3rd column is whatever
   # the Batteries / Prices / Strategies badge has on (one at a time, see the exclusive rule above), in both
   # modes. Switching Dashboard mode on (the "Dashboard" badge, any control mode) or an HA restart empties the
-  # 3rd column; switching to the control mode view keeps what was open.
+  # 3rd column, the Info & guides block (input_boolean.hbc_show_info, its own badge) included; switching to the control mode view keeps what was open.
   - id: hbc_dashboard_columns_reset_on_start
     alias: "HBC+ dashboard: 3rd column empty in Dashboard mode"
     mode: single
@@ -1089,6 +1094,7 @@ automation:
             - input_boolean.hbc_show_batteries
             - input_boolean.house_battery_control_show_price_list
             - input_boolean.hbc_show_strategy
+            - input_boolean.hbc_show_info
 
   # ---- hbc_help ----
   - id: hbc_help_auto_close

@@ -28,6 +28,10 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
   Companion-app een notify-entiteit (`notify.mijn_telefoon`) naast de notify-actie (`notify.mobile_app_mijn_telefoon`).
   *Meldingsdoelen* accepteert nu allebei; de entiteit gaf de reparatie *onbekende actie* en geen melding. Gewijzigd:
   `script.hbc_notify` en `script.hbc_notify_send` in `hbc_control.yaml`.
+- **Info en handleidingen: link naar Problemen oplossen** — boven *Logging*, direct naar dat deel van de gebruikershandleiding.
+- **Badge Info en handleidingen** — naast *Strategieën*: is hij gemarkeerd, dan staat het blok *Info en handleidingen* in de derde
+  kolom, onder *Batterijen*, *Prijzen* of *Strategieën*, of los als alle drie dicht zijn. Standaard uit: na elke herstart en bij het
+  aanzetten van *Dashboard mode*. Nieuw: `input_boolean.hbc_show_info` in `hbc_dashboard.yaml`.
 
 ### Gewijzigd
 - **Strategie-aanvragen via MQTT staan standaard uit** — nieuwe schakelaar *MQTT-aanvragen toestaan* op de view *Instellingen*

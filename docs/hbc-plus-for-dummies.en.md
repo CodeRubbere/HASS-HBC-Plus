@@ -222,7 +222,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 
 **The grey lines with ⓘ** open a short explanation with an example. **Rows with ⌄** fold out settings you rarely change. Anything you fold open folds back by itself after 5 minutes.
 
-**Dashboard mode** (on after every restart) keeps the Overview calm: only what you need to see. The badges sit in two rows: what HBC+ does on top, switches below. Press *Configure* to see all settings and *Dashboard* to go back; the *Batteries*, *Prices* and *Strategies* badges show an extra column (amber while open).
+**Dashboard mode** (on after every restart) keeps the Overview calm: only what you need to see. The badges sit in two rows: what HBC+ does on top, switches below. Press *Configure* to see all settings and *Dashboard* to go back; the *Batteries*, *Prices* and *Strategies* badges show an extra column (amber while open). *Info & guides* shows or hides the links to the guides.
 
 **Blue frame = what runs now.** The card with a blue frame is what HBC+ does right now: the active period (*Schedule*), the price class of this quarter (*Price*) and the strategy in the *Strategies* column. In Dashboard mode that column shows only the strategy that runs.
 

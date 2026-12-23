@@ -27,6 +27,10 @@ Only `hbc_prices.yaml` stays 1.3.1.
 - **Notify targets: notify entities work too** — Home Assistant (2026.5 and newer) gives every phone and tablet with the Companion app
   a notify entity (`notify.my_phone`) next to its notify action (`notify.mobile_app_my_phone`). *Notify targets* now accepts both;
   the entity gave the repair *unknown action* and no notification. Changed: `script.hbc_notify` and `script.hbc_notify_send` in `hbc_control.yaml`.
+- **Info & guides: link to Troubleshooting** — above *Logging*, straight to that section of the user guide.
+- **Info & guides badge** — next to *Strategies*: highlighted, the *Info & guides* block shows in the third column, below *Batteries*,
+  *Prices* or *Strategies*, or on its own when all three are closed. Off by default: after every restart and on switching *Dashboard mode* on.
+  New `input_boolean.hbc_show_info` in `hbc_dashboard.yaml`.
 
 ### Changed
 - **Strategy requests over MQTT are off by default** — new switch *Allow MQTT requests* on the *Settings* view
