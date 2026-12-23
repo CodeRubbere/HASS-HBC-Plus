@@ -4,7 +4,7 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
-## [1.3.2] – gepland (datum volgt)
+## [1.3.2] – gepland 24 december 2026
 
 Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`,
 `hbc_deadline_charge.yaml`, `hbc_savings.yaml` en het dashboard (EN/NL). Alleen `hbc_prices.yaml` blijft 1.3.1.
@@ -24,6 +24,10 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
 - **Rendement per batterij** — een tabel op de view *Besparing* (ingeklapt onder *Batterijdetails*) en een regel op de kaart van elke batterij, met ⚠️ bij een batterij die
   5 punten of meer onder de andere zit. De eerste waarde komt na 6 dagen. Alleen informatie. Nieuw: `sensor.hbc_mN_round_trip_efficiency`,
   `sensor.hbc_mN_charge_energy` en `sensor.hbc_mN_discharge_energy`.
+- **Meldingsdoelen: notify-entiteiten werken ook** — Home Assistant (2026.5 en nieuwer) geeft elke telefoon en tablet met de
+  Companion-app een notify-entiteit (`notify.mijn_telefoon`) naast de notify-actie (`notify.mobile_app_mijn_telefoon`).
+  *Meldingsdoelen* accepteert nu allebei; de entiteit gaf de reparatie *onbekende actie* en geen melding. Gewijzigd:
+  `script.hbc_notify` en `script.hbc_notify_send` in `hbc_control.yaml`.
 
 ### Gewijzigd
 - **Strategie-aanvragen via MQTT staan standaard uit** — nieuwe schakelaar *MQTT-aanvragen toestaan* op de view *Instellingen*
@@ -34,6 +38,15 @@ Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`
   heten nu *Kies strategie*. Alleen de naam.
 - **View Batterijen: duidelijkere instellingenregels** — elke batterij en de kalibratie hebben nu één ingeklapte regel met een eigen
   naam (*Instellingen Marstek M1*, *Instellingen batterijkalibratie*); tik op de regel om hem te openen.
+- **Legenda bij de grafieken: dezelfde iconen als de prijsmarkeringen** — de legenda van de grafieken van HBC+, HELIOS en
+  Batterijplan gebruikt nu de iconen van de tabel *Prijsmarkeringen*, even groot: bolletjes voor HBC+, vierkantjes voor HELIOS en
+  Batterijplan, op één lijn met de tekst. *Terugleverprijs* staat niet meer in de legenda van HBC+; de regel eronder noemt de lijn
+  al. Alleen weergave.
+- **Nederlandse teksten in gewonere taal** — labels en uitleg op het Nederlandse dashboard, en de termen in de Nederlandse
+  handleidingen. Onder meer *Minimum spread* heet nu *Minimaal prijsverschil*, *Netzekering per fase* *Hoofdzekering per fase*,
+  *Venster vanaf* *Laden vanaf* en *Netvermogensgrens afname* *Maximale afname*. De meldingen van de fasebewaking en de tijdsduur
+  in foutmeldingen zijn nu ook Nederlands. De knoppen (*Self-consumption*, *Charge*, *Price* …) blijven Engels. Beide dashboards
+  noemen nu negen installatiestappen in plaats van zes. Alleen tekst.
 - **GitHub-workflow** — alleen de release-job mag schrijven, en de acties staan vast op een commit. `tools/check-docs.py`
   controleert ook de versie in de titel en inleiding van de handleidingen.
 
@@ -328,9 +341,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
   flowbestand heet nu `02 strategy-schedule (HBC+).json` (was `02 strategy-timed (HBC+).json`). Importeren van
   `hbc-plus-all-flows.json` blijft hetzelfde; importeer je tabbladbestanden los, gebruik dan de nieuwe namen.
 - **View Besparing** — drie getallen (vandaag, deze maand, dit jaar) in groen of rood vervangen de tegels; elke kop
-  (Besparing, Rondgangsrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
+  (Besparing, Batterijrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
   uitleg opent. Eén grafiek *Besparing per dag, laatste 30 dagen* (groen bespaard, rood meer gekost) vervangt de
-  grafiek met/zonder. Rondgangsrendement krijgt een statusvak (verzamelde momentopnamen met een balk, een
+  grafiek met/zonder. Batterijrendement krijgt een statusvak (verzamelde momentopnamen met een balk, een
   waarschuwing, of het rendement met de voorgestelde *Minimum spread*); *Voorstel overnemen* verschijnt alleen als er
   een voorstel is en *Slijtagekosten* is verhuisd naar een ingeklapte regel *Instellingen*. *Geladen per maand* toont
   deze maand als één balk (opgeslagen zon en van het net) boven de grafiek van 12 maanden.
@@ -535,7 +548,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   €-as), energie (*Geladen per maand* met deze maand in de kop van de grafiek, rendement) en de verbruiksvoorspelling
   (de grafiek in kW met de komende 24 uur en de dure kwartieren in de kop; de twee losse tegels zijn weg). Geen
   *N/A* meer in de koppen van grafieken, één legendaregel per grafiek, en getallen met een punt voor duizendtallen en
-  een komma voor decimalen. *Rondgangsrendement meten* en *Voorspelling klaar · niet gebruikt* zijn blauw
+  een komma voor decimalen. *Batterijrendement meten* en *Voorspelling klaar · niet gebruikt* zijn blauw
   (informatie), niet meer amber of groen. Alleen het dashboard.
 - **Instellingen fasebewaking op de view Fasebewaking** — verplaatst van de view Instellingen, na L1 · L2 · L3. De
   overbelastingsalarmen en de status zijn één kaart: *Alle fases binnen de grenzen* met de bewakingsmodus, batterijen

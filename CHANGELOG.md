@@ -3,7 +3,7 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
-## [1.3.2] – planned (date to be set)
+## [1.3.2] – planned 24 December 2026
 
 Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`, `hbc_deadline_charge.yaml`,
 `hbc_savings.yaml` and the dashboard (EN/NL).
@@ -24,6 +24,9 @@ Only `hbc_prices.yaml` stays 1.3.1.
 - **Round-trip efficiency per battery** — a table on the *Savings* view (folded under *Battery details*) and a line on each battery's card, with a ⚠️ for a battery
   5 points or more below the others. The first value comes after 6 days. Information only. New `sensor.hbc_mN_round_trip_efficiency`,
   `sensor.hbc_mN_charge_energy` and `sensor.hbc_mN_discharge_energy`.
+- **Notify targets: notify entities work too** — Home Assistant (2026.5 and newer) gives every phone and tablet with the Companion app
+  a notify entity (`notify.my_phone`) next to its notify action (`notify.mobile_app_my_phone`). *Notify targets* now accepts both;
+  the entity gave the repair *unknown action* and no notification. Changed: `script.hbc_notify` and `script.hbc_notify_send` in `hbc_control.yaml`.
 
 ### Changed
 - **Strategy requests over MQTT are off by default** — new switch *Allow MQTT requests* on the *Settings* view
@@ -34,6 +37,12 @@ Only `hbc_prices.yaml` stays 1.3.1.
   *Expensive periods*) are now *Select strategy*. Name only.
 - **Batteries view: clearer settings rows** — each battery and the calibration now have one folded line with its own name
   (*Marstek M1 settings*, *Battery calibration settings*); tap the line to open it.
+- **Chart legends: same icons as the price marks** — the legends of the HBC+, HELIOS and Batterijplan charts now use the icons of
+  the *Price marks* table, in the same size: balls for HBC+, squares for HELIOS and Batterijplan,
+  in line with the text. *Sell price* is gone from the HBC+ legend; the line below it already names the sell price line. Display only.
+- **Dutch texts in plainer language** — labels and explanations on the Dutch dashboard, and the terms in the Dutch guides. The
+  phase guard messages and the elapsed time in error messages on the Dutch dashboard are now in Dutch too. The buttons are
+  unchanged. Both dashboards now say nine setup steps instead of six. Text only.
 - **GitHub workflow** — only the release job may write, and the actions are pinned to a commit. `tools/check-docs.py` also checks
   the version in the title and introduction of the guides.
 

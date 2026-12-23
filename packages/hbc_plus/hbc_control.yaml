@@ -66,6 +66,7 @@
 # hbc_control.yaml and hbc_battery.yaml, and the "Notify phone" node of the Battery Oscillation Guard.
 # Where they go is set in one place: input_text.house_battery_notify_targets (Settings view).
 #   - one or more notify actions, comma-separated, e.g. "notify.mobile_app_robs_iphone, notify.mobile_app_ipad"
+#   - a notify entity works too, e.g. "notify.robs_iphone": it is sent with notify.send_message
 #   - empty = notify.notify
 #   - an entry that does not look like notify.<name> is skipped, with a warning in the HA log
 #   - a well-formed name that does not exist (a typo in the phone name) gives an error in the HA log and no
@@ -2836,11 +2837,22 @@ script:
           - repeat:
               for_each: "{{ targets }}"
               sequence:
-                - action: "{{ repeat.item }}"
-                  continue_on_error: true
-                  data:
-                    title: "{{ title }}"
-                    message: "{{ message }}"
+                # a notify entity (e.g. notify.robs_iphone) is not an action itself: notify.send_message sends to it
+                - if: "{{ states[repeat.item] is not none }}"
+                  then:
+                    - action: notify.send_message
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ repeat.item }}"
+                      data:
+                        title: "{{ title }}"
+                        message: "{{ message }}"
+                  else:
+                    - action: "{{ repeat.item }}"
+                      continue_on_error: true
+                      data:
+                        title: "{{ title }}"
+                        message: "{{ message }}"
         else:
           - repeat:
               for_each: "{{ targets }}"
@@ -2862,7 +2874,7 @@ script:
     max: 20
     fields:
       notify_action:
-        name: Notify action
+        name: Notify action or notify entity
         required: true
         selector:
           text:
@@ -2878,10 +2890,20 @@ script:
           text:
             multiline: true
     sequence:
-      - action: "{{ notify_action }}"
-        data:
-          title: "{{ title }}"
-          message: "{{ message }}"
+      # notify entity: see script.hbc_notify
+      - if: "{{ states[notify_action] is not none }}"
+        then:
+          - action: notify.send_message
+            target:
+              entity_id: "{{ notify_action }}"
+            data:
+              title: "{{ title }}"
+              message: "{{ message }}"
+        else:
+          - action: "{{ notify_action }}"
+            data:
+              title: "{{ title }}"
+              message: "{{ message }}"
 
 mqtt:
   # ---- hbc_heartbeat ----

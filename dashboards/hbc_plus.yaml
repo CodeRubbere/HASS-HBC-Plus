@@ -2589,20 +2589,27 @@ views:
                   state_attr(d, 'mark_now') -%} {%- set marks = state_attr(d,
                   'marks') or [] -%} {%- set negs = marks | selectattr('neg',
                   'defined') | map(attribute='neg') | select | list -%} {%- set
-                  items = [('Cheap', '#4caf50'), ('Regular', '#9e9e9e'),
-                  ('Expensive', '#f44336')] -%} {% for t, c in items -%} <font
-                  color="{{ c }}">■</font> {% if t == m %}**{{ t }}** (now){%
-                  else %}{{ t }}{% endif %} · {% endfor -%} {%- if 'export' in
-                  negs %}<font color="#9c27b0">■</font> Feed-in costs money · {%
+                  items = [('Cheap', '🟢'), ('Regular', '<font
+                  color="#9e9e9e"><ha-icon
+                  icon="mdi:circle"></ha-icon></font>'), ('Expensive', '🔴')] -%}
+                  {% for t, c in items -%} {{ c }} {% if t == m %}**{{ t }}**
+                  (now){% else %}{{ t }}{% endif %} · {% endfor -%} {%- if
+                  'export' in negs %}<font color="#9c27b0"><ha-icon
+                  icon="mdi:circle"></ha-icon></font> Feed-in costs money · {%
                   endif -%} {%- if 'import' in negs %}<font
-                  color="#4a148c">■</font> Paid to import · {% endif -%} <font
-                  color="#009ac7">■</font> Current quarter {%- if
-                  is_state('binary_sensor.hbc_sell_prices_separate', 'on') %} ·
-                  <font color="#455a64">━</font> Sell price{% endif %}
+                  color="#4a148c"><ha-icon icon="mdi:circle"></ha-icon></font>
+                  Paid to import · {% endif -%} <font color="#009ac7"><ha-icon
+                  icon="mdi:circle"></ha-icon></font> Current quarter
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
               - type: custom:apexcharts-card
                 card_mod:
                   style: >
@@ -2874,16 +2881,23 @@ views:
                   ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C',
                   '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'),
                   ('Full stop', '#e53935')] -%} {% for t, c in items -%} <font
-                  color="{{ c }}">■</font> {% if t == a %}**{{ t }}** (now){%
-                  else %}{{ t }}{% endif %} · {% endfor -%} <font
-                  color="#616161">■</font> No data · faded: HELIOS not running
-                  {%- else -%} No HELIOS plan found
+                  color="{{ c }}"><ha-icon icon="mdi:square"></ha-icon></font>
+                  {% if t == a %}**{{ t }}** (now){% else %}{{ t }}{% endif %} ·
+                  {% endfor -%} <font color="#616161"><ha-icon
+                  icon="mdi:square"></ha-icon></font> No data · faded: HELIOS
+                  not running {%- else -%} No HELIOS plan found
                   (input_number.helios_optimizer_energy_plan), so the bars show
                   the normal price marks. {%- endif -%}
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -2895,14 +2909,22 @@ views:
                   set items = [('L', '#3b82f6', 'Charge from grid'), ('O',
                   '#22c55e', 'Discharge'), ('H', '#f59e0b', 'Hold'), ('V',
                   '#ec4899', 'Feed in'), ('Z', '#94a3b8', 'Solar only')] -%} {%
-                  for k, c, t in items -%} <font color="{{ c }}">■</font> {% if
-                  k == a %}**{{ t }}** (now){% else %}{{ t }}{% endif %} · {%
-                  endfor -%} <font color="#616161">■</font> No data · faded: not
-                  Live (Batterijplan’s shadow plan, or what HBC+ ran)
+                  for k, c, t in items -%} <font color="{{ c }}"><ha-icon
+                  icon="mdi:square"></ha-icon></font> {% if k == a %}**{{ t }}**
+                  (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
+                  color="#616161"><ha-icon icon="mdi:square"></ha-icon></font>
+                  No data · faded: not Live (Batterijplan’s shadow plan, or what
+                  HBC+ ran)
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -5332,16 +5354,23 @@ views:
                   ('Discharge', '#9c27b0'), ('NOM', '#00bcd4'), ('NOM-C',
                   '#009688'), ('NOM-D', '#3f51b5'), ('Standby', '#9e9e9e'),
                   ('Full stop', '#e53935')] -%} {% for t, c in items -%} <font
-                  color="{{ c }}">■</font> {% if t == a %}**{{ t }}** (now){%
-                  else %}{{ t }}{% endif %} · {% endfor -%} <font
-                  color="#616161">■</font> No data · faded: HELIOS not running
-                  {%- else -%} No HELIOS plan found
+                  color="{{ c }}"><ha-icon icon="mdi:square"></ha-icon></font>
+                  {% if t == a %}**{{ t }}** (now){% else %}{{ t }}{% endif %} ·
+                  {% endfor -%} <font color="#616161"><ha-icon
+                  icon="mdi:square"></ha-icon></font> No data · faded: HELIOS
+                  not running {%- else -%} No HELIOS plan found
                   (input_number.helios_optimizer_energy_plan), so the bars show
                   the normal price marks. {%- endif -%}
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -5353,14 +5382,22 @@ views:
                   set items = [('L', '#3b82f6', 'Charge from grid'), ('O',
                   '#22c55e', 'Discharge'), ('H', '#f59e0b', 'Hold'), ('V',
                   '#ec4899', 'Feed in'), ('Z', '#94a3b8', 'Solar only')] -%} {%
-                  for k, c, t in items -%} <font color="{{ c }}">■</font> {% if
-                  k == a %}**{{ t }}** (now){% else %}{{ t }}{% endif %} · {%
-                  endfor -%} <font color="#616161">■</font> No data · faded: not
-                  Live (Batterijplan’s shadow plan, or what HBC+ ran)
+                  for k, c, t in items -%} <font color="{{ c }}"><ha-icon
+                  icon="mdi:square"></ha-icon></font> {% if k == a %}**{{ t }}**
+                  (now){% else %}{{ t }}{% endif %} · {% endfor -%} <font
+                  color="#616161"><ha-icon icon="mdi:square"></ha-icon></font>
+                  No data · faded: not Live (Batterijplan’s shadow plan, or what
+                  HBC+ ran)
                 card_mod:
-                  style: >
-                    ha-card { padding: 4px 16px 0 16px !important; font-size:
-                    12px; }
+                  style:
+                    .: |
+                      ha-card { padding: 4px 16px 0 16px !important; font-size: 12px; }
+                    ha-markdown$: |
+                      /* Same icon size as the Price marks legend, centred on the text */
+                      ha-icon {
+                        --mdc-icon-size: 1.2em;
+                        vertical-align: 0.14em;
+                      }
                 visibility:
                   - condition: state
                     entity: input_select.hbc_external_controller
@@ -6939,7 +6976,7 @@ views:
 
                   p:not(:has(table)) ha-icon {
                     --mdc-icon-size: 1.2em;
-                    vertical-align: -0.2em;
+                    vertical-align: 0.14em;
                   }
 
                   table {
@@ -14757,10 +14794,10 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: >-
-                      **The setup checklist.** Six steps get HBC+ running: the
-                      number of batteries, the grid power sensor, the Node-RED
-                      flows, a tariff source, *Full control* and one run of the
-                      self-test.
+                      **The setup checklist.** Nine steps set up HBC+: from the
+                      number of batteries, the grid power sensor and the
+                      Node-RED flows to the tariff source, *Full control* and
+                      the self-test. A few steps are optional.
 
 
                       Once they are done, the checklist folds away. *Show/Hide
@@ -15384,7 +15421,8 @@ views:
                       *Notify targets*: one or more notify actions,
                       comma-separated. For example `notify.mobile_app_phone,
                       notify.mobile_app_tablet` sends every message to both
-                      devices. Empty (default) = `notify.notify`.
+                      devices. Empty (default) = `notify.notify`. The notify
+                      entity of a device works too, for example `notify.phone`.
 
 
                       Press **Test** after changing the field: a typo in the
