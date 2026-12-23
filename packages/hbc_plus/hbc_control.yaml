@@ -66,6 +66,7 @@
 # hbc_control.yaml and hbc_battery.yaml, and the "Notify phone" node of the Battery Oscillation Guard.
 # Where they go is set in one place: input_text.house_battery_notify_targets (Settings view).
 #   - one or more notify actions, comma-separated, e.g. "notify.mobile_app_robs_iphone, notify.mobile_app_ipad"
+#   - a notify entity works too, e.g. "notify.robs_iphone": it is sent with notify.send_message
 #   - empty = notify.notify
 #   - an entry that does not look like notify.<name> is skipped, with a warning in the HA log
 #   - a well-formed name that does not exist (a typo in the phone name) gives an error in the HA log and no
@@ -3010,6 +3011,12 @@ script:
         selector:
           text:
             multiline: true
+      direct:
+        name: Direct
+        description: "Call the targets in this script, so a wrong target gives an error on the dashboard (used by the test button)"
+        default: false
+        selector:
+          boolean:
     variables:
       raw: "{{ states('input_text.house_battery_notify_targets') }}"
       parts: >-
@@ -3026,14 +3033,80 @@ script:
               level: warning
               logger: hbc.notify
               message: "HBC+ notify: ignored invalid targets {{ dropped | join(', ') }}"
-      - repeat:
-          for_each: "{{ targets }}"
-          sequence:
-            - action: "{{ repeat.item }}"
-              continue_on_error: true
-              data:
-                title: "{{ title }}"
-                message: "{{ message }}"
+      # v1.3.2: Home Assistant ends the whole script when an action does not exist, also with continue_on_error. So
+      # every target gets its own run of script.hbc_notify_send: a wrong one stops neither the others nor the caller.
+      - if: "{{ direct | default(false) | bool(false) }}"
+        then:
+          - repeat:
+              for_each: "{{ targets }}"
+              sequence:
+                # a notify entity (e.g. notify.robs_iphone) is not an action itself: notify.send_message sends to it
+                - if: "{{ states[repeat.item] is not none }}"
+                  then:
+                    - action: notify.send_message
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ repeat.item }}"
+                      data:
+                        title: "{{ title }}"
+                        message: "{{ message }}"
+                  else:
+                    - action: "{{ repeat.item }}"
+                      continue_on_error: true
+                      data:
+                        title: "{{ title }}"
+                        message: "{{ message }}"
+        else:
+          - repeat:
+              for_each: "{{ targets }}"
+              sequence:
+                - action: script.turn_on
+                  target:
+                    entity_id: script.hbc_notify_send
+                  data:
+                    variables:
+                      notify_action: "{{ repeat.item }}"
+                      title: "{{ title }}"
+                      message: "{{ message }}"
+
+  hbc_notify_send:
+    alias: "HBC+: send a notification to one target"
+    description: "Used by script.hbc_notify, one run per target. Use script.hbc_notify yourself."
+    icon: mdi:message-arrow-right-outline
+    mode: parallel
+    max: 20
+    fields:
+      notify_action:
+        name: Notify action or notify entity
+        required: true
+        selector:
+          text:
+      title:
+        name: Title
+        required: true
+        selector:
+          text:
+      message:
+        name: Message
+        required: true
+        selector:
+          text:
+            multiline: true
+    sequence:
+      # notify entity: see script.hbc_notify
+      - if: "{{ states[notify_action] is not none }}"
+        then:
+          - action: notify.send_message
+            target:
+              entity_id: "{{ notify_action }}"
+            data:
+              title: "{{ title }}"
+              message: "{{ message }}"
+        else:
+          - action: "{{ notify_action }}"
+            data:
+              title: "{{ title }}"
+              message: "{{ message }}"
 
   # ---- hbc_migrate_v2 ----
   # HBC+ v2.0 migration from v1.x. Run it once after the upgrade:

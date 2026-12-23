@@ -25,6 +25,7 @@
 # F2: once a day (00:05) the battery energy counters and the stored energy are snapshotted (8 days kept, in
 #   sensor.hbc_round_trip_efficiency_snapshots so they survive a restart).
 #   efficiency = (dE_discharge + dE_stored) / dE_charge over 7 days, measured on the AC side.
+#   v2.0: also per battery, sensor.hbc_bN_round_trip_efficiency (stored = state of charge x capacity).
 #   suggested Minimum spread = (1 - efficiency) * p_high + wear cost, rounded up to whole cents.
 # The suggestion is never applied automatically: use the button on the Savings view.
 #
@@ -266,8 +267,20 @@ template:
           prev: >-
             {{ state_attr('sensor.hbc_round_trip_efficiency_snapshots', 'days')
                or state_attr('sensor.hbc_round_trip_efficiency', 'days') or [] }}
+          # v2.0: the same per battery: [charged kWh, discharged kWh, stored kWh, capacity kWh] under key b1 .. b6.
+          per_battery: >-
+            {%- set ns = namespace(b={}) -%}
+            {%- for i in range(1, 7) -%}
+              {%- set cap = states('sensor.hbc_b' ~ i ~ '_capacity') | float(0) -%}
+              {%- set row = [states('sensor.hbc_b' ~ i ~ '_charge_energy') | float(none), states('sensor.hbc_b' ~ i ~ '_discharge_energy') | float(none),
+                             states('sensor.hbc_b' ~ i ~ '_soc') | float(none), cap] -%}
+              {%- if row[0] is number and row[1] is number and row[2] is number and cap > 0 -%}
+                {%- set ns.b = dict(ns.b, **{'b' ~ i: [row[0], row[1], (row[2] / 100 * cap) | round(3), cap | round(2)]}) -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ ns.b }}
           today: >-
-            {{ {'d': now().date() | string,
+            {{ {'d': now().date() | string, 'b': per_battery,
                 'ch': states('sensor.hbc_battery_charge_energy') | float(none),
                 'dis': states('sensor.hbc_battery_discharge_energy') | float(none),
                 'st': states('input_number.house_battery_total_available_energy') | float(none)} }}
@@ -290,6 +303,50 @@ template:
             {%- else -%}
               {{ {'eta': none, 'warning': 'collecting data: ' ~ (days | count) ~ ' of 8 daily snapshots'} }}
             {%- endif -%}
+          # v2.0: per battery, from the first to the last snapshot that has this battery. 6 days are enough, so one missed
+          # snapshot (battery offline at 00:05) does not cost a week. status:
+          #   collecting  less than 6 days of data (first = date of the first value)
+          #   little      less than 5 kWh charged: rounding of the state of charge weighs too much
+          #   changed     the capacity or a counter changed (other battery): wait until the old snapshots are gone
+          #   check       above 100 % or below 50 %: look at the power sensors
+          #   low         5 points or more below the other batteries together
+          #   ok
+          calc_battery: >-
+            {%- set ns = namespace(r={}, dc=0, out=0, n=0) -%}
+            {%- for i in range(1, 7) -%}
+              {%- set k = 'b' ~ i -%}
+              {%- set has = days | selectattr('b', 'defined') | selectattr('b.' ~ k, 'defined') | list -%}
+              {%- if has | count > 0 -%}
+                {%- set a = has[0].b[k] -%}{%- set b = has[-1].b[k] -%}
+                {%- set span = (as_datetime(has[-1].d) - as_datetime(has[0].d)).days -%}
+                {%- set dc = b[0] - a[0] -%}{%- set dd = b[1] - a[1] -%}{%- set ds = b[2] - a[2] -%}
+                {%- set x = {'ch': dc | round(2), 'dis': dd | round(2), 'st': ds | round(2), 'span': span, 'eta': none,
+                             'first': (as_datetime(has[0].d) + timedelta(days=6)).strftime('%Y-%m-%d')} -%}
+                {%- if dc < 0 or dd < 0 or (b[3] - a[3]) | abs > a[3] * 0.1 -%}
+                  {%- set x = dict(x, status='changed') -%}
+                {%- elif span < 6 -%}
+                  {%- set x = dict(x, status='collecting') -%}
+                {%- elif dc < 5 -%}
+                  {%- set x = dict(x, status='little') -%}
+                {%- else -%}
+                  {%- set eta = ((dd + ds) / dc * 100) | round(1) -%}
+                  {%- set x = dict(x, eta=eta, status='ok' if 50 <= eta <= 100 else 'check') -%}
+                  {%- if x.status == 'ok' -%}
+                    {%- set ns.dc = ns.dc + dc -%}{%- set ns.out = ns.out + dd + ds -%}{%- set ns.n = ns.n + 1 -%}
+                  {%- endif -%}
+                {%- endif -%}
+                {%- set ns.r = dict(ns.r, **{k: x}) -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set o = namespace(r={}) -%}
+            {%- for k, x in ns.r.items() -%}
+              {%- if x.status == 'ok' and ns.n > 1 -%}
+                {%- set others = (ns.out - x.dis - x.st) / (ns.dc - x.ch) * 100 -%}
+                {%- set x = dict(x, others=others | round(1), status='low' if others - x.eta >= 5 else 'ok') -%}
+              {%- endif -%}
+              {%- set o.r = dict(o.r, **{k: x}) -%}
+            {%- endfor -%}
+            {{ o.r }}
     sensor:
       - name: "HBC round trip efficiency"
         unique_id: hbc_round_trip_efficiency
@@ -315,6 +372,91 @@ template:
         attributes:
           days: "{{ days }}"
           last_snapshot: "{{ (days | last).d if days | count > 0 else none }}"
+      # v2.0: round-trip efficiency per battery (calc_battery above). Information only: HBC+ does not steer by it.
+      - name: "HBC B1 round trip efficiency"
+        unique_id: hbc_b1_round_trip_efficiency
+        icon: mdi:battery-sync
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ (calc_battery.get('b1') or {}).get('eta') }}"
+        attributes:
+          status: "{{ (calc_battery.get('b1') or {}).get('status') }}"
+          charged_kwh: "{{ (calc_battery.get('b1') or {}).get('ch') }}"
+          discharged_kwh: "{{ (calc_battery.get('b1') or {}).get('dis') }}"
+          stored_delta_kwh: "{{ (calc_battery.get('b1') or {}).get('st') }}"
+          window_days: "{{ (calc_battery.get('b1') or {}).get('span') }}"
+          first_value: "{{ (calc_battery.get('b1') or {}).get('first') }}"
+          other_batteries: "{{ (calc_battery.get('b1') or {}).get('others') }}"
+      - name: "HBC B2 round trip efficiency"
+        unique_id: hbc_b2_round_trip_efficiency
+        icon: mdi:battery-sync
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ (calc_battery.get('b2') or {}).get('eta') }}"
+        attributes:
+          status: "{{ (calc_battery.get('b2') or {}).get('status') }}"
+          charged_kwh: "{{ (calc_battery.get('b2') or {}).get('ch') }}"
+          discharged_kwh: "{{ (calc_battery.get('b2') or {}).get('dis') }}"
+          stored_delta_kwh: "{{ (calc_battery.get('b2') or {}).get('st') }}"
+          window_days: "{{ (calc_battery.get('b2') or {}).get('span') }}"
+          first_value: "{{ (calc_battery.get('b2') or {}).get('first') }}"
+          other_batteries: "{{ (calc_battery.get('b2') or {}).get('others') }}"
+      - name: "HBC B3 round trip efficiency"
+        unique_id: hbc_b3_round_trip_efficiency
+        icon: mdi:battery-sync
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ (calc_battery.get('b3') or {}).get('eta') }}"
+        attributes:
+          status: "{{ (calc_battery.get('b3') or {}).get('status') }}"
+          charged_kwh: "{{ (calc_battery.get('b3') or {}).get('ch') }}"
+          discharged_kwh: "{{ (calc_battery.get('b3') or {}).get('dis') }}"
+          stored_delta_kwh: "{{ (calc_battery.get('b3') or {}).get('st') }}"
+          window_days: "{{ (calc_battery.get('b3') or {}).get('span') }}"
+          first_value: "{{ (calc_battery.get('b3') or {}).get('first') }}"
+          other_batteries: "{{ (calc_battery.get('b3') or {}).get('others') }}"
+      - name: "HBC B4 round trip efficiency"
+        unique_id: hbc_b4_round_trip_efficiency
+        icon: mdi:battery-sync
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ (calc_battery.get('b4') or {}).get('eta') }}"
+        attributes:
+          status: "{{ (calc_battery.get('b4') or {}).get('status') }}"
+          charged_kwh: "{{ (calc_battery.get('b4') or {}).get('ch') }}"
+          discharged_kwh: "{{ (calc_battery.get('b4') or {}).get('dis') }}"
+          stored_delta_kwh: "{{ (calc_battery.get('b4') or {}).get('st') }}"
+          window_days: "{{ (calc_battery.get('b4') or {}).get('span') }}"
+          first_value: "{{ (calc_battery.get('b4') or {}).get('first') }}"
+          other_batteries: "{{ (calc_battery.get('b4') or {}).get('others') }}"
+      - name: "HBC B5 round trip efficiency"
+        unique_id: hbc_b5_round_trip_efficiency
+        icon: mdi:battery-sync
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ (calc_battery.get('b5') or {}).get('eta') }}"
+        attributes:
+          status: "{{ (calc_battery.get('b5') or {}).get('status') }}"
+          charged_kwh: "{{ (calc_battery.get('b5') or {}).get('ch') }}"
+          discharged_kwh: "{{ (calc_battery.get('b5') or {}).get('dis') }}"
+          stored_delta_kwh: "{{ (calc_battery.get('b5') or {}).get('st') }}"
+          window_days: "{{ (calc_battery.get('b5') or {}).get('span') }}"
+          first_value: "{{ (calc_battery.get('b5') or {}).get('first') }}"
+          other_batteries: "{{ (calc_battery.get('b5') or {}).get('others') }}"
+      - name: "HBC B6 round trip efficiency"
+        unique_id: hbc_b6_round_trip_efficiency
+        icon: mdi:battery-sync
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: "{{ (calc_battery.get('b6') or {}).get('eta') }}"
+        attributes:
+          status: "{{ (calc_battery.get('b6') or {}).get('status') }}"
+          charged_kwh: "{{ (calc_battery.get('b6') or {}).get('ch') }}"
+          discharged_kwh: "{{ (calc_battery.get('b6') or {}).get('dis') }}"
+          stored_delta_kwh: "{{ (calc_battery.get('b6') or {}).get('st') }}"
+          window_days: "{{ (calc_battery.get('b6') or {}).get('span') }}"
+          first_value: "{{ (calc_battery.get('b6') or {}).get('first') }}"
+          other_batteries: "{{ (calc_battery.get('b6') or {}).get('others') }}"
 
   - sensor:
       - name: "HBC suggested minimum spread"
@@ -570,6 +712,127 @@ sensor:
     unit_time: h
     method: left
     round: 4
+    max_sub_interval:
+      minutes: 1
+  # v2.0: per battery, for the efficiency per battery. Rounded to 0.01 kWh to keep the database small.
+  - platform: integration
+    source: sensor.hbc_b1_charging_power
+    name: HBC B1 charge energy
+    unique_id: hbc_b1_charge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b1_discharging_power
+    name: HBC B1 discharge energy
+    unique_id: hbc_b1_discharge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b2_charging_power
+    name: HBC B2 charge energy
+    unique_id: hbc_b2_charge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b2_discharging_power
+    name: HBC B2 discharge energy
+    unique_id: hbc_b2_discharge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b3_charging_power
+    name: HBC B3 charge energy
+    unique_id: hbc_b3_charge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b3_discharging_power
+    name: HBC B3 discharge energy
+    unique_id: hbc_b3_discharge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b4_charging_power
+    name: HBC B4 charge energy
+    unique_id: hbc_b4_charge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b4_discharging_power
+    name: HBC B4 discharge energy
+    unique_id: hbc_b4_discharge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b5_charging_power
+    name: HBC B5 charge energy
+    unique_id: hbc_b5_charge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b5_discharging_power
+    name: HBC B5 discharge energy
+    unique_id: hbc_b5_discharge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b6_charging_power
+    name: HBC B6 charge energy
+    unique_id: hbc_b6_charge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
+    max_sub_interval:
+      minutes: 1
+  - platform: integration
+    source: sensor.hbc_b6_discharging_power
+    name: HBC B6 discharge energy
+    unique_id: hbc_b6_discharge_energy
+    unit_prefix: k
+    unit_time: h
+    method: left
+    round: 2
     max_sub_interval:
       minutes: 1
 

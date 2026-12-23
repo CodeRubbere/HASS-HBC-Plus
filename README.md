@@ -12,9 +12,9 @@ This project is designed for hobbyists who want full control over their home bat
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Current version: v1.2.2** (24 November 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.2](docs/user-guide.en.md#whats-new-in-hbc-v12)
+**Current version: v1.3.1** (22 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
 
-**Next: v1.3**, planned for 22 December 2026 · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
+**Next: v1.3.2**, planned for 24 December 2026
 
 **Then: v2.0**, planned for January 2027 · [What's new in v2.0](docs/user-guide.en.md#whats-new-in-hbc-v20) · [Release notes](docs/release-notes/v2.0.md) · [Updating from v1.3](docs/user-guide.en.md#updating-from-v13)
 
@@ -54,7 +54,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Safer** — a watchdog stops a battery when the control loop stalls, and stale Marstek readings count as unavailable.
 - **Per battery** — energy counters, wear cost, and a self-test with checks per type.
 
-**Coming in v1.3** (in development, planned for 22 December 2026):
+**New in v1.3**:
 
 - **Savings** — what your energy cost with the batteries compared with without them, per day, month and year, and the measured round-trip efficiency with a suggested *Minimum spread*.
 - **Battery calibration** — a battery that has not been full for 14 days is charged to 100 % once, in the cheapest block of the night.

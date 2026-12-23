@@ -118,9 +118,9 @@ Open the dashboard and go to the **Settings** view (cog icon). Work through the 
 
 Then:
 
-- **Phase of each battery** — on the **Batteries** view, open *Settings* under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
+- **Phase of each battery** — on the **Batteries** view, open *B1 settings* (B2, B3 …) under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
 - **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
-- **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`) and press **Test**. You should get a message.
+- **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`; the notify entity `notify.my_phone` works too) and press **Test**. You should get a message.
 - **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All … checks passed* under *Setup check* on the **Settings** view.
 
 ### Go!
@@ -250,7 +250,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 | *No energy prices* | Check *Tariff data source* on the Overview; with Grid Clock the box says why |
 | Tapping a grey ⓘ line does nothing | browser_mod is missing: install it, restart, add the *Browser Mod* integration, reload the browser |
 | A box says *… to check* under *Software versions* | One part of HBC+ is of another version: copy all files of the same release again |
-| No test notification arrives | Check the name in *Notify targets*: it must be exactly your notify action |
+| No test notification arrives | Check the name in *Notify targets*: it must be exactly your notify action or notify entity |
 
 Still stuck? Open the **Logging** view and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Questions or bugs: [open an issue](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 

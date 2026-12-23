@@ -2467,6 +2467,14 @@ script:
             {%- else -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'ok' if flow.p1 else 'warning',
                    'info': flow.entities ~ ' HA states in global context' ~ ('' if flow.p1 else ', but not sensor.p1_meter_power')}] -%}
+              {#- v1.3.2: Price takes days and hours from Node-RED's own clock. Compare the winter and the summer offset. -#}
+              {%- if flow.tz_offsets is defined and flow.tz_offsets -%}
+                {%- set ha_off = [now().replace(month=1, day=1).utcoffset().total_seconds() | int, now().replace(month=7, day=1).utcoffset().total_seconds() | int] -%}
+                {%- set tz_ok = flow.tz_offsets | map('int') | list == ha_off -%}
+                {%- set ns.c = ns.c + [{'id': 'time_zone', 'label': 'Time zone', 'result': 'ok' if tz_ok else 'warning',
+                     'info': 'Node-RED and Home Assistant agree (' ~ now().tzinfo ~ ')' if tz_ok
+                             else 'Node-RED runs in ' ~ (flow.tz | default('another time zone', true)) ~ ', Home Assistant in ' ~ now().tzinfo ~ ': Price then picks its cheap hours by the wrong day and hour. Set the time zone of Node-RED (Docker: TZ=' ~ now().tzinfo ~ ') and restart it'}] -%}
+              {%- endif -%}
             {%- endif -%}
             {#- price sensor pin (Dynamic) -#}
             {%- set pin = states('input_text.house_battery_strategy_dynamic_price_sensor') | trim -%}

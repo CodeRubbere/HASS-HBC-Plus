@@ -66,6 +66,9 @@ user guide; a migration script copies your settings.
   and the quarters where they differ (`sensor.hbc_replay_day`).
 
 ### Changed
+- **Dutch texts in plainer language** — labels and explanations on the Dutch dashboard, and the terms in the Dutch guides. The
+  phase guard messages and the elapsed time in error messages on the Dutch dashboard are now in Dutch too. The buttons are
+  unchanged. Both dashboards now say nine setup steps instead of six. Text only.
 - **Taken over from v1.3.0** — no made-up sell price: only Grid Clock gives a sell price, any other tariff source gives none
   (`sensor.hbc_energy_export_price_now` unavailable, no sell line, the price guard only checks the buy price; Price still values
   *Sell* at the buy price), also in `lib/hbc_strategy.js`; an empty Grid Clock supplier list fills again within minutes;
@@ -91,7 +94,12 @@ user guide; a migration script copies your settings.
 - The HELIOS strategy flow (*HBC+ Strategy Helios*) is part of HBC+; the placeholder tab is removed.
 - Battery cards are headed *BN - <type>* (for example *B1 - Marstek Venus E (RS-485)*).
 - The Marstek type comes in two variants, *Marstek Venus E (Modbus)* and *Marstek Venus E (RS-485)*. Both use the Marstek driver; only the Modbus variant needs `examples/batteries/hbc_bx_marstek_modbus_tcp.yaml` (copied to `packages/hbc_plus/batteries/` as `hbc_b<nr>_marstek_modbus_tcp.yaml`). The migration picks the variant from the integration of `sensor.marstek_mN_battery_power`.
+- **Batteries view: clearer settings rows** — each battery and the calibration now have one folded line with its own name
+  (*B1 settings*, *Battery calibration settings*); tap the line to open it.
 - *PID Output* is a whole number.
+- **Chart legends: same icons as the price marks** — the legends of the HBC+, HELIOS and Batterijplan charts now use the icons of
+  the *Price marks* table, in the same size: balls for HBC+, squares for HELIOS and Batterijplan,
+  in line with the text. *Sell price* is gone from the HBC+ legend; the line below it already names the sell price line. Display only.
 
 ### Fixed
 - **Taken over from v1.3.2** — *Export peak shaving* no longer charges the batteries from the grid; *Sell* and *Charge* at
@@ -114,7 +122,17 @@ user guide; a migration script copies your settings.
   now *Select strategy*; on *Enforce* an offline battery no longer stops its partner on the same phase: it counts at its full
   power on the battery circuit, and the partner gets what is left; the *Flow trace* box on the Logging view is no longer empty
   before the first *Live*; no more 404 warning for `versions.json` at every start;
-  *Last run* under *Replay* is no longer empty before the first replay.
+  *Last run* under *Replay* is no longer empty before the first replay; Charge Deadline under Price keeps the right cheap hours on
+  the days the clock changes; new setup check *Time zone* (Node-RED against Home Assistant); `sensor.hbc_energy_price_now` no
+  longer keeps the last price when Node-RED stops; `sensor.deadline_cheap_blocks_tomorrow` gives minutes; one wrong notification target no longer blocks
+  the others (`script.hbc_notify_send`); *Notify targets* also accepts notify entities (`notify.my_phone`), next to notify
+  actions (`notify.mobile_app_my_phone`).
+- **History could stop all of Node-RED** — when the SQLite file could not be opened (`/homeassistant` often does not exist when you
+  run Node-RED yourself). It is now an error in *Health* that says what to set, and HBC+ keeps running. No more *duplicate column
+  name* on the first start.
+- **Round-trip efficiency per battery** — a table on the *Savings* view (folded under *Battery details*) and a line on each battery's card, with a ⚠️ for a battery
+  5 points or more below the others. The first value comes after 6 days. Information only. New `sensor.hbc_bN_round_trip_efficiency`,
+  `sensor.hbc_bN_charge_energy` and `sensor.hbc_bN_discharge_energy`.
 - **Marstek battery power is the AC side** — the Marstek driver fills `sensor.hbc_bN_power` with the same AC value as
   HBC+ 1.3 (size from `sensor.marstek_mN_ac_power`, sign from the DC power `sensor.marstek_mN_battery_power`; DC alone
   only when the AC power is missing). The energy counters and the round-trip efficiency are now AC to AC, so the

@@ -69,6 +69,11 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   inhoud, de instellingen van het model en de kwartieren waarin ze verschillen (`sensor.hbc_replay_day`).
 
 ### Gewijzigd
+- **Nederlandse teksten in gewonere taal** — labels en uitleg op het Nederlandse dashboard, en de termen in de Nederlandse
+  handleidingen. Onder meer *Minimum spread* heet nu *Minimaal prijsverschil*, *Netzekering per fase* *Hoofdzekering per fase*,
+  *Venster vanaf* *Laden vanaf* en *Netvermogensgrens afname* *Maximale afname*. De meldingen van de fasebewaking en de tijdsduur
+  in foutmeldingen zijn nu ook Nederlands. De knoppen (*Self-consumption*, *Charge*, *Price* …) blijven Engels. Beide dashboards
+  noemen nu negen installatiestappen in plaats van zes. Alleen tekst.
 - **Overgenomen uit v1.3.0** — geen verzonnen terugleverprijs: alleen Grid Clock geeft een terugleverprijs, elke andere
   tariefbron geeft er geen (`sensor.hbc_energy_export_price_now` niet beschikbaar, geen terugleverlijn, de prijsbewaking kijkt
   alleen naar de inkoopprijs; Price waardeert *Sell* nog steeds tegen de inkoopprijs), ook in `lib/hbc_strategy.js`; een lege
@@ -96,7 +101,13 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
 - De HELIOS-strategieflow (*HBC+ Strategy Helios*) hoort bij HBC+; het placeholdertabblad is weg.
 - Batterijkaarten hebben de kop *BN - <type>* (bijvoorbeeld *B1 - Marstek Venus E (RS-485)*).
 - Het Marstek-type heeft twee varianten, *Marstek Venus E (Modbus)* en *Marstek Venus E (RS-485)*. Beide gebruiken de Marstek-driver; alleen de Modbus-variant heeft `examples/batteries/hbc_bx_marstek_modbus_tcp.yaml` nodig (gekopieerd naar `packages/hbc_plus/batteries/` als `hbc_b<nr>_marstek_modbus_tcp.yaml`). De migratie kiest de variant aan de hand van de integratie van `sensor.marstek_mN_battery_power`.
+- **View Batterijen: duidelijkere instellingenregels** — elke batterij en de kalibratie hebben nu één ingeklapte regel met een eigen
+  naam (*Instellingen B1*, *Instellingen batterijkalibratie*); tik op de regel om hem te openen.
 - *PID Output* is een heel getal.
+- **Legenda bij de grafieken: dezelfde iconen als de prijsmarkeringen** — de legenda van de grafieken van HBC+, HELIOS en
+  Batterijplan gebruikt nu de iconen van de tabel *Prijsmarkeringen*, even groot: bolletjes voor HBC+, vierkantjes voor HELIOS en
+  Batterijplan, op één lijn met de tekst. *Terugleverprijs* staat niet meer in de legenda van HBC+; de regel eronder noemt de lijn
+  al. Alleen weergave.
 
 ### Opgelost
 - **Overgenomen uit v1.3.2** — teruglever-peakshaving laadt de batterijen niet meer van het net; *Sell* en *Charge* op vol
@@ -122,10 +133,20 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   *Kies strategie*; op *Enforce* legt een offline batterij haar partner op dezelfde fase niet meer stil: ze telt op de
   batterijgroep mee op haar volle vermogen, en de partner krijgt wat er over is; het vak *Flow-trace* op de view Logging is
   niet meer leeg voor de eerste *Live*; geen 404-waarschuwing voor `versions.json` meer bij elke start;
-  *Laatste run* onder *Replay* is niet meer leeg voor de eerste replay.
+  *Laatste run* onder *Replay* is niet meer leeg voor de eerste replay; Charge Deadline onder Price houdt de juiste goedkope uren op
+  de dagen dat de klok verspringt; nieuwe installatiecontrole *Time zone* (Node-RED tegenover Home Assistant);
+  `sensor.hbc_energy_price_now` houdt de laatste prijs niet meer vast als Node-RED stopt; `sensor.deadline_cheap_blocks_tomorrow` geeft minuten; één fout meldingsdoel houdt de andere niet meer
+  tegen (`script.hbc_notify_send`); *Meldingsdoelen* accepteert ook notify-entiteiten (`notify.mijn_telefoon`), naast
+  notify-acties (`notify.mobile_app_mijn_telefoon`).
+- **History kon heel Node-RED stoppen** — als het SQLite-bestand niet open kon (`/homeassistant` bestaat vaak niet als je Node-RED
+  zelf draait). Dat is nu een fout in *Health* die zegt wat je moet instellen, en HBC+ draait door. Geen *duplicate column name*
+  meer bij de eerste start.
+- **Rendement per batterij** — een tabel op de view *Besparing* (ingeklapt onder *Batterijdetails*) en een regel op de kaart van elke batterij, met ⚠️ bij een batterij die
+  5 punten of meer onder de andere zit. De eerste waarde komt na 6 dagen. Alleen informatie. Nieuw: `sensor.hbc_bN_round_trip_efficiency`,
+  `sensor.hbc_bN_charge_energy` en `sensor.hbc_bN_discharge_energy`.
 - **Marstek-batterijvermogen is de AC-kant** — de Marstek-driver vult `sensor.hbc_bN_power` met dezelfde AC-waarde als
   HBC+ 1.3 (grootte uit `sensor.marstek_mN_ac_power`, teken uit het DC-vermogen `sensor.marstek_mN_battery_power`; DC
-  alleen als het AC-vermogen ontbreekt). De energietellers en het round-trip-rendement zijn nu AC naar AC, dus het
+  alleen als het AC-vermogen ontbreekt). De energietellers en het batterijrendement zijn nu AC naar AC, dus het
   rendement valt een paar procent lager uit dan eerder.
 - *Battery circuit overloaded* noemt de overbelaste fase weer (las `sensor.hbc_phase_lN_power`, in v2.0 hernoemd naar `sensor.hbc_phase_lN_battery_power`).
 - De Overview toont een fase-overbelasting alleen als *Override* met de fasebewaking op *Enforce*. Op *Monitor* verandert er niets, dus de regel zegt niet meer dat HBC+ tijdelijk een andere strategie draait.
@@ -325,9 +346,9 @@ Bevat alles uit 1.2.1 en 1.2.2.
   flowbestand heet nu `02 strategy-schedule (HBC+).json` (was `02 strategy-timed (HBC+).json`). Importeren van
   `hbc-plus-all-flows.json` blijft hetzelfde; importeer je tabbladbestanden los, gebruik dan de nieuwe namen.
 - **View Besparing** — drie getallen (vandaag, deze maand, dit jaar) in groen of rood vervangen de tegels; elke kop
-  (Besparing, Rondgangsrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
+  (Besparing, Batterijrendement, Besparing per dag, Geladen per maand) heeft een grijze regel eronder die een korte
   uitleg opent. Eén grafiek *Besparing per dag, laatste 30 dagen* (groen bespaard, rood meer gekost) vervangt de
-  grafiek met/zonder. Rondgangsrendement krijgt een statusvak (verzamelde momentopnamen met een balk, een
+  grafiek met/zonder. Batterijrendement krijgt een statusvak (verzamelde momentopnamen met een balk, een
   waarschuwing, of het rendement met de voorgestelde *Minimum spread*); *Voorstel overnemen* verschijnt alleen als er
   een voorstel is en *Slijtagekosten* is verhuisd naar een ingeklapte regel *Instellingen*. *Geladen per maand* toont
   deze maand als één balk (opgeslagen zon en van het net) boven de grafiek van 12 maanden.
@@ -532,7 +553,7 @@ Bevat alles uit 1.2.1 en 1.2.2.
   €-as), energie (*Geladen per maand* met deze maand in de kop van de grafiek, rendement) en de verbruiksvoorspelling
   (de grafiek in kW met de komende 24 uur en de dure kwartieren in de kop; de twee losse tegels zijn weg). Geen
   *N/A* meer in de koppen van grafieken, één legendaregel per grafiek, en getallen met een punt voor duizendtallen en
-  een komma voor decimalen. *Rondgangsrendement meten* en *Voorspelling klaar · niet gebruikt* zijn blauw
+  een komma voor decimalen. *Batterijrendement meten* en *Voorspelling klaar · niet gebruikt* zijn blauw
   (informatie), niet meer amber of groen. Alleen het dashboard.
 - **Instellingen fasebewaking op de view Fasebewaking** — verplaatst van de view Instellingen, na L1 · L2 · L3. De
   overbelastingsalarmen en de status zijn één kaart: *Alle fases binnen de grenzen* met de bewakingsmodus, batterijen
