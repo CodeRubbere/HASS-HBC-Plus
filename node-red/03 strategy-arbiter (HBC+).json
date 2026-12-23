@@ -23,9 +23,9 @@
             "hbcp13a000000007",
             "hbcp13a000000008"
         ],
-        "x": 44,
-        "y": 579,
-        "w": 1042,
+        "x": 34,
+        "y": 547,
+        "w": 1032,
         "h": 162
     },
     {
@@ -179,8 +179,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 620,
-        "y": 320,
+        "x": 860,
+        "y": 200,
         "wires": [
             [
                 "d85e544791f40067"
@@ -211,8 +211,8 @@
         "blockInputOverrides": false,
         "domain": "input_text",
         "service": "set_value",
-        "x": 820,
-        "y": 260,
+        "x": 1050,
+        "y": 200,
         "wires": [
             []
         ]
@@ -239,8 +239,8 @@
         "blockInputOverrides": false,
         "domain": "logbook",
         "service": "log",
-        "x": 810,
-        "y": 320,
+        "x": 840,
+        "y": 280,
         "wires": [
             []
         ]
@@ -449,8 +449,8 @@
                 "valueType": "jsonata"
             }
         ],
-        "x": 170,
-        "y": 620,
+        "x": 140,
+        "y": 660,
         "wires": [
             [
                 "hbcp13a000000003"
@@ -470,8 +470,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 360,
-        "y": 620,
+        "x": 340,
+        "y": 660,
         "wires": [
             [
                 "hbcp13a000000004"
@@ -491,7 +491,7 @@
         "linkType": "dynamic",
         "timeout": "30",
         "x": 580,
-        "y": 620,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000005"
@@ -511,8 +511,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 790,
-        "y": 620,
+        "x": 770,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000006"
@@ -530,8 +530,8 @@
         "event": "hbc_arbiter_result",
         "data": "payload",
         "dataType": "jsonata",
-        "x": 990,
-        "y": 620,
+        "x": 970,
+        "y": 668,
         "wires": [
             []
         ]
@@ -554,8 +554,8 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 170,
-        "y": 700,
+        "x": 160,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000008"
@@ -575,8 +575,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 360,
-        "y": 700,
+        "x": 350,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000004"
@@ -608,11 +608,11 @@
         "enableGlobalContextStore": true
     },
     {
-        "id": "fe51d61733288ba6",
+        "id": "fb4b87bde5f1ab39",
         "type": "global-config",
         "env": [],
         "modules": {
-            "node-red-contrib-home-assistant-websocket": "0.83.0"
+            "node-red-contrib-home-assistant-websocket": "0.88.0"
         }
     }
 ]

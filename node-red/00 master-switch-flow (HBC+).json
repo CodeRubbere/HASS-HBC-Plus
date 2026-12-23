@@ -27,8 +27,8 @@
         ],
         "x": 34,
         "y": 137,
-        "w": 1198,
-        "h": 428
+        "w": 1478,
+        "h": 410
     },
     {
         "id": "e42a2f65a42ee154",
@@ -48,8 +48,8 @@
             "0d9ce0192dbcf8ba",
             "b767aa4dd77df7e4"
         ],
-        "x": 694,
-        "y": 217,
+        "x": 974,
+        "y": 199,
         "w": 512,
         "h": 322
     },
@@ -112,8 +112,8 @@
         "override_payload": "msg",
         "entity_location": "data",
         "override_data": "msg",
-        "x": 170,
-        "y": 320,
+        "x": 510,
+        "y": 300,
         "wires": [
             [
                 "727ba04d2b780353"
@@ -133,8 +133,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 840,
-        "y": 318,
+        "x": 1120,
+        "y": 300,
         "wires": [
             [
                 "a1213d3481107583"
@@ -160,8 +160,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 470,
-        "y": 320,
+        "x": 700,
+        "y": 300,
         "wires": [
             [
                 "2de256c8e67d574e"
@@ -181,8 +181,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 780,
-        "y": 438,
+        "x": 1060,
+        "y": 420,
         "wires": [
             [
                 "2c7ecb7a5aa2664f",
@@ -211,8 +211,8 @@
         "checkall": "true",
         "repair": false,
         "outputs": 2,
-        "x": 960,
-        "y": 438,
+        "x": 1240,
+        "y": 420,
         "wires": [
             [
                 "2de256c8e67d574e"
@@ -246,8 +246,8 @@
         "blockInputOverrides": false,
         "domain": "input_text",
         "service": "set_value",
-        "x": 1080,
-        "y": 258,
+        "x": 1360,
+        "y": 240,
         "wires": [
             []
         ]
@@ -276,8 +276,8 @@
         "blockInputOverrides": false,
         "domain": "input_text",
         "service": "set_value",
-        "x": 1070,
-        "y": 318,
+        "x": 1350,
+        "y": 300,
         "wires": [
             []
         ]
@@ -296,8 +296,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1090,
-        "y": 498,
+        "x": 1370,
+        "y": 480,
         "wires": []
     },
     {
@@ -314,8 +314,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 1106,
-        "y": 445,
+        "x": 1386,
+        "y": 427,
         "wires": []
     },
     {
@@ -375,8 +375,8 @@
                 "valueType": "entityState"
             }
         ],
-        "x": 170,
-        "y": 400,
+        "x": 250,
+        "y": 300,
         "wires": [
             [
                 "2680301c255d5bb3"
@@ -434,8 +434,8 @@
                 "valueType": "triggerId"
             }
         ],
-        "x": 170,
-        "y": 480,
+        "x": 250,
+        "y": 240,
         "wires": [
             [
                 "04c4601efcb5fba8"
@@ -516,8 +516,8 @@
         "override_payload": "msg",
         "entity_location": "data",
         "override_data": "msg",
-        "x": 180,
-        "y": 240,
+        "x": 500,
+        "y": 180,
         "wires": [
             [
                 "hbcp0ms0gate0001"
@@ -537,8 +537,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 480,
-        "y": 240,
+        "x": 780,
+        "y": 180,
         "wires": [
             [
                 "2680301c255d5bb3"
@@ -554,28 +554,6 @@
         "x": 250,
         "y": 40,
         "wires": []
-    },
-    {
-        "id": "176d29a.6f648d6",
-        "type": "server",
-        "name": "HA System",
-        "addon": true,
-        "rejectUnauthorizedCerts": true,
-        "ha_boolean": [],
-        "connectionDelay": true,
-        "cacheJson": false,
-        "heartbeat": true,
-        "heartbeatInterval": "30",
-        "statusSeparator": "",
-        "enableGlobalContextStore": true
-    },
-    {
-        "id": "7433e9c769463651",
-        "type": "global-config",
-        "env": [],
-        "modules": {
-            "node-red-contrib-home-assistant-websocket": "0.83.0"
-        }
     },
     {
         "id": "hbcp13mstrcat1",
@@ -609,5 +587,27 @@
         "wires": [
             []
         ]
+    },
+    {
+        "id": "176d29a.6f648d6",
+        "type": "server",
+        "name": "HA System",
+        "addon": true,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [],
+        "connectionDelay": true,
+        "cacheJson": false,
+        "heartbeat": true,
+        "heartbeatInterval": "30",
+        "statusSeparator": "",
+        "enableGlobalContextStore": true
+    },
+    {
+        "id": "af9efc7fe17bd9be",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.88.0"
+        }
     }
 ]

@@ -8,22 +8,6 @@
         "env": []
     },
     {
-        "id": "e66729c8946774ce",
-        "type": "function",
-        "z": "hbcp14st00000000",
-        "name": "HBC+ version",
-        "func": "// No input: see On Start / On Stop.\nreturn null;",
-        "outputs": 0,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '1.3.2';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
-        "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
-        "libs": [],
-        "x": 160,
-        "y": 620,
-        "wires": []
-    },
-    {
         "id": "hbcp14st00000001",
         "type": "group",
         "z": "hbcp14st00000000",
@@ -37,10 +21,83 @@
             "hbcp14st00000012",
             "hbcp14st00000013"
         ],
-        "x": 34,
-        "y": 79,
-        "w": 792,
+        "x": 24,
+        "y": 139,
+        "w": 762,
         "h": 142
+    },
+    {
+        "id": "hbcp14st00000002",
+        "type": "group",
+        "z": "hbcp14st00000000",
+        "name": "Flow check (HBC+ v1.3)",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "hbcp14st00000020",
+            "hbcp14st00000021",
+            "hbcp14st00000022"
+        ],
+        "x": 54,
+        "y": 319,
+        "w": 732,
+        "h": 82
+    },
+    {
+        "id": "hbcp14st00000003",
+        "type": "group",
+        "z": "hbcp14st00000000",
+        "name": "Strategy Self-test",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "hbcp14st00000030",
+            "hbcp14st00000031",
+            "hbcp14st00000032",
+            "hbcp14st00000033"
+        ],
+        "x": 44,
+        "y": 439,
+        "w": 732,
+        "h": 82
+    },
+    {
+        "id": "hbcp14st00000004",
+        "type": "group",
+        "z": "hbcp14st00000000",
+        "name": "Unhandled exceptions",
+        "style": {
+            "label": true,
+            "stroke": "#d88a8a",
+            "color": "#d88a8a"
+        },
+        "nodes": [
+            "hbcp14st00000040",
+            "hbcp14st00000041",
+            "hbcp14st00000042"
+        ],
+        "x": 49,
+        "y": 559,
+        "w": 252,
+        "h": 82
+    },
+    {
+        "id": "e66729c8946774ce",
+        "type": "function",
+        "z": "hbcp14st00000000",
+        "name": "HBC+ version",
+        "func": "// No input: see On Start / On Stop.\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// HBC+ version marker: registers this tab's HBC+ version when the flow starts, so the\n// version check in 'HBC+ health (hbc/health)' (Start tab) sees tabs of different HBC+ versions,\n// tabs that are missing, and flows that do not match the packages (sensor.hbc_package_version).\n// The entry is removed again when the flow stops (deploy, delete). Bump VERSION on a release.\nconst VERSION = '1.3.2';\nconst key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\nreg[key] = { tab: env.get('NR_FLOW_NAME') || '?', version: VERSION, since: Date.now() };\nglobal.set('hbc_flow_versions', reg);\nnode.status({ fill: 'grey', shape: 'dot', text: `HBC+ ${VERSION}` });\n",
+        "finalize": "const key = env.get('NR_FLOW_ID') || node.id;\nconst reg = global.get('hbc_flow_versions') || {};\ndelete reg[key];\nglobal.set('hbc_flow_versions', reg);\n",
+        "libs": [],
+        "x": 100,
+        "y": 80,
+        "wires": []
     },
     {
         "id": "hbcp14st00000010",
@@ -69,7 +126,7 @@
             }
         ],
         "x": 150,
-        "y": 120,
+        "y": 180,
         "wires": [
             [
                 "hbcp14st00000012"
@@ -95,7 +152,7 @@
         "payload": "",
         "payloadType": "date",
         "x": 150,
-        "y": 180,
+        "y": 240,
         "wires": [
             [
                 "hbcp14st00000012"
@@ -116,7 +173,7 @@
         "finalize": "",
         "libs": [],
         "x": 420,
-        "y": 150,
+        "y": 210,
         "wires": [
             [
                 "hbcp14st00000013"
@@ -135,28 +192,10 @@
         "data": "payload",
         "dataType": "jsonata",
         "x": 690,
-        "y": 150,
+        "y": 210,
         "wires": [
             []
         ]
-    },
-    {
-        "id": "hbcp14st00000002",
-        "type": "group",
-        "z": "hbcp14st00000000",
-        "name": "Flow check (HBC+ v1.3)",
-        "style": {
-            "label": true
-        },
-        "nodes": [
-            "hbcp14st00000020",
-            "hbcp14st00000021",
-            "hbcp14st00000022"
-        ],
-        "x": 34,
-        "y": 259,
-        "w": 792,
-        "h": 82
     },
     {
         "id": "hbcp14st00000020",
@@ -185,7 +224,7 @@
             }
         ],
         "x": 150,
-        "y": 300,
+        "y": 360,
         "wires": [
             [
                 "hbcp14st00000021"
@@ -206,7 +245,7 @@
         "finalize": "",
         "libs": [],
         "x": 420,
-        "y": 300,
+        "y": 360,
         "wires": [
             [
                 "hbcp14st00000022"
@@ -225,29 +264,10 @@
         "data": "payload",
         "dataType": "jsonata",
         "x": 690,
-        "y": 300,
+        "y": 360,
         "wires": [
             []
         ]
-    },
-    {
-        "id": "hbcp14st00000003",
-        "type": "group",
-        "z": "hbcp14st00000000",
-        "name": "Strategy Self-test",
-        "style": {
-            "label": true
-        },
-        "nodes": [
-            "hbcp14st00000030",
-            "hbcp14st00000031",
-            "hbcp14st00000032",
-            "hbcp14st00000033"
-        ],
-        "x": 34,
-        "y": 379,
-        "w": 792,
-        "h": 82
     },
     {
         "id": "hbcp14st00000030",
@@ -257,7 +277,7 @@
         "name": "Self-test",
         "links": [],
         "x": 130,
-        "y": 420,
+        "y": 480,
         "wires": [
             [
                 "hbcp14st00000031"
@@ -279,7 +299,7 @@
         "finalize": "",
         "libs": [],
         "x": 290,
-        "y": 420,
+        "y": 480,
         "wires": [
             [
                 "hbcp14st00000032"
@@ -300,7 +320,7 @@
         "finalize": "",
         "libs": [],
         "x": 500,
-        "y": 420,
+        "y": 480,
         "wires": [
             [
                 "hbcp14st00000033"
@@ -316,29 +336,8 @@
         "mode": "return",
         "links": [],
         "x": 735,
-        "y": 420,
+        "y": 480,
         "wires": []
-    },
-    {
-        "id": "hbcp14st00000004",
-        "type": "group",
-        "z": "hbcp14st00000000",
-        "name": "Unhandled exceptions",
-        "style": {
-            "label": true,
-            "stroke": "#d88a8a",
-            "color": "#d88a8a"
-        },
-        "nodes": [
-            "hbcp14st00000040",
-            "hbcp14st00000041",
-            "hbcp14st00000042"
-        ],
-        "x": 34,
-        "y": 499,
-        "w": 182,
-        "h": 82,
-        "l": false
     },
     {
         "id": "hbcp14st00000040",
@@ -348,8 +347,8 @@
         "name": "",
         "scope": null,
         "uncaught": false,
-        "x": 75,
-        "y": 540,
+        "x": 125,
+        "y": 600,
         "wires": [
             [
                 "hbcp14st00000041"
@@ -370,8 +369,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 125,
-        "y": 540,
+        "x": 175,
+        "y": 600,
         "wires": [
             [
                 "hbcp14st00000042"
@@ -386,8 +385,8 @@
         "name": "link out selftest",
         "mode": "return",
         "links": [],
-        "x": 175,
-        "y": 540,
+        "x": 225,
+        "y": 600,
         "wires": []
     },
     {
@@ -413,5 +412,13 @@
         "heartbeatInterval": "30",
         "statusSeparator": "",
         "enableGlobalContextStore": true
+    },
+    {
+        "id": "73f3a1fa50d2c2ac",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.88.0"
+        }
     }
 ]

@@ -63,7 +63,7 @@
             "dfb5b921e72ab3c3",
             "34758c3503310661"
         ],
-        "x": 264,
+        "x": 1284,
         "y": 459,
         "w": 862,
         "h": 202
@@ -252,7 +252,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 650,
+        "x": 1670,
         "y": 500,
         "wires": [
             [
@@ -269,7 +269,7 @@
         "links": [],
         "linkType": "dynamic",
         "timeout": "1",
-        "x": 820,
+        "x": 1840,
         "y": 560,
         "wires": [
             [
@@ -291,7 +291,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 420,
+        "x": 1440,
         "y": 540,
         "wires": [
             [
@@ -316,7 +316,7 @@
         "targetType": "msg",
         "statusVal": "payload",
         "statusType": "auto",
-        "x": 1010,
+        "x": 2030,
         "y": 620,
         "wires": []
     },
@@ -334,7 +334,7 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "counter",
-        "x": 1000,
+        "x": 2020,
         "y": 500,
         "wires": []
     },
@@ -351,7 +351,7 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 650,
+        "x": 1670,
         "y": 560,
         "wires": [
             [
@@ -379,7 +379,7 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 820,
+        "x": 1840,
         "y": 500,
         "wires": [
             [
@@ -962,7 +962,7 @@
         "links": [
             "3e6cccb8afd6a245"
         ],
-        "x": 1000,
+        "x": 2020,
         "y": 560,
         "wires": [],
         "l": true
@@ -1094,11 +1094,11 @@
         "enableGlobalContextStore": true
     },
     {
-        "id": "0f43097290f4aa36",
+        "id": "56d64514c8258c03",
         "type": "global-config",
         "env": [],
         "modules": {
-            "node-red-contrib-home-assistant-websocket": "0.83.0"
+            "node-red-contrib-home-assistant-websocket": "0.88.0"
         }
     }
 ]
