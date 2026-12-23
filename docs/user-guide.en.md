@@ -1,4 +1,4 @@
-# HBC+ v1.3 — User guide
+# HBC+ v1.4 — User guide
 
 *24 November 2026* · 🇳🇱 [Nederlandse versie](gebruikershandleiding.nl.md) · [Installation guide](installation.en.md)
 
@@ -6,7 +6,7 @@
 
 ## What HBC+ is
 
-HBC+ (Home Battery Control Plus) v1.3 controls up to six home batteries from Home Assistant and Node-RED, and lets two batteries share one phase without overloading that phase's main fuse. With the phase guard in *Off* or *Monitor* the batteries are controlled without phase rules; only *Enforce* applies them.
+HBC+ (Home Battery Control Plus) v1.4 controls up to six home batteries from Home Assistant and Node-RED, and lets two batteries share one phase without overloading that phase's main fuse. With the phase guard in *Off* or *Monitor* the batteries are controlled without phase rules; only *Enforce* applies them.
 
 Besides the phase guard, HBC+ brings improvements in three areas:
 
@@ -241,7 +241,7 @@ Every HBC+ notification goes through `script.hbc_notify` (`packages/hbc_plus/hbc
 
 | Where | Sends a notification when |
 | --- | --- |
-| Node-RED, *HBC+ Battery Oscillation Guard v1.3.2*, node *Notify phone* | The batteries oscillate and are held on *Full stop* |
+| Node-RED, *HBC+ Battery Oscillation Guard v1.4.0*, node *Notify phone* | The batteries oscillate and are held on *Full stop* |
 | `packages/hbc_plus/hbc_control.yaml`, automation *hand batteries back to firmware when the HBC heartbeat is stale* | The control loop stopped or no longer works, and the batteries went back to their firmware |
 | `packages/hbc_plus/hbc_control.yaml`, automation *alert when the control loop keeps logging errors* | HBC+ logged 3 or more errors in 10 minutes, for 5 minutes in a row |
 | `packages/hbc_plus/hbc_control.yaml`, automation *alert when the tariff source delivers no prices* | The tariff source delivered no valid prices for 30 minutes |
@@ -399,6 +399,17 @@ Picks a strategy from the energy prices of today and tomorrow. On the dashboard:
 | Expensive | `…_dynamic_expensive` | Self-consumption, Sell, Zero import, Standby / peak shave |
 | Normal | `…_dynamic_default` (*Regular period*) | Charge PV, Self-consumption, Zero import, Standby / peak shave, Full stop |
 
+**Add regular quarters** (*New in v1.4*, `input_boolean.house_battery_dynamic_add_regular`, off by default, under *Cheap periods*). HBC+ ranks every quarter by price, so a regular quarter can sit between cheap ones at almost the same price. With the switch on, Price also charges in such quarters, but only when the cheap quarters cannot fill the batteries.
+
+- **Enough or not.** HBC+ compares the energy still needed for the goal of *Charge* with what the coming cheap quarters, up to the next expensive one, can charge. A quarter charges *Max. charge power* (phase guard included) or, with import peak shaving on, the import limit minus the expected house use, less charging losses. With *Quarter budget* the CAPTAR target counts. If the cheap quarters are enough, nothing is added.
+- **Which quarters.** The cheapest ones first, and no more than needed. The gap between two cheap quarters is at most 45 minutes, has no expensive quarter in it, and costs at most 1 ct/kWh more than the dearer of the two. At least half of the whole stretch must be cheap already.
+- **Cheap quarters stay.** None is removed; added quarters come on top of *Max # cheap hrs*.
+- **Final decision when the quarter starts.** Everything is recalculated every quarter with the real battery level. A quarter that has started stays added.
+
+Example: the import limit is 2500 W and the house uses 300 W, so a quarter charges about 0.5 kWh. Ten cheap quarters charge 5.1 kWh. With 5.4 kWh to go, one regular quarter is added; with 4.8 kWh to go, none.
+
+Added quarters are light green in the price chart, and the status box of *Price* says how many were added and how much the cheap quarters fall short. They have `joined: true` in the `marks` attribute of `sensor.hbc_energy_prices_data`; the attribute `regular_added` holds the calculation. It is not used with another cheap strategy than *Charge*, with prices per hour, while Batterijplan steers, or when the load forecast already dropped cheap quarters. The expected house use comes from the learned profile (see [Load forecast](#load-forecast)); until there is one, HBC+ uses an average of the current use.
+
 Prices are refreshed at midnight, at 13:15 and 15:00, after a change of source, and until tomorrow's prices are in. If the source fails, Price keeps the last valid prices or falls back to *Regular period* (see R3). Other flows can fetch the same prices through the link call (see *Shared price fetch*).
 
 ### Load forecast
@@ -456,7 +467,7 @@ From v1.2 every quarter has a **buy price** (what an imported kWh costs) and a *
 
 - Price pairs cheap and expensive quarters as before. When *Strategy during expensive period* is **Sell**, an expensive quarter is valued at its sell price, so Price only marks a Sell period when the sell price beats the buy price of a cheap quarter by at least *Minimum spread*. Without net metering that is rare, and the dashboard then suggests *Self-consumption*. With any other expensive strategy nothing changes.
 - `sensor.hbc_energy_price_now` stays the buy price; `sensor.hbc_energy_export_price_now` is the sell price now. Every entry of the `marks` attribute of `sensor.hbc_energy_prices_data` has `sell` and `neg` (`import`, `export` or null) next to `price`. From v1.3 also `market`: the bare day-ahead price (no VAT, tax, supplier margin or grid costs), from the Grid Clock feed's `spot`; `null` with any other source, never 0. `sensor.hbc_energy_market_price_now` is the market price now (unavailable without Grid Clock). Other flows, such as HELIOS, read all three from `marks`.
-- The price chart on the Overview shows the sell price as a black line over the buy bars. Purple bars are quarters where feeding in costs money; dark purple where you are paid to import.
+- The price chart on the Overview shows the sell price as a black line over the buy bars. Since v1.4 a purple dot below a bar marks a quarter where feeding in costs money, so the bar keeps the colour of its price class; dark purple bars are quarters where you are paid to import. The chart under control mode *External* still uses purple bars.
 
 ### Price guard
 
@@ -495,7 +506,7 @@ These settings are on the **Batteries** view, under *Battery life*. *Charging or
 
 ### Setup self-test
 
-*New in v1.3; two sections since v1.3.1.* The self-test has two parts, each with its own section, result and date (`packages/hbc_plus/hbc_battery.yaml` and the Node-RED tab *HBC+ Self-test v1.3.2*):
+*New in v1.3; two sections since v1.3.1.* The self-test has two parts, each with its own section, result and date (`packages/hbc_plus/hbc_battery.yaml` and the Node-RED tab *HBC+ Self-test v1.4.0*):
 
 - **Setup check** — *Settings* view, button **Run setup check**: is everything HBC+ needs there and working (part 1, no charging). Title: *All 13 checks passed* or *2 checks need attention*, with what to do about each. *Show details* lists every check.
 - **Battery phase test** — *Batteries* view, button **Measure phases**: runs the setup check first, then measures on which phase each battery is connected (part 2). Title: *All batteries on the expected phase*, *M2 on another phase*, *Not measured*, *Phase test stopped*. *Show details* opens the phase table (*Phase map*, *Measured*, *Measured rise (W)*). Running only the setup check keeps the last phase result.
@@ -563,6 +574,23 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 - **AC side.** Battery power per phase is what the battery draws from or gives to the house, the power the battery circuit and the grid fuse carry. HBC+ takes its size from the AC power (`sensor.marstek_mN_ac_power`) and its sign from the DC power into the cells (`sensor.marstek_mN_battery_power`, positive while charging), because the AC power also reads positive while charging. The DC power is lower while charging by the inverter loss and is only used on its own when the AC power is unavailable.
 - **Monitor first.** The phase guard can run with one battery per phase; then nothing changes and you test the plumbing for free, before a second battery joins a phase.
 
+## What's new in HBC+ v1.4
+
+*In development — release planned for a date to be set*
+
+- **Add regular quarters.** With this switch on, Price also charges in regular quarters that fall between cheap ones, when the cheap quarters cannot fill the batteries within the import limit. Cheapest first, no more than needed, off by default (see [Price](#price)).
+- **Price chart.** The bars always show the price class, so you can see which quarters are cheap while feeding in costs money. Such a quarter now has a purple dot below its bar instead of a purple bar. Added regular quarters are light green.
+
+### Updating from v1.3
+
+1. **Back up** as in [Step 1](installation.en.md#step-1--back-up).
+2. **Packages:** replace the folder `packages/hbc_plus/`, as in [Updating HBC+](installation.en.md#updating-hbc), and keep `hbc_config.yaml`. *Check configuration* and restart HA.
+3. **Flows:** delete every tab whose name starts with *HBC+*, import `node-red/hbc-plus-all-flows.json` and deploy.
+4. **Dashboard:** paste `dashboards/hbc_plus.yaml` again in the raw configuration editor.
+5. **Optional:** switch on *Add regular quarters*: Overview, control mode *Price*, under *Cheap periods*.
+
+With the switch off, Price marks the same quarters as in v1.3.
+
 ## What's new in HBC+ v1.3
 
 *Released 22 December 2026*
@@ -626,7 +654,7 @@ In the first week the round-trip efficiency moves a few percent down, step by st
 
 1. **Back up** as in [Step 1](installation.en.md#step-1--back-up).
 2. **Packages:** v1.3 has six package files, in a folder of their own: `packages/hbc_plus/`. Delete every HBC+ package file of v1.2 from your HA `packages/` folder (`hbc_control.yaml`, `hbc_deadline_charge.yaml`, `hbc_heartbeat.yaml`, `hbc_phase_guard.yaml`, `hbc_gridclock.yaml`, `hbc_price_guard.yaml`, `hbc_strategy_arbiter.yaml`), but **keep `hbc_config.yaml`**: that one is yours. Then copy the folder `hbc_plus/` into your HA `packages/` folder. An old file left next to the new ones gives duplicate keys and *Setup of package … failed* in the configuration check, which names the file; *HBC+ health* names most of them too (*old package file: delete it*), but not `hbc_strategy_arbiter.yaml`. New in v1.3: notifications, battery calibration, savings, the setup self-test, the load forecast, the Batterijplan indicator and the dashboard helpers; each file carries its own version. *Check configuration* and restart HA. Your settings stay: the entity ids did not change.
-3. **Flows:** delete every tab whose name starts with *HBC+*, import `node-red/hbc-plus-all-flows.json` and deploy, as in [Updating HBC+](installation.en.md#updating-hbc). New tab *HBC+ Self-test v1.3.2*; the Strategy arbiter knows the requester `selftest` (priority 90).
+3. **Flows:** delete every tab whose name starts with *HBC+*, import `node-red/hbc-plus-all-flows.json` and deploy, as in [Updating HBC+](installation.en.md#updating-hbc). New tab *HBC+ Self-test v1.4.0*; the Strategy arbiter knows the requester `selftest` (priority 90).
 4. **Dashboard:** make it *Admin only* (see [Step 4](installation.en.md#step-4--dashboard)), install **fold-entity-row** and **browser_mod** from Marketplace (see [Before you start](installation.en.md#marketplace-dashboard-and-prices); browser_mod also needs a restart and *Add integration* → *Browser Mod*) and reload the browser, then paste `dashboards/hbc_plus.yaml` again in the raw configuration editor. The layout is new (see [Dashboard](#dashboard)); your strategy carries over as control mode and mode. *Dashboard mode* is on after every restart: switch it off with its badge to see all settings.
 5. **Notifications:** had you set your own notify action (for example `notify.mobile_app_<phone>`)? Put it in *Notify targets* on the *Settings* view and press *Send a test notification*.
 6. **Run the self-test** once: *Batteries* → *Battery phase test* → *Measure phases* (it runs the setup check of the *Settings* view first).
@@ -956,22 +984,22 @@ Until v1.3 these were seven files directly in `packages/` (plus your `hbc_config
 | File | Tab | What it does |
 | --- | --- | --- |
 | `hbc-plus-all-flows.json` | All 16 below | One import file with every tab and the HA server node |
-| `00 master-switch-flow (HBC+).json` | HBC+ Home Battery Master Switch v1.3.2 | Decides who controls the Marsteks (RS485, work mode); hands only one battery per shared phase back to the firmware |
-| `00 presets-switch-flow (HBC+).json` | HBC+ Home Battery PID presets v1.3.2 | Applies a PID preset (Very safe, Safe, Regular) to the PID helpers |
-| `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.3.2 | The control loop: reads the batteries, sums the totals, runs phase planner, strategy and phase guard, writes the setpoints and publishes the heartbeat |
-| `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.3.2 | Charges from the grid up to a target (full, SoC, energy or solar forecast) |
-| `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.3.2 | Charges to a target before a deadline, in the cheapest quarter-hours |
-| `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.3.2 | Sets all batteries to stop |
-| `02 strategy-helios (HBC+).json` | HBC+ Strategy Helios v1.3.2 | Runs the HELIOS Optimizer plan (sub-strategy, and the planned power for Charge and Sell) when *Helios* is selected; *Full stop* when `binary_sensor.hbc_helios_plan_ok` is off |
-| `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.3.2 | Charge PV, Zero import and Standby / peak shave |
-| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.3.2 | Picks a strategy per price period (cheap, expensive, normal); contains the shared price fetch |
-| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.3.2 | Runs a strategy per time slot (A to E) |
-| `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.3.2 | PID controller that keeps grid power at the target; spreads the power over the batteries |
-| `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.3.2 | Discharges to the grid down to a target |
-| `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.3.2 | Detects charge/discharge waves and holds Full stop through the arbiter |
-| `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.3.2 | Read-only: publishes the phase status over MQTT for the dashboard |
-| `03 self-test (HBC+).json` | HBC+ Self-test v1.3.2 | Setup self-test (v1.3): answers the flow check, measures the phase of every battery, runs the strategy *Self-test* |
-| `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v1.3.2 | Sole writer of the strategy selection; chooses between your own choice, flows of your own and the Oscillation Guard |
+| `00 master-switch-flow (HBC+).json` | HBC+ Home Battery Master Switch v1.4.0 | Decides who controls the Marsteks (RS485, work mode); hands only one battery per shared phase back to the firmware |
+| `00 presets-switch-flow (HBC+).json` | HBC+ Home Battery PID presets v1.4.0 | Applies a PID preset (Very safe, Safe, Regular) to the PID helpers |
+| `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.4.0 | The control loop: reads the batteries, sums the totals, runs phase planner, strategy and phase guard, writes the setpoints and publishes the heartbeat |
+| `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.4.0 | Charges from the grid up to a target (full, SoC, energy or solar forecast) |
+| `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.4.0 | Charges to a target before a deadline, in the cheapest quarter-hours |
+| `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.4.0 | Sets all batteries to stop |
+| `02 strategy-helios (HBC+).json` | HBC+ Strategy Helios v1.4.0 | Runs the HELIOS Optimizer plan (sub-strategy, and the planned power for Charge and Sell) when *Helios* is selected; *Full stop* when `binary_sensor.hbc_helios_plan_ok` is off |
+| `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.4.0 | Charge PV, Zero import and Standby / peak shave |
+| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.4.0 | Picks a strategy per price period (cheap, expensive, normal); contains the shared price fetch |
+| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.4.0 | Runs a strategy per time slot (A to E) |
+| `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.4.0 | PID controller that keeps grid power at the target; spreads the power over the batteries |
+| `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.4.0 | Discharges to the grid down to a target |
+| `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.4.0 | Detects charge/discharge waves and holds Full stop through the arbiter |
+| `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.4.0 | Read-only: publishes the phase status over MQTT for the dashboard |
+| `03 self-test (HBC+).json` | HBC+ Self-test v1.4.0 | Setup self-test (v1.3): answers the flow check, measures the phase of every battery, runs the strategy *Self-test* |
+| `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v1.4.0 | Sole writer of the strategy selection; chooses between your own choice, flows of your own and the Oscillation Guard |
 | `README.md` | — | Overview of the Node-RED files and installation |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | Example of the shared price fetch; not part of the all-flows file |
 
@@ -1133,6 +1161,7 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | `sensor.hbc_m1_round_trip_efficiency` … `m6` | `hbc_savings.yaml` | v1.3.2: round-trip efficiency of one battery (%), with `status` (`ok`, `low`, `check`, `little`, `collecting`, `changed`) |
 | `sensor.hbc_m1_charge_energy`, `…_discharge_energy` … `m6` | `hbc_savings.yaml` | v1.3.2: energy counters per battery (kWh, AC side) |
 | `sensor.hbc_suggested_minimum_spread`, `input_number.house_battery_wear_cost`, `script.hbc_apply_suggested_spread` | `hbc_savings.yaml` | Suggested *Minimum spread* (attribute `basis`: `loss_in_spread` or `wear_only`), wear cost, and the script that applies the suggestion |
+| `input_boolean.house_battery_dynamic_add_regular` | `hbc_control.yaml` | v1.4: also charge in regular quarters between cheap ones when the cheap quarters cannot fill the batteries (off by default) |
 | `input_boolean.house_battery_dynamic_use_efficiency` | `hbc_savings.yaml` | Price pairs on efficiency × high − low (off by default) |
 | `input_boolean.house_battery_control_power_limit_import_follow_peak`, `input_number.house_battery_control_power_limit_import_follow_band` | `hbc_control.yaml` | *Follow month peak* (off by default) and *Bandwidth before raising* (0–2000 W, step 50) |
 | `input_number.house_battery_control_power_limit_import_base`, `input_text.house_battery_control_power_limit_import_raised_month` | `hbc_control.yaml` | Your own import limit, saved at the first raise of the month, and the month (`YYYY-MM`) while the limit is raised; written by the automations *HBC import limit: raise to month peak* and *restore at new month* |
@@ -1268,7 +1297,7 @@ The two bars per phase follow the phase guard settings by themselves, in % of th
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | *External* + *HELIOS* chosen, but the batteries stop (*HELIOS has no plan*) | HELIOS wrote no plan, an unknown sub-strategy, or nothing for more than 45 minutes | Check `binary_sensor.hbc_helios_plan_ok`, attribute `reason`; with `stale`, check that the HELIOS Optimizer runs (every 15 minutes) |
-| Phase guard view shows *unknown* for the active battery | MQTT not set up, or Phase monitor tab disabled | Check the MQTT integration; enable *HBC+ Phase monitor v1.3.2* |
+| Phase guard view shows *unknown* for the active battery | MQTT not set up, or Phase monitor tab disabled | Check the MQTT integration; enable *HBC+ Phase monitor v1.4.0* |
 | *Read HA states (fast)* yellow: `fallback to old reads` | *Expose to global context* off on the server node | Turn it on in *HA System*, Deploy |
 | Planner status shows nothing or `guard off` | Guard mode is Off | Set Monitor or Enforce |
 | Charge room always 0 or far too low | Wrong sign on the P1 phase sensors or battery power | Make import and charging positive (Requirements) |

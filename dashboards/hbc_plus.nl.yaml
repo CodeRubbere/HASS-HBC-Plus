@@ -559,7 +559,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & bediening (v1.3.2)
+            heading: Status & bediening (v1.4.0)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: heading
@@ -1040,14 +1040,14 @@ views:
                 conditions:
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    below: 103
+                    below: 104
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    above: 103
+                    above: 104
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.2' -%} {%- set inst =
+              {%- set dash = '1.4.0' -%} {%- set inst =
               states('sensor.hbc_package_version') -%} {%- set dn =
               (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
               {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
@@ -1064,10 +1064,10 @@ views:
                 conditions:
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    below: 103
+                    below: 104
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    above: 103
+                    above: 104
           - type: tile
             grid_options:
               columns: full
@@ -1217,9 +1217,9 @@ views:
                     state: 'on'
                   - condition: numeric_state
                     entity: sensor.hbc_release_dashboard_number
-                    above: 10302
+                    above: 10400
             content: >-
-              {%- set dash = '1.3.2' -%}
+              {%- set dash = '1.4.0' -%}
 
               {%- set u = 'binary_sensor.hbc_update_available' -%}
 
@@ -2656,7 +2656,10 @@ views:
                   color="#9e9e9e"><ha-icon icon="mdi:circle"></ha-icon></font>',
                   'Gewoon'), ('Expensive', '🔴', 'Duur')] -%} {% for k, c, t in
                   items -%} {{ c }} {% if k == m %}**{{ t }}** (nu){% else %}{{
-                  t }}{% endif %} · {% endfor -%} {%- if 'export' in negs
+                  t }}{% endif %} · {% endfor -%} {%- if marks |
+                  selectattr('joined', 'defined') | list | count > 0 %}<font
+                  color="#a5d6a7"><ha-icon icon="mdi:circle"></ha-icon></font>
+                  Toegevoegd · {% endif -%} {%- if 'export' in negs
                   %}<font color="#9c27b0"><ha-icon
                   icon="mdi:circle"></ha-icon></font> Terugleveren kost geld ·
                   {% endif -%} {%- if 'import' in negs %}<font
@@ -2698,6 +2701,15 @@ views:
                           return ((window.hbcBarColours || {}).price || {})[x] || '#9e9e9e';
                         }
                       - '#000000'
+                      - '#9c27b0'
+                  markers:
+                    size:
+                      - 0
+                      - 0
+                      - 2.5
+                    strokeWidth: 0
+                    hover:
+                      sizeOffset: 0
                   noData:
                     text: Geen gegevens beschikbaar
                     align: center
@@ -2719,7 +2731,7 @@ views:
                     formatter: |
                       EVAL:function (name) {
                         const i = String(name).indexOf(':');
-                        return i < 0 ? name : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
+                        return i < 0 ? '' : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
                       }
                   xaxis:
                     type: datetime
@@ -2741,6 +2753,7 @@ views:
                       formatter: |
                         EVAL:function (val, opts) {
                           if (val === null || val === undefined) return '';
+                          if (opts && opts.seriesIndex === 2) return '';
                           const t = Number(val).toFixed(1) + ' ct/kWh';
                           if (!opts || opts.seriesIndex !== 0) return t;
                           const x = opts.w.globals.seriesX[0][opts.dataPointIndex];
@@ -2756,8 +2769,11 @@ views:
                     show:
                       legend_value: false
                     data_generator: >
-                      // HBC+ v1.2: purple = feeding in costs money, dark purple
-                      = paid to import
+                      // HBC+ v1.4: the bar shows the price class (light green =
+                      added regular quarter), dark purple = paid to import;
+
+                      // feeding in costs money = a purple dot below the bar
+                      (last series)
 
                       const marks = entity.attributes.marks || [];
 
@@ -2835,7 +2851,8 @@ views:
                               ? '#616161'
                             : a
                               ? a[0]
-                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e');
+                              : (iv.neg === 'import' ? negColours.import
+                                 : iv.joined ? '#a5d6a7' : (colours[iv.mark] || '#9e9e9e'));
                         return [s, iv.price];
                       });
 
@@ -2868,6 +2885,23 @@ views:
 
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.sell]);
+                  - entity: sensor.hbc_energy_prices_data
+                    name: Terugleveren kost geld
+                    type: line
+                    color: '#9c27b0'
+                    stroke_width: 0
+                    show:
+                      legend_value: false
+                    data_generator: >
+                      // HBC+ v1.4: a dot under every quarter in which feeding
+                      in costs money
+
+                      const marks = entity.attributes.marks || [];
+
+                      if (!marks.some(iv => iv.neg === 'export')) return [];
+
+                      return marks.map(iv => [new Date(iv.start).getTime(),
+                      iv.neg === 'export' ? -1.5 : null]);
             card_mod:
               style: |
                 {#- Framed while the Controller badge says HBC+ steers -#}
@@ -4438,7 +4472,8 @@ views:
 
               {%- for iv in marks -%}{%- set s0 = as_timestamp(iv.start, 0)
               -%}{%- set e0 = as_timestamp(iv.end, 0) -%}{%- set m =
-              iv.get('mark') -%}{%- if s0 <= ts < e0 -%}{%- set ns.cur = m
+              iv.get('mark') -%}{%- if s0 <= ts < e0 -%}{%- set ns.cur = ('add' if
+              iv.get('joined') else m)
               -%}{%- elif s0 >= ts -%}{%- if m == 'low' and ns.low is none and
               ns.pm != 'low' -%}{%- set ns.low = s0 -%}{%- endif -%}{%- if m ==
               'low' and ns.low is not none and ns.lowe is none and ns.pm ==
@@ -4473,7 +4508,30 @@ views:
               states('input_select.house_battery_strategy_dynamic_expensive'))
               -%}
 
-              {%- set now_t = {'low': ('Goedkoop kwartier', chp), 'high': ('Duur
+              {%- set ra =
+              state_attr('sensor.hbc_energy_prices_data', 'regular_added') or {}
+              -%}{%- set rnl = {'prices are per hour, not per quarter': 'de
+              prijzen zijn per uur, niet per kwartier', 'the load forecast needs
+              fewer cheap quarters, not more': 'volgens de
+              verbruiksvoorspelling zijn er minder goedkope kwartieren nodig,
+              niet meer', 'Batterijplan steers and plans the charging':
+              'Batterijplan stuurt en plant het laden', 'Max. charge power
+              unknown': 'het laadvermogen is onbekend', 'battery energy
+              unknown': 'de energie in de batterijen is onbekend'} -%}{%- macro
+              kw(x) -%}{{ ('%.1f' % x) | replace('.', ',') }}{%- endmacro
+              -%}{%- set k = ra.get('added', 0) | int(0) -%}{%- set sh =
+              ra.get('cheap_short_kwh', 0) | float(0) -%}{%- set st2 =
+              ra.get('short_kwh', 0) | float(0) -%}{%- set radd = '' if not
+              is_state('input_boolean.house_battery_dynamic_add_regular', 'on')
+              else ('niet gebruikt, ' ~ rnl.get(ra.reason, 'de strategie bij
+              goedkoop is niet Charge') if ra.get('reason') else ('geen, de
+              goedkope kwartieren zijn genoeg' if sh <= 0.05 else ((k if k > 0
+              else 'geen') ~ ', de goedkope kwartieren komen ' ~ kw(sh) ~ ' kWh
+              tekort' ~ (' (nog ' ~ kw(st2) ~ ' kWh tekort)' if k > 0 and st2 >
+              0.05 else (', geen gat voldoet' if k == 0 else ''))))) -%}
+
+              {%- set now_t = {'add': ('Toegevoegd gewoon kwartier', chp),
+              'low': ('Goedkoop kwartier', chp), 'high': ('Duur
               kwartier', exp)}.get(ns.cur, ('Gewoon kwartier', reg)) -%}
 
               {%- if not marks -%}
@@ -4491,7 +4549,9 @@ views:
               }}</font><br><b>Volgende dure:</b> <font color="grey">{{
               (t(ns.high) ~ '–' ~ (ns.highe | timestamp_custom('%H:%M')) ~ ' ('
               ~ exp ~ ')') if ns.high is not none else 'geen in de prijslijst'
-              }}</font></ha-alert>
+              }}</font>{{
+              '<br><b>Toegevoegde gewone kwartieren:</b> <font color="grey">' ~ radd ~
+              '</font>' if radd }}</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -4615,6 +4675,20 @@ views:
                       paar zouden vormen. Standaard 0 (geen grens).
 
 
+                      *Gewone kwartieren toevoegen* laadt ook in gewone
+                      kwartieren die tussen goedkope vallen, maar alleen als de
+                      goedkope kwartieren de batterijen niet vol krijgen. HBC+
+                      neemt eerst de goedkoopste en niet meer dan nodig. Een gat
+                      mag hoogstens 45 minuten duren, en de prijs hoogstens 1 ct
+                      boven de goedkope kwartieren ernaast liggen. Werkt met
+                      *Charge* als strategie.
+
+
+                      Voorbeeld: de batterijen hebben 6 kWh nodig en de goedkope
+                      kwartieren kunnen 5,5 kWh laden: er komt één gewoon
+                      kwartier bij. Standaard uit.
+
+
                       [Meer in de
                       gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#price)
             card_mod:
@@ -4636,6 +4710,8 @@ views:
                 name: Kies strategie
               - entity: input_number.house_battery_strategy_dynamic_cheapest_hrs
                 name: 'Max. # goedkope uren'
+              - entity: input_boolean.house_battery_dynamic_add_regular
+                name: Gewone kwartieren toevoegen
             card_mod:
               style: >
                 {#- v1.3: blue frame while this is the price class of the
@@ -9102,7 +9178,7 @@ views:
         type: markdown
         text_only: true
         content: |-
-          {%- set dash = '1.3.2' -%} <center><img
+          {%- set dash = '1.4.0' -%} <center><img
             src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
             Battery Control Plus" height="72"></center>
     max_columns: 3
@@ -15245,7 +15321,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.2' -%}
+              {%- set dash = '1.4.0' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -15370,7 +15446,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.2' -%}
+              {%- set dash = '1.4.0' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 

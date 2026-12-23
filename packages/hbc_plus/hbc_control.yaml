@@ -169,6 +169,12 @@ input_boolean:
   house_battery_control_onboarding_finished:
     name: "Finish onboarding"
 
+  # Strategy dynamic | HBC+ v1.4: also charge in regular quarters between cheap ones (gaps up to 45 minutes) when the
+  # cheap quarters cannot fill the batteries. No 'initial': off on first install, and your choice is kept.
+  house_battery_dynamic_add_regular:
+    name: Add regular quarters
+    icon: mdi:timeline-plus-outline
+
   # ---- hbc_import_limit_ratchet ----
   house_battery_control_power_limit_import_follow_peak:
     name: Follow month peak
@@ -1094,7 +1100,7 @@ template:
       - name: "HBC version hbc_control"
         unique_id: hbc_version_hbc_control
         icon: mdi:tag-outline
-        state: "1.3.2"
+        state: "1.4.0"
 
   # Summary: the NEWEST HBC+ version found in the packages (sensor.hbc_version_*) and the flows
   # (sensor.hbc_health, attribute flows_version). A minor release replaces every part; a patch release only
@@ -1808,6 +1814,9 @@ template:
           # HBC+ v1.3 (F9): what the load forecast did in the last Dynamic run (used, need_kwh, stored_kwh,
           # per_low_kwh, low_kept, low_dropped, or reason when it was skipped). See hbc_savings.yaml.
           load_forecast: "{{ trigger.event.data.load_forecast | default({'used': false}) }}"
+          # HBC+ v1.4: regular quarters added between cheap ones in the last Price run (used, added, added_total,
+          # cheap_short_kwh = what the cheap quarters alone fall short, short_kwh = what is still short, or reason).
+          regular_added: "{{ trigger.event.data.regular_added | default({'used': false}) }}"
           # 2026-10-23: a fresh value on every update_energy_prices event, so HA always
           # writes a new state object. The 'Price intervals' apexcharts card (no
           # update_interval) then redraws straight away: on a tariff source change and on

@@ -4,6 +4,21 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.4.0] – gepland (datum volgt)
+
+Een minor release: elk onderdeel krijgt het nieuwe versienummer.
+
+### Toegevoegd
+- **Price: gewone kwartieren toevoegen** — met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope
+  vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. Gaten tot 45 minuten, hoogstens
+  1 ct/kWh boven de goedkope kwartieren ernaast, eerst de goedkoopste en niet meer dan nodig. Goedkope kwartieren vallen
+  nooit weg. Standaard uit. Nieuw: `input_boolean.house_battery_dynamic_add_regular` in `hbc_control.yaml`, stap 3c in
+  *Determine price strategy*, attribuut `regular_added` op `sensor.hbc_energy_prices_data` en een regel in het statusvak van *Price*.
+
+### Gewijzigd
+- **Prijsgrafiek: prijsklasse altijd zichtbaar** — een kwartier waarin terugleveren geld kost heeft een paarse stip onder de
+  staaf in plaats van een paarse staaf, zodat je ziet of het goedkoop, gewoon of duur is. Toegevoegde gewone kwartieren zijn lichtgroen.
+
 ## [1.3.2] – 24 december 2026
 
 Gewijzigde onderdelen: de Node-RED-flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`,

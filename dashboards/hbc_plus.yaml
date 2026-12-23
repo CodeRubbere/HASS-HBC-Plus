@@ -559,7 +559,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & control (v1.3.2)
+            heading: Status & control (v1.4.0)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: heading
@@ -1034,14 +1034,14 @@ views:
                 conditions:
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    below: 103
+                    below: 104
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    above: 103
+                    above: 104
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.2' -%} {%- set inst =
+              {%- set dash = '1.4.0' -%} {%- set inst =
               states('sensor.hbc_package_version') -%} {%- set dn =
               (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
               {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
@@ -1058,10 +1058,10 @@ views:
                 conditions:
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    below: 103
+                    below: 104
                   - condition: numeric_state
                     entity: sensor.hbc_release_number
-                    above: 103
+                    above: 104
           - type: tile
             grid_options:
               columns: full
@@ -1211,9 +1211,9 @@ views:
                     state: 'on'
                   - condition: numeric_state
                     entity: sensor.hbc_release_dashboard_number
-                    above: 10302
+                    above: 10400
             content: >-
-              {%- set dash = '1.3.2' -%}
+              {%- set dash = '1.4.0' -%}
 
               {%- set u = 'binary_sensor.hbc_update_available' -%}
 
@@ -2645,7 +2645,10 @@ views:
                   color="#9e9e9e"><ha-icon
                   icon="mdi:circle"></ha-icon></font>'), ('Expensive', '🔴')] -%}
                   {% for t, c in items -%} {{ c }} {% if t == m %}**{{ t }}**
-                  (now){% else %}{{ t }}{% endif %} · {% endfor -%} {%- if
+                  (now){% else %}{{ t }}{% endif %} · {% endfor -%} {%- if marks |
+                  selectattr('joined', 'defined') | list | count > 0 %}<font
+                  color="#a5d6a7"><ha-icon icon="mdi:circle"></ha-icon></font>
+                  Added · {% endif -%} {%- if
                   'export' in negs %}<font color="#9c27b0"><ha-icon
                   icon="mdi:circle"></ha-icon></font> Feed-in costs money · {%
                   endif -%} {%- if 'import' in negs %}<font
@@ -2686,6 +2689,15 @@ views:
                           return ((window.hbcBarColours || {}).price || {})[x] || '#9e9e9e';
                         }
                       - '#000000'
+                      - '#9c27b0'
+                  markers:
+                    size:
+                      - 0
+                      - 0
+                      - 2.5
+                    strokeWidth: 0
+                    hover:
+                      sizeOffset: 0
                   noData:
                     text: No Data Available
                     align: center
@@ -2707,7 +2719,7 @@ views:
                     formatter: |
                       EVAL:function (name) {
                         const i = String(name).indexOf(':');
-                        return i < 0 ? name : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
+                        return i < 0 ? '' : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
                       }
                   xaxis:
                     type: datetime
@@ -2729,6 +2741,7 @@ views:
                       formatter: |
                         EVAL:function (val, opts) {
                           if (val === null || val === undefined) return '';
+                          if (opts && opts.seriesIndex === 2) return '';
                           const t = Number(val).toFixed(1) + ' ct/kWh';
                           if (!opts || opts.seriesIndex !== 0) return t;
                           const x = opts.w.globals.seriesX[0][opts.dataPointIndex];
@@ -2744,8 +2757,11 @@ views:
                     show:
                       legend_value: false
                     data_generator: >
-                      // HBC+ v1.2: purple = feeding in costs money, dark purple
-                      = paid to import
+                      // HBC+ v1.4: the bar shows the price class (light green =
+                      added regular quarter), dark purple = paid to import;
+
+                      // feeding in costs money = a purple dot below the bar
+                      (last series)
 
                       const marks = entity.attributes.marks || [];
 
@@ -2823,7 +2839,8 @@ views:
                               ? '#616161'
                             : a
                               ? a[0]
-                              : (negColours[iv.neg] || colours[iv.mark] || '#9e9e9e');
+                              : (iv.neg === 'import' ? negColours.import
+                                 : iv.joined ? '#a5d6a7' : (colours[iv.mark] || '#9e9e9e'));
                         return [s, iv.price];
                       });
 
@@ -2856,6 +2873,23 @@ views:
 
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.sell]);
+                  - entity: sensor.hbc_energy_prices_data
+                    name: Feed-in costs money
+                    type: line
+                    color: '#9c27b0'
+                    stroke_width: 0
+                    show:
+                      legend_value: false
+                    data_generator: >
+                      // HBC+ v1.4: a dot under every quarter in which feeding
+                      in costs money
+
+                      const marks = entity.attributes.marks || [];
+
+                      if (!marks.some(iv => iv.neg === 'export')) return [];
+
+                      return marks.map(iv => [new Date(iv.start).getTime(),
+                      iv.neg === 'export' ? -1.5 : null]);
             card_mod:
               style: |
                 {#- Framed while the Controller badge says HBC+ steers -#}
@@ -4420,7 +4454,8 @@ views:
 
               {%- for iv in marks -%}{%- set s0 = as_timestamp(iv.start, 0)
               -%}{%- set e0 = as_timestamp(iv.end, 0) -%}{%- set m =
-              iv.get('mark') -%}{%- if s0 <= ts < e0 -%}{%- set ns.cur = m
+              iv.get('mark') -%}{%- if s0 <= ts < e0 -%}{%- set ns.cur = ('add' if
+              iv.get('joined') else m)
               -%}{%- elif s0 >= ts -%}{%- if m == 'low' and ns.low is none and
               ns.pm != 'low' -%}{%- set ns.low = s0 -%}{%- endif -%}{%- if m ==
               'low' and ns.low is not none and ns.lowe is none and ns.pm ==
@@ -4455,7 +4490,20 @@ views:
               states('input_select.house_battery_strategy_dynamic_expensive'))
               -%}
 
-              {%- set now_t = {'low': ('Cheap quarter', chp), 'high':
+              {%- set ra =
+              state_attr('sensor.hbc_energy_prices_data', 'regular_added') or {}
+              -%}{%- set k = ra.get('added', 0) | int(0) -%}{%- set sh =
+              ra.get('cheap_short_kwh', 0) | float(0) -%}{%- set st2 =
+              ra.get('short_kwh', 0) | float(0) -%}{%- set radd = '' if not
+              is_state('input_boolean.house_battery_dynamic_add_regular', 'on')
+              else ('not used, ' ~ ra.reason if ra.get('reason') else ('none,
+              the cheap quarters are enough' if sh <= 0.05 else ((k if k > 0
+              else 'none') ~ ', the cheap quarters are ' ~ '%.1f' % sh ~ ' kWh
+              short' ~ (' (still ' ~ '%.1f' % st2 ~ ' kWh short)' if k > 0 and
+              st2 > 0.05 else (', no gap qualifies' if k == 0 else ''))))) -%}
+
+              {%- set now_t = {'add': ('Added regular quarter', chp),
+              'low': ('Cheap quarter', chp), 'high':
               ('Expensive quarter', exp)}.get(ns.cur, ('Regular quarter', reg))
               -%}
 
@@ -4474,7 +4522,9 @@ views:
               }}</font><br><b>Next expensive:</b> <font color="grey">{{
               (t(ns.high) ~ '–' ~ (ns.highe | timestamp_custom('%H:%M')) ~ ' ('
               ~ exp ~ ')') if ns.high is not none else 'none in the price list'
-              }}</font></ha-alert>
+              }}</font>{{
+              '<br><b>Added regular quarters:</b> <font color="grey">' ~ radd ~
+              '</font>' if radd }}</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -4597,6 +4647,19 @@ views:
                       Default 0 (no cap).
 
 
+                      *Add regular quarters* also charges in regular quarters that
+                      fall between cheap ones, but only when the cheap quarters
+                      cannot fill the batteries. HBC+ adds the cheapest ones
+                      first and no more than needed. A gap may be 45 minutes at
+                      most, and the price at most 1 ct above the cheap quarters
+                      next to it. Works with *Charge* as the strategy.
+
+
+                      Example: the batteries need 6 kWh and the cheap quarters
+                      can charge 5.5 kWh: one regular quarter is added. Default
+                      off.
+
+
                       [More in the user
                       guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
             card_mod:
@@ -4618,6 +4681,8 @@ views:
                 name: Select strategy
               - entity: input_number.house_battery_strategy_dynamic_cheapest_hrs
                 name: 'Max # cheap hrs'
+              - entity: input_boolean.house_battery_dynamic_add_regular
+                name: Add regular quarters
             card_mod:
               style: >
                 {#- v1.3: blue frame while this is the price class of the
@@ -9079,7 +9144,7 @@ views:
         type: markdown
         text_only: true
         content: |-
-          {%- set dash = '1.3.2' -%} <center><img
+          {%- set dash = '1.4.0' -%} <center><img
             src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
             Battery Control Plus" height="72"></center>
     max_columns: 3
@@ -15186,7 +15251,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.2' -%}
+              {%- set dash = '1.4.0' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -15309,7 +15374,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.3.2' -%}
+              {%- set dash = '1.4.0' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 

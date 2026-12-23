@@ -57,7 +57,7 @@
 #   sensor.hbc_self_test_open_warnings  the same for the warnings
 #
 # Part 1, the checks, runs in HA and does not move the batteries. Part 2, phase detection, needs Node-RED:
-# the tab 'HBC+ Self-test v1.3.2' (node-red/03 self-test (HBC+).json). The script holds the strategy
+# the tab 'HBC+ Self-test v1.4.0' (node-red/03 self-test (HBC+).json). The script holds the strategy
 # 'Self-test' through the Strategy arbiter (requester selftest, priority 90); Node-RED then lets one battery
 # at a time charge at 800 W for about 35 s and looks on which P1 phase the import rises. About 1 minute per
 # battery, up to 3 minutes when the house load changes during a measurement. Each battery takes about 9 Wh.
@@ -230,7 +230,7 @@ template:
       - name: "HBC version hbc_battery"
         unique_id: hbc_version_hbc_battery
         icon: mdi:tag-outline
-        state: "1.3.2"
+        state: "1.4.0"
 
   # HBC+ v1.3 (2026-12-17): power per battery, + = discharging (delivering to the house or the grid), - = charging.
   # Size from the AC side (|ac_power|), sign from DC battery_power (> 0 = charging), whatever sign the battery's
@@ -1182,7 +1182,7 @@ script:
         event_data:
           run_id: "{{ run_id }}"
           step: checks
-      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.3.2', group Flow check)
+      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.4.0', group Flow check)
       - event: hbc_selftest_flow_check
         event_data:
           run_id: "{{ run_id }}"
@@ -1253,9 +1253,9 @@ script:
             {#- Node-RED flow check -#}
             {%- if not flow -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
-                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.3.2' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
+                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.4.0' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
                             if is_state('binary_sensor.hbc_heartbeat_stale', 'off')
-                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.3.2' imported?")}] -%}
+                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.4.0' imported?")}] -%}
             {%- elif not flow.global_states -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
                    'info': "no HA states in global context: turn on 'Expose to global context' on the HA server node"}] -%}

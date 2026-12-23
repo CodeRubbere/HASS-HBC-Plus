@@ -3,6 +3,21 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.4.0] – planned (date to be set)
+
+A minor release: every part has the new version.
+
+### Added
+- **Price: add regular quarters** — with this switch on, Price also charges in regular quarters that fall between cheap
+  ones, when the cheap quarters cannot fill the batteries within the import limit. Gaps up to 45 minutes, at most 1 ct/kWh
+  above the cheap quarters next to it, cheapest first and no more than needed. Cheap quarters are never removed. Off by
+  default. New `input_boolean.house_battery_dynamic_add_regular` in `hbc_control.yaml`, step 3c in *Determine price
+  strategy*, attribute `regular_added` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
+
+### Changed
+- **Price chart: price class always visible** — a quarter in which feeding in costs money has a purple dot below its bar
+  instead of a purple bar, so you see whether it is cheap, regular or expensive. Added regular quarters are light green.
+
 ## [1.3.2] – 24 December 2026
 
 Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`, `hbc_deadline_charge.yaml`,

@@ -1,4 +1,4 @@
-# HBC+ v1.3 — Gebruikershandleiding
+# HBC+ v1.4 — Gebruikershandleiding
 
 *24 november 2026* · 🇬🇧 [English version](user-guide.en.md) · [Installatiehandleiding](installatie.nl.md)
 
@@ -6,7 +6,7 @@
 
 ## Wat HBC+ is
 
-HBC+ (Home Battery Control Plus) v1.3 stuurt tot zes thuisbatterijen aan vanuit Home Assistant en Node-RED, en laat twee batterijen één fase delen zonder de hoofdzekering van die fase te overbelasten. Met de phase guard op *Off* of *Monitor* worden de batterijen aangestuurd zonder faseregels; alleen *Enforce* past ze toe.
+HBC+ (Home Battery Control Plus) v1.4 stuurt tot zes thuisbatterijen aan vanuit Home Assistant en Node-RED, en laat twee batterijen één fase delen zonder de hoofdzekering van die fase te overbelasten. Met de phase guard op *Off* of *Monitor* worden de batterijen aangestuurd zonder faseregels; alleen *Enforce* past ze toe.
 
 Naast de fasebewaking brengt HBC+ verbeteringen op drie vlakken:
 
@@ -241,7 +241,7 @@ Alle HBC+-meldingen gaan via `script.hbc_notify` (`packages/hbc_plus/hbc_control
 
 | Waar | Stuurt een melding als |
 | --- | --- |
-| Node-RED, *HBC+ Battery Oscillation Guard v1.3.2*, node *Notify phone* | De batterijen slingeren en op *Full stop* worden gehouden |
+| Node-RED, *HBC+ Battery Oscillation Guard v1.4.0*, node *Notify phone* | De batterijen slingeren en op *Full stop* worden gehouden |
 | `packages/hbc_plus/hbc_control.yaml`, automatisering *hand batteries back to firmware when the HBC heartbeat is stale* | De regellus stopte of niet meer werkte, en de batterijen teruggingen naar hun firmware |
 | `packages/hbc_plus/hbc_control.yaml`, automatisering *alert when the control loop keeps logging errors* | HBC+ 5 minuten lang 3 of meer fouten in 10 minuten logde |
 | `packages/hbc_plus/hbc_control.yaml`, automatisering *alert when the tariff source delivers no prices* | De tariefbron 30 minuten geen geldige prijzen leverde |
@@ -399,6 +399,17 @@ Kiest een strategie op basis van de energieprijzen van vandaag en morgen. Op het
 | Duur | `…_dynamic_expensive` | Self-consumption, Sell, Zero import, Standby / peak shave |
 | Normaal | `…_dynamic_default` (*Regular period*) | Charge PV, Self-consumption, Zero import, Standby / peak shave, Full stop |
 
+**Gewone kwartieren toevoegen** (*Nieuw in v1.4*, `input_boolean.house_battery_dynamic_add_regular`, standaard uit, onder *Goedkope periodes*). HBC+ zet elk kwartier op volgorde van prijs, dus tussen goedkope kwartieren kan een gewoon kwartier vallen dat bijna evenveel kost. Met de schakelaar aan laadt Price ook in zulke kwartieren, maar alleen als de goedkope kwartieren de batterijen niet vol krijgen.
+
+- **Genoeg of niet.** HBC+ vergelijkt de energie die nog nodig is voor het doel van *Charge* met wat de komende goedkope kwartieren, tot het volgende dure, kunnen laden. Een kwartier laadt op *Max. charge power* (inclusief fasebewaking) of, met *Peak shaving bij afname* aan, op de afnamegrens min het verwachte huisverbruik, met aftrek van laadverlies. Bij *Quarter budget* telt het CAPTAR-doel. Zijn de goedkope kwartieren genoeg, dan komt er niets bij.
+- **Welke kwartieren.** Eerst de goedkoopste, en niet meer dan nodig. Het gat tussen twee goedkope kwartieren duurt hoogstens 45 minuten, bevat geen duur kwartier en kost hoogstens 1 ct/kWh meer dan het duurste van die twee. Minstens de helft van de hele reeks moet al goedkoop zijn.
+- **Goedkope kwartieren blijven.** Er valt er geen weg; toegevoegde kwartieren komen boven op *Max. # goedkope uren*.
+- **Definitief zodra het kwartier begint.** Alles wordt elk kwartier opnieuw berekend met de echte batterijstand. Een kwartier dat begonnen is, blijft staan.
+
+Voorbeeld: de afnamegrens is 2500 W en het huis gebruikt 300 W, dus een kwartier laadt ongeveer 0,5 kWh. Tien goedkope kwartieren laden 5,1 kWh. Is er nog 5,4 kWh nodig, dan komt er één gewoon kwartier bij; bij 4,8 kWh geen.
+
+Toegevoegde kwartieren zijn lichtgroen in de prijsgrafiek, en het statusvak van *Price* zegt hoeveel er zijn toegevoegd en hoeveel de goedkope kwartieren tekortkomen. Ze hebben `joined: true` in het attribuut `marks` van `sensor.hbc_energy_prices_data`; het attribuut `regular_added` bevat de berekening. Het wordt niet gebruikt bij een andere goedkope strategie dan *Charge*, bij prijzen per uur, zolang Batterijplan stuurt, of als de verbruiksvoorspelling al goedkope kwartieren liet vallen. Het verwachte huisverbruik komt uit het geleerde profiel (zie [Voorspelling huisverbruik](#voorspelling-huisverbruik)); zolang dat er niet is, gebruikt HBC+ een gemiddelde van het huidige verbruik.
+
 De prijzen worden ververst om middernacht, om 13:15 en 15:00, na een bronwissel, en tot de prijzen van morgen binnen zijn. Valt de bron uit, dan houdt Price de laatste geldige prijzen aan of valt terug op *Regular period* (zie R3). Andere flows kunnen dezelfde prijzen ophalen via de link call (zie *Gedeelde prijsophaling*).
 
 ### Voorspelling huisverbruik
@@ -456,7 +467,7 @@ Vanaf v1.2 heeft elk kwartier een **inkoopprijs** (wat een afgenomen kWh kost) e
 
 - Price koppelt goedkope en dure kwartieren zoals voorheen. Staat *Strategy during expensive period* op **Sell**, dan telt een duur kwartier met zijn terugleverprijs. Price markeert dus alleen een Sell-periode als de terugleverprijs minstens het *Minimaal prijsverschil* hoger is dan de inkoopprijs van een goedkoop kwartier. Zonder salderen gebeurt dat zelden; het dashboard raadt dan *Self-consumption* aan. Met elke andere strategie voor dure periodes verandert er niets.
 - `sensor.hbc_energy_price_now` blijft de inkoopprijs; `sensor.hbc_energy_export_price_now` is de terugleverprijs van nu. Elke regel in het attribuut `marks` van `sensor.hbc_energy_prices_data` heeft naast `price` ook `sell` en `neg` (`import`, `export` of leeg). Vanaf v1.3 ook `market`: de kale day-ahead-prijs (zonder btw, belasting, opslag van de leverancier of netbeheerkosten), uit `spot` van de Grid Clock-feed; `null` bij elke andere bron, nooit 0. `sensor.hbc_energy_market_price_now` is de marktprijs van nu (unavailable zonder Grid Clock). Andere flows, zoals HELIOS, lezen alle drie uit `marks`.
-- De prijsgrafiek op het Overzicht toont de terugleverprijs als zwarte lijn over de inkoopstaven. Paarse staven zijn kwartieren waarin terugleveren geld kost; donkerpaars als je betaald krijgt voor afnemen.
+- De prijsgrafiek op het Overzicht toont de terugleverprijs als zwarte lijn over de inkoopstaven. Sinds v1.4 staat er een paarse stip onder de staaf van een kwartier waarin terugleveren geld kost, zodat de staaf de kleur van zijn prijsklasse houdt; donkerpaarse staven zijn kwartieren waarin je betaald krijgt voor afnemen. De grafiek bij control mode *External* houdt paarse staven.
 
 ### Prijsbewaking (price guard)
 
@@ -495,7 +506,7 @@ Deze instellingen staan op het tabblad **Batterijen**, onder *Levensduur batteri
 
 ### Zelftest bij installatie
 
-*Nieuw in v1.3; sinds v1.3.1 twee secties.* De zelftest heeft twee delen, elk met een eigen sectie, uitslag en datum (`packages/hbc_plus/hbc_battery.yaml` en het Node-RED-tabblad *HBC+ Self-test v1.3.2*):
+*Nieuw in v1.3; sinds v1.3.1 twee secties.* De zelftest heeft twee delen, elk met een eigen sectie, uitslag en datum (`packages/hbc_plus/hbc_battery.yaml` en het Node-RED-tabblad *HBC+ Self-test v1.4.0*):
 
 - **Installatiecontrole** — tabblad *Instellingen*, knop **Installatie controleren**: is alles wat HBC+ nodig heeft er en werkt het (deel 1, zonder laden). Titel: *Alle 13 controles geslaagd* of *2 controles vragen aandacht*, met wat je eraan doet. *Toon details* toont elke controle.
 - **Fasetest batterijen** — tabblad *Batterijen*, knop **Fasen meten**: draait eerst de installatiecontrole en meet dan op welke fase elke batterij is aangesloten (deel 2). Titel: *Alle batterijen op de verwachte fase*, *M2 op een andere fase*, *Niet gemeten*, *Fasetest gestopt*. *Toon details* opent de fasetabel (*Fasekaart*, *Gemeten*, *Gemeten stijging (W)*). Draai je alleen de installatiecontrole, dan blijft de laatste fase-uitslag staan.
@@ -563,6 +574,23 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 - **AC-kant.** Het batterijvermogen per fase is wat de batterij uit het huisnet haalt of eraan levert, het vermogen dat de batterijgroep en de hoofdzekering dragen. HBC+ neemt de grootte uit het AC-vermogen (`sensor.marstek_mN_ac_power`) en het teken uit het DC-vermogen naar de cellen (`sensor.marstek_mN_battery_power`, positief bij laden), omdat het AC-vermogen bij laden ook positief is. Het DC-vermogen is bij laden lager door het omvormerverlies en wordt alleen op zichzelf gebruikt als het AC-vermogen niet beschikbaar is.
 - **Eerst Monitor.** De fasebewaking kan al draaien met één batterij per fase; dan verandert er niets en test je de koppeling gratis, voordat er een tweede batterij op een fase komt.
 
+## Nieuw in HBC+ v1.4
+
+*In ontwikkeling — release gepland op een nog te bepalen datum*
+
+- **Gewone kwartieren toevoegen.** Met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. Eerst de goedkoopste, niet meer dan nodig, standaard uit (zie [Price](#price)).
+- **Prijsgrafiek.** De staven tonen altijd de prijsklasse, zodat je ook ziet welke kwartieren goedkoop zijn als terugleveren geld kost. Zo'n kwartier heeft nu een paarse stip onder de staaf in plaats van een paarse staaf. Toegevoegde gewone kwartieren zijn lichtgroen.
+
+### Bijwerken vanaf v1.3
+
+1. **Maak een back-up** zoals in [Stap 1](installatie.nl.md#stap-1--back-up-maken).
+2. **Packages:** vervang de map `packages/hbc_plus/`, zoals in [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken), en houd `hbc_config.yaml`. Kies *Configuratie controleren* en herstart HA.
+3. **Flows:** verwijder elk tabblad waarvan de naam met *HBC+* begint, importeer `node-red/hbc-plus-all-flows.json` en deploy.
+4. **Dashboard:** plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor.
+5. **Optioneel:** zet *Gewone kwartieren toevoegen* aan: Overzicht, control mode *Price*, onder *Goedkope periodes*.
+
+Met de schakelaar uit markeert Price dezelfde kwartieren als in v1.3.
+
 ## Nieuw in HBC+ v1.3
 
 *Uitgebracht op 22 december 2026*
@@ -626,7 +654,7 @@ In de eerste week zakt het batterijrendement stap voor stap een paar procent: he
 
 1. **Back-up maken** zoals in [Stap 1](installatie.nl.md#stap-1--back-up-maken).
 2. **Packages:** v1.3 heeft zes packagebestanden, in een eigen map: `packages/hbc_plus/`. Verwijder elk HBC+-packagebestand van v1.2 uit de map `packages/` van HA (`hbc_control.yaml`, `hbc_deadline_charge.yaml`, `hbc_heartbeat.yaml`, `hbc_phase_guard.yaml`, `hbc_gridclock.yaml`, `hbc_price_guard.yaml`, `hbc_strategy_arbiter.yaml`), maar **houd `hbc_config.yaml`**: dat is van jou. Kopieer daarna de map `hbc_plus/` naar de map `packages/` van HA. Een oud bestand naast de nieuwe geeft dubbele sleutels en *Setup of package … failed* bij het controleren van de configuratie, die het bestand noemt; *HBC+ health* noemt de meeste ook (*old package file: delete it*), maar niet `hbc_strategy_arbiter.yaml`. Nieuw in v1.3: meldingen, batterijkalibratie, besparing, de zelftest, de verbruiksvoorspelling, de Batterijplan-aanwijzer en de dashboardhelpers; elk bestand heeft een eigen versie. *Configuratie controleren* en HA herstarten. Je instellingen blijven: de entiteit-id's zijn niet veranderd.
-3. **Flows:** verwijder elk tabblad waarvan de naam met *HBC+* begint, importeer `node-red/hbc-plus-all-flows.json` en deploy, zoals in [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken). Nieuw tabblad *HBC+ Self-test v1.3.2*; de Strategy arbiter kent de aanvrager `selftest` (prioriteit 90).
+3. **Flows:** verwijder elk tabblad waarvan de naam met *HBC+* begint, importeer `node-red/hbc-plus-all-flows.json` en deploy, zoals in [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken). Nieuw tabblad *HBC+ Self-test v1.4.0*; de Strategy arbiter kent de aanvrager `selftest` (prioriteit 90).
 4. **Dashboard:** maak het *Alleen beheerder* (zie [Stap 4](installatie.nl.md#stap-4--dashboard)), installeer **fold-entity-row** en **browser_mod** via Marketplace (zie [Voor je begint](installatie.nl.md#marketplace-dashboard-en-prijzen); browser_mod heeft ook een herstart en *Integratie toevoegen* → *Browser Mod* nodig) en herlaad de browser, plak dan `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor. De indeling is nieuw (zie [Dashboard](#dashboard)); je strategie komt terug als control mode en modus. *Dashboard mode* staat aan na elke herstart: zet die uit met zijn badge om alle instellingen te zien.
 5. **Meldingen:** had je een eigen notify-actie ingesteld (bijvoorbeeld `notify.mobile_app_<telefoon>`)? Zet die bij *Notify targets* op het tabblad *Instellingen* en druk op *Stuur een testmelding*.
 6. **Draai de zelftest** één keer: *Batterijen* → *Fasetest batterijen* → *Fasen meten* (die draait eerst de installatiecontrole van het tabblad *Instellingen*).
@@ -956,22 +984,22 @@ Tot v1.3 waren dit zeven bestanden direct in `packages/` (plus je eigen `hbc_con
 | Bestand | Tabblad | Wat het doet |
 | --- | --- | --- |
 | `hbc-plus-all-flows.json` | Alle 16 hieronder | Eén importbestand met alle tabbladen en de HA-servernode |
-| `00 master-switch-flow (HBC+).json` | HBC+ Home Battery Master Switch v1.3.2 | Bepaalt wie de Marsteks aanstuurt (RS485, werkmodus); geeft per gedeelde fase maar één batterij terug aan de firmware |
-| `00 presets-switch-flow (HBC+).json` | HBC+ Home Battery PID presets v1.3.2 | Zet een PID-preset (Very safe, Safe, Regular) op de PID-helpers |
-| `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.3.2 | De regellus: leest de batterijen, telt de totalen, draait phase planner, strategie en phase guard, schrijft de setpoints, en publiceert de heartbeat |
-| `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.3.2 | Laadt van het net tot een doel (vol, SoC, energie of zonneverwachting) |
-| `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.3.2 | Laadt tot een doel vóór een deadline, in de goedkoopste kwartieren |
-| `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.3.2 | Zet alle batterijen op stop |
-| `02 strategy-helios (HBC+).json` | HBC+ Strategy Helios v1.3.2 | Voert het plan van de HELIOS Optimizer uit (substrategie, en het geplande vermogen voor Charge en Sell) als *Helios* gekozen is; *Full stop* als `binary_sensor.hbc_helios_plan_ok` uit is |
-| `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.3.2 | Charge PV, Zero import en Standby / peak shave |
-| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.3.2 | Kiest een strategie per prijsperiode (goedkoop, duur, normaal); bevat de gedeelde prijsophaling |
-| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.3.2 | Draait een strategie per tijdvak (A t/m E) |
-| `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.3.2 | PID-regelaar die het netvermogen op het doel houdt; verdeelt het vermogen over de batterijen |
-| `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.3.2 | Ontlaadt naar het net tot een doel |
-| `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.3.2 | Herkent laad/ontlaad-golven en houdt via de arbiter Full stop vast |
-| `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.3.2 | Alleen-lezen: publiceert de fasestatus via MQTT voor het dashboard |
-| `03 self-test (HBC+).json` | HBC+ Self-test v1.3.2 | Zelftest bij installatie (v1.3): beantwoordt de flowcontrole, meet de fase van elke batterij, voert de strategie *Self-test* uit |
-| `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v1.3.2 | Enige schrijver van de strategiekeuze; kiest tussen je eigen keuze, eigen flows en de Oscillation Guard |
+| `00 master-switch-flow (HBC+).json` | HBC+ Home Battery Master Switch v1.4.0 | Bepaalt wie de Marsteks aanstuurt (RS485, werkmodus); geeft per gedeelde fase maar één batterij terug aan de firmware |
+| `00 presets-switch-flow (HBC+).json` | HBC+ Home Battery PID presets v1.4.0 | Zet een PID-preset (Very safe, Safe, Regular) op de PID-helpers |
+| `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.4.0 | De regellus: leest de batterijen, telt de totalen, draait phase planner, strategie en phase guard, schrijft de setpoints, en publiceert de heartbeat |
+| `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.4.0 | Laadt van het net tot een doel (vol, SoC, energie of zonneverwachting) |
+| `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.4.0 | Laadt tot een doel vóór een deadline, in de goedkoopste kwartieren |
+| `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.4.0 | Zet alle batterijen op stop |
+| `02 strategy-helios (HBC+).json` | HBC+ Strategy Helios v1.4.0 | Voert het plan van de HELIOS Optimizer uit (substrategie, en het geplande vermogen voor Charge en Sell) als *Helios* gekozen is; *Full stop* als `binary_sensor.hbc_helios_plan_ok` uit is |
+| `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.4.0 | Charge PV, Zero import en Standby / peak shave |
+| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.4.0 | Kiest een strategie per prijsperiode (goedkoop, duur, normaal); bevat de gedeelde prijsophaling |
+| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.4.0 | Draait een strategie per tijdvak (A t/m E) |
+| `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.4.0 | PID-regelaar die het netvermogen op het doel houdt; verdeelt het vermogen over de batterijen |
+| `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.4.0 | Ontlaadt naar het net tot een doel |
+| `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.4.0 | Herkent laad/ontlaad-golven en houdt via de arbiter Full stop vast |
+| `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.4.0 | Alleen-lezen: publiceert de fasestatus via MQTT voor het dashboard |
+| `03 self-test (HBC+).json` | HBC+ Self-test v1.4.0 | Zelftest bij installatie (v1.3): beantwoordt de flowcontrole, meet de fase van elke batterij, voert de strategie *Self-test* uit |
+| `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v1.4.0 | Enige schrijver van de strategiekeuze; kiest tussen je eigen keuze, eigen flows en de Oscillation Guard |
 | `README.md` | — | Overzicht van de Node-RED-bestanden en installatie |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | Voorbeeld van de gedeelde prijsophaling; zit niet in het all-flows-bestand |
 
@@ -1133,6 +1161,7 @@ De template-sensoren en het alarm draaien alleen in Home Assistant en blijven du
 | `sensor.hbc_m1_round_trip_efficiency` … `m6` | `hbc_savings.yaml` | v1.3.2: rendement van één batterij (%), met `status` (`ok`, `low`, `check`, `little`, `collecting`, `changed`) |
 | `sensor.hbc_m1_charge_energy`, `…_discharge_energy` … `m6` | `hbc_savings.yaml` | v1.3.2: energietellers per batterij (kWh, AC-kant) |
 | `sensor.hbc_suggested_minimum_spread`, `input_number.house_battery_wear_cost`, `script.hbc_apply_suggested_spread` | `hbc_savings.yaml` | Voorgesteld *Minimaal prijsverschil* (attribuut `basis`: `loss_in_spread` of `wear_only`), slijtagekosten en het script dat het voorstel toepast |
+| `input_boolean.house_battery_dynamic_add_regular` | `hbc_control.yaml` | v1.4: ook laden in gewone kwartieren tussen goedkope als die de batterijen niet vol krijgen (standaard uit) |
 | `input_boolean.house_battery_dynamic_use_efficiency` | `hbc_savings.yaml` | Price koppelt op rendement × hoog − laag (standaard uit) |
 | `input_boolean.house_battery_control_power_limit_import_follow_peak`, `input_number.house_battery_control_power_limit_import_follow_band` | `hbc_control.yaml` | *Maandpiek volgen* (standaard uit) en *Bandbreedte voor verhogen* (0–2000 W, stap 50) |
 | `input_number.house_battery_control_power_limit_import_base`, `input_text.house_battery_control_power_limit_import_raised_month` | `hbc_control.yaml` | Je eigen afnamegrens, bewaard bij de eerste verhoging van de maand, en de maand (`YYYY-MM`) zolang de grens verhoogd is; geschreven door de automatiseringen *HBC import limit: raise to month peak* en *restore at new month* |
@@ -1268,7 +1297,7 @@ De twee balken per fase volgen vanzelf de instellingen van de fasebewaking, in %
 | Symptoom | Waarschijnlijke oorzaak | Oplossing |
 | --- | --- | --- |
 | *External* + *HELIOS* gekozen, maar de batterijen stoppen (*HELIOS heeft geen plan*) | HELIOS schreef geen plan, een onbekende substrategie, of meer dan 45 minuten niets | Controleer `binary_sensor.hbc_helios_plan_ok`, attribuut `reason`; bij `stale`: controleer of de HELIOS Optimizer draait (elke 15 minuten) |
-| Tabblad Phase guard toont *unknown* bij de actieve batterij | MQTT niet ingesteld, of Phase monitor-tabblad uitgeschakeld | Controleer de MQTT-integratie; schakel *HBC+ Phase monitor v1.3.2* in |
+| Tabblad Phase guard toont *unknown* bij de actieve batterij | MQTT niet ingesteld, of Phase monitor-tabblad uitgeschakeld | Controleer de MQTT-integratie; schakel *HBC+ Phase monitor v1.4.0* in |
 | *Read HA states (fast)* geel: `fallback to old reads` | *Expose to global context* staat uit op de servernode | Zet het aan in *HA System*, Deploy |
 | Plannerstatus toont niets of `guard off` | Guard-modus staat op Off | Zet Monitor of Enforce |
 | Laadruimte altijd 0 of veel te laag | Verkeerd teken op de P1-fasesensoren of het batterijvermogen | Maak import en laden positief (Vereisten) |

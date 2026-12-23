@@ -14,6 +14,8 @@ This project is designed for hobbyists who want full control over their home bat
 
 **Current version: v1.3.2** (24 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
 
+**Next: v1.4**, planned (date to be set): Price can also charge in regular quarters between cheap ones · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14)
+
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
 > 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.3](docs/release-notes/v1.3.nl.md) · [changelog](CHANGELOG.nl.md)

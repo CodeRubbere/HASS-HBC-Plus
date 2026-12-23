@@ -14,6 +14,8 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 
 **Huidige versie: v1.3.2** (24 december 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
 
+**Volgende: v1.4**, gepland (datum volgt): Price kan ook laden in gewone kwartieren tussen goedkope · [Nieuw in v1.4](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v14)
+
 **Installeren:** [Installatiehandleiding](docs/installatie.nl.md) (vereisten, nieuwe installatie, bijwerken, overstappen van HBC)
 
 > 🇬🇧 English: [README.md](README.md) · [installation guide](docs/installation.en.md) · [user guide](docs/user-guide.en.md) · [release notes v1.3](docs/release-notes/v1.3.md) · [changelog](CHANGELOG.md)
