@@ -3,7 +3,7 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
-## [1.3.2] – planned 24 December 2026
+## [1.3.2] – 24 December 2026
 
 Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`, `hbc_deadline_charge.yaml`,
 `hbc_savings.yaml` and the dashboard (EN/NL).
