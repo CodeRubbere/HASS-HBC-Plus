@@ -1,7 +1,7 @@
-# HBC+ - complete Node-RED flow set (v1.3, released 2026-12-22)
+# HBC+ - complete Node-RED flow set (v1.4, in development)
 
 Everything Node-RED needs for HBC+ (Home Battery Control Plus), a standalone home battery controller with the phase guard for
-2 batteries per phase. All tabs are named `HBC+ ... v1.3`. Node-RED cannot replace a flow tab on import (it skips it or
+2 batteries per phase. All tabs are named `HBC+ ... v1.4.0`. Node-RED cannot replace a flow tab on import (it skips it or
 imports a copy), so delete the old HBC+ tabs before you import a new version (see *Install*).
 
 **Quickest install:** import `hbc-plus-all-flows.json` (all 16 tabs, HA server config node once).
@@ -24,7 +24,7 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 | `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.4.0 | *Trace* in JavaScript, logic unchanged |
 | `02 strategy-helios (HBC+).json` | HBC+ Strategy Helios v1.4.0 | **new** - part of HBC+ (replaces the Helios placeholder): runs the HELIOS Optimizer plan, the sub-strategy in `input_select.helios_optimizer_hbc_sub_strategy` with the planned power (`input_number.helios_optimizer_hbc_net_power`) as power setpoint for Sell and Charge, price guard applied; *Full stop* when `binary_sensor.hbc_helios_plan_ok` is off (no plan, an unknown sub-strategy, or nothing written for 45 min; node *HELIOS plan ok?*); link in *Helios*; no price fetch, test or debug nodes |
 | `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.4.0 | *Trace* in JavaScript, logic unchanged |
-| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.4.0 | **changed** - renamed from `02 strategy-dynamic (HBC+).json`; *API call to Data Source* is a link-call section: *Cache check* calls it with a link call and gets the prices back; any other flow can call it too (link call to *Dynamic Fetch from Data Source*, timeout >= 30 s; optional `msg.dynamic.data_source`, `msg.dynamic_use_cache`; reply in `msg.dynamic`); a failed fetch keeps the last valid prices of the same source, falls back to the baseline strategy when none are left, and raises `binary_sensor.hbc_price_data_missing`; an error inside the section is caught (*Catch fetch errors*) and handled the same way, so a caller always gets a reply; `input_text.house_battery_strategy_dynamic_price_sensor` pins the price sensor; test nodes removed (*Test*, *Fetch*, *Debug ON*); *User input* waits 3 s after the last change; *Trace* in JavaScript; v1.3: *Determine price strategy* step 3b, optional load forecast: keeps only the cheap quarters the expensive quarters need (switch off: identical); v1.3: *Data source settings* reads every source name that starts with *Grid Clock* as the Grid Clock feed |
+| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.4.0 | **changed** - renamed from `02 strategy-dynamic (HBC+).json`; *API call to Data Source* is a link-call section: *Cache check* calls it with a link call and gets the prices back; any other flow can call it too (link call to *Dynamic Fetch from Data Source*, timeout >= 30 s; optional `msg.dynamic.data_source`, `msg.dynamic_use_cache`; reply in `msg.dynamic`); a failed fetch keeps the last valid prices of the same source, falls back to the baseline strategy when none are left, and raises `binary_sensor.hbc_price_data_missing`; an error inside the section is caught (*Catch fetch errors*) and handled the same way, so a caller always gets a reply; `input_text.house_battery_strategy_dynamic_price_sensor` pins the price sensor; test nodes removed (*Test*, *Fetch*, *Debug ON*); *User input* waits 3 s after the last change; *Trace* in JavaScript; v1.3: *Determine price strategy* step 3b, optional load forecast: keeps only the cheap quarters the expensive quarters need (switch off: identical); v1.3: *Data source settings* reads every source name that starts with *Grid Clock* as the Grid Clock feed; v1.4: *Determine price strategy* step 3c, optional: adds regular quarters between cheap ones (switch off: identical) |
 | `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.4.0 | **changed** - renamed from `02 strategy-timed (HBC+).json`; test inject *Test* removed; *Trace* in JavaScript |
 | `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.4.0 | **changed** - *Load distribution*: standby soft stop, fuse room per phase (Enforce only); a limit or PID output that is not a number counts as 0 W; *PID step* warns once (not every tick) when the output failsafe is inactive; disabled *smooth* nodes removed |
 | `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.4.0 | **changed** - *Max power solution*, as Charge (Enforce only); threshold checks fixed for unavailable helpers; v1.3: optional power setpoint (`msg.power_setpoint`, `for: "Sell"`) scales *Max power solution* down, within the export limit; *Export at max power / setpoint* (function, was a switch) sends a setpoint there |
@@ -34,6 +34,15 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 | `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.4.0 | **new** - read-only, publishes `hbc/phase/*` for the dashboard; caught errors go to the HBC+ logger |
 | `hbc-plus-all-flows.json` | all of the above | one import file |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | **new** - example of the shared price fetch (dynamic link call, reading the price now); not in the all-flows file |
+
+## Changes in v1.4
+- **All tabs:** names end in v1.4.0.
+- **Price:** *Determine price strategy* step 3c adds regular quarters between cheap ones when the cheap quarters cannot
+  fill the batteries (optional, `input_boolean.house_battery_dynamic_add_regular`; switch off: identical marks). Added
+  quarters have `joined: true` in `marks`; the calculation is in `regular_added` on `sensor.hbc_energy_prices_data`.
+- **Charge / Sell:** *Decided* has a second output to the new node *Goal reached: stop* (HA event `hbc_goal_reached`), for *Stop
+  after reaching the goal* (`input_boolean.house_battery_strategy_charge_stop_at_goal` / `…_sell_stop_at_goal`; switch off: identical).
+- **Start:** *HBC+ health* warns about HBC+ tabs that are in Node-RED more than once (`duplicate_tabs`) and puts that fix first in `hint`.
 
 ## Changes in v1.3
 - **All tabs:** names end in v1.3; every tab has a node *HBC+ version* that registers its version for the version check.
@@ -51,7 +60,7 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 - **Strategy arbiter:** requests from Home Assistant (event `hbc_arbiter_request`, MQTT `hbc/arbiter/request` when *Allow MQTT requests* is on, group
   *Requests from Home Assistant*), answers on `hbc_arbiter_result` and `hbc/arbiter/result`; requester `selftest`
   gets priority 90, `calibration` 40.
-- **Battery Oscillation Guard:** *Notify phone* calls `script.hbc_notify` (set *Notify targets* on the Settings view).
+- **Battery Oscillation Guard:** *Notify phone* calls `script.hbc_notify` (set *Notify targets* on the Connections view).
 - **New tab *HBC+ Self-test v1.4.0*:** the setup self-test (flow check and phase detection).
 - **New tab *HBC+ Strategy Helios v1.4.0*:** replaces *HBC+ Strategy Helios (placeholder)*; in the version check (*HBC+ health* expects it) like every HBC+ tab. *HELIOS plan ok?* runs *Full stop* when `binary_sensor.hbc_helios_plan_ok` is off; the leftover Dynamic price fetch, timers, test injects and debug nodes of the original HELIOS flow are gone.
 
@@ -76,7 +85,7 @@ The table above shows each tab's changes compared with HBC. New in v1.1 (details
 Flows of your own can request a strategy through the *Strategy arbiter* (link call to *Strategy request*, `msg.arbiter = {requester, action: 'hold' | 'release', strategy, reason}`); see the arbiter tab's Info. Priorities: Oscillation Guard 100, `selftest` 90, any other requester 50, `calibration` 40. From v1.3 Home Assistant automations can do the same with `script.hbc_strategy_hold` / `script.hbc_strategy_release`.
 
 ## Documentation
-Every tab has a **📖 How this flow works - HBC+ v1.3** comment (open it and look in the Info sidebar):
+Every tab has a **📖 How this flow works - HBC+ v1.4.0** comment (open it and look in the Info sidebar):
 what the flow does, how it runs, and what HBC+ changes or does not change in it.
 
 ## Safety rules built in

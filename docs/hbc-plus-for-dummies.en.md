@@ -1,6 +1,6 @@
 # HBC+ for dummies
 
-*HBC+ v1.3 — installing, setting up and using Home Battery Control Plus, in plain words.*
+*HBC+ v1.4 — installing, setting up and using Home Battery Control Plus, in plain words.*
 
 This is the short, friendly version. Every chapter ends with a link to the full [user guide](user-guide.en.md) for when you want the details.
 
@@ -50,7 +50,7 @@ Not sure about the phases or fuses in your house? Ask an electrician. HBC+ prote
 In Home Assistant open **Marketplace**, search and **Download** each of these:
 
 1. **Cheapest Energy Hours** — finds the cheap and expensive hours
-2. **card-mod** — dashboard styling
+2. **UI eXtension** — dashboard styling. Do you have card-mod? [Remove that first](installation.en.md#from-card-mod-to-ui-extension)
 3. **apexcharts-card** (2.3 or newer) — the price and history charts
 4. **fold-entity-row** — folds settings away
 5. **browser_mod** — the info popups
@@ -118,7 +118,7 @@ You now have 16 tabs whose names start with *HBC+*.
 
 ### Step 6 — Tell HBC+ about your house
 
-Open the dashboard and go to the **Settings** view (cog icon). Work through the **Setup** checklist from top to bottom:
+Open the dashboard and tap the **Setup** tile (clipboard icon) under *Settings & details* on the Overview. Work through the **Setup** checklist from top to bottom:
 
 1. **Number of batteries** — how many you have (1–6).
 2. **Grid power sensor** — should say *Configured*. If not, go back to step 3 and check `hbc_config.yaml`.
@@ -131,7 +131,7 @@ Then:
 - **Phase of each battery** — on the **Batteries** view, open *Marstek M1 settings* (M2, M3 …) under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
 - **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
 - **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`; the notify entity `notify.my_phone` works too) and press **Test**. You should get a message.
-- **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All 13 checks passed* under *Setup check* on the **Settings** view.
+- **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All 13 checks passed* under *Setup check* on the **Setup** view.
 
 *Exactly how: [Steps 5 and 6 in the installation guide](installation.en.md#step-5--set-your-phase-map-and-fuse).*
 
@@ -232,21 +232,25 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | --- | --- |
 | **Overview** | Who decides, the control mode and its settings, prices, alerts, what happens now |
 | **Batteries** | Each battery (charge level, power, phase), the self-test and battery calibration |
-| **PID Control** | How smoothly Self-consumption steers (leave it on preset *Safe*) |
-| **Phase guard** | Each phase against its fuse, and the grid limits for a capacity tariff |
+| **PID Control** (on the Overview, under *Settings & details*) | How smoothly Self-consumption steers (leave it on preset *Safe*) |
+| **Phase guard** | Each phase against its fuse |
+| **Peak shaving** | The grid limits, for example for a capacity tariff |
 | **Savings** | What the batteries saved you: today, this month, this year |
-| **Settings** | Setup, versions, notifications, EV stop trigger, phase guard and price guard |
-| **Logging** | For troubleshooting: what HBC+ decided and why |
+| **Setup** | The setup checklist, versions and the setup check |
+| **Connections** | EV stop trigger, MQTT requests and notifications |
+| **Price guard** | What the batteries do while prices are negative |
+| **Node-RED log** (on the Overview, under *Settings & details*) | For troubleshooting: what HBC+ decided and why |
 
 ---
 
 ## 6. Good to know
 
 - **Prices.** By default HBC+ gets your real buy and sell prices per quarter from **Grid Clock**, free, without an account. Choose your country zone and your supplier on the Overview under *Tariff data source*. Another price source (Frank Energie, Nordpool, Tibber, …) gives no sell price; HBC+ then values selling at the buy price. In the Netherlands net metering ends on 1 January 2027, so choose Grid Clock there for correct sell prices.
+- **Add additional quarters when needed.** Are the cheap quarters too few to fill the batteries? Then Price also charges in the regular quarters between them that cost at most 1 ct more. Off by default; the switch is under *Cheap periods*.
 - **Battery calibration.** A battery that has not been full for 14 days is charged to 100 % once, in the cheapest night hours, so its charge reading stays honest. Automatic; you get a notification.
 - **Negative prices.** The *price guard* can store your solar instead of paying to export it. Off by default; turn it on under *Price guard settings*.
-- **Electric car.** Set the *EV stop trigger* on the Settings view, so the batteries do not empty themselves into your car.
-- **Capacity tariff (Belgium).** On the *Phase guard* view you can cap what you take from the grid, and let the cap *follow the month peak* once that peak is already on your bill.
+- **Electric car.** Set the *EV stop trigger* on the Connections view, so the batteries do not empty themselves into your car.
+- **Capacity tariff (Belgium).** On the *Peak shaving* view you can cap what you take from the grid, and let the cap *follow the month peak* once that peak is already on your bill.
 - **Savings.** The *Savings* view compares your energy bill with and without the batteries. Fixed costs are left out, because they are the same either way.
 
 ---
@@ -264,7 +268,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | A box says *… to check* under *Software versions* | One part of HBC+ is of another version: copy all files of the same release again |
 | No test notification arrives | Check the name in *Notify targets*: it must be exactly your notify action or notify entity |
 
-Still stuck? Tap *User guide* under *Info & guides* at the bottom of the Overview, open the **Logging** view and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Questions or bugs: [open an issue](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Still stuck? Tap *User guide* under *Info & guides* at the bottom of the Overview, open **Node-RED log** (on the Overview, under *Settings & details*) and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Questions or bugs: [open an issue](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
 ---
 

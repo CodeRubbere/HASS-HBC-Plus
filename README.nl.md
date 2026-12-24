@@ -14,7 +14,7 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 
 **Huidige versie: v1.3.2** (24 december 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
 
-**Volgende: v1.4**, gepland (datum volgt): Price kan ook laden in gewone kwartieren tussen goedkope · [Nieuw in v1.4](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v14)
+**Volgende: v1.4**, gepland (datum volgt): Price kan ook laden in gewone kwartieren tussen goedkope, en UI eXtension vervangt card-mod voor de opmaak van het dashboard · [Nieuw in v1.4](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v14)
 
 **Installeren:** [Installatiehandleiding](docs/installatie.nl.md) (vereisten, nieuwe installatie, bijwerken, overstappen van HBC)
 
@@ -39,7 +39,7 @@ Batterijpackages bijgedragen door de community:
 - **Grid Clock-prijzen** — de tariefbron *Grid Clock* leest all-in inkoop- en terugleverprijzen per kwartier voor je eigen leverancier uit de openbare [Grid Clock](https://gridclock.eu)-feed: geen account, token of registratie. De prijzen worden vanzelf ververst na een wijziging van zone of leverancier.
 - **Inkoop- en terugleverprijs** — Price waardeert *Sell* naar wat een teruggeleverde kWh echt oplevert, klaar voor het einde van de salderingsregeling op 1 januari 2027.
 - **Prijsbewaking** — stopt met terugleveren en laadt juist bij negatieve prijzen; signalen voor een PV-begrenzer. Standaard uit.
-- **Tabblad Phase guard** op het dashboard en een overbelastingsalarm in Home Assistant dat ook werkt als Node-RED niet draait.
+- **Subweergave Phase guard** op het dashboard en een overbelastingsalarm in Home Assistant dat ook werkt als Node-RED niet draait.
 - **Gedeelde prijsophaling** — de groep *API call to Data Source* in *HBC+ Strategy Price* is een link-call-subroutine: elke flow kan de actuele prijslijst ophalen met één **link call** naar *Dynamic Fetch from Data Source* (time-out ≥ 30 s), eventueel voor een andere bron (`msg.dynamic.data_source`) of uit de cache (`msg.dynamic_use_cache`). De aanroeper krijgt altijd antwoord in `msg.dynamic`: verse prijzen, de laatste geldige prijzen (`stale`) als de bron faalt, of `no_data`. Fouten binnen de groep worden opgevangen, dus een aanroeper wacht nooit op een time-out.
 - **Verbeteringen in veiligheid, performance en stabiliteit** (een fail-safe fasebewaking op *Enforce*, een *Full stop* als de batterijen een fase overbelast houden, een heartbeat-fallback die alleen werkende regelcycli telt, batterijwaarden die nooit NaN worden, waarschuwingen en fouten die altijd in het Node-RED-log en `sensor.hbc_health` komen, minder Modbus-schrijfacties, één snelle leesnode, bugfixes).
 
@@ -51,13 +51,13 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Batterijkalibratie** — een batterij die 14 dagen niet vol is geweest, wordt één keer tot 100 % geladen, in het goedkoopste blok van de nacht.
 - **Zelftest bij installatie** — één knop controleert de installatie en meet op welke fase elke batterij is aangesloten.
 - **Voorspelling huisverbruik** — HBC+ leert hoeveel het huis per kwartier gebruikt; optioneel laadt Price alleen wat de dure kwartieren nodig hebben.
-- **Eén meldingsinstelling** — *Notify targets* op het tabblad Settings, met een testknop.
+- **Eén meldingsinstelling** — *Notify targets* op de subweergave Koppelingen, met een testknop.
 - **Strategie-aanvragen vanuit Home Assistant** — houd een strategie vast vanuit een automatisering of via MQTT, met een time-out, zonder Node-RED.
 - **Vermogens-setpoint voor Charge en Sell** — een flow zoals HELIOS kan Charge of Sell op een gepland vermogen laten draaien in plaats van op het maximum.
-- **Nieuw dashboard** — kies in twee stappen (*Control mode*: Manual, Schedule, Price of External; dan de modus), met badges op elk tabblad voor wie beslist (*Controller*), de control mode en wat er nu draait (*Strategy*). Een rustige *Dashboard mode* na elke herstart, meldingen van één regel waarop je tikt voor details, info-pop-ups achter de grijze koppen met een link naar het bijbehorende stuk van de handleiding, en zeven tabbladen in plaats van negen.
+- **Nieuw dashboard** — kies in twee stappen (*Control mode*: Manual, Schedule, Price of External; dan de modus), met badges op elke weergave voor wie beslist (*Controller*), de control mode en wat er nu draait (*Strategy*). Een rustige *Dashboard mode* na elke herstart, meldingen van één regel waarop je tikt voor details, info-pop-ups achter de grijze koppen met een link naar het bijbehorende stuk van de handleiding, en zeven tabbladen in plaats van negen.
 - **Markt-, inkoop- en terugleverprijs voor andere flows** — met Grid Clock heeft elk kwartier in `sensor.hbc_energy_prices_data` de kale marktprijs naast de inkoop- en terugleverprijs, voor flows zoals HELIOS.
 - **Batterijplan en HELIOS op het dashboard** — kies ze met control mode *External*; HBC+ zet *Live* van Batterijplan voor je aan en uit. De badge *Control mode*, een regel *Managed by* en de prijsgrafiek laten zien wie beslist en wat er gepland is.
-- **Update- en versiecheck** — het Overzicht meldt wanneer er een nieuwere release is, en welk onderdeel van je installatie een andere versie heeft; het tabblad Settings controleert ook de Marketplace-onderdelen die HBC+ nodig heeft, en of MQTT en Node-RED werken.
+- **Update- en versiecheck** — het Overzicht meldt wanneer er een nieuwere release is, en welk onderdeel van je installatie een andere versie heeft; de subweergave Installatie controleert ook de Marketplace-onderdelen die HBC+ nodig heeft, en of MQTT en Node-RED werken.
 - **Maandpiek volgen** — voor een capaciteitstarief: is de kwartierpiek van de afname deze maand toch al gefactureerd, dan volgt de afnamegrens die piek de rest van de maand, zodat de batterijen hun energie houden; op de 1e komt je eigen grens terug. Standaard uit.
 - **Nieuwere versies van wat HBC+ gebruikt** — een blauwe regel onder *Status & bediening* meldt wanneer een Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft.
 - **Charge Deadline volgt Price en Schedule** — het venster is de goedkope uren of het Schedule-tijdvak, ook over middernacht (23:00–03:00); *Laden vanaf* en *Klaar om* vullen zich vanzelf en zijn verborgen.
@@ -75,7 +75,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 | Pad | Inhoud |
 | --- | --- |
 | `packages/` | Home Assistant-packages: de map `hbc_plus/` met zes bestanden — `hbc_control.yaml` (basis-helpers, Strategy arbiter, de fasebewuste heartbeat-fallback, meldingen), `hbc_prices.yaml` (Grid Clock-feed, prijsbewaking, Batterijplan-indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (fasebewaking, zelftest, batterijkalibratie), `hbc_savings.yaml` (besparing, voorspelling huisverbruik) en `hbc_dashboard.yaml` (dashboardhelpers) — en je eigen `hbc_config.yaml` |
-| `dashboards/hbc_plus.yaml` | Het dashboard *Home Battery Control Plus* (Engels): Overview, Batteries, PID Control, **Phase guard**, Savings, Settings en Logging |
+| `dashboards/hbc_plus.yaml` | Het dashboard *Home Battery Control Plus* (Engels): het Overview, met de subweergaven Batteries, **Phase guard**, Savings, PID Control, Node-RED log, Price guard, Peak shaving, Setup en Connections |
 | `dashboards/hbc_plus.nl.yaml` | Hetzelfde dashboard in het Nederlands (gebruik een van de twee) |
 | `www/hbc-plus/` | Het dashboardlogo; kopieer het naar de map `www/` van HA |
 | `assets/logo/` | Het HBC+-logo als SVG en PNG: op licht, op donker, in één kleur, app-icoon, GitHub-socialpreview |
@@ -95,8 +95,8 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **MQTT**: de MQTT-integratie in HA met een broker.
 - **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP).
 - **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname.
-- **Dashboard-URL**: `home-battery-control-plus`, zodat de knoppen die andere tabbladen openen werken. De naam maakt niet uit; de URL kun je later niet meer wijzigen.
-- **Dashboard**: `apexcharts-card` (2.3 of nieuwer), `card-mod`, `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
+- **Dashboard-URL**: `home-battery-control-plus`, zodat de knoppen die andere weergaven openen werken. De naam maakt niet uit; de URL kun je later niet meer wijzigen.
+- **Dashboard**: `apexcharts-card` (2.3 of nieuwer), `UI eXtension` (vervangt `card-mod`), `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
 - **Prijzen**: de [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours)-macro (Marketplace) en een prijsintegratie, voor Price en Charge Deadline.
 - **Optioneel**: een zonnevoorspelling (bijvoorbeeld Forecast.Solar of Solcast) voor het laaddoel *solar forecast* en de zon-check van de batterijkalibratie; de Workday-integratie (`binary_sensor.workday_sensor`), zodat de voorspelling van het huisverbruik een feestdag als weekenddag telt; een maandpiek-sensor (`sensor.p1_meter_peak_demand_current_month`, een HomeWizard P1 heeft hem) voor *Follow month peak*.
 
@@ -117,18 +117,18 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 
 1. Download de [nieuwste release](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) (*Assets* → **hbc-plus-vX.Y.Z.zip**; vóór v1.3: *Source code (zip)*) en pak hem uit.
 2. Zorg dat Home Assistant (met packages en MQTT) en Node-RED (zie *Vereisten*) draaien.
-   Installeer via Marketplace **Cheapest Energy Hours**, **card-mod**, **apexcharts-card**, **fold-entity-row** en **browser_mod**, herstart daarna HA, voeg *Browser Mod* toe onder *Instellingen* → *Apparaten & diensten* → *Integratie toevoegen*, en herlaad de browser.
+   Installeer via Marketplace **Cheapest Energy Hours**, **UI eXtension**, **apexcharts-card**, **fold-entity-row** en **browser_mod**, herstart daarna HA, voeg *Browser Mod* toe onder *Instellingen* → *Apparaten & diensten* → *Integratie toevoegen*, en herlaad de browser.
 3. **Maak een back-up** van Node-RED (*Export → All flows*) en Home Assistant.
 4. Controleer dat `configuration.yaml` onder `homeassistant:` de regel `packages: !include_dir_named packages` heeft. Kopieer de map `packages/hbc_plus/` en `packages/hbc_config.yaml` naar de map `packages/` van HA, en `www/hbc-plus/` naar de map `www/` van HA. Andere namen voor je P1-sensoren? Stel ze in `hbc_config.yaml` in (optie A of B). Controleer de configuratie, herstart HA en draai één keer het script **HBC+ phase guard: apply defaults**.
 5. Importeer `node-red/hbc-plus-all-flows.json` in Node-RED, controleer dat de servernode *HA System* **Expose to global context** aan heeft, en deploy.
-6. Voeg een dashboard toe met de naam *Home Battery Control Plus* (**de URL moet `home-battery-control-plus` zijn**) met de inhoud van `dashboards/hbc_plus.nl.yaml` (Nederlands) of `dashboards/hbc_plus.yaml` (Engels), maak het *Alleen beheerder* (iedereen die het kan openen, kan de batterijen aansturen), stel de fase van elke batterij in op het tabblad **Batterijen** (*Instellingen* onder elke batterij), en de hoofdzekering en batterijgroep op het tabblad **Fasebewaking** (*Instellingen fasebewaking* → *Grenzen*).
-7. Stel *Notify targets* in op het tabblad **Settings** en druk op *Send a test notification*; draai één keer de zelftest op het tabblad **Batteries** (*Fasetest batterijen* → *Fasen meten*).
+6. Voeg een dashboard toe met de naam *Home Battery Control Plus* (**de URL moet `home-battery-control-plus` zijn**) met de inhoud van `dashboards/hbc_plus.nl.yaml` (Nederlands) of `dashboards/hbc_plus.yaml` (Engels), maak het *Alleen beheerder* (iedereen die het kan openen, kan de batterijen aansturen), stel de fase van elke batterij in op de subweergave **Batterijen** (*Instellingen* onder elke batterij), en de hoofdzekering en batterijgroep op de subweergave **Fasebewaking** (*Instellingen fasebewaking* → *Grenzen*).
+7. Stel *Notify targets* in op de subweergave **Koppelingen** en druk op *Send a test notification*; draai één keer de zelftest op de subweergave **Batteries** (*Fasetest batterijen* → *Fasen meten*).
 8. Druk op **HBC+** onder *Controller* op het Overzicht om HBC+ te laten sturen, en kies een *Control mode* (*Manual* → *Self-consumption* is een veilig begin).
 9. Laat de fasebewaking een paar dagen op **Monitor** draaien en zet hem daarna op **Enforce**.
 
 Volledige instructies: **[Nieuwe installatie](docs/installatie.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for dummies](docs/hbc-plus-for-dummies.en.md).
 
-**Bijwerken?** Vanaf v1.3.1: volg [Bijwerken vanaf v1.3.1](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v131). Vanaf v1.2: volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/installatie.nl.md#hbc-bijwerken).
+**Bijwerken?** Naar v1.4 vanaf v1.3: volg [Bijwerken vanaf v1.3](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v13). Naar v1.3.2 vanaf v1.3.1: volg [Bijwerken vanaf v1.3.1](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v131). Vanaf v1.2: volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/installatie.nl.md#hbc-bijwerken).
 
 Vragen of bugs: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
@@ -138,7 +138,7 @@ Draai je al House Battery Control (HBC) van CodeBob? Dan kun je overstappen op H
 
 - **Packages:** verwijder `house_battery_control.yaml`, hernoem je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml` en voeg de sensoren per fase eraan toe, en kopieer daarna de map `packages/hbc_plus/` ernaast (de `hbc_config.yaml` in deze repository is voor nieuwe installaties; kopieer hem niet over de jouwe). Kopieer `www/hbc-plus/` naar de map `www/` van HA.
 - **Netmeter:** HBC+ heeft ook het vermogen per fase nodig (`sensor.p1_meter_power_phase_1` … `_3`).
-- **Nieuwe vereisten:** MQTT, `card-mod`, `fold-entity-row` en `browser_mod`; `node-red-node-smooth` is niet meer nodig.
+- **Nieuwe vereisten:** MQTT, `UI eXtension`, `fold-entity-row` en `browser_mod`; `node-red-node-smooth` is niet meer nodig.
 - **Flows:** alle HBC-tabbladen worden verwijderd en vervangen door de HBC+-tabbladen; draai nooit beide.
 - **Dashboard:** een nieuw dashboard met de URL `home-battery-control-plus`.
 
@@ -146,7 +146,7 @@ De overstap duurt ongeveer 45 minuten, en de batterijen blijven op hun eigen fir
 
 ## Voordat je het gebruikt
 
-- Alle HBC+-meldingen (Battery Oscillation Guard, heartbeat-fallback, foutmelding, ontbrekende prijzen, fasebewaking) gaan via `script.hbc_notify` in `packages/hbc_plus/hbc_control.yaml`. Stel één keer in waar ze heen gaan, bij *Notify targets* op het tabblad *Settings* (bijvoorbeeld `notify.mobile_app_<telefoon>`; leeg = `notify.notify`), en druk op *Send a test notification*.
+- Alle HBC+-meldingen (Battery Oscillation Guard, heartbeat-fallback, foutmelding, ontbrekende prijzen, fasebewaking) gaan via `script.hbc_notify` in `packages/hbc_plus/hbc_control.yaml`. Stel één keer in waar ze heen gaan, bij *Notify targets* op de subweergave *Koppelingen* (bijvoorbeeld `notify.mobile_app_<telefoon>`; leeg = `notify.notify`), en druk op *Send a test notification*.
 - Een Marstek via Modbus TCP werkt ook, zolang de entiteiten het patroon `marstek_mN_*` volgen.
 - Raadpleeg altijd een erkend installateur over je installatie en de waarden van je zekeringen.
 
@@ -177,8 +177,8 @@ Elk onderdeel van HBC+ heeft een eigen versie; `tools/` houdt ze kloppend. Eén 
 
 **De update-check testen vóór een release:** push de branch met zijn `versions.json`, en zet in Home Assistant
 `sensor.hbc_latest_version` op de naam van de branch (*Ontwikkelhulpmiddelen* → *Toestanden*, bijvoorbeeld
-`feature/v1.3`). HBC+ haalt het manifest dan van die branch, en het Overzicht en de lijst *Softwareversies* op het tabblad
-Settings tonen wat er verschilt. De volgende release-check (hooguit 6 uur, of een herstart) zet de sensor terug.
+`feature/v1.3`). HBC+ haalt het manifest dan van die branch, en het Overzicht en de lijst *Softwareversies* op de subweergave
+Installatie tonen wat er verschilt. De volgende release-check (hooguit 6 uur, of een herstart) zet de sensor terug.
 
 ## Licentie
 

@@ -42,7 +42,7 @@
 ###########################################################################################################
 # HBC+ v1.3 - setup self-test (F8)
 #
-# Two parts: the setup check (Settings view, Run setup check) checks that everything HBC+ needs is there and
+# Two parts: the setup check (Setup view, Run setup check) checks that everything HBC+ needs is there and
 # working; the battery phase test (Batteries view, Measure phases) runs that check first and then measures per
 # battery which phase it is connected to.
 #
@@ -1253,7 +1253,7 @@ script:
             {#- Node-RED flow check -#}
             {%- if not flow -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
-                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.4.0' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
+                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.4.0' did not answer within 10 s: import the flows of this release (node-red/hbc-plus-all-flows.json) and deploy"
                             if is_state('binary_sensor.hbc_heartbeat_stale', 'off')
                             else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.4.0' imported?")}] -%}
             {%- elif not flow.global_states -%}
@@ -1336,7 +1336,7 @@ script:
             {%- set ev_src = state_attr('sensor.ev_is_charging', 'source_status') or 'not_set' -%}
             {%- if ev_src in ['not_found', 'unavailable', 'not_recognised'] and not ev_on -%}
               {%- set ns.c = ns.c + [{'id': 'ev_sensor', 'label': 'EV stop trigger', 'result': 'warning',
-                   'info': {'not_found': ev ~ ' does not exist: check the entity id on the Settings view',
+                   'info': {'not_found': ev ~ ' does not exist: check the entity id on the Connections view',
                             'unavailable': ev ~ ' has no value now, so the batteries do not stop for the car',
                             'not_recognised': ev ~ ' says "' ~ state_attr('sensor.ev_is_charging', 'source_state') ~ '", which HBC+ does not know, so the batteries do not stop for the car. Use a sensor that is on or charging while the car charges'}[ev_src]}] -%}
             {%- else -%}
@@ -1467,7 +1467,7 @@ script:
             {%- elif phases == 'uncertain' %}Not every phase could be measured; run the test again when the house load is steady.
             {%- elif phases == 'not run' %}Phase detection not run.
             {%- else %}Phase detection: {{ phases }}.{% endif %}
-            Details: Settings → Setup check, and Batteries → Battery phase test.
+            Details: Setup → Setup check, and Batteries → Battery phase test.
 
   hbc_selftest_abort:
     alias: "HBC+: stop the self-test"
@@ -1668,7 +1668,7 @@ automation:
 # non-admin, and every automation can change these helpers. This cannot block that, but it makes every change
 # visible: a persistent notification and a phone notification (script.hbc_notify), naming who made the change. A burst of changes (for
 # example the defaults script) gives one notification, 10 s after the last change.
-# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Connections view.
   - id: hbc_phase_guard_settings_changed
     alias: "HBC+: notify when a phase guard safety setting changes"
     mode: restart
@@ -1839,7 +1839,7 @@ automation:
             batteries follow (Phase guard view, Modbus).{% elif enforce %}HBC+ switched from {{ before }} to Full stop.
             Check the Phase guard view, then choose your strategy again.{% else %}The phase guard is on Monitor, so HBC+ changed nothing; on Enforce it would have
             switched from {{ before }} to Full stop. Check the grid fuse and battery circuit under Phase guard settings
-            (Settings view) before you switch to Enforce.{% endif %}
+            (Phase guard view) before you switch to Enforce.{% endif %}
       - action: script.hbc_notify
         continue_on_error: true
         data:

@@ -9,15 +9,61 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 
 ### Toegevoegd
-- **Price: gewone kwartieren toevoegen** — met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope
-  vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. Gaten tot 45 minuten, hoogstens
-  1 ct/kWh boven de goedkope kwartieren ernaast, eerst de goedkoopste en niet meer dan nodig. Goedkope kwartieren vallen
+- **Price: *Extra kwartieren toevoegen indien nodig*** — met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope
+  vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. De prijs beslist: hoogstens
+  1 ct/kWh boven de goedkope kwartieren eromheen, hoe lang het gat ook is, eerst de goedkoopste en niet meer dan nodig. Goedkope kwartieren vallen
   nooit weg. Standaard uit. Nieuw: `input_boolean.house_battery_dynamic_add_regular` in `hbc_control.yaml`, stap 3c in
   *Determine price strategy*, attribuut `regular_added` op `sensor.hbc_energy_prices_data` en een regel in het statusvak van *Price*.
+- **Charge en Sell: *Stoppen als het doel is bereikt*** — is het doel bereikt, dan wordt de strategie erna je eigen keuze, dus Charge of
+  Sell begint niet opnieuw als de batterijen onder of boven het doel komen. Standaard uit, alleen bij control mode *Manual*. HBC+
+  wacht tot het doel 30 seconden bereikt is met gegevens van elke batterij. Nieuw:
+  `input_boolean.house_battery_strategy_charge_stop_at_goal` en `…_sell_stop_at_goal` en automatisering
+  `hbc_goal_reached_stop` in `hbc_control.yaml`, HA-event `hbc_goal_reached` uit de flows van Charge en Sell.
+- **Waarschuwing bij dubbele Node-RED-tabbladen** — *HBC+ health* noemt elk HBC+-tabblad dat meer dan één keer in Node-RED staat en
+  zegt hoe je het oplost, ook op de weergave *Installatie*. Een tweede kopie legt de aansturing stil. Nieuw attribuut `duplicate_tabs` op `sensor.hbc_health`.
 
 ### Gewijzigd
 - **Prijsgrafiek: prijsklasse altijd zichtbaar** — een kwartier waarin terugleveren geld kost heeft een paarse stip onder de
-  staaf in plaats van een paarse staaf, zodat je ziet of het goedkoop, gewoon of duur is. Toegevoegde gewone kwartieren zijn lichtgroen.
+  staaf in plaats van een paarse staaf, zodat je ziet of het goedkoop, gewoon of duur is. Extra kwartieren zijn lichtgroen.
+- **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Besparing*, *PID-regeling*, *Node-RED log*,
+  *Prijsbewaking*, *Peak shaving*, *Installatie* en *Koppelingen* zijn subweergaven, die je opent met drie rijen tegels onder *Instellingen & details* op het Overzicht, onder de bediening.
+  *Batterijen* toont de SoC, *Fasebewaking* de modus, *Besparing* het bedrag van deze maand, *PID-regeling* de preset
+  en *Node-RED log* *ok* of het aantal fouten of waarschuwingen. Meldingen staan bovenaan
+  *Status & bediening*. De subweergaven hebben een pijl terug naar waar je was, zoals de tegels. *PID-regeling* en *Node-RED log* hebben nu dezelfde rij badges als het Overzicht (Node-RED log heeft
+  *Live* op een tweede rij). De adressen van de weergaven blijven gelijk, dus links blijven werken.
+- **Dashboard: *Peak shaving*, *Installatie* en *Koppelingen* hebben een eigen weergave** — peak shaving stond op *Fasebewaking*;
+  de installatiestappen, softwareversies en installatiecontrole, en de EV-stoptrigger, MQTT-aanvragen en meldingen (*Koppelingen*)
+  stonden op *Instellingen*.
+- **Dashboard: *Instellingen* heet nu *Prijsbewaking*** — er staat alleen nog de prijsbewaking, en de tegel toont de modus. Het adres blijft
+  `advanced-settings`.
+- **Statusvak van de prijsbewaking hersteld** — *Volgende negatieve prijs* zei altijd *geen in de prijslijst*. Het vak zegt nu ook wanneer er
+  nog geen prijzen zijn, en waarom de prijsbewaking op *On* niet ingrijpt.
+- **Dashboard: alle badges zichtbaar op de subweergaven** — de rij badges loopt door op een tweede regel in plaats van rechts te vervagen.
+- **Overzicht: *Strategieën* begint met de strategie zelf** — met Dashboard mode uit zijn de kop *Strategieën* en *Strategieën gebruiken*
+  verborgen; in Dashboard mode staan ze er nog.
+- **Overzicht: *Charge gebruiken* en *Sell gebruiken*** — een inforegel onder beide koppen opent een popup met elke instelling, het
+  vermogen en een voorbeeld, net als *Charge Deadline gebruiken*.
+- **Weergave Installatie: duidelijkere knoppen** — *Toon details onboarding*, *Toon details softwareversies* en *Toon details installatie*;
+  elke knop wordt *Verberg …* zolang hij open is.
+- **Dashboard: *Logging* heet nu *Node-RED log*** — de weergave toont het log van de HBC+-flows in Node-RED. Het adres blijft
+  `problem-solver`.
+- **Tegel Node-RED log zegt *draait niet*** — binnen 2,5 minuut nadat Node-RED stopt. HBC+ stuurt zijn gezondheid nu elke minuut in
+  plaats van elke 5, en `sensor.hbc_health` is na 2,5 minuut zonder bericht niet beschikbaar in plaats van na 15. Werk de
+  Start-flow en `hbc_control.yaml` samen bij: met een oudere Start-flow zegt de tegel tussendoor *draait niet*.
+- **Weergave Node-RED log toont de fouten en waarschuwingen** — van de laatste 10 minuten, met hoe vaak en wanneer. De tegel telde ze,
+  maar de weergave toonde alleen de laatste regelronde terwijl *Live* aan stond.
+- **Een herstart van Home Assistant telt niet meer als fouten** — *Connection lost*, en een entiteit die niet gevonden wordt terwijl er
+  geen verbinding is, gelden als andere korte onderbrekingen: pas een waarschuwing als de verbinding 3 minuten wegblijft.
+- **Dashboardlinks** — de links tussen weergaven blijven in het dashboard waarin je bent, ook als dat een andere URL
+  heeft dan `home-battery-control-plus`.
+- **UI eXtension vervangt card-mod** — de opmaak van het dashboard komt nu van UI eXtension (UIX), dat vóór de kaarten laadt.
+  Met card-mod miste het dashboard soms zijn kleuren en kaders, met een lege ronde badge naast de klok, tot je een ander
+  dashboard opende. Het dashboard houdt zijn `card_mod:`-sleutels, die UI eXtension ook leest, dus card-mod werkt nog.
+  `sensor.hbc_marketplace` accepteert allebei; *Softwareversies* raadt UI eXtension aan als het card-mod vindt. De stappen
+  staan in de installatiehandleiding.
+- **Documentatie** — de installatiehandleiding, *HBC+ voor dummies* en de Node-RED-README zijn bijgewerkt naar v1.4. Nieuw in
+  de installatiehandleiding: *Van card-mod naar UI eXtension*, met hoe je controleert op een regel `extra_module_url`, en wat
+  je doet als het dashboard geen kleuren of kaders toont.
 
 ## [1.3.2] – 24 december 2026
 

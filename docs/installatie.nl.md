@@ -1,6 +1,6 @@
-# HBC+ v1.3 — Installatiehandleiding
+# HBC+ v1.4 — Installatiehandleiding
 
-*19 december 2026* · 🇬🇧 [English version](installation.en.md) · [Gebruikershandleiding](gebruikershandleiding.nl.md)
+*23 december 2026* · 🇬🇧 [English version](installation.en.md) · [Gebruikershandleiding](gebruikershandleiding.nl.md)
 
 Deze handleiding zet HBC+ op je Home Assistant en Node-RED. Regel eerst alles uit [Vereisten](#vereisten); daarna duurt de installatie ongeveer 30 minuten. HBC+ stuurt je batterijen pas als je in [Stap 6](#stap-6--eerste-start) op **HBC+** drukt (*Full control*); tot dan blijven ze op hun eigen firmware.
 
@@ -10,7 +10,7 @@ Nieuw met Home Assistant of Node-RED? [HBC+ voor dummies](hbc-plus-voor-dummies.
 
 - **Nieuwe installatie** (nog geen HBC of HBC+): [Vereisten](#vereisten), [De release downloaden](#de-release-downloaden), dan [Nieuwe installatie](#nieuwe-installatie) en [Na de installatie](#na-de-installatie).
 - **Overstappen van HBC** (House Battery Control van CodeBob): [Overstappen van HBC](#overstappen-van-hbc); je instellingen gaan mee.
-- **HBC+ bijwerken** (bijvoorbeeld v1.2 → v1.3): [HBC+ bijwerken](#hbc-bijwerken) en de release notes van de nieuwe versie.
+- **HBC+ bijwerken** (bijvoorbeeld v1.3 → v1.4): [HBC+ bijwerken](#hbc-bijwerken) en de release notes van de nieuwe versie.
 
 Loop je vast? Zie [Problemen bij de installatie](#problemen-bij-de-installatie). Wil je HBC+ weer weghalen? Zie [HBC+ verwijderen](#hbc-verwijderen).
 
@@ -45,10 +45,10 @@ Een palet installeren of bijwerken: Node-RED-menu ☰ → *Manage palette* → t
 Installeer deze vijf via Marketplace (*Instellingen* → *Marketplace* → zoeken → *Download*). Marketplace zit standaard in Home Assistant; je hoeft het niet apart te installeren (vroeger was dit HACS). Zonder deze krijgen Price en Charge Deadline geen prijsperiodes, blijven de grafieken leeg en openen de infopopups niet.
 
 1. **Cheapest Energy Hours** ([TheFes/cheapest-energy-hours](https://github.com/TheFes/cheapest-energy-hours)), type *Template*: de macro waarmee Price en Charge Deadline de goedkope en dure periodes bepalen. Herstart daarna Home Assistant, zodat de macro geladen wordt.
-2. **card-mod** ([thomasloven/lovelace-card-mod](https://github.com/thomasloven/lovelace-card-mod)), type *Dashboard*: geeft het dashboard zijn opmaak, zoals de kaders rond de grafieken en de groene of rode rand van de badge *Health*.
+2. **UI eXtension** (UIX, [Lint-Free-Technology/uix](https://github.com/Lint-Free-Technology/uix)), type *Integration*: geeft het dashboard zijn opmaak, zoals de kaders rond de grafieken en de groene of rode rand van de badge *Health*. Controleer daarna of *UI eXtension* bij *Instellingen* → *Apparaten & diensten* staat; zo niet, herstart Home Assistant en voeg het daar toe met *Integratie toevoegen*. Het vervangt **card-mod** sinds v1.4 en werkt er niet naast: heb je card-mod, zie [Van card-mod naar UI eXtension](#van-card-mod-naar-ui-extension). UI eXtension 9.2 en nieuwer heeft Home Assistant 2026.12 nodig.
 3. **apexcharts-card** ([RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card)), type *Dashboard*: tekent de prijs- en historiegrafieken. Versie 2.3 of nieuwer is nodig: met 2.2.x blijven de prijsgrafieken leeg.
 4. **fold-entity-row** ([thomasloven/lovelace-fold-entity-row](https://github.com/thomasloven/lovelace-fold-entity-row)), type *Dashboard*: klapt de *Details* onder *Tariff data source* op het Overzicht in en uit; daar kies je de zone, leverancier en netbeheerder van Grid Clock.
-5. **browser_mod** ([thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)), type *Integration*: opent de infopopup als je op een grijs kopje in het dashboard tikt (kopjes die een ander tabblad of een link openen, blijven dat doen). Herstart na het downloaden Home Assistant en voeg hem toe via *Instellingen* → *Apparaten & diensten* → *Integratie toevoegen* → *Browser Mod*.
+5. **browser_mod** ([thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)), type *Integration*: opent de infopopup als je op een grijs kopje in het dashboard tikt (kopjes die een andere weergave of een link openen, blijven dat doen). Herstart na het downloaden Home Assistant en voeg hem toe via *Instellingen* → *Apparaten & diensten* → *Integratie toevoegen* → *Browser Mod*.
 
 Herlaad na het installeren de browser (in de Home Assistant-app: sluit en open hem opnieuw), zodat het dashboard de kaarten vindt.
 
@@ -93,7 +93,7 @@ Elke route eindigt met dezelfde indeling in Home Assistant. Alleen `hbc_config.y
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboardlogo, aangeboden als /local/hbc-plus/…
 
-Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.3.2")
+Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.4.0")
 Dashboard   plak dashboards/hbc_plus.nl.yaml (Engels: hbc_plus.yaml), URL home-battery-control-plus
 ```
 
@@ -169,39 +169,39 @@ Home Assistant zet deze waarden na elke volgende herstart terug; je eigen wijzig
    Klik op *Update*.
 4. **Deployen.** Klik rechtsboven op *Deploy*. De flows draaien nu, maar HBC+ stuurt de batterijen nog niet: dat begint pas in [Stap 6](#stap-6--eerste-start).
 
-**Klaar als** de 16 tabbladen *HBC+ … v1.3* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
+**Klaar als** de 16 tabbladen *HBC+ … v1.4.0* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
 
 ### Stap 4 — Dashboard
 
-1. *Instellingen* → *Dashboards* → *Dashboard toevoegen* → *Nieuw dashboard vanaf nul*, noem het *Home Battery Control Plus*. **De URL moet `home-battery-control-plus` zijn.** Home Assistant vult hem in op basis van de naam; kies je een andere naam, verander het URL-veld dan in `home-battery-control-plus` voordat je opslaat. <!-- screenshot: dialoog Nieuw dashboard met het URL-veld --> De knoppen die een ander tabblad openen linken naar dat adres, dus met een andere URL leiden ze nergens heen. De naam kun je later wijzigen, de URL niet.
+1. *Instellingen* → *Dashboards* → *Dashboard toevoegen* → *Nieuw dashboard vanaf nul*, noem het *Home Battery Control Plus*. **De URL moet `home-battery-control-plus` zijn.** Home Assistant vult hem in op basis van de naam; kies je een andere naam, verander het URL-veld dan in `home-battery-control-plus` voordat je opslaat. <!-- screenshot: dialoog Nieuw dashboard met het URL-veld --> De knoppen die een andere weergave openen linken naar dat adres, dus met een andere URL leiden ze nergens heen. De naam kun je later wijzigen, de URL niet.
 2. Open het → ⋮ → *Dashboard bewerken* → ⋮ → *Ruwe configuratie-editor*, plak de inhoud van `dashboards/hbc_plus.nl.yaml` (of `dashboards/hbc_plus.yaml` voor het Engelse dashboard) en sla op. Deze handleiding gebruikt de namen van het Nederlandse dashboard.
-3. Open het tabblad **Fasebewaking** en controleer of de kaarten van het net en je batterijen waarden tonen. Batterijen die je nog niet hebt ingesteld (Stap 5) mogen leeg zijn.
+3. Open de subweergave **Fasebewaking** en controleer of de kaarten van het net en je batterijen waarden tonen. Batterijen die je nog niet hebt ingesteld (Stap 5) mogen leeg zijn.
 4. **Alleen voor beheerders.** *Instellingen* → *Dashboards* → kies *Home Battery Control Plus* → zet *Alleen beheerder* aan. Met dit dashboard kun je de batterijen aan hun firmware teruggeven, de control mode wijzigen, de zelftest starten (die laadt met 800 W) en de fasekaart wijzigen; andere gebruikers van je Home Assistant (gezinsleden, een wandtablet) horen dat niet te kunnen.
 
-**Klaar als** het dashboard opent op `/home-battery-control-plus`, het tabblad **Fasebewaking** waarden toont, en een tik op een grijs kopje een infopopup opent.
+**Klaar als** het dashboard opent op `/home-battery-control-plus`, de subweergave **Fasebewaking** waarden toont, en een tik op een grijs kopje een infopopup opent.
 
 ### Stap 5 — Fasekaart en zekering instellen
 
-Zet eerst op het tabblad **Instellingen**, in de checklist *Installatie*, **Aantal batterijen** (1–6). Open daarna op het tabblad **Batterijen** *Instellingen Marstek M1* (M2, M3 … tot het aantal) onder elke batterij die je hebt en zet *Aangesloten op fase* op de fase waarop de batterij fysiek is aangesloten. Open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, *Grenzen* en zet *Hoofdzekering per fase* op de waarde van je hoofdzekering en *Batterijgroep* op de groep die de batterijen van één fase delen (A × 230 V; 16 A → 3680 W, voor beide de standaardwaarde). Geen aparte batterijgroep? Zet beide op de hoofdzekering. Weet je niet zeker op welke fase een batterij zit? Zodra HBC+ draait (Stap 6) meet de [zelftest](gebruikershandleiding.nl.md#zelftest-bij-installatie) het voor je. Ga daarna verder met [Stap 6](#stap-6--eerste-start).
+Zet eerst op de subweergave **Installatie** (open die met de tegel onder *Instellingen & details* op het Overzicht), in de checklist *Installatie*, **Aantal batterijen** (1–6). Open daarna op de subweergave **Batterijen** *Instellingen Marstek M1* (M2, M3 … tot het aantal) onder elke batterij die je hebt en zet *Aangesloten op fase* op de fase waarop de batterij fysiek is aangesloten. Open op de subweergave **Fasebewaking**, onder *Instellingen fasebewaking*, *Grenzen* en zet *Hoofdzekering per fase* op de waarde van je hoofdzekering en *Batterijgroep* op de groep die de batterijen van één fase delen (A × 230 V; 16 A → 3680 W, voor beide de standaardwaarde). Geen aparte batterijgroep? Zet beide op de hoofdzekering. Weet je niet zeker op welke fase een batterij zit? Zodra HBC+ draait (Stap 6) meet de [zelftest](gebruikershandleiding.nl.md#zelftest-bij-installatie) het voor je. Ga daarna verder met [Stap 6](#stap-6--eerste-start).
 
-**Klaar als** het tabblad **Fasebewaking** elke batterij onder de juiste fase toont, met jouw waarden bij *Hoofdzekering per fase* en *Batterijgroep*.
+**Klaar als** de subweergave **Fasebewaking** elke batterij onder de juiste fase toont, met jouw waarden bij *Hoofdzekering per fase* en *Batterijgroep*.
 
 ### Stap 6 — Eerste start
 
-1. **Installatie.** <!-- screenshot: checklist Installatie op de view Instellingen --> Op het tabblad **Instellingen** staat de checklist *Installatie*; zolang je die niet afrondt, toont het Overzicht hoeveel stappen klaar zijn, met een link ernaartoe. Controleer **Aantal batterijen** (`input_number.house_battery_count`, ingesteld in Stap 5). Controleer dat *Netvermogenssensor* op *Ingesteld* staat en *Node-RED* op *Ingesteld, de flows zijn actief* (de Start-flow zet `input_boolean.house_battery_control_has_node_red` aan). Vul eventueel je zonnepanelensensor in (stap 3 van de checklist) voor *Thuisverbruik*. Is alles klaar, dan klapt *Toon/verberg onboarding* de checklist weg; *Installatie is klaar* toont dan de stappen, en dezelfde knop haalt de checklist terug.
+1. **Installatie.** <!-- screenshot: checklist Installatie op de view Installatie --> Op de subweergave **Installatie** staat de checklist *Installatie*; zolang je die niet afrondt, toont het Overzicht hoeveel stappen klaar zijn, met een link ernaartoe. Controleer **Aantal batterijen** (`input_number.house_battery_count`, ingesteld in Stap 5). Controleer dat *Netvermogenssensor* op *Ingesteld* staat en *Node-RED* op *Ingesteld, de flows zijn actief* (de Start-flow zet `input_boolean.house_battery_control_has_node_red` aan). Vul eventueel je zonnepanelensensor in (stap 3 van de checklist) voor *Thuisverbruik*. Is alles klaar, dan klapt *Verberg details onboarding* de checklist weg; *Installatie is klaar* toont dan de stappen, en dezelfde knop haalt de checklist terug.
 2. **Batterij-entiteiten.** Elke batterij heeft zijn entiteiten `marstek_mN_*` nodig, van M1 tot het aantal dat je instelde. Controleer op het Overzicht, onder *Batterijen*, dat elke batterij SoC en vermogen toont.
-3. **PID-preset.** Kies op het tabblad PID-regeling *Safe* (zie [Self-consumption en PID-afstelling](gebruikershandleiding.nl.md#self-consumption-en-pid-afstelling)).
+3. **PID-preset.** Tik op het Overzicht op *PID-regeling* (onder *Instellingen & details*) en kies *Safe* (zie [Self-consumption en PID-afstelling](gebruikershandleiding.nl.md#self-consumption-en-pid-afstelling)).
 4. **Control mode.** Kies op het Overzicht *Control mode* **Manual** en de modus **Self-consumption** of **Solar only**: een veilige start. *Schedule*, *Price* en *External* komen later.
 5. **Mastermodus.** Druk op **HBC+** onder *Controller* op het Overzicht (*Master Battery Mode* = **Full control**). Pas nu stuurt HBC+ de batterijen. Wil je ze teruggeven aan hun eigen firmware, druk dan op *Batterij* (*Marstek control*).
-6. **Meldingen.** Zet op het tabblad *Instellingen*, onder *Meldingen*, je notify-actie bij *Meldingsdoelen* (bijv. `notify.mobile_app_<telefoon>`; meerdere met komma's gescheiden; leeg = `notify.notify`; de notify-entiteit van je telefoon werkt ook) en druk op *Stuur een testmelding*. Een typfout in de naam geeft geen melding, alleen een fout in het HA-log. Wanneer HBC+ een melding stuurt, staat in [Meldingen](gebruikershandleiding.nl.md#meldingen).
-7. **Zelftest.** Druk op het tabblad *Batterijen*, sectie *Fasetest batterijen*, op **Fasen meten**. De test draait eerst de installatiecontrole (uitslag op het tabblad *Instellingen*, sectie *Installatiecontrole*) en meet dan op welke fase elke batterij zit; elke batterij laadt daarvoor kort met 800 W. Zie [Zelftest bij installatie](gebruikershandleiding.nl.md#zelftest-bij-installatie).
+6. **Meldingen.** Zet op de subweergave *Koppelingen*, onder *Meldingen*, je notify-actie bij *Meldingsdoelen* (bijv. `notify.mobile_app_<telefoon>`; meerdere met komma's gescheiden; leeg = `notify.notify`; de notify-entiteit van je telefoon werkt ook) en druk op *Stuur een testmelding*. Een typfout in de naam geeft geen melding, alleen een fout in het HA-log. Wanneer HBC+ een melding stuurt, staat in [Meldingen](gebruikershandleiding.nl.md#meldingen).
+7. **Zelftest.** Druk op de subweergave *Batterijen*, sectie *Fasetest batterijen*, op **Fasen meten**. De test draait eerst de installatiecontrole (uitslag op de subweergave *Installatie*, sectie *Installatiecontrole*) en meet dan op welke fase elke batterij zit; elke batterij laadt daarvoor kort met 800 W. Zie [Zelftest bij installatie](gebruikershandleiding.nl.md#zelftest-bij-installatie).
 
 **Klaar als** de checklist *Installatie* helemaal af is, onder *Controller* **HBC+** actief is, de testmelding binnenkwam en de zelftest *Alle controles geslaagd* toont.
 
 ## Na de installatie
 
 - **In bedrijf nemen:** laat de fasebewaking een paar dagen op *Monitor* staan en zet hem daarna op *Enforce*; zie [In bedrijf nemen](gebruikershandleiding.nl.md#in-bedrijf-nemen-van-monitor-naar-enforce).
-- **Beveiligen:** scherm de Node-RED-editor, MQTT en het dashboard af; zie [Je installatie beveiligen](gebruikershandleiding.nl.md#je-installatie-beveiligen). Beperk met een ACL in je broker wie naar `hbc/#` mag schrijven, en laat *MQTT-aanvragen toestaan* op het tabblad *Instellingen* uit, tenzij een ander apparaat HBC+ om strategieën vraagt.
+- **Beveiligen:** scherm de Node-RED-editor, MQTT en het dashboard af; zie [Je installatie beveiligen](gebruikershandleiding.nl.md#je-installatie-beveiligen). Beperk met een ACL in je broker wie naar `hbc/#` mag schrijven, en laat *MQTT-aanvragen toestaan* op de subweergave *Koppelingen* uit, tenzij een ander apparaat HBC+ om strategieën vraagt.
 - **Een strategie kiezen:** *Schedule*, *Price* en *External*; zie [Een strategie kiezen](gebruikershandleiding.nl.md#een-strategie-kiezen).
 - **Eigen flows of automatiseringen** die een strategie willen aanvragen: zie [Strategie-aanvragen](gebruikershandleiding.nl.md#strategie-aanvragen-vanuit-eigen-flows-en-home-assistant).
 
@@ -209,14 +209,25 @@ Zet eerst op het tabblad **Instellingen**, in de checklist *Installatie*, **Aant
 
 Een nieuwe HBC+-versie komt als nieuwe release op de [Releases-pagina](https://github.com/CodeRubbere/HASS-HBC-Plus/releases); download die zoals bij [De release downloaden](#de-release-downloaden). Je instellingen blijven behouden: ze staan in de helpers, en Home Assistant zet ze na een herstart terug.
 
-**Minor- en patchreleases.** Een minorrelease (1.3 → 1.4) vervangt elk onderdeel: alle packages, alle flows en het dashboard. Een patchrelease (1.3.0 → 1.3.1) vervangt alleen de onderdelen die veranderd zijn; de release notes noemen de bestanden, en je kopieert alleen die. HBC+ controleert of elk onderdeel van dezelfde release is: *HBC+ version mismatch* op het Overzicht en het statusvak *Softwareversies* op het tabblad Instellingen zeggen welk onderdeel ouder is (*Toon details* toont elk onderdeel). Patchnummers mogen per onderdeel verschillen. De updatemelding vergelijkt GitHub met de nieuwste versie die je geïnstalleerd hebt, en noemt na een patchrelease elk onderdeel dat je nog moet kopiëren.
+**Minor- en patchreleases.** Een minorrelease (1.3 → 1.4) vervangt elk onderdeel: alle packages, alle flows en het dashboard. Een patchrelease (1.3.0 → 1.3.1) vervangt alleen de onderdelen die veranderd zijn; de release notes noemen de bestanden, en je kopieert alleen die. HBC+ controleert of elk onderdeel van dezelfde release is: *HBC+ version mismatch* op het Overzicht en het statusvak *Softwareversies* op de subweergave Installatie zeggen welk onderdeel ouder is (*Toon details softwareversies* toont elk onderdeel). Patchnummers mogen per onderdeel verschillen. De updatemelding vergelijkt GitHub met de nieuwste versie die je geïnstalleerd hebt, en noemt na een patchrelease elk onderdeel dat je nog moet kopiëren.
 
 1. **Maak een back-up** zoals in stap 1.
-2. **Lees de release notes** op hernoemde of verwijderde bestanden, en verwijder die uit de map `packages/` van HA (in v1.3: de zeven packagebestanden werden er zes in `packages/hbc_plus/`, zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` en `nodered_heartbeat.yaml` werden `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` en `hbc_heartbeat.yaml`).
+2. **Lees de release notes** op hernoemde of verwijderde bestanden, en verwijder die uit de map `packages/` van HA (v1.4: geen; in v1.3: de zeven packagebestanden werden er zes in `packages/hbc_plus/`, zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` en `nodered_heartbeat.yaml` werden `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` en `hbc_heartbeat.yaml`).
 3. **Packages:** verwijder de map `hbc_plus/` in de map `packages/` van HA en kopieer de nieuwe op zijn plaats. Laat `hbc_config.yaml` staan: dat bestand is van jou en wordt nooit vervangen. Door de hele map te vervangen blijft er zeker geen bestand van een oudere release achter. Heb je zelf een package aangepast, neem die wijziging dan over in het nieuwe bestand. Daarna *Configuratie controleren* en HA herstarten.
-4. **Flows:** Node-RED kan bij een import geen flow-tabblad vervangen (het slaat het over of importeert een kopie), dus verwijder eerst de oude tabbladen. Dubbelklik in de Node-RED-editor op elk tabblad waarvan de naam met *HBC+* begint en kies *Delete*; laat je eigen flows staan en deploy nog niet. *Importeer* daarna `node-red/hbc-plus-all-flows.json`; meldt Node-RED dat de servernode *HA System* al bestaat, laat die dan uitgevinkt. Daarna *Deploy*; HBC+ zet daarna één keer de modus en het vermogen van elke batterij opnieuw, dat is normaal. De tabbladen komen terug met dezelfde node-id's; linkt een eigen flow naar een HBC+-tabblad, open dan de link-node en controleer of die nog naar het juiste doel wijst. Wijzigingen die je in HBC+-tabbladen maakte zijn weg. Vanaf v1.3 staan de meldingsdoelen in *Meldingsdoelen* op het tabblad Instellingen, buiten de flows, dus die blijven staan (bijwerken vanaf v1.2 of ouder: zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12), stap 5).
+4. **Flows:** Node-RED kan bij een import geen flow-tabblad vervangen (het slaat het over of importeert een kopie), dus verwijder eerst de oude tabbladen. Dubbelklik in de Node-RED-editor op elk tabblad waarvan de naam met *HBC+* begint en kies *Delete*; laat je eigen flows staan en deploy nog niet. *Importeer* daarna `node-red/hbc-plus-all-flows.json`; meldt Node-RED dat de servernode *HA System* al bestaat, laat die dan uitgevinkt. Daarna *Deploy*; HBC+ zet daarna één keer de modus en het vermogen van elke batterij opnieuw, dat is normaal. De tabbladen komen terug met dezelfde node-id's; linkt een eigen flow naar een HBC+-tabblad, open dan de link-node en controleer of die nog naar het juiste doel wijst. Wijzigingen die je in HBC+-tabbladen maakte zijn weg. Vanaf v1.3 staan de meldingsdoelen in *Meldingsdoelen* op de subweergave Koppelingen, buiten de flows, dus die blijven staan (bijwerken vanaf v1.2 of ouder: zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12), stap 5).
 5. **Dashboard:** heeft de release `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`) gewijzigd, plak hem dan opnieuw in de ruwe configuratie-editor. Kopieer ook `www/hbc-plus/` opnieuw als de release die map heeft gewijzigd.
 6. **Nieuwe instellingen:** een helper die nieuw is in een release start op zijn minimum. Stel hem direct na het bijwerken in; de release notes noemen hem (bijvoorbeeld *Batterijgroep*). *HBC+ phase guard: apply defaults* zet hem ook, maar zet ook de fasekaart terug.
+
+### Van card-mod naar UI eXtension
+
+Sinds v1.4 gebruikt HBC+ **UI eXtension** (UIX) voor de opmaak van het dashboard, in plaats van card-mod. card-mod laadt soms pas nadat de kaarten getekend zijn; het dashboard mist dan zijn kleuren en kaders, en toont een lege ronde badge naast de klok. UI eXtension laadt vóór de kaarten. Het leest dezelfde `card_mod:`-instellingen, dus het HBC+-dashboard en je andere dashboards houden hun opmaak.
+
+1. Werk HBC+ eerst bij naar v1.4. Vóór v1.4 meldt HBC+ card-mod als *niet gevonden* zodra je het verwijdert.
+2. Verwijder *card-mod* in **Marketplace**. Open daarna `configuration.yaml` (*File editor* of *Studio Code Server*) en zoek op `extra_module_url`. Staat daaronder een regel met `card-mod.js`, haal die regel dan weg, en ook `extra_module_url:` als er verder niets onder staat; laat de rest van `frontend:` staan. Staat het er niet? Dan heb je het nooit toegevoegd, of staat het in een package of een ander ingevoegd bestand: zoek in alle bestanden op `card-mod.js`. Herstart Home Assistant.
+3. Download *UI eXtension* in **Marketplace**. Controleer of het bij *Instellingen* → *Apparaten & diensten* staat; zo niet, herstart Home Assistant en voeg het toe met *Integratie toevoegen*. Zegt het dat card-mod er nog is, verwijder dan `card-mod.js` bij *Instellingen* → *Dashboards* → ⋮ → *Bronnen*.
+4. Herlaad de browser; in de Home Assistant-app: sluit en open hem opnieuw.
+
+Is je Home Assistant ouder dan 2026.12? Kies bij het downloaden een oudere versie van UI eXtension (9.0 heeft 2026.11 nodig), of houd card-mod voorlopig: HBC+ v1.4 werkt met allebei.
 
 ## Overstappen van HBC
 
@@ -230,7 +241,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → verwijder ├── hbc_config.yaml       ← je house_battery_control_config.yaml, hernoemd
 └── house_battery_control_config.yaml          └── hbc_plus/             ← gekopieerd uit de release (zes bestanden)
                                                www/hbc-plus/             ← gekopieerd uit de release (dashboardlogo)
-Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.3"
+Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.4.0"
 Dashboard: URL home-battery                              → nieuw dashboard, URL home-battery-control-plus
 ```
 
@@ -244,7 +255,7 @@ Dashboard: URL home-battery                              → nieuw dashboard, UR
 | Batterijen | `marstek_mN_*` | Dezelfde, tot 6, plus een fase per batterij (fasekaart) |
 | Node-RED | Tabbladen *Home Battery …* en *Strategy … v4.x* | Tabbladen *HBC+ …*; de HBC-tabbladen worden verwijderd |
 | Palette | `time-range-switch`, `node-red-node-smooth` | Alleen `time-range-switch` |
-| Vereisten | apexcharts-card, Cheapest Energy Hours | Ook **MQTT**, apexcharts-card **2.3 of nieuwer**, **card-mod**, **fold-entity-row** en **browser_mod** |
+| Vereisten | apexcharts-card, Cheapest Energy Hours | Ook **MQTT**, apexcharts-card **2.3 of nieuwer**, **UI eXtension**, **fold-entity-row** en **browser_mod** |
 | Dashboard | URL `home-battery` | Nieuw dashboard, URL `home-battery-control-plus` |
 | Strategie wisselen vanuit eigen flows | `input_select.house_battery_strategy` schrijven | Via de *Strategy arbiter* (link call *Strategy request*) |
 
@@ -256,22 +267,22 @@ Dashboard: URL home-battery                              → nieuw dashboard, UR
 4. **Controleer de vereisten** (zie [Vereisten](#vereisten)):
    - MQTT: de MQTT-integratie met een broker (bijvoorbeeld de app Mosquitto broker).
    - Netmeter per fase: HBC had alleen `sensor.p1_meter_power` nodig; HBC+ leest ook `sensor.p1_meter_power_phase_1` … `_3`, in W, positief bij afname. Een HomeWizard P1 levert die namen al.
-   - Via Marketplace: **card-mod**, **fold-entity-row** en **browser_mod** (nieuw; browser_mod heeft ook een herstart en *Integratie toevoegen* → *Browser Mod* nodig). apexcharts-card en Cheapest Energy Hours heb je al van HBC. Herlaad daarna de browser.
+   - Via Marketplace: **UI eXtension** (in plaats van card-mod), **fold-entity-row** en **browser_mod** (nieuw; browser_mod heeft ook een herstart en *Integratie toevoegen* → *Browser Mod* nodig). apexcharts-card en Cheapest Energy Hours heb je al van HBC. Herlaad daarna de browser.
 5. **Packages.**
    1. **Hernoem** je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml`, in de map `packages/` van HA. Daarin blijft je P1-alias met zijn `unique_id: p1_meter_power`, dus de entity-id blijft `sensor.p1_meter_power`. De `hbc_config.yaml` in deze repository is voor nieuwe HBC+-installaties: kopieer die niet over je hernoemde bestand heen.
    2. **Voeg de fasesensoren toe** aan je hernoemde `hbc_config.yaml`. Neem de drie *phase*-aliassen (`P1 meter power phase 1` … `3`) uit optie A (of optie B) van de `hbc_config.yaml` uit de repository, zet ze onder de `- sensor:`-lijst van je bestaande `template:`-blok en vul je eigen sensoren in. Neem de eerste alias van optie A (`P1 meter power`) níet over: die heb je al, en een tweede zou `sensor.p1_meter_power_2` worden.
-   3. **Verwijder** `house_battery_control.yaml` uit de map `packages/` van HA. Met HBC- én HBC+-packages ziet Home Assistant dubbele id's en weigert ze. Haal ook HBC-entiteiten weg die je ooit in `configuration.yaml` of een ander bestand hebt gezet (zoek in `/config` naar `house_battery_strategy`). Controleer na de herstart: `input_select.house_battery_strategy` (*Ontwikkelaarshulpmiddelen* → *Statussen*) moet *Self-test* en *Charge Deadline* bieden; toont hij nog *Charge Dynamic*, dan is de oude definitie nog actief. De installatiecontrole (tabblad *Instellingen*) zoekt ook naar de oude bestanden: *Old HBC files*.
+   3. **Verwijder** `house_battery_control.yaml` uit de map `packages/` van HA. Met HBC- én HBC+-packages ziet Home Assistant dubbele id's en weigert ze. Haal ook HBC-entiteiten weg die je ooit in `configuration.yaml` of een ander bestand hebt gezet (zoek in `/config` naar `house_battery_strategy`). Controleer na de herstart: `input_select.house_battery_strategy` (*Ontwikkelaarshulpmiddelen* → *Statussen*) moet *Self-test* en *Charge Deadline* bieden; toont hij nog *Charge Dynamic*, dan is de oude definitie nog actief. De installatiecontrole (subweergave *Installatie*) zoekt ook naar de oude bestanden: *Old HBC files*.
    4. **Kopieer** de map `packages/hbc_plus/` (niet `hbc_config.yaml`) en de map `www/hbc-plus/` zoals in [Stap 2](#stap-2--home-assistant-packages). *Configuratie controleren* en Home Assistant herstarten.
-   5. Voer het script **HBC+ phase guard: apply defaults** één keer uit. Zet daarna de PID-waarden uit stap 2 terug (tabblad *PID-regeling*, preset *Custom*).
+   5. Voer het script **HBC+ phase guard: apply defaults** één keer uit. Zet daarna de PID-waarden uit stap 2 terug (*PID-regeling* op het Overzicht, preset *Custom*).
 6. **Node-RED.**
    1. Verwijder **alle HBC-tabbladen**: *Home Battery Master Switch*, *Home Battery PID presets*, *Home Battery Start v4.x* (en *Home Battery Start - deprecated*, als die er is), en *Strategy Charge / Dynamic / Full stop / Partials / Self-consumption / Sell / Timed v4.x*. Dubbelklik op elk tabblad → *Delete*; nog niet deployen. Uitschakelen is niet genoeg: de Start-tabbladen van HBC en HBC+ delen node-id's, dus Node-RED importeert kopieën, en twee regellussen schrijven dan naar dezelfde batterijen.
    2. *Import* `node-red/hbc-plus-all-flows.json` zoals in [Stap 3](#stap-3--node-red-flows). Node-RED meldt dat de HA-servernode al bestaat (HBC gebruikt hetzelfde id): laat hem uitgevinkt, zodat je eigen servernode en zijn access token blijven. Controleer dat **Expose to global context** aan staat.
    3. *Deploy*. Daarna kun je onder *Manage palette* `node-red-node-smooth` verwijderen.
-   4. Stel je notify-doel één keer in, op het tabblad *Instellingen* onder *Meldingen*, en stuur een testmelding (zie [Stap 6](#stap-6--eerste-start)).
+   4. Stel je notify-doel één keer in, op de subweergave *Koppelingen* onder *Meldingen*, en stuur een testmelding (zie [Stap 6](#stap-6--eerste-start)).
 7. **Eigen flows.** Linkte een eigen flow naar een HBC-tabblad, of zette hij zelf `input_select.house_battery_strategy` (bijvoorbeeld de HBC-voorbeelden *super-strategy* of *custom strategy*)? Koppel hem opnieuw aan het HBC+-tabblad, en laat hem strategieën aanvragen via de *Strategy arbiter* (zie [Strategie-aanvragen](gebruikershandleiding.nl.md#strategie-aanvragen-vanuit-eigen-flows-en-home-assistant)). De arbiter is de enige die de strategiekeuze schrijft; een flow die hem direct schrijft, wordt overruled.
 8. **Dashboard.** Maak een nieuw dashboard *Home Battery Control Plus* met **URL `home-battery-control-plus`** en plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`), zoals in [Stap 4](#stap-4--dashboard). Het HBC-dashboard had een andere URL en kan dus niet hergebruikt worden. Verwijder het oude HBC-dashboard zodra het nieuwe werkt.
-9. **Fasekaart en zekeringen.** Stel per batterij de fase in op het tabblad **Batterijen**, en de hoofdzekering en de batterijgroep op het tabblad **Fasebewaking** (*Instellingen fasebewaking* → *Grenzen*), zoals in [Stap 5](#stap-5--fasekaart-en-zekering-instellen).
-10. **Terug naar Full control.** Loop de checklist *Installatie* op het tabblad Instellingen door, controleer op het Overzicht dat elke batterij SoC en vermogen toont, en druk op **HBC+** onder *Controller* (*Full control*). Je strategie is die je in HBC had.
+9. **Fasekaart en zekeringen.** Stel per batterij de fase in op de subweergave **Batterijen**, en de hoofdzekering en de batterijgroep op de subweergave **Fasebewaking** (*Instellingen fasebewaking* → *Grenzen*), zoals in [Stap 5](#stap-5--fasekaart-en-zekering-instellen).
+10. **Terug naar Full control.** Loop de checklist *Installatie* op de subweergave Installatie door, controleer op het Overzicht dat elke batterij SoC en vermogen toont, en druk op **HBC+** onder *Controller* (*Full control*). Je strategie is die je in HBC had.
 11. **In bedrijf nemen.** Laat de fasebewaking een paar dagen op *Monitor* staan en schakel dan naar *Enforce* (zie [In bedrijf nemen](gebruikershandleiding.nl.md#in-bedrijf-nemen-van-monitor-naar-enforce)).
 
 **Goed om te weten**
@@ -296,6 +307,7 @@ Wil je stoppen met HBC+? Je batterijen gaan terug naar hun eigen firmware en Hom
 - **Reparaties: *MQTT is not set up correctly*.** De MQTT-integratie ontbreekt. Installeer hem zoals in [Home Assistant en MQTT](#home-assistant-en-mqtt) en herstart Home Assistant; *apply defaults* hoef je niet opnieuw uit te voeren.
 - **Node-RED meldt een onbekend nodetype `time-range-switch`.** Installeer het palet `node-red-contrib-time-range-switch` (zie [Node-RED](#node-red)) en deploy opnieuw.
 - ***Setup of package … failed* na de herstart.** De melding noemt het bestand. Vaak staat er een tweede kopie van een HBC+-bestand onder `packages/`; zie [Waar de bestanden komen](#waar-de-bestanden-komen).
+- **Dashboard zonder kleuren of kaders, of met een lege ronde badge naast de klok.** De opmaak is niet geladen. Met card-mod: stap over op UI eXtension, zie [Van card-mod naar UI eXtension](#van-card-mod-naar-ui-extension). Met UI eXtension: controleer of het bij *Instellingen* → *Apparaten & diensten* staat en herlaad de browser.
 - **Lege prijsgrafiek of geen infopopups.** Controleer de vijf onderdelen uit [Marketplace](#marketplace-dashboard-en-prijzen) en herlaad de browser.
 
 Meer: [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen) in de gebruikershandleiding. Kom je er niet uit, stel je vraag dan op [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080) of open een issue op [GitHub](https://github.com/CodeRubbere/HASS-HBC-Plus/issues), en noem wat je zag en bij welke stap.

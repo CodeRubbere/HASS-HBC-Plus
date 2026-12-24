@@ -1,6 +1,6 @@
 # HBC+ voor dummies
 
-*HBC+ v1.3 — Home Battery Control Plus installeren, instellen en gebruiken, in gewone taal.*
+*HBC+ v1.4 — Home Battery Control Plus installeren, instellen en gebruiken, in gewone taal.*
 
 Dit is de korte, vriendelijke versie. Elk hoofdstuk eindigt met een link naar de volledige [gebruikershandleiding](gebruikershandleiding.nl.md), voor als je de details wilt.
 
@@ -50,7 +50,7 @@ Twijfel je over de fases of zekeringen in je huis? Vraag het een elektricien. HB
 Open in Home Assistant de **Marketplace**, zoek elk van deze onderdelen en kies **Download**:
 
 1. **Cheapest Energy Hours** — vindt de goedkope en dure uren
-2. **card-mod** — de opmaak van het dashboard
+2. **UI eXtension** — de opmaak van het dashboard. Heb je card-mod? [Verwijder dat eerst](installatie.nl.md#van-card-mod-naar-ui-extension)
 3. **apexcharts-card** (2.3 of nieuwer) — de prijs- en geschiedenisgrafieken
 4. **fold-entity-row** — klapt instellingen in
 5. **browser_mod** — de info-pop-ups
@@ -118,7 +118,7 @@ Je hebt nu 16 tabbladen waarvan de naam begint met *HBC+*.
 
 ### Stap 6 — Vertel HBC+ hoe je huis eruitziet
 
-Open het dashboard en ga naar het tabblad **Instellingen** (tandwiel). Loop de checklist **Installatie** van boven naar beneden door:
+Open het dashboard en tik op de tegel **Installatie** (klembord) onder *Instellingen & details* op het Overzicht. Loop de checklist **Installatie** van boven naar beneden door:
 
 1. **Aantal batterijen** — hoeveel je er hebt (1–6).
 2. **Netvermogenssensor** — hoort *Ingesteld* te tonen. Zo niet, ga terug naar stap 3 en kijk naar `hbc_config.yaml`.
@@ -128,10 +128,10 @@ Open het dashboard en ga naar het tabblad **Instellingen** (tandwiel). Loop de c
 
 Daarna:
 
-- **Fase van elke batterij** — open op het tabblad **Batterijen** *Instellingen Marstek M1* (M2, M3 …) onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
-- **Zekeringen** — open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: *Hoofdzekering per fase* is de hoofdzekering in je meterkast, *Batterijgroep* is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
+- **Fase van elke batterij** — open op de subweergave **Batterijen** *Instellingen Marstek M1* (M2, M3 …) onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
+- **Zekeringen** — open op de subweergave **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: *Hoofdzekering per fase* is de hoofdzekering in je meterkast, *Batterijgroep* is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
 - **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`; de notify-entiteit `notify.mijn_telefoon` werkt ook) en druk op **Test**. Je hoort een bericht te krijgen.
-- **Zelftest** — druk op het tabblad **Batterijen**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle 13 controles geslaagd* onder *Installatiecontrole* op het tabblad **Instellingen**.
+- **Zelftest** — druk op de subweergave **Batterijen**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle 13 controles geslaagd* onder *Installatiecontrole* op de subweergave **Installatie**.
 
 *Precies hoe: [Stap 5 en 6 in de installatiehandleiding](installatie.nl.md#stap-5--fasekaart-en-zekering-instellen).*
 
@@ -139,7 +139,7 @@ Daarna:
 
 Druk op het **Overzicht**, onder *Controller*, op **HBC+**. Kies onder *Control mode* **Manual** en daarna **Self-consumption**. HBC+ stuurt nu aan.
 
-Laat de fasebewaking een paar dagen op **Monitor** staan (dan kijkt hij alleen en vertelt wat hij zou doen). Ziet alles er goed uit? Zet hem dan op het tabblad Fasebewaking op **Enforce**.
+Laat de fasebewaking een paar dagen op **Monitor** staan (dan kijkt hij alleen en vertelt wat hij zou doen). Ziet alles er goed uit? Zet hem dan op de subweergave Fasebewaking op **Enforce**.
 
 Alle details: [Installatie](installatie.nl.md).
 
@@ -204,7 +204,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 
 ### Het dashboard lezen
 
-**De badges bovenaan** staan op elk tabblad:
+**De badges bovenaan** staan op elke weergave:
 
 - **Gezondheid** — groene rand: alles goed; rood: HBC+ heeft een probleem gelogd (tik op de melding op het Overzicht).
 - **Controller** — wie de batterijen aanstuurt: *HBC+*, *Battery* of *Manual*. Het icoon is hetzelfde als op de knop.
@@ -226,28 +226,32 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 
 **Blauw kader = wat er nu draait.** De kaart met een blauw kader is wat HBC+ nu doet: het actieve tijdvak (*Schedule*), de prijsklasse van dit kwartier (*Price*) en de strategie in de kolom *Strategieën*. In Dashboard mode toont die kolom alleen de strategie die draait.
 
-### De tabbladen
+### De weergaven
 
-| Tabblad | Wat je er vindt |
+| Weergave | Wat je er vindt |
 | --- | --- |
 | **Overzicht** | Wie beslist, de control mode en zijn instellingen, prijzen, meldingen, wat er nu gebeurt |
 | **Batterijen** | Elke batterij (laadtoestand, vermogen, fase), de zelftest en de batterijkalibratie |
-| **PID-regeling** | Hoe soepel Self-consumption regelt (laat het op preset *Safe*) |
-| **Fasebewaking** | Elke fase tegenover zijn zekering, en de netgrenzen voor een capaciteitstarief |
+| **PID-regeling** (op het Overzicht, onder *Instellingen & details*) | Hoe soepel Self-consumption regelt (laat het op preset *Safe*) |
+| **Fasebewaking** | Elke fase tegenover zijn zekering |
+| **Peak shaving** | De netgrenzen, bijvoorbeeld voor een capaciteitstarief |
 | **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar |
-| **Instellingen** | Installatie, versies, meldingen, EV-stoptrigger, fasebewaking en prijsbewaking |
-| **Logging** | Om problemen op te lossen: wat HBC+ besliste en waarom |
+| **Installatie** | De installatiechecklist, versies en de installatiecontrole |
+| **Koppelingen** | EV-stoptrigger, MQTT-aanvragen en meldingen |
+| **Prijsbewaking** | Wat de batterijen doen bij negatieve prijzen |
+| **Node-RED log** (op het Overzicht, onder *Instellingen & details*) | Om problemen op te lossen: wat HBC+ besliste en waarom |
 
 ---
 
 ## 6. Goed om te weten
 
 - **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ rekent bij terugleveren dan met de inkoopprijs. In Nederland stopt de saldering op 1 januari 2027, kies daar dus Grid Clock voor de juiste terugleverprijzen.
+- **Extra kwartieren toevoegen indien nodig.** Zijn er te weinig goedkope kwartieren om de batterijen vol te krijgen? Dan laadt Price ook in de gewone kwartieren ertussen die hoogstens 1 ct meer kosten. Standaard uit; de schakelaar staat onder *Goedkope periodes*.
 - **Batterijkalibratie.** Een batterij die 14 dagen niet vol is geweest, wordt één keer tot 100 % geladen in de goedkoopste nachturen, zodat zijn laadtoestand klopt. Gaat vanzelf; je krijgt een melding.
 - **Negatieve prijzen.** De *prijsbewaking* kan je zonnestroom opslaan in plaats van te betalen om hem terug te leveren. Staat standaard uit; zet hem aan onder *Instellingen prijsbewaking*.
-- **Elektrische auto.** Stel op het tabblad Instellingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
-- **Capaciteitstarief (België).** Op het tabblad *Fasebewaking* kun je begrenzen wat je van het net haalt, en die grens de *maandpiek laten volgen* zodra die piek toch al op je factuur staat.
-- **Besparing.** Het tabblad *Besparing* vergelijkt je energierekening met en zonder batterijen. Vaste kosten tellen niet mee, want die zijn in beide gevallen gelijk.
+- **Elektrische auto.** Stel op de subweergave Koppelingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
+- **Capaciteitstarief (België).** Op de subweergave *Peak shaving* kun je begrenzen wat je van het net haalt, en die grens de *maandpiek laten volgen* zodra die piek toch al op je factuur staat.
+- **Besparing.** De subweergave *Besparing* vergelijkt je energierekening met en zonder batterijen. Vaste kosten tellen niet mee, want die zijn in beide gevallen gelijk.
 
 ---
 
@@ -264,7 +268,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | Onder *Softwareversies* staat *… te controleren* | Een deel van HBC+ is van een andere versie: kopieer alle bestanden van dezelfde release opnieuw |
 | Er komt geen testmelding | Controleer de naam onder *Meldingsdoelen*: die moet precies je notify-actie of notify-entiteit zijn |
 
-Kom je er niet uit? Tik op *Gebruikershandleiding* onder *Info en handleidingen* onderaan het Overzicht, open het tabblad **Logging** en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Kom je er niet uit? Tik op *Gebruikershandleiding* onder *Info en handleidingen* onderaan het Overzicht, open **Node-RED log** (op het Overzicht, onder *Instellingen & details*) en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
 ---
 

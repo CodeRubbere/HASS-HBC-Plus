@@ -49,8 +49,11 @@ body:
         - Phase guard
         - PID Control
         - Batteries
-        - Settings
-        - Logging
+        - Price guard
+        - Peak shaving
+        - Setup
+        - Connections (EV, MQTT, notifications)
+        - Node-RED log
         - Node-RED flows
         - Documentation / user guide
         - Other

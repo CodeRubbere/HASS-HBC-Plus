@@ -8,15 +8,58 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
 A minor release: every part has the new version.
 
 ### Added
-- **Price: add regular quarters** — with this switch on, Price also charges in regular quarters that fall between cheap
-  ones, when the cheap quarters cannot fill the batteries within the import limit. Gaps up to 45 minutes, at most 1 ct/kWh
-  above the cheap quarters next to it, cheapest first and no more than needed. Cheap quarters are never removed. Off by
+- **Price: *Add additional quarters when needed*** — with this switch on, Price also charges in regular quarters that fall between cheap
+  ones, when the cheap quarters cannot fill the batteries within the import limit. The price decides: at most
+  1 ct/kWh above the cheap quarters around it, however long the gap is, cheapest first and no more than needed. Cheap quarters are never removed. Off by
   default. New `input_boolean.house_battery_dynamic_add_regular` in `hbc_control.yaml`, step 3c in *Determine price
   strategy*, attribute `regular_added` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
+- **Charge and Sell: *Stop after reaching the goal*** — once the goal is reached, the strategy after it becomes your own choice, so
+  Charge or Sell does not start again when the batteries drop below or rise above the goal. Off by default, only with control mode
+  *Manual*. It waits until the goal has been reached for 30 seconds with data from every battery. New
+  `input_boolean.house_battery_strategy_charge_stop_at_goal` and `…_sell_stop_at_goal` and automation
+  `hbc_goal_reached_stop` in `hbc_control.yaml`, HA event `hbc_goal_reached` from the Charge and Sell flows.
+- **Warning for duplicate Node-RED tabs** — *HBC+ health* names every HBC+ tab that is in Node-RED more than once and says how to fix
+  it, also on the *Setup* view. A second copy stops the battery control. New attribute `duplicate_tabs` on `sensor.hbc_health`.
 
 ### Changed
 - **Price chart: price class always visible** — a quarter in which feeding in costs money has a purple dot below its bar
-  instead of a purple bar, so you see whether it is cheap, regular or expensive. Added regular quarters are light green.
+  instead of a purple bar, so you see whether it is cheap, regular or expensive. Additional quarters are light green.
+- **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Savings*, *PID Control*, *Node-RED log*, *Price guard*,
+  *Peak shaving*, *Setup* and *Connections* are sub-views, opened with three rows of tiles under *Settings & details* on the Overview, below the controls. *Batteries*
+  shows the SoC, *Phase guard* the mode, *Savings* the amount this month, *PID Control* the preset and *Node-RED log* *ok* or the number
+  of errors or warnings. Alerts are at the top of *Status & control*. The sub-views have a back arrow that returns to where you were, such as the tiles. *PID Control* and *Node-RED log* now have the same badge row as the Overview (Node-RED log has *Live* on a second row).
+  The addresses of the views stay the same, so links keep working.
+- **Dashboard: *Peak shaving*, *Setup* and *Connections* have their own view** — peak shaving was on *Phase guard*; the setup steps,
+  software versions and setup check, and the EV stop trigger, MQTT requests and notifications (*Connections*) were on *Settings*.
+- **Dashboard: *Settings* is now *Price guard*** — it only holds the price guard, and its tile shows the mode. Its address stays `advanced-settings`.
+- **Price guard status box fixed** — *Next negative price* always said *none in the price list*. The box now also says when there are no
+  prices yet, and why the guard does not act on *On*.
+- **Dashboard: every badge visible on the sub-views** — the badge row goes on to a second line instead of fading out at the right edge.
+- **Overview: *Strategies* starts with the strategy itself** — with Dashboard mode off, the *Strategies* heading and *Using Strategies* are
+  hidden; in Dashboard mode they still show.
+- **Overview: *Using Charge* and *Using Sell*** — an info row under both headings opens a popup with every setting, the power used and an
+  example, like *Using Charge Deadline*.
+- **Setup view: clearer buttons** — *Show onboarding details*, *Show software version details* and *Show setup details*; each changes to
+  *Hide …* while it is open.
+- **Dashboard: *Logging* is now *Node-RED log*** — the view shows the log of the HBC+ flows in Node-RED. Its address stays
+  `problem-solver`.
+- **Node-RED log tile says *not running*** — within 2.5 minutes after Node-RED stops. HBC+ now sends its health every minute instead
+  of every 5, and `sensor.hbc_health` is unavailable after 2.5 minutes without it instead of 15. Update the Start flow and
+  `hbc_control.yaml` together: with an older Start flow the tile says *not running* in between.
+- **Node-RED log view lists the errors and warnings** — of the last 10 minutes, with how often and when. The tile counted them, but
+  the view only showed the last control cycle while *Live* was on.
+- **A restart of Home Assistant no longer counts as errors** — *Connection lost*, and an entity that is not found while there is no
+  connection, are treated like other short drops: a warning only when the connection stays away for 3 minutes.
+- **Dashboard links** — the links between views stay in the dashboard you are in, also when it has another URL than
+  `home-battery-control-plus`.
+- **UI eXtension replaces card-mod** — the dashboard styling now comes from UI eXtension (UIX), which loads before the cards.
+  With card-mod the dashboard sometimes missed its colours and frames, with an empty round badge next to the clock, until you
+  opened another dashboard. The dashboard keeps its `card_mod:` keys, which UI eXtension reads too, so card-mod still works.
+  `sensor.hbc_marketplace` accepts either one; *Software versions* recommends UI eXtension when it finds card-mod. The
+  installation guide has the steps.
+- **Docs** — the installation guide, *HBC+ for dummies* and the Node-RED README are updated to v1.4. New in the installation
+  guide: *From card-mod to UI eXtension*, with how to check for an `extra_module_url` line, and what to do when the dashboard
+  shows no colours or frames.
 
 ## [1.3.2] – 24 December 2026
 

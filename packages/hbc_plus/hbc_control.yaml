@@ -55,7 +55,7 @@
 #
 # Replaces the earlier nodered_heartbeat.yaml (same sensor and automation ids). DELETE that file from your
 # HA packages folder: with both files present HA sees duplicate ids and drops the fallback.
-# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Connections view.
 ###########################################################################################################
 
 # ==== hbc_notify ==========================================================================================
@@ -64,13 +64,13 @@
 #
 # Every HBC+ notification goes through script.hbc_notify: the automations in hbc_control.yaml,
 # hbc_control.yaml and hbc_battery.yaml, and the "Notify phone" node of the Battery Oscillation Guard.
-# Where they go is set in one place: input_text.house_battery_notify_targets (Settings view).
+# Where they go is set in one place: input_text.house_battery_notify_targets (Connections view).
 #   - one or more notify actions, comma-separated, e.g. "notify.mobile_app_robs_iphone, notify.mobile_app_ipad"
 #   - a notify entity works too, e.g. "notify.robs_iphone": it is sent with notify.send_message
 #   - empty = notify.notify
 #   - an entry that does not look like notify.<name> is skipped, with a warning in the HA log
 #   - a well-formed name that does not exist (a typo in the phone name) gives an error in the HA log and no
-#     notification: use the test button on the Settings view after changing the field
+#     notification: use the test button on the Connections view after changing the field
 # Required: without this file HBC+ sends no notifications at all.
 ###########################################################################################################
 
@@ -121,6 +121,17 @@ input_boolean:
     icon: mdi:battery-check-outline
     initial: false
 
+  # Charge and Sell | HBC+ v1.4: once the goal is reached, the strategy in 'Then use' becomes your own choice, so Charge or
+  # Sell does not start again (automation hbc_goal_reached_stop). Only with control mode Manual. No 'initial': off on
+  # first install, and your choice is kept.
+  house_battery_strategy_charge_stop_at_goal:
+    name: "Charge: stop after reaching the goal"
+    icon: mdi:stop-circle-outline
+
+  house_battery_strategy_sell_stop_at_goal:
+    name: "Sell: stop after reaching the goal"
+    icon: mdi:stop-circle-outline
+
   # Strategy Timed
   house_battery_strategy_timed_has_period_b:
     name: Enable additional period B
@@ -169,10 +180,10 @@ input_boolean:
   house_battery_control_onboarding_finished:
     name: "Finish onboarding"
 
-  # Strategy dynamic | HBC+ v1.4: also charge in regular quarters between cheap ones (gaps up to 45 minutes) when the
+  # Strategy dynamic | HBC+ v1.4: also charge in regular quarters between cheap ones (at most 1 ct/kWh more) when the
   # cheap quarters cannot fill the batteries. No 'initial': off on first install, and your choice is kept.
   house_battery_dynamic_add_regular:
-    name: Add regular quarters
+    name: Add additional quarters when needed
     icon: mdi:timeline-plus-outline
 
   # ---- hbc_import_limit_ratchet ----
@@ -786,7 +797,7 @@ input_number:
     icon: mdi:home-import-outline
 
   # ---- hbc_captar (v1.3, 2026-12-01) ----
-  # CAPTAR quarter budget: the import limit as an energy budget per 15-minute quarter (Phase guard view).
+  # CAPTAR quarter budget: the import limit as an energy budget per 15-minute quarter (Peak shaving view).
   # No `initial:` on purpose: HA restores the user's value. The first start of v1.3 sets the defaults
   # (2500 W, 5 %) once, see automation hbc_captar_default.
   hbc_captar_minimum_peak:
@@ -1249,16 +1260,27 @@ template:
   # each downloaded item: matched by its GitHub repository (attribute release_url) or by its default entity id.
   # State: how many are not found. Attribute items: per item name, type, installed and latest version, and status
   # ok, update (a newer version is out) or not found (not downloaded through the Marketplace, or its update entity
-  # is disabled; HBC+ cannot check it then). Shown in the Versions details on the Settings view
+  # is disabled; HBC+ cannot check it then). Shown in the Versions details on the Setup view
   # and, when above 0, as a warning on the Overview under Status & control (v1.3.1).
+  # v1.4: UI eXtension (UIX) replaces card-mod for the dashboard styling; either one is enough. UIX reads the same
+  # card_mod: key and loads before the cards, card-mod sometimes after them (then the styling is missing).
+  # Both installed: UIX counts. Neither: UI eXtension is not found. In the lists, card-mod's place is filled below.
   - sensor:
       - name: "HBC Marketplace"
         unique_id: hbc_marketplace
         icon: mdi:store-outline
         state: >
+          {%- set st = namespace(uix=false, cm=false) -%}
+          {%- for s in states.update if s.state not in ['unavailable', 'unknown'] -%}
+            {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+            {%- if s.entity_id == 'update.uix_update' or 'lint-free-technology/uix' in url -%}{%- set st.uix = true -%}{%- endif -%}
+            {%- if s.entity_id == 'update.card_mod_update' or 'thomasloven/lovelace-card-mod' in url -%}{%- set st.cm = true -%}{%- endif -%}
+          {%- endfor -%}
+          {%- set style = ('card-mod', 'thomasloven/lovelace-card-mod', 'update.card_mod_update') if st.cm and not st.uix
+                else ('UI eXtension', 'lint-free-technology/uix', 'update.uix_update') -%}
           {%- set req = [
                 ('Cheapest Energy Hours', 'thefes/cheapest-energy-hours', 'update.cheapest_energy_hours_update'),
-                ('card-mod', 'thomasloven/lovelace-card-mod', 'update.card_mod_update'),
+                style,
                 ('apexcharts-card', 'romrider/apexcharts-card', 'update.apexcharts_card_update'),
                 ('fold-entity-row', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update'),
                 ('browser_mod', 'thomasloven/hass-browser_mod', 'update.browser_mod_update')] -%}
@@ -1275,9 +1297,17 @@ template:
           {{ ns.n }}
         attributes:
           items: >
+            {%- set st = namespace(uix=false, cm=false) -%}
+            {%- for s in states.update if s.state not in ['unavailable', 'unknown'] -%}
+              {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+              {%- if s.entity_id == 'update.uix_update' or 'lint-free-technology/uix' in url -%}{%- set st.uix = true -%}{%- endif -%}
+              {%- if s.entity_id == 'update.card_mod_update' or 'thomasloven/lovelace-card-mod' in url -%}{%- set st.cm = true -%}{%- endif -%}
+            {%- endfor -%}
+            {%- set style = ('card-mod', 'Dashboard', 'thomasloven/lovelace-card-mod', 'update.card_mod_update') if st.cm and not st.uix
+                  else ('UI eXtension', 'Integration', 'lint-free-technology/uix', 'update.uix_update') -%}
             {%- set req = [
                   ('Cheapest Energy Hours', 'Template', 'thefes/cheapest-energy-hours', 'update.cheapest_energy_hours_update'),
-                  ('card-mod', 'Dashboard', 'thomasloven/lovelace-card-mod', 'update.card_mod_update'),
+                  style,
                   ('apexcharts-card', 'Dashboard', 'romrider/apexcharts-card', 'update.apexcharts_card_update'),
                   ('fold-entity-row', 'Dashboard', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update'),
                   ('browser_mod', 'Integration', 'thomasloven/hass-browser_mod', 'update.browser_mod_update')] -%}
@@ -1941,7 +1971,7 @@ automation:
 ###########################################################################################################
 # Raised when the selected tariff source has delivered no valid prices for 30 minutes. Price then runs its
 # baseline strategy and Charge Deadline has no cheap windows. Cleared again as soon as prices are back.
-# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Connections view.
   # HBC+ v1.3: fetch the release manifest as soon as a new release is seen (its URL contains the release tag).
   - id: hbc_release_manifest_refresh
     alias: "HBC+: fetch the release manifest after a new release"
@@ -2021,7 +2051,7 @@ automation:
             data:
               level: warning
               logger: hbc.arbiter
-              message: "HBC+ MQTT request refused: Allow MQTT requests is off (Settings view)"
+              message: "HBC+ MQTT request refused: Allow MQTT requests is off (Connections view)"
           - action: mqtt.publish
             data:
               topic: hbc/arbiter/result
@@ -2062,6 +2092,51 @@ automation:
         data:
           topic: hbc/arbiter/result
           payload: "{{ trigger.event.data | to_json }}"
+
+  # ---- hbc_goal_reached (v1.4) ----
+  # 'Stop after reaching the goal' for Charge and Sell. Node-RED (node 'Decided' in both flows) fires hbc_goal_reached once
+  # the goal has been reached for 30 seconds with data from every battery, and again every 10 seconds until the strategy
+  # has changed. The strategy in 'Then use' is then written as an ordinary choice: the Strategy arbiter makes it the
+  # new base and the dashboard follows. Not while anything else decides: Price, Schedule, an external controller,
+  # Batterijplan, or a hold (calibration, Oscillation Guard, self-test, a flow of your own).
+  - id: hbc_goal_reached_stop
+    alias: "HBC+: stop Charge or Sell after reaching the goal"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: event
+        event_type: hbc_goal_reached
+    variables:
+      strategy: "{{ trigger.event.data.strategy | default('') }}"
+      next_strategy: >-
+        {{ states('input_select.house_battery_strategy_' ~ (strategy | lower) ~ '_goal_reached')
+           if strategy in ['Charge', 'Sell'] else '' }}
+      # nobody holds a strategy, and Charge or Sell is your own choice (the arbiter's base)
+      own_choice: >-
+        {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+        {%- set j = s | from_json if s.startswith('{') else {} -%}
+        {%- set h = j.get('h') if j.get('h') is mapping else {} -%}
+        {%- set held = h.values() | select('mapping') | selectattr('a', 'eq', true) | list | count > 0 -%}
+        {{ not held and j.get('b') in [none, '', strategy] }}
+    conditions:
+      - "{{ strategy in ['Charge', 'Sell'] }}"
+      - "{{ is_state('input_boolean.house_battery_strategy_' ~ (strategy | lower) ~ '_stop_at_goal', 'on') }}"
+      - "{{ is_state('input_select.house_battery_strategy', strategy) }}"
+      - "{{ is_state('input_select.hbc_control_mode', 'Manual') and not is_state('switch.batterijplan_live', 'on') }}"
+      - "{{ own_choice }}"
+      - "{{ next_strategy in (state_attr('input_select.house_battery_strategy', 'options') or []) }}"
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_strategy
+        data:
+          option: "{{ next_strategy }}"
+      - action: logbook.log
+        data:
+          name: HBC+
+          entity_id: input_select.house_battery_strategy
+          domain: input_select
+          message: "{{ strategy }} reached its goal and stopped; now {{ next_strategy }}"
 
   # ---- hbc_heartbeat ----
   - id: hbc_heartbeat_fallback
@@ -2447,7 +2522,7 @@ automation:
                 Your grid operator is Fluvius, so HBC+ now keeps the import of every 15-minute quarter within
                 {{ states('input_number.house_battery_control_power_limit_import') | int(0) }} W on average
                 (capacity tariff). Short peaks pass when the quarter can absorb them. Switch back on the
-                Phase guard view: Limit type, Instant.
+                Peak shaving view: Limit type, Instant.
       - action: input_text.set_value
         target:
           entity_id: input_text.house_battery_captar_default_for
@@ -2926,8 +3001,9 @@ mqtt:
       unique_id: hbc_health
       state_topic: hbc/health
       # v1.3.2: the message is retained, so without this the last status stayed when Node-RED stopped. HBC+ sends it at
-      # least every 5 minutes; after 15 minutes without one the sensor is unavailable.
-      expire_after: 900
+      # least every minute (v1.4, was 5 minutes); after 2.5 minutes without one (was 15) the sensor is unavailable, and the
+      # Node-RED log tile on the dashboard says 'not running'. Needs the v1.4 Start flow, which sends it that often.
+      expire_after: 150
       value_template: "{{ value_json.status | default('unknown') }}"
       json_attributes_topic: hbc/health
       icon: mdi:stethoscope
