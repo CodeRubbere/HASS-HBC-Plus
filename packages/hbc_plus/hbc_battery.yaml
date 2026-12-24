@@ -43,7 +43,7 @@
 # HBC+ v1.3 - setup self-test (F8)
 #
 # Two parts: the setup check (Setup view, Run setup check) checks that everything HBC+ needs is there and
-# working; the battery phase test (Batteries view, Measure phases) runs that check first and then measures per
+# working; the battery phase test (Phase guard view, Measure phases) runs that check first and then measures per
 # battery which phase it is connected to.
 #
 #   script.hbc_selftest_run             run the test (field phase_detection, default true)
@@ -730,7 +730,7 @@ template:
             {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'warning')
                | rejectattr('id', 'in', skip) | list
                + ([{'id': 'phase_map', 'label': 'Phase map', 'result': 'warning',
-                    'info': ch ~ (' battery' if ch == 1 else ' batteries') ~ ' measured on another phase than set: check and apply the phase map on the Batteries view'}]
+                    'info': ch ~ (' battery' if ch == 1 else ' batteries') ~ ' measured on another phase than set: check and apply the phase map on the Phase guard view'}]
                   if ch > 0 else []) }}
 
   # ---- hbc_calibration ----
@@ -1467,7 +1467,7 @@ script:
             {%- elif phases == 'uncertain' %}Not every phase could be measured; run the test again when the house load is steady.
             {%- elif phases == 'not run' %}Phase detection not run.
             {%- else %}Phase detection: {{ phases }}.{% endif %}
-            Details: Setup → Setup check, and Batteries → Battery phase test.
+            Details: Setup → Setup check, and Phase guard → Battery phase test.
 
   hbc_selftest_abort:
     alias: "HBC+: stop the self-test"

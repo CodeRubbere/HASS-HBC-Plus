@@ -1,4 +1,4 @@
-# HBC+ - complete Node-RED flow set (v1.4, in development)
+# HBC+ - complete Node-RED flow set (v1.4, released 2026-12-30)
 
 Everything Node-RED needs for HBC+ (Home Battery Control Plus), a standalone home battery controller with the phase guard for
 2 batteries per phase. All tabs are named `HBC+ ... v1.4.0`. Node-RED cannot replace a flow tab on import (it skips it or
@@ -43,6 +43,8 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 - **Charge / Sell:** *Decided* has a second output to the new node *Goal reached: stop* (HA event `hbc_goal_reached`), for *Stop
   after reaching the goal* (`input_boolean.house_battery_strategy_charge_stop_at_goal` / `…_sell_stop_at_goal`; switch off: identical).
 - **Start:** *HBC+ health* warns about HBC+ tabs that are in Node-RED more than once (`duplicate_tabs`) and puts that fix first in `hint`.
+  It publishes every minute instead of every 5, with the different errors and warnings of the last 10 minutes in `recent`; use it together with
+  `hbc_control.yaml` of v1.4. *Unhandled Exception* and *Write error* no longer log an error for *Connection lost* while Home Assistant restarts.
 
 ## Changes in v1.3
 - **All tabs:** names end in v1.3; every tab has a node *HBC+ version* that registers its version for the version check.

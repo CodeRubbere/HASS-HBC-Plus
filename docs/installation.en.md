@@ -1,6 +1,6 @@
 # HBC+ v1.4 — Installation guide
 
-*23 December 2026* · 🇳🇱 [Nederlandse versie](installatie.nl.md) · [User guide](user-guide.en.md)
+*30 December 2026* · 🇳🇱 [Nederlandse versie](installatie.nl.md) · [User guide](user-guide.en.md)
 
 This guide sets up HBC+ on your Home Assistant and Node-RED. First sort out everything in [Requirements](#requirements); after that, installing takes about 30 minutes. HBC+ steers your batteries only once you press **HBC+** in [Step 6](#step-6--first-start) (*Full control*); until then they stay on their own firmware.
 
@@ -173,7 +173,7 @@ Home Assistant restores these values after every later restart, so your own chan
 
 ### Step 4 — Dashboard
 
-1. *Settings* → *Dashboards* → *Add dashboard* → *New dashboard from scratch*, name it *Home Battery Control Plus*. **The URL must be `home-battery-control-plus`.** Home Assistant fills it in from the name; with another name, change the URL field to `home-battery-control-plus` before you save. <!-- screenshot: New dashboard dialog with the URL field --> The buttons that open other views link to that address, so with another URL they lead nowhere. You can rename the dashboard later, but not change its URL.
+1. *Settings* → *Dashboards* → *Add dashboard* → *New dashboard from scratch*, name it *Home Battery Control Plus*. **Use the URL `home-battery-control-plus`**, as these guides do. Home Assistant fills it in from the name; with another name, change the URL field to `home-battery-control-plus` before you save. <!-- screenshot: New dashboard dialog with the URL field --> Since v1.4 the buttons that open other views also work with another URL. You can rename the dashboard later, but not change its URL.
 2. Open it → ⋮ → *Edit dashboard* → ⋮ → *Raw configuration editor*, paste the contents of `dashboards/hbc_plus.yaml` (or `dashboards/hbc_plus.nl.yaml` for the Dutch dashboard), save.
 3. Open the **Phase guard** view and check that the grid and battery cards show values. Batteries you have not set up yet (Step 5) may be empty.
 4. **Make it admin only.** *Settings* → *Dashboards* → select *Home Battery Control Plus* → switch on *Admin only*. From this dashboard you can hand the batteries to their firmware, change the control mode, run the self-test (it charges at 800 W) and change the phase map; other users of your Home Assistant (family, a wall tablet) should not.
@@ -194,7 +194,7 @@ First, on the **Setup** view (open it with the tile under *Settings & details* o
 4. **Control mode.** On the Overview, choose *Control mode* **Manual** and the mode **Self-consumption** or **Solar only**: a safe start. *Schedule*, *Price* and *External* come later.
 5. **Master mode.** Press **HBC+** under *Controller* on the Overview (*Master Battery Mode* = **Full control**). Only now does HBC+ steer the batteries. To hand them back to their own firmware, press *Battery* (*Marstek control*).
 6. **Notifications.** On the *Connections* view, under *Notifications*, put your notify action in *Notify targets* (e.g. `notify.mobile_app_<phone>`; several comma-separated; empty = `notify.notify`; the notify entity of your phone works too) and press *Send a test notification*. A typo in the name gives no notification, only an error in the HA log. When HBC+ sends a notification is listed in [Notifications](user-guide.en.md#notifications).
-7. **Self-test.** On the *Batteries* view, section *Battery phase test*, press **Measure phases**. It first runs the setup check (its result is on the *Setup* view, section *Setup check*) and then measures which phase each battery is on; each battery charges briefly at 800 W for it. See [Setup self-test](user-guide.en.md#setup-self-test).
+7. **Self-test.** On the *Phase guard* view, section *Battery phase test*, press **Measure phases**. It first runs the setup check (its result is on the *Setup* view, section *Setup check*) and then measures which phase each battery is on; each battery charges briefly at 800 W for it. See [Setup self-test](user-guide.en.md#setup-self-test).
 
 **Done when** the *Setup* checklist is complete, **HBC+** is active under *Controller*, the test notification arrived and the self-test shows *All checks passed*.
 
@@ -280,7 +280,7 @@ Dashboard: URL home-battery                         → new dashboard, URL home-
    3. *Deploy*. Then, under *Manage palette*, you can remove `node-red-node-smooth`.
    4. Set your notify target once, on the *Connections* view under *Notifications*, and send a test notification (see [Step 6](#step-6--first-start)).
 7. **Flows of your own.** Did a flow of your own link to an HBC tab, or set `input_select.house_battery_strategy` itself (for example HBC's *super-strategy* or *custom strategy* examples)? Link it to the HBC+ tab again, and let it request strategies through the *Strategy arbiter* (see [Strategy requests](user-guide.en.md#strategy-requests-from-your-own-flows-and-home-assistant)). The arbiter is the only writer of the strategy selection; a flow that writes it directly is overruled.
-8. **Dashboard.** Add a new dashboard named *Home Battery Control Plus* with **URL `home-battery-control-plus`** and paste `dashboards/hbc_plus.yaml`, as in [Step 4](#step-4--dashboard). HBC's dashboard used another URL, so it cannot be reused. Delete the old HBC dashboard once the new one works.
+8. **Dashboard.** Add a new dashboard named *Home Battery Control Plus* with **URL `home-battery-control-plus`** and paste `dashboards/hbc_plus.yaml`, as in [Step 4](#step-4--dashboard). Keep the old HBC dashboard until the new one works, then delete it.
 9. **Phase map and fuses.** Set each battery's phase on the **Batteries** view, and the grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*), as in [Step 5](#step-5--set-your-phase-map-and-fuse).
 10. **Back to Full control.** Go through the *Setup* checklist on the Setup view, check on the Overview that every battery shows SoC and power, and press **HBC+** under *Controller* (*Full control*). Your strategy is the one you had in HBC.
 11. **Commission.** Leave the phase guard on *Monitor* for a few days, then switch to *Enforce* (see [Commissioning](user-guide.en.md#commissioning-from-monitor-to-enforce)).

@@ -110,7 +110,7 @@ You now have 16 tabs whose names start with *HBC+*.
 ### Step 5 — The dashboard
 
 1. *Settings* → *Dashboards* → *Add dashboard* → *New dashboard from scratch*.
-2. Name: **Home Battery Control Plus**. The URL must be exactly **`home-battery-control-plus`** (check it before you save; it cannot be changed later).
+2. Name: **Home Battery Control Plus**. Use the URL **`home-battery-control-plus`** (check it before you save; it cannot be changed later).
 3. Open it → ⋮ → *Edit dashboard* → ⋮ → *Raw configuration editor* → paste the whole content of `dashboards/hbc_plus.yaml` (Dutch: `hbc_plus.nl.yaml`) → *Save*.
 4. Back in *Settings* → *Dashboards*, switch on **Admin only** for this dashboard: whoever can open it can steer your batteries.
 
@@ -131,7 +131,7 @@ Then:
 - **Phase of each battery** — on the **Batteries** view, open *Marstek M1 settings* (M2, M3 …) under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
 - **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
 - **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`; the notify entity `notify.my_phone` works too) and press **Test**. You should get a message.
-- **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All 13 checks passed* under *Setup check* on the **Setup** view.
+- **Self-test** — on the **Phase guard** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All 13 checks passed* under *Setup check* on the **Setup** view.
 
 *Exactly how: [Steps 5 and 6 in the installation guide](installation.en.md#step-5--set-your-phase-map-and-fuse).*
 
@@ -153,7 +153,7 @@ Already using HBC by CodeBob? You do not start over: your settings carry over. I
 2. In `packages/`: **delete** `house_battery_control.yaml`, **rename** your own `house_battery_control_config.yaml` to `hbc_config.yaml`, and add the three per-phase sensors to it (copy them from option A in the `hbc_config.yaml` of the zip). Do *not* copy the zip's `hbc_config.yaml` over yours.
 3. Copy the folder `hbc_plus/` into `packages/` and `www/hbc-plus/` into `www/`, as in step 3 above.
 4. In Node-RED, **delete every HBC tab**, then import the HBC+ flows as in step 4. Never run HBC and HBC+ together.
-5. Make the new dashboard as in step 5 (HBC's old dashboard has another address and cannot be reused).
+5. Make the new dashboard as in step 5 (keep the old HBC dashboard until the new one works).
 6. Do step 6, then press **HBC+**.
 
 ```text
@@ -231,9 +231,9 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | View | What you find there |
 | --- | --- |
 | **Overview** | Who decides, the control mode and its settings, prices, alerts, what happens now |
-| **Batteries** | Each battery (charge level, power, phase), the self-test and battery calibration |
+| **Batteries** | Each battery (charge level, power, phase), the round-trip efficiency, battery calibration and the charging order |
 | **PID Control** (on the Overview, under *Settings & details*) | How smoothly Self-consumption steers (leave it on preset *Safe*) |
-| **Phase guard** | Each phase against its fuse |
+| **Phase guard** | Each phase against its fuse, and the self-test |
 | **Peak shaving** | The grid limits, for example for a capacity tariff |
 | **Savings** | What the batteries saved you: today, this month, this year |
 | **Setup** | The setup checklist, versions and the setup check |
@@ -247,6 +247,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 
 - **Prices.** By default HBC+ gets your real buy and sell prices per quarter from **Grid Clock**, free, without an account. Choose your country zone and your supplier on the Overview under *Tariff data source*. Another price source (Frank Energie, Nordpool, Tibber, …) gives no sell price; HBC+ then values selling at the buy price. In the Netherlands net metering ends on 1 January 2027, so choose Grid Clock there for correct sell prices.
 - **Add additional quarters when needed.** Are the cheap quarters too few to fill the batteries? Then Price also charges in the regular quarters between them that cost at most 1 ct more. Off by default; the switch is under *Cheap periods*.
+- **Stop after reaching the goal.** With *Manual*, Charge and Sell start again when the batteries drop below or rise above the goal. Do you want them to run once? Turn on this switch under *Then switch to*. Off by default.
 - **Battery calibration.** A battery that has not been full for 14 days is charged to 100 % once, in the cheapest night hours, so its charge reading stays honest. Automatic; you get a notification.
 - **Negative prices.** The *price guard* can store your solar instead of paying to export it. Off by default; turn it on under *Price guard settings*.
 - **Electric car.** Set the *EV stop trigger* on the Connections view, so the batteries do not empty themselves into your car.
@@ -276,7 +277,7 @@ Still stuck? Tap *User guide* under *Info & guides* at the bottom of the Overvie
 
 1. Back up (step 2).
 2. Replace the folder `packages/hbc_plus/` as a whole with the new one. **Keep your `hbc_config.yaml`.** Check the configuration and restart.
-3. In Node-RED, delete every tab whose name starts with *HBC+*, then import `hbc-plus-all-flows.json` again and deploy.
+3. In Node-RED, **first** delete every tab whose name starts with *HBC+*, then import `hbc-plus-all-flows.json` once and deploy. Do not skip the deleting: two copies of a tab stop the battery control.
 4. Paste the new `dashboards/hbc_plus.yaml` (Dutch: `hbc_plus.nl.yaml`) in the raw configuration editor.
 
 Your settings stay. The release notes say what is new and whether anything extra is needed. When a new version is out, the Overview tells you. A blue line under *Status & control* also tells you when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version; update those under *Settings → Updates* or in the Marketplace.

@@ -1,6 +1,6 @@
 # HBC+ v1.4 — Installatiehandleiding
 
-*23 december 2026* · 🇬🇧 [English version](installation.en.md) · [Gebruikershandleiding](gebruikershandleiding.nl.md)
+*30 december 2026* · 🇬🇧 [English version](installation.en.md) · [Gebruikershandleiding](gebruikershandleiding.nl.md)
 
 Deze handleiding zet HBC+ op je Home Assistant en Node-RED. Regel eerst alles uit [Vereisten](#vereisten); daarna duurt de installatie ongeveer 30 minuten. HBC+ stuurt je batterijen pas als je in [Stap 6](#stap-6--eerste-start) op **HBC+** drukt (*Full control*); tot dan blijven ze op hun eigen firmware.
 
@@ -173,7 +173,7 @@ Home Assistant zet deze waarden na elke volgende herstart terug; je eigen wijzig
 
 ### Stap 4 — Dashboard
 
-1. *Instellingen* → *Dashboards* → *Dashboard toevoegen* → *Nieuw dashboard vanaf nul*, noem het *Home Battery Control Plus*. **De URL moet `home-battery-control-plus` zijn.** Home Assistant vult hem in op basis van de naam; kies je een andere naam, verander het URL-veld dan in `home-battery-control-plus` voordat je opslaat. <!-- screenshot: dialoog Nieuw dashboard met het URL-veld --> De knoppen die een andere weergave openen linken naar dat adres, dus met een andere URL leiden ze nergens heen. De naam kun je later wijzigen, de URL niet.
+1. *Instellingen* → *Dashboards* → *Dashboard toevoegen* → *Nieuw dashboard vanaf nul*, noem het *Home Battery Control Plus*. **Gebruik de URL `home-battery-control-plus`**, net als deze handleidingen. Home Assistant vult hem in op basis van de naam; kies je een andere naam, verander het URL-veld dan in `home-battery-control-plus` voordat je opslaat. <!-- screenshot: dialoog Nieuw dashboard met het URL-veld --> Sinds v1.4 werken de knoppen die een andere weergave openen ook met een andere URL. De naam kun je later wijzigen, de URL niet.
 2. Open het → ⋮ → *Dashboard bewerken* → ⋮ → *Ruwe configuratie-editor*, plak de inhoud van `dashboards/hbc_plus.nl.yaml` (of `dashboards/hbc_plus.yaml` voor het Engelse dashboard) en sla op. Deze handleiding gebruikt de namen van het Nederlandse dashboard.
 3. Open de subweergave **Fasebewaking** en controleer of de kaarten van het net en je batterijen waarden tonen. Batterijen die je nog niet hebt ingesteld (Stap 5) mogen leeg zijn.
 4. **Alleen voor beheerders.** *Instellingen* → *Dashboards* → kies *Home Battery Control Plus* → zet *Alleen beheerder* aan. Met dit dashboard kun je de batterijen aan hun firmware teruggeven, de control mode wijzigen, de zelftest starten (die laadt met 800 W) en de fasekaart wijzigen; andere gebruikers van je Home Assistant (gezinsleden, een wandtablet) horen dat niet te kunnen.
@@ -194,7 +194,7 @@ Zet eerst op de subweergave **Installatie** (open die met de tegel onder *Instel
 4. **Control mode.** Kies op het Overzicht *Control mode* **Manual** en de modus **Self-consumption** of **Solar only**: een veilige start. *Schedule*, *Price* en *External* komen later.
 5. **Mastermodus.** Druk op **HBC+** onder *Controller* op het Overzicht (*Master Battery Mode* = **Full control**). Pas nu stuurt HBC+ de batterijen. Wil je ze teruggeven aan hun eigen firmware, druk dan op *Batterij* (*Marstek control*).
 6. **Meldingen.** Zet op de subweergave *Koppelingen*, onder *Meldingen*, je notify-actie bij *Meldingsdoelen* (bijv. `notify.mobile_app_<telefoon>`; meerdere met komma's gescheiden; leeg = `notify.notify`; de notify-entiteit van je telefoon werkt ook) en druk op *Stuur een testmelding*. Een typfout in de naam geeft geen melding, alleen een fout in het HA-log. Wanneer HBC+ een melding stuurt, staat in [Meldingen](gebruikershandleiding.nl.md#meldingen).
-7. **Zelftest.** Druk op de subweergave *Batterijen*, sectie *Fasetest batterijen*, op **Fasen meten**. De test draait eerst de installatiecontrole (uitslag op de subweergave *Installatie*, sectie *Installatiecontrole*) en meet dan op welke fase elke batterij zit; elke batterij laadt daarvoor kort met 800 W. Zie [Zelftest bij installatie](gebruikershandleiding.nl.md#zelftest-bij-installatie).
+7. **Zelftest.** Druk op de subweergave *Fasebewaking*, sectie *Fasetest batterijen*, op **Fasen meten**. De test draait eerst de installatiecontrole (uitslag op de subweergave *Installatie*, sectie *Installatiecontrole*) en meet dan op welke fase elke batterij zit; elke batterij laadt daarvoor kort met 800 W. Zie [Zelftest bij installatie](gebruikershandleiding.nl.md#zelftest-bij-installatie).
 
 **Klaar als** de checklist *Installatie* helemaal af is, onder *Controller* **HBC+** actief is, de testmelding binnenkwam en de zelftest *Alle controles geslaagd* toont.
 
@@ -280,7 +280,7 @@ Dashboard: URL home-battery                              → nieuw dashboard, UR
    3. *Deploy*. Daarna kun je onder *Manage palette* `node-red-node-smooth` verwijderen.
    4. Stel je notify-doel één keer in, op de subweergave *Koppelingen* onder *Meldingen*, en stuur een testmelding (zie [Stap 6](#stap-6--eerste-start)).
 7. **Eigen flows.** Linkte een eigen flow naar een HBC-tabblad, of zette hij zelf `input_select.house_battery_strategy` (bijvoorbeeld de HBC-voorbeelden *super-strategy* of *custom strategy*)? Koppel hem opnieuw aan het HBC+-tabblad, en laat hem strategieën aanvragen via de *Strategy arbiter* (zie [Strategie-aanvragen](gebruikershandleiding.nl.md#strategie-aanvragen-vanuit-eigen-flows-en-home-assistant)). De arbiter is de enige die de strategiekeuze schrijft; een flow die hem direct schrijft, wordt overruled.
-8. **Dashboard.** Maak een nieuw dashboard *Home Battery Control Plus* met **URL `home-battery-control-plus`** en plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`), zoals in [Stap 4](#stap-4--dashboard). Het HBC-dashboard had een andere URL en kan dus niet hergebruikt worden. Verwijder het oude HBC-dashboard zodra het nieuwe werkt.
+8. **Dashboard.** Maak een nieuw dashboard *Home Battery Control Plus* met **URL `home-battery-control-plus`** en plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`), zoals in [Stap 4](#stap-4--dashboard). Houd het oude HBC-dashboard tot het nieuwe werkt en verwijder het daarna.
 9. **Fasekaart en zekeringen.** Stel per batterij de fase in op de subweergave **Batterijen**, en de hoofdzekering en de batterijgroep op de subweergave **Fasebewaking** (*Instellingen fasebewaking* → *Grenzen*), zoals in [Stap 5](#stap-5--fasekaart-en-zekering-instellen).
 10. **Terug naar Full control.** Loop de checklist *Installatie* op de subweergave Installatie door, controleer op het Overzicht dat elke batterij SoC en vermogen toont, en druk op **HBC+** onder *Controller* (*Full control*). Je strategie is die je in HBC had.
 11. **In bedrijf nemen.** Laat de fasebewaking een paar dagen op *Monitor* staan en schakel dan naar *Enforce* (zie [In bedrijf nemen](gebruikershandleiding.nl.md#in-bedrijf-nemen-van-monitor-naar-enforce)).

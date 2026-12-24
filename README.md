@@ -12,13 +12,11 @@ This project is designed for hobbyists who want full control over their home bat
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Current version: v1.3.2** (24 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
-
-**Next: v1.4**, planned (date to be set): Price can also charge in regular quarters between cheap ones, and UI eXtension replaces card-mod for the dashboard styling · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14)
+**Current version: v1.4.0** (30 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
 
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
-> 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.3](docs/release-notes/v1.3.nl.md) · [changelog](CHANGELOG.nl.md)
+> 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.4](docs/release-notes/v1.4.nl.md) · [changelog](CHANGELOG.nl.md)
 
 ## Credits
 
@@ -44,6 +42,14 @@ Battery packages contributed by the community:
 - **Safety, performance and stability** improvements (a fail-safe phase guard on *Enforce*, a *Full stop* when the batteries keep a phase overloaded, a heartbeat fallback that only counts working control cycles, battery values that never turn into NaN, warnings and errors that always reach the Node-RED log and `sensor.hbc_health`, fewer Modbus writes, one fast read node, bug fixes).
 
 With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without phase rules. Only *Enforce* applies them.
+
+**New in v1.4**:
+
+- **Add additional quarters when needed** — Price can also charge in regular quarters between cheap ones when the cheap quarters cannot fill the batteries. Off by default.
+- **Stop after reaching the goal** — with *Manual*, Charge and Sell can stop for good once their goal is reached. Off by default.
+- **One Overview instead of tabs** — tiles under *Settings & details* show the status of every other view and open it.
+- **Clearer warnings** — HBC+ names duplicate Node-RED tabs, and the *Node-RED log* tile says when Node-RED is not running.
+- **UI eXtension replaces card-mod** for the dashboard styling; card-mod still works.
 
 **New in v1.3**:
 
@@ -95,7 +101,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **MQTT**: the MQTT integration in HA with a broker.
 - **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP).
 - **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import.
-- **Dashboard URL**: `home-battery-control-plus`, so the buttons that open other views work. The name does not matter; the URL cannot be changed later.
+- **Dashboard URL**: `home-battery-control-plus`, as the guides use. Since v1.4 the buttons also work with another URL; the URL cannot be changed later.
 - **Dashboard**: `apexcharts-card` (2.3 or newer), `UI eXtension` (replaces `card-mod`), `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
 - **Prices**: the [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours) macro (Marketplace) and a price integration, for Price and Charge Deadline.
 - **Optional**: a solar forecast (for example Forecast.Solar or Solcast) for the Charge goal *solar forecast* and the sun check of the battery calibration; the Workday integration (`binary_sensor.workday_sensor`), so the load forecast counts a public holiday as a weekend day; a month-peak sensor (`sensor.p1_meter_peak_demand_current_month`, a HomeWizard P1 has it) for *Follow month peak*.
@@ -121,8 +127,8 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 3. **Back up** Node-RED (*Export → All flows*) and Home Assistant.
 4. Check that `configuration.yaml` has `packages: !include_dir_named packages` under `homeassistant:`. Copy the folder `packages/hbc_plus/` and `packages/hbc_config.yaml` to your HA `packages/` folder, and `www/hbc-plus/` to your HA `www/` folder. Different P1 sensor names? Set them in `hbc_config.yaml` (option A or B). Check the configuration, restart HA, and run the script **HBC+ phase guard: apply defaults** once.
 5. Import `node-red/hbc-plus-all-flows.json` in Node-RED, check that the *HA System* server node has **Expose to global context** on, and Deploy.
-6. Add a dashboard named *Home Battery Control Plus* (**the URL must be `home-battery-control-plus`**) with the contents of `dashboards/hbc_plus.yaml` (Dutch: `dashboards/hbc_plus.nl.yaml`), make it *Admin only* (anyone who can open it can steer the batteries), set the phase of each battery on the **Batteries** view (*Settings* under each battery), and grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*).
-7. Set *Notify targets* on the **Connections** view and press *Send a test notification*; run the self-test once on the **Batteries** view (*Battery phase test* → *Measure phases*).
+6. Add a dashboard named *Home Battery Control Plus* (URL `home-battery-control-plus`) with the contents of `dashboards/hbc_plus.yaml` (Dutch: `dashboards/hbc_plus.nl.yaml`), make it *Admin only* (anyone who can open it can steer the batteries), set the phase of each battery on the **Batteries** view (*Settings* under each battery), and grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*).
+7. Set *Notify targets* on the **Connections** view and press *Send a test notification*; run the self-test once on the **Phase guard** view (*Battery phase test* → *Measure phases*).
 8. Press **HBC+** under *Controller* on the Overview to let HBC+ steer, and pick a *Control mode* (*Manual* → *Self-consumption* is a safe start).
 9. Run the phase guard in **Monitor** for a few days, then switch to **Enforce**.
 

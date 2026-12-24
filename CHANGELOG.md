@@ -3,7 +3,7 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
-## [1.4.0] – planned (date to be set)
+## [1.4.0] – 30 December 2026
 
 A minor release: every part has the new version.
 
@@ -22,44 +22,49 @@ A minor release: every part has the new version.
   it, also on the *Setup* view. A second copy stops the battery control. New attribute `duplicate_tabs` on `sensor.hbc_health`.
 
 ### Changed
-- **Price chart: price class always visible** — a quarter in which feeding in costs money has a purple dot below its bar
-  instead of a purple bar, so you see whether it is cheap, regular or expensive. Additional quarters are light green.
-- **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Savings*, *PID Control*, *Node-RED log*, *Price guard*,
-  *Peak shaving*, *Setup* and *Connections* are sub-views, opened with three rows of tiles under *Settings & details* on the Overview, below the controls. *Batteries*
-  shows the SoC, *Phase guard* the mode, *Savings* the amount this month, *PID Control* the preset and *Node-RED log* *ok* or the number
-  of errors or warnings. Alerts are at the top of *Status & control*. The sub-views have a back arrow that returns to where you were, such as the tiles. *PID Control* and *Node-RED log* now have the same badge row as the Overview (Node-RED log has *Live* on a second row).
-  The addresses of the views stay the same, so links keep working.
-- **Dashboard: *Peak shaving*, *Setup* and *Connections* have their own view** — peak shaving was on *Phase guard*; the setup steps,
-  software versions and setup check, and the EV stop trigger, MQTT requests and notifications (*Connections*) were on *Settings*.
-- **Dashboard: *Settings* is now *Price guard*** — it only holds the price guard, and its tile shows the mode. Its address stays `advanced-settings`.
-- **Price guard status box fixed** — *Next negative price* always said *none in the price list*. The box now also says when there are no
-  prices yet, and why the guard does not act on *On*.
-- **Dashboard: every badge visible on the sub-views** — the badge row goes on to a second line instead of fading out at the right edge.
-- **Overview: *Strategies* starts with the strategy itself** — with Dashboard mode off, the *Strategies* heading and *Using Strategies* are
-  hidden; in Dashboard mode they still show.
-- **Overview: *Using Charge* and *Using Sell*** — an info row under both headings opens a popup with every setting, the power used and an
-  example, like *Using Charge Deadline*.
-- **Setup view: clearer buttons** — *Show onboarding details*, *Show software version details* and *Show setup details*; each changes to
-  *Hide …* while it is open.
-- **Dashboard: *Logging* is now *Node-RED log*** — the view shows the log of the HBC+ flows in Node-RED. Its address stays
-  `problem-solver`.
+- **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Price guard*, *Connections*,
+  *PID Control*, *Node-RED log* and *Setup* are sub-views. You open them with three rows of tiles under *Settings & details* on the
+  Overview, and each tile shows a status, such as the SoC, the guard mode or the savings this month. The back arrow returns to where
+  you were. The addresses of the existing views stay the same, so links keep working.
+- **Dashboard: new and renamed views** — *Peak shaving* was part of *Phase guard*. *Setup* (setup steps, software versions, setup check)
+  and *Connections* (EV stop trigger, MQTT requests, notifications) were part of *Settings*. What was left of *Settings* is now
+  *Price guard*, and *Logging* is now *Node-RED log*.
+- **Dashboard: moved sections** — *Round-trip efficiency*, with the suggested *Minimum spread* and *Wear cost*, moved from *Savings* to
+  *Batteries*. *Battery phase test* moved from *Batteries* to *Phase guard*; the messages that point to it (`hbc_battery.yaml`) follow.
+- **Node-RED log: errors and warnings listed** — the view lists those of the last 10 minutes, with how often and when, also without
+  *Live*. The tile on the Overview shows how many there are, or *ok*.
 - **Node-RED log tile says *not running*** — within 2.5 minutes after Node-RED stops. HBC+ now sends its health every minute instead
   of every 5, and `sensor.hbc_health` is unavailable after 2.5 minutes without it instead of 15. Update the Start flow and
   `hbc_control.yaml` together: with an older Start flow the tile says *not running* in between.
-- **Node-RED log view lists the errors and warnings** — of the last 10 minutes, with how often and when. The tile counted them, but
-  the view only showed the last control cycle while *Live* was on.
-- **A restart of Home Assistant no longer counts as errors** — *Connection lost*, and an entity that is not found while there is no
-  connection, are treated like other short drops: a warning only when the connection stays away for 3 minutes.
-- **Dashboard links** — the links between views stay in the dashboard you are in, also when it has another URL than
+- **Price chart: price class always visible** — a quarter in which feeding in costs money has a purple dot below its bar
+  instead of a purple bar, so you see whether it is cheap, regular or expensive. Additional quarters are light green.
+- **Overview: *Using Charge* and *Using Sell*** — an info row under both headings opens a popup with every setting, the power used and an
+  example, like *Using Charge Deadline*.
+- **Overview: *Strategies* starts with the strategy itself** — with Dashboard mode off, the *Strategies* heading and *Using Strategies* are
+  hidden; in Dashboard mode they still show.
+- **Clearer names for buttons and rows** — *Show onboarding details*, *Show software version details* and *Show setup details* on *Setup*,
+  *Show phase details* under *Battery phase test*; each changes to *Hide …* while it is open. *Battery details* is now *Battery round-trip
+  details*. The folded rows for efficiency, calibration and load forecast show only their name; tap a row for the values.
+- **Every badge visible on the sub-views** — the badge row goes on to a second line instead of scrolling past the right edge. *PID Control*
+  and *Node-RED log* have the same badges as the other views.
+- **Info & guides without the *Logging* link** — the *Node-RED log* tile opens that view.
+- **Dashboard links** — the links between views stay in the dashboard you are in, so its URL no longer has to be
   `home-battery-control-plus`.
 - **UI eXtension replaces card-mod** — the dashboard styling now comes from UI eXtension (UIX), which loads before the cards.
   With card-mod the dashboard sometimes missed its colours and frames, with an empty round badge next to the clock, until you
   opened another dashboard. The dashboard keeps its `card_mod:` keys, which UI eXtension reads too, so card-mod still works.
   `sensor.hbc_marketplace` accepts either one; *Software versions* recommends UI eXtension when it finds card-mod. The
   installation guide has the steps.
-- **Docs** — the installation guide, *HBC+ for dummies* and the Node-RED README are updated to v1.4. New in the installation
-  guide: *From card-mod to UI eXtension*, with how to check for an `extra_module_url` line, and what to do when the dashboard
-  shows no colours or frames.
+- **Docs** — all guides describe v1.4. New in the installation guide: *From card-mod to UI eXtension*, with how to check for an
+  `extra_module_url` line, and what to do when the dashboard shows no colours or frames.
+
+### Fixed
+- **Price guard status box** — *Next negative price* always said *none in the price list*. The box now also says when there are no
+  prices yet, and why the guard does not act on *On*.
+- **A restart of Home Assistant no longer counts as errors** — *Connection lost*, and an entity that is not found while there is no
+  connection, are treated like other short drops: a warning only when the connection stays away for 3 minutes.
+- **Dashboard version check** — *Software versions* now takes the release to compare with from the dashboard's own version instead of
+  a separate number, so it only says *Dashboard … does not match* when the versions really differ.
 
 ## [1.3.2] – 24 December 2026
 

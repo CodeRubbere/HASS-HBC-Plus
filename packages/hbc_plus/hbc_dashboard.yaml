@@ -88,7 +88,7 @@ input_boolean:
     name: "HBC+ show phase test details"
     icon: mdi:sine-wave
     initial: false   # collapsed by default: off after every HA restart
-    # on: the Batteries view shows the table of the battery phase test
+    # on: the Phase guard view shows the table of the battery phase test
   hbc_show_selftest_details:
     name: "HBC+ show self-test details"
     icon: mdi:clipboard-text-outline

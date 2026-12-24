@@ -12,13 +12,11 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Huidige versie: v1.3.2** (24 december 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.3](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.nl.md) · [Changelog](CHANGELOG.nl.md)
-
-**Volgende: v1.4**, gepland (datum volgt): Price kan ook laden in gewone kwartieren tussen goedkope, en UI eXtension vervangt card-mod voor de opmaak van het dashboard · [Nieuw in v1.4](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v14)
+**Huidige versie: v1.4.0** (30 december 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.4](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.nl.md) · [Changelog](CHANGELOG.nl.md)
 
 **Installeren:** [Installatiehandleiding](docs/installatie.nl.md) (vereisten, nieuwe installatie, bijwerken, overstappen van HBC)
 
-> 🇬🇧 English: [README.md](README.md) · [installation guide](docs/installation.en.md) · [user guide](docs/user-guide.en.md) · [release notes v1.3](docs/release-notes/v1.3.md) · [changelog](CHANGELOG.md)
+> 🇬🇧 English: [README.md](README.md) · [installation guide](docs/installation.en.md) · [user guide](docs/user-guide.en.md) · [release notes v1.4](docs/release-notes/v1.4.md) · [changelog](CHANGELOG.md)
 
 ## Credits
 
@@ -44,6 +42,14 @@ Batterijpackages bijgedragen door de community:
 - **Verbeteringen in veiligheid, performance en stabiliteit** (een fail-safe fasebewaking op *Enforce*, een *Full stop* als de batterijen een fase overbelast houden, een heartbeat-fallback die alleen werkende regelcycli telt, batterijwaarden die nooit NaN worden, waarschuwingen en fouten die altijd in het Node-RED-log en `sensor.hbc_health` komen, minder Modbus-schrijfacties, één snelle leesnode, bugfixes).
 
 Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faseregels. Alleen *Enforce* past ze toe.
+
+**Nieuw in v1.4**:
+
+- **Extra kwartieren toevoegen indien nodig** — Price kan ook laden in gewone kwartieren tussen goedkope, als de goedkope kwartieren de batterijen niet vol krijgen. Standaard uit.
+- **Stoppen als het doel is bereikt** — bij *Manual* kunnen Charge en Sell definitief stoppen zodra hun doel is bereikt. Standaard uit.
+- **Eén Overzicht in plaats van tabbladen** — tegels onder *Instellingen & details* tonen de status van elke andere weergave en openen die.
+- **Duidelijkere waarschuwingen** — HBC+ noemt dubbele Node-RED-tabbladen, en de tegel *Node-RED log* zegt het als Node-RED niet draait.
+- **UI eXtension vervangt card-mod** voor de opmaak van het dashboard; card-mod blijft werken.
 
 **Nieuw in v1.3**:
 
@@ -95,7 +101,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **MQTT**: de MQTT-integratie in HA met een broker.
 - **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP).
 - **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname.
-- **Dashboard-URL**: `home-battery-control-plus`, zodat de knoppen die andere weergaven openen werken. De naam maakt niet uit; de URL kun je later niet meer wijzigen.
+- **Dashboard-URL**: `home-battery-control-plus`, zoals in de handleidingen. Sinds v1.4 werken de knoppen ook met een andere URL; de URL kun je later niet meer wijzigen.
 - **Dashboard**: `apexcharts-card` (2.3 of nieuwer), `UI eXtension` (vervangt `card-mod`), `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
 - **Prijzen**: de [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours)-macro (Marketplace) en een prijsintegratie, voor Price en Charge Deadline.
 - **Optioneel**: een zonnevoorspelling (bijvoorbeeld Forecast.Solar of Solcast) voor het laaddoel *solar forecast* en de zon-check van de batterijkalibratie; de Workday-integratie (`binary_sensor.workday_sensor`), zodat de voorspelling van het huisverbruik een feestdag als weekenddag telt; een maandpiek-sensor (`sensor.p1_meter_peak_demand_current_month`, een HomeWizard P1 heeft hem) voor *Follow month peak*.
@@ -121,8 +127,8 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 3. **Maak een back-up** van Node-RED (*Export → All flows*) en Home Assistant.
 4. Controleer dat `configuration.yaml` onder `homeassistant:` de regel `packages: !include_dir_named packages` heeft. Kopieer de map `packages/hbc_plus/` en `packages/hbc_config.yaml` naar de map `packages/` van HA, en `www/hbc-plus/` naar de map `www/` van HA. Andere namen voor je P1-sensoren? Stel ze in `hbc_config.yaml` in (optie A of B). Controleer de configuratie, herstart HA en draai één keer het script **HBC+ phase guard: apply defaults**.
 5. Importeer `node-red/hbc-plus-all-flows.json` in Node-RED, controleer dat de servernode *HA System* **Expose to global context** aan heeft, en deploy.
-6. Voeg een dashboard toe met de naam *Home Battery Control Plus* (**de URL moet `home-battery-control-plus` zijn**) met de inhoud van `dashboards/hbc_plus.nl.yaml` (Nederlands) of `dashboards/hbc_plus.yaml` (Engels), maak het *Alleen beheerder* (iedereen die het kan openen, kan de batterijen aansturen), stel de fase van elke batterij in op de subweergave **Batterijen** (*Instellingen* onder elke batterij), en de hoofdzekering en batterijgroep op de subweergave **Fasebewaking** (*Instellingen fasebewaking* → *Grenzen*).
-7. Stel *Notify targets* in op de subweergave **Koppelingen** en druk op *Send a test notification*; draai één keer de zelftest op de subweergave **Batteries** (*Fasetest batterijen* → *Fasen meten*).
+6. Voeg een dashboard toe met de naam *Home Battery Control Plus* (URL `home-battery-control-plus`) met de inhoud van `dashboards/hbc_plus.nl.yaml` (Nederlands) of `dashboards/hbc_plus.yaml` (Engels), maak het *Alleen beheerder* (iedereen die het kan openen, kan de batterijen aansturen), stel de fase van elke batterij in op de subweergave **Batterijen** (*Instellingen* onder elke batterij), en de hoofdzekering en batterijgroep op de subweergave **Fasebewaking** (*Instellingen fasebewaking* → *Grenzen*).
+7. Stel *Notify targets* in op de subweergave **Koppelingen** en druk op *Send a test notification*; draai één keer de zelftest op de subweergave **Fasebewaking** (*Fasetest batterijen* → *Fasen meten*).
 8. Druk op **HBC+** onder *Controller* op het Overzicht om HBC+ te laten sturen, en kies een *Control mode* (*Manual* → *Self-consumption* is een veilig begin).
 9. Laat de fasebewaking een paar dagen op **Monitor** draaien en zet hem daarna op **Enforce**.
 

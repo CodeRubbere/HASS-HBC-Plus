@@ -121,7 +121,7 @@ input_boolean:
     icon: mdi:battery-check-outline
     initial: false
 
-  # Charge and Sell | HBC+ v1.4: once the goal is reached, the strategy in 'Then use' becomes your own choice, so Charge or
+  # Charge and Sell | HBC+ v1.4: once the goal is reached, the strategy in 'Then switch to' becomes your own choice, so Charge or
   # Sell does not start again (automation hbc_goal_reached_stop). Only with control mode Manual. No 'initial': off on
   # first install, and your choice is kept.
   house_battery_strategy_charge_stop_at_goal:
@@ -2096,7 +2096,7 @@ automation:
   # ---- hbc_goal_reached (v1.4) ----
   # 'Stop after reaching the goal' for Charge and Sell. Node-RED (node 'Decided' in both flows) fires hbc_goal_reached once
   # the goal has been reached for 30 seconds with data from every battery, and again every 10 seconds until the strategy
-  # has changed. The strategy in 'Then use' is then written as an ordinary choice: the Strategy arbiter makes it the
+  # has changed. The strategy in 'Then switch to' is then written as an ordinary choice: the Strategy arbiter makes it the
   # new base and the dashboard follows. Not while anything else decides: Price, Schedule, an external controller,
   # Batterijplan, or a hold (calibration, Oscillation Guard, self-test, a flow of your own).
   - id: hbc_goal_reached_stop
