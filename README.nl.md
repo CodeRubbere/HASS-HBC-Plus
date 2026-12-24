@@ -84,7 +84,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 | Pad | Inhoud |
 | --- | --- |
 | `packages/` | Home Assistant-packages: de map `hbc_plus/` met zes bestanden — `hbc_control.yaml` (basis-helpers, Strategy arbiter, de fasebewuste heartbeat-fallback, meldingen), `hbc_prices.yaml` (Grid Clock-feed, prijsbewaking, Batterijplan-indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (fasebewaking, zelftest, batterijkalibratie), `hbc_savings.yaml` (besparing, voorspelling huisverbruik) en `hbc_dashboard.yaml` (dashboardhelpers) — en je eigen `hbc_config.yaml` |
-| `dashboards/hbc_plus.yaml` | Het dashboard *Home Battery Control Plus* (Engels): Overview, Batteries, PID Control, **Phase guard**, Savings, Settings en Logging |
+| `dashboards/hbc_plus.yaml` | Het dashboard *Home Battery Control Plus* (Engels): Overview, Batteries, **Phase guard**, Savings en Settings, met subweergaven voor Info & guides, Calibration & phase test, History, PID Control en Logging |
 | `dashboards/hbc_plus.nl.yaml` | Hetzelfde dashboard in het Nederlands (gebruik een van de twee) |
 | `custom_components/hbc_plus_drivers/` | v2.0: de integratie HBC+-batterijdrivers (batterijtype *HomePower*) met de drivers van HomePower in `homepower/`; kopieer hem naar de map `custom_components/` van HA als je hem gebruikt |
 | `www/hbc-plus/` | Het dashboardlogo; kopieer het naar de map `www/` van HA |
@@ -132,7 +132,7 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 4. Controleer dat `configuration.yaml` onder `homeassistant:` de regel `packages: !include_dir_named packages` heeft. Kopieer de map `packages/hbc_plus/` en `packages/hbc_config.yaml` naar de map `packages/` van HA, en `www/hbc-plus/` naar de map `www/` van HA. Andere namen voor je P1-sensoren? Stel ze in `hbc_config.yaml` in (optie A of B). Controleer de configuratie, herstart HA en draai één keer het script **HBC+ phase guard: apply defaults**.
 5. Importeer `node-red/hbc-plus-all-flows.json` in Node-RED, controleer dat de servernode *HA System* **Expose to global context** aan heeft, en deploy.
 6. Voeg een dashboard toe met de naam *Home Battery Control Plus* (**de URL moet `home-battery-control-plus` zijn**) met de inhoud van `dashboards/hbc_plus.nl.yaml` (Nederlands) of `dashboards/hbc_plus.yaml` (Engels), maak het *Alleen beheerder* (iedereen die het kan openen, kan de batterijen aansturen), stel de fase van elke batterij in op het tabblad **Batteries** (*Settings* onder elke batterij), en de hoofdzekering en batterijgroep op het tabblad **Phase guard** (*Phase guard settings* → *Limits*).
-7. Stel *Notify targets* in op het tabblad **Settings** en druk op *Send a test notification*; draai één keer de zelftest op het tabblad **Batteries** (*Fasetest batterijen* → *Fasen meten*).
+7. Stel *Notify targets* in op het tabblad **Settings** en druk op *Send a test notification*; draai één keer de zelftest op het tabblad **Batteries** (*Kalibratie en fasetest* → *Fasen meten*).
 8. Druk op **HBC+** onder *Controller* op het Overzicht om HBC+ te laten sturen, en kies een *Control mode* (*Manual* → *Self-consumption* is een veilig begin).
 9. Laat de fasebewaking een paar dagen op **Monitor** draaien en zet hem daarna op **Enforce**.
 

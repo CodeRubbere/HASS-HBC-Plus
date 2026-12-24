@@ -84,7 +84,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 | Path | Contents |
 | --- | --- |
 | `packages/` | Home Assistant packages: the folder `hbc_plus/` with six files — `hbc_control.yaml` (core helpers, Strategy arbiter, the phase-aware heartbeat fallback, notifications), `hbc_prices.yaml` (Grid Clock feed, price guard, Batterijplan indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, setup self-test, battery calibration), `hbc_savings.yaml` (savings, load forecast) and `hbc_dashboard.yaml` (dashboard helpers) — and your own `hbc_config.yaml` |
-| `dashboards/hbc_plus.yaml` | The *Home Battery Control Plus* dashboard: Overview, Batteries, PID Control, **Phase guard**, Savings, Settings and Logging |
+| `dashboards/hbc_plus.yaml` | The *Home Battery Control Plus* dashboard: Overview, Batteries, **Phase guard**, Savings and Settings, with sub-views for Info & guides, Calibration & phase test, History, PID Control and Logging |
 | `dashboards/hbc_plus.nl.yaml` | The same dashboard in Dutch (use one of the two) |
 | `custom_components/hbc_plus_drivers/` | v2.0: the HBC+ battery drivers integration (battery type *HomePower*) with HomePower's drivers in `homepower/`; copy it into your HA `custom_components/` folder when you use it |
 | `www/hbc-plus/` | The dashboard logo; copy it into your HA `www/` folder |
@@ -132,7 +132,7 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 4. Check that `configuration.yaml` has `packages: !include_dir_named packages` under `homeassistant:`. Copy the folder `packages/hbc_plus/` and `packages/hbc_config.yaml` to your HA `packages/` folder, and `www/hbc-plus/` to your HA `www/` folder. Different P1 sensor names? Set them in `hbc_config.yaml` (option A or B). Check the configuration, restart HA, and run the script **HBC+ phase guard: apply defaults** once.
 5. Import `node-red/hbc-plus-all-flows.json` in Node-RED, check that the *HA System* server node has **Expose to global context** on, and Deploy.
 6. Add a dashboard named *Home Battery Control Plus* (**the URL must be `home-battery-control-plus`**) with the contents of `dashboards/hbc_plus.yaml` (Dutch: `dashboards/hbc_plus.nl.yaml`), make it *Admin only* (anyone who can open it can steer the batteries), set the phase of each battery on the **Batteries** view (*Settings* under each battery), and grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*).
-7. Set *Notify targets* on the **Settings** view and press *Send a test notification*; run the self-test once on the **Batteries** view (*Battery phase test* → *Measure phases*).
+7. Set *Notify targets* on the **Settings** view and press *Send a test notification*; run the self-test once on the **Batteries** view (*Calibration & phase test* → *Measure phases*).
 8. Press **HBC+** under *Controller* on the Overview to let HBC+ steer, and pick a *Control mode* (*Manual* → *Self-consumption* is a safe start).
 9. Run the phase guard in **Monitor** for a few days, then switch to **Enforce**.
 

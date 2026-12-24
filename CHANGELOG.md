@@ -66,6 +66,11 @@ user guide; a migration script copies your settings.
   and the quarters where they differ (`sensor.hbc_replay_day`).
 
 ### Changed
+- **Dashboard: five tabs, five sub-views** — *Info & guides*, *Calibration & phase test* (new view `battery-tests`), *History*, *PID Control*
+  and *Logging* are sub-views with a back arrow, opened from the Overview badge, *Batteries*, *Savings* and *Settings* (*Advanced*).
+  They show only the badges *Health* and *Controller* (Logging also *Live*). *Batteries* has a new status box for calibration
+  and the phase test. The existing addresses stay the same. `input_boolean.hbc_show_info` is gone: *Info & guides* is one view
+  instead of a block in four places.
 - **Dutch texts in plainer language** — labels and explanations on the Dutch dashboard, and the terms in the Dutch guides. The
   phase guard messages and the elapsed time in error messages on the Dutch dashboard are now in Dutch too. The buttons are
   unchanged. Both dashboards now say nine setup steps instead of six. Text only.

@@ -121,7 +121,7 @@ Daarna:
 - **Fase van elke batterij** — open op het tabblad **Batterijen** *Instellingen B1* (B2, B3 …) onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
 - **Zekeringen** — open op het tabblad **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: *Hoofdzekering per fase* is de hoofdzekering in je meterkast, *Batterijgroep* is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
 - **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`; de notify-entiteit `notify.mijn_telefoon` werkt ook) en druk op **Test**. Je hoort een bericht te krijgen.
-- **Zelftest** — druk op het tabblad **Batterijen**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle … controles geslaagd* onder *Installatiecontrole* op het tabblad **Instellingen**.
+- **Zelftest** — open op het tabblad **Batterijen** *Kalibratie en fasetest* en druk op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle … controles geslaagd* onder *Installatiecontrole* op het tabblad **Instellingen**.
 
 ### Starten!
 
@@ -210,7 +210,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 
 **De grijze regels met ⓘ** openen een korte uitleg met een voorbeeld. **Regels met ⌄** klappen instellingen uit die je zelden wijzigt. Wat je openklapt, klapt na 5 minuten vanzelf weer dicht.
 
-**Dashboard mode** (staat na elke herstart aan) houdt het Overzicht rustig: alleen wat je moet zien. De badges staan in twee rijen: bovenaan wat HBC+ doet, eronder de schakelaars. Druk op *Configure* om alle instellingen te zien en op *Dashboard* om terug te gaan; met de badges *Batterijen*, *Prijzen* en *Strategieën* zie je een extra kolom (amber zolang hij open is). Met *Info en handleidingen* toon of verberg je de links naar de handleidingen.
+**Dashboard mode** (staat na elke herstart aan) houdt het Overzicht rustig: alleen wat je moet zien. De badges staan in twee rijen: bovenaan wat HBC+ doet, eronder de schakelaars. Druk op *Configure* om alle instellingen te zien en op *Dashboard* om terug te gaan; met de badges *Batterijen*, *Prijzen* en *Strategieën* zie je een extra kolom (amber zolang hij open is). Met *Info en handleidingen* open je de links naar de handleidingen.
 
 **Blauw kader = wat er nu draait.** De kaart met een blauw kader is wat HBC+ nu doet: het actieve tijdvak (*Schedule*), de prijsklasse van dit kwartier (*Price*) en de strategie in de kolom *Strategieën*. In Dashboard mode toont die kolom alleen de strategie die draait.
 
@@ -219,12 +219,12 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 | Tabblad | Wat je er vindt |
 | --- | --- |
 | **Overzicht** | Wie beslist, de control mode en zijn instellingen, prijzen, meldingen, wat er nu gebeurt |
-| **Batterijen** | Elke batterij (laadtoestand, vermogen, fase), de zelftest en de batterijkalibratie |
-| **PID-regeling** | Hoe soepel Self-consumption regelt (laat het op preset *Safe*) |
+| **Batterijen** | Elke batterij (laadtoestand, vermogen, fase), met *Kalibratie en fasetest* één tik ver |
+| **PID-regeling** (onder *Instellingen*, *Geavanceerd*) | Hoe soepel Self-consumption regelt (laat het op preset *Safe*) |
 | **Fasebewaking** | Elke fase tegenover zijn zekering, en de netgrenzen voor een capaciteitstarief |
-| **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar |
+| **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar; onderaan *Historie en replay* |
 | **Instellingen** | Installatie, versies, meldingen, EV-stoptrigger, fasebewaking en prijsbewaking |
-| **Logging** | Om problemen op te lossen: wat HBC+ besliste en waarom |
+| **Logging** (onder *Instellingen*, *Geavanceerd*) | Om problemen op te lossen: wat HBC+ besliste en waarom |
 
 ---
 
@@ -252,7 +252,7 @@ Alle details: [Overstappen van HBC](gebruikershandleiding.nl.md#overstappen-van-
 | Onder *Softwareversies* staat *… te controleren* | Een deel van HBC+ is van een andere versie: kopieer alle bestanden van dezelfde release opnieuw |
 | Er komt geen testmelding | Controleer de naam onder *Meldingsdoelen*: die moet precies je notify-actie of notify-entiteit zijn |
 
-Kom je er niet uit? Open het tabblad **Logging** en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Kom je er niet uit? Open **Logging** (onder *Instellingen*, *Geavanceerd*) en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
 ---
 

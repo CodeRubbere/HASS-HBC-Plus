@@ -121,7 +121,7 @@ Then:
 - **Phase of each battery** — on the **Batteries** view, open *B1 settings* (B2, B3 …) under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
 - **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
 - **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`; the notify entity `notify.my_phone` works too) and press **Test**. You should get a message.
-- **Self-test** — on the **Batteries** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All … checks passed* under *Setup check* on the **Settings** view.
+- **Self-test** — on the **Batteries** view, open *Calibration & phase test* and press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All … checks passed* under *Setup check* on the **Settings** view.
 
 ### Go!
 
@@ -210,7 +210,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 
 **The grey lines with ⓘ** open a short explanation with an example. **Rows with ⌄** fold out settings you rarely change. Anything you fold open folds back by itself after 5 minutes.
 
-**Dashboard mode** (on after every restart) keeps the Overview calm: only what you need to see. The badges sit in two rows: what HBC+ does on top, switches below. Press *Configure* to see all settings and *Dashboard* to go back; the *Batteries*, *Prices* and *Strategies* badges show an extra column (amber while open). *Info & guides* shows or hides the links to the guides.
+**Dashboard mode** (on after every restart) keeps the Overview calm: only what you need to see. The badges sit in two rows: what HBC+ does on top, switches below. Press *Configure* to see all settings and *Dashboard* to go back; the *Batteries*, *Prices* and *Strategies* badges show an extra column (amber while open). *Info & guides* opens the links to the guides.
 
 **Blue frame = what runs now.** The card with a blue frame is what HBC+ does right now: the active period (*Schedule*), the price class of this quarter (*Price*) and the strategy in the *Strategies* column. In Dashboard mode that column shows only the strategy that runs.
 
@@ -219,12 +219,12 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 | View | What you find there |
 | --- | --- |
 | **Overview** | Who decides, the control mode and its settings, prices, alerts, what happens now |
-| **Batteries** | Each battery (charge level, power, phase), the self-test and battery calibration |
-| **PID Control** | How smoothly Self-consumption steers (leave it on preset *Safe*) |
+| **Batteries** | Each battery (charge level, power, phase), with *Calibration & phase test* one tap away |
+| **PID Control** (under *Settings*, *Advanced*) | How smoothly Self-consumption steers (leave it on preset *Safe*) |
 | **Phase guard** | Each phase against its fuse, and the grid limits for a capacity tariff |
-| **Savings** | What the batteries saved you: today, this month, this year |
+| **Savings** | What the batteries saved you: today, this month, this year; at the bottom *History & replay* |
 | **Settings** | Setup, versions, notifications, EV stop trigger, phase guard and price guard |
-| **Logging** | For troubleshooting: what HBC+ decided and why |
+| **Logging** (under *Settings*, *Advanced*) | For troubleshooting: what HBC+ decided and why |
 
 ---
 
@@ -252,7 +252,7 @@ Full details: [Migrating from HBC](user-guide.en.md#migrating-from-hbc).
 | A box says *… to check* under *Software versions* | One part of HBC+ is of another version: copy all files of the same release again |
 | No test notification arrives | Check the name in *Notify targets*: it must be exactly your notify action or notify entity |
 
-Still stuck? Open the **Logging** view and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Questions or bugs: [open an issue](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Still stuck? Open **Logging** (under *Settings*, *Advanced*) and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Questions or bugs: [open an issue](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
 ---
 

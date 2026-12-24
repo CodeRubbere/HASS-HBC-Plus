@@ -38,7 +38,7 @@
 # HBC+ v1.3 - setup self-test (F8)
 #
 # Two parts: the setup check (Settings view, Run setup check) checks that everything HBC+ needs is there and
-# working; the battery phase test (Batteries view, Measure phases) runs that check first and then measures per
+# working; the battery phase test (sub-view Calibration & phase test, Measure phases) runs that check first and then measures per
 # battery which phase it is connected to.
 #
 #   script.hbc_selftest_run             run the test (field phase_detection, default true)
@@ -724,7 +724,7 @@ template:
             {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'warning')
                | rejectattr('id', 'in', skip) | list
                + ([{'id': 'phase_map', 'label': 'Phase map', 'result': 'warning',
-                    'info': ch ~ (' battery' if ch == 1 else ' batteries') ~ ' measured on another phase than set: check and apply the phase map on the Batteries view'}]
+                    'info': ch ~ (' battery' if ch == 1 else ' batteries') ~ ' measured on another phase than set: check and apply the phase map under Batteries, Calibration & phase test'}]
                   if ch > 0 else []) }}
 
   # ---- hbc_calibration ----
@@ -906,7 +906,7 @@ template:
               {%- endif -%}
             {%- endfor -%}
             {{ ns.b }}
-          # v1.3 2026-11-30: one-line summary of the settings, for the folded Settings row on the Batteries view.
+          # v1.3 2026-11-30: one-line summary of the settings, for the folded Settings row on the sub-view Calibration & phase test.
           settings: >-
             {{ states('input_select.house_battery_calibration_mode') }} · after
             {{ states('input_number.house_battery_calibration_days') | int(14) }} days · full by
@@ -2781,7 +2781,7 @@ script:
             data:
               value: ""
 
-  # v1.3 2026-11-30: "Calibrate now" on the Batteries view. Plans a calibration block that starts now, so the
+  # v1.3 2026-11-30: "Calibrate now" on the sub-view Calibration & phase test. Plans a calibration block that starts now, so the
   # usual automations take over: "calibration: start" saves the settings, sets the cutoff to 100 % and holds
   # Charge Deadline for the block; "calibration: finish" ends it when full, after the block, on a manual strategy
   # choice or a restart, and puts everything back. Charges from the grid at today's prices.
@@ -3034,7 +3034,7 @@ script:
             {%- endif -%}
             {%- endfor %}
 
-            Run the self-test (Batteries view) before you leave Full stop.
+            Run the self-test (Batteries, Calibration & phase test) before you leave Full stop.
 automation:
   # ---- hbc_phase_guard ----
 # Safety settings changed (HBC+ 2026-11-15). Home Assistant has no per-entity permissions: every user, also a

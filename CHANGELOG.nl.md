@@ -69,6 +69,11 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   inhoud, de instellingen van het model en de kwartieren waarin ze verschillen (`sensor.hbc_replay_day`).
 
 ### Gewijzigd
+- **Dashboard: vijf tabbladen, vijf subweergaven** — *Info en handleidingen*, *Kalibratie en fasetest* (nieuwe view `battery-tests`),
+  *Historie*, *PID-regeling* en *Logging* zijn subweergaven met een pijl terug, die je opent met de badge op het Overzicht of vanaf
+  *Batterijen*, *Besparing* en *Instellingen* (*Geavanceerd*). Ze tonen alleen de badges *Gezondheid* en *Controller* (Logging ook
+  *Live*). *Batterijen* heeft een nieuw statusvak voor kalibratie en fasetest. De bestaande adressen blijven gelijk.
+  `input_boolean.hbc_show_info` is weg: *Info en handleidingen* is één view in plaats van een blok op vier plekken.
 - **Nederlandse teksten in gewonere taal** — labels en uitleg op het Nederlandse dashboard, en de termen in de Nederlandse
   handleidingen. Onder meer *Minimum spread* heet nu *Minimaal prijsverschil*, *Netzekering per fase* *Hoofdzekering per fase*,
   *Venster vanaf* *Laden vanaf* en *Netvermogensgrens afname* *Maximale afname*. De meldingen van de fasebewaking en de tijdsduur

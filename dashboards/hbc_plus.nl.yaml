@@ -503,18 +503,15 @@
                   border: 2px solid #ffc107 !important;
                 }
         - type: entity
-          entity: input_boolean.hbc_show_info
+          entity: sensor.hbc_time
           name: Info en handleidingen
           icon: mdi:book-open-page-variant
           show_name: true
           show_state: false
           show_icon: true
           tap_action:
-            action: toggle
-          visibility:
-            - condition: state
-              entity: input_boolean.hbc_show_info
-              state: 'off'
+            action: navigate
+            navigation_path: /home-battery-control-plus/info
           card_mod:
             style:
               .: |
@@ -526,33 +523,6 @@
               ha-badge$: |
                 .badge {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-        - type: entity
-          entity: input_boolean.hbc_show_info
-          name: Info en handleidingen
-          icon: mdi:book-open-page-variant
-          show_name: true
-          show_state: false
-          show_icon: true
-          color: amber
-          tap_action:
-            action: toggle
-          visibility:
-            - condition: state
-              entity: input_boolean.hbc_show_info
-              state: 'on'
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(255, 193, 7, 0.15);
-                  --ha-card-border-color: #ffc107;
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(255, 193, 7, 0.15) !important;
-                  border: 2px solid #ffc107 !important;
                 }
       sections:
         - type: grid
@@ -1363,7 +1333,7 @@
                 {% if items | rejectattr('id', 'eq', 'phase_map') | list
                 %}[Open Instellingen](/home-battery-control-plus/advanced-settings){% endif %}{%
                 if items | selectattr('id', 'eq', 'phase_map') | list %}
-                [Open Batterijen](/home-battery-control-plus/batteries){% endif %}
+                [Open Kalibratie en fasetest](/home-battery-control-plus/battery-tests){% endif %}
               visibility:
                 - condition: state
                   entity: input_boolean.hbc_show_selftest_details
@@ -6837,92 +6807,6 @@
                     background: rgba(var(--rgb-primary-color), 0.15) !important;
                     border: 2px solid var(--primary-color) !important;
                   }
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              heading: Info en handleidingen
-              heading_style: title
-              icon: mdi:book-open-page-variant
-              grid_options:
-                rows: 1
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:book-open-variant
-              heading: Gebruikershandleiding
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:help-circle-outline
-              heading: Problemen oplossen
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:spider
-              heading_style: subtitle
-              tap_action:
-                action: navigate
-                navigation_path: /home-battery-control-plus/problem-solver
-              heading: Logging
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              content: -----
-              text_only: true
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:star-check-outline
-              heading: Bevalt HBC+? Geef het een ster
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
-              text_only: true
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:coffee-outline
-              heading: Blij met HBC+? Steun het via Ko-fi
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://ko-fi.com/I1C32BQGZP
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
-              text_only: true
         - type: grid
           cards:
             - type: heading
@@ -7223,191 +7107,6 @@
                       vertical-align: -0.3em;
                       line-height: 1;
                     }
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              heading: Info en handleidingen
-              heading_style: title
-              icon: mdi:book-open-page-variant
-              grid_options:
-                rows: 1
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              icon: mdi:book-open-variant
-              heading: Gebruikershandleiding
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              icon: mdi:help-circle-outline
-              heading: Problemen oplossen
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              icon: mdi:spider
-              heading_style: subtitle
-              tap_action:
-                action: navigate
-                navigation_path: /home-battery-control-plus/problem-solver
-              heading: Logging
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              content: -----
-              text_only: true
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              icon: mdi:star-check-outline
-              heading: Bevalt HBC+? Geef het een ster
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
-              text_only: true
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              icon: mdi:coffee-outline
-              heading: Blij met HBC+? Steun het via Ko-fi
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://ko-fi.com/I1C32BQGZP
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-                - condition: or
-                  conditions:
-                    - condition: state
-                      entity: input_select.hbc_master_mode
-                      state_not: Full control
-                    - condition: state
-                      entity: input_boolean.hbc_show_strategy
-                      state: 'off'
-                    - condition: state
-                      entity: sensor.hbc_steered_by
-                      state: HELIOS
-              content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
-              text_only: true
           visibility:
             - condition: state
               entity: input_boolean.house_battery_control_show_price_list
@@ -9022,114 +8721,149 @@
                         - Schedule
                         - Price
                         - External
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              heading: Info en handleidingen
-              heading_style: title
-              icon: mdi:book-open-page-variant
-              grid_options:
-                rows: 1
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:book-open-variant
-              heading: Gebruikershandleiding
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:help-circle-outline
-              heading: Problemen oplossen
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:spider
-              heading_style: subtitle
-              tap_action:
-                action: navigate
-                navigation_path: /home-battery-control-plus/problem-solver
-              heading: Logging
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              content: -----
-              text_only: true
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:star-check-outline
-              heading: Bevalt HBC+? Geef het een ster
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://github.com/CodeRubbere/HASS-HBC-Plus
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              content: '[![GitHub-sterren](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=social)](https://github.com/CodeRubbere/HASS-HBC-Plus)'
-              text_only: true
-            - type: heading
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              icon: mdi:coffee-outline
-              heading: Blij met HBC+? Steun het via Ko-fi
-              heading_style: subtitle
-              tap_action:
-                action: url
-                url_path: https://ko-fi.com/I1C32BQGZP
-            - type: markdown
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_info
-                  state: 'on'
-              content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
-              text_only: true
-        - type: grid
+      cards: []
+      header:
+        card:
+          type: markdown
+          text_only: true
+          content: |-
+            {%- set dash = '2.0.0' -%} <center><img
+              src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
+              Battery Control Plus" height="72"></center>
+      max_columns: 4
+    - type: sections
+      title: Info en handleidingen
+      path: info
+      subview: true
+      back_path: /home-battery-control-plus/home-battery-control-plus
+      icon: mdi:book-open-page-variant
+      badges:
+        - type: entity
+          show_name: true
+          show_state: true
+          show_icon: true
+          entity: sensor.hbc_health
+          name: Gezondheid
+          icon: mdi:stethoscope
+          show_entity_picture: false
           visibility:
             - condition: state
-              entity: input_boolean.hbc_show_info
-              state: 'on'
+              entity: sensor.hbc_health
+              state: ok
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-border-color: var(--success-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  border: 2px solid var(--success-color) !important;
+                }
+        - type: entity
+          show_name: true
+          show_state: true
+          show_icon: true
+          entity: sensor.hbc_health
+          name: Gezondheid
+          icon: mdi:stethoscope
+          show_entity_picture: false
+          visibility:
             - condition: state
-              entity: input_boolean.hbc_show_batteries
-              state: 'off'
+              entity: sensor.hbc_health
+              state_not: ok
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-border-color: var(--error-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  border: 2px solid var(--error-color) !important;
+                }
+        - type: entity
+          entity: sensor.hbc_controller_shown
+          name: Controller
+          icon: mdi:steering
+          show_name: true
+          show_state: true
+          show_icon: true
+          tap_action:
+            action: more-info
+          visibility:
             - condition: state
-              entity: input_boolean.house_battery_control_show_price_list
-              state: 'off'
-            - condition: or
-              conditions:
-                - condition: state
-                  entity: input_select.hbc_master_mode
-                  state_not: Full control
-                - condition: state
-                  entity: input_boolean.hbc_show_strategy
-                  state: 'off'
-                - condition: state
-                  entity: sensor.hbc_steered_by
-                  state: HELIOS
+              entity: sensor.hbc_controller_shown
+              state: HBC+
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                  --ha-card-border-color: var(--primary-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+        - type: entity
+          entity: sensor.hbc_controller_shown
+          name: Controller
+          icon: mdi:battery-sync
+          show_name: true
+          show_state: true
+          show_icon: true
+          tap_action:
+            action: more-info
+          visibility:
+            - condition: state
+              entity: sensor.hbc_controller_shown
+              state: Battery
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                  --ha-card-border-color: var(--primary-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+        - type: entity
+          entity: sensor.hbc_controller_shown
+          name: Controller
+          icon: mdi:hand-pointing-right
+          show_name: true
+          show_state: true
+          show_icon: true
+          tap_action:
+            action: more-info
+          visibility:
+            - condition: state
+              entity: sensor.hbc_controller_shown
+              state: Manual
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                  --ha-card-border-color: var(--primary-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+      sections:
+        - type: grid
           cards:
             - type: heading
               heading: Info en handleidingen
@@ -9181,16 +8915,8 @@
             - type: markdown
               content: '[![Houd HBC+ opgeladen](https://img.shields.io/badge/Houd%20HBC%2B%20opgeladen-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)'
               text_only: true
+      max_columns: 3
       cards: []
-      header:
-        card:
-          type: markdown
-          text_only: true
-          content: |-
-            {%- set dash = '2.0.0' -%} <center><img
-              src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
-              Battery Control Plus" height="72"></center>
-      max_columns: 4
     - type: sections
       icon: mdi:math-integral-box
       path: self-consumption
@@ -9497,139 +9223,6 @@
                   background: rgba(var(--rgb-primary-color), 0.15) !important;
                   border: 2px solid var(--primary-color) !important;
                 }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_control_mode_shown
-          name: Control mode
-          tap_action:
-            action: more-info
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_control_state
-          show_entity_picture: false
-          name: Strategie
-          icon: mdi:strategy
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          entity: sensor.hbc_captar_quarter_used
-          name: Afname 15 min
-          icon: mdi:transmission-tower-export
-          show_name: true
-          show_state: true
-          show_icon: true
-          show_entity_picture: false
-          tap_action:
-            action: navigate
-            navigation_path: /home-battery-control-plus/phases
-          visibility:
-            - condition: state
-              entity: input_select.hbc_captar_limit_type
-              state: Quarter budget
-            - condition: state
-              entity: input_boolean.house_battery_control_has_power_limit_import
-              state: 'on'
-          card_mod:
-            style:
-              .: >
-                {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-                states.sensor.hbc_captar_allowed_power else {} -%}
-
-                {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-                100 or a.status | default('ok') != 'ok'
-                      else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                      else 'var(--success-color)' -%}
-                ha-badge {
-                  --hbc-badge-border: {{ c }};
-                  --ha-card-border-color: {{ c }};
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
-                }
-        - type: entity
-          entity: sensor.hbc_export_quarter_used
-          name: Injectie 15 min
-          icon: mdi:transmission-tower-import
-          show_name: true
-          show_state: true
-          show_icon: true
-          show_entity_picture: false
-          tap_action:
-            action: navigate
-            navigation_path: /home-battery-control-plus/phases
-          visibility:
-            - condition: state
-              entity: input_boolean.house_battery_control_has_power_limit_export
-              state: 'on'
-          card_mod:
-            style:
-              .: >
-                {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-                {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-                {%- set c = 'var(--error-color)' if u >= 100
-                      else 'var(--warning-color)' if f > 100
-                      else 'var(--success-color)' -%}
-                ha-badge {
-                  --hbc-badge-border: {{ c }};
-                  --ha-card-border-color: {{ c }};
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_time
-          show_entity_picture: false
-          name: Tijd
-          tap_action:
-            action: none
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
       header:
         layout: center
         badges_position: top
@@ -9645,7 +9238,8 @@
             _Self-consumption, Charge PV, Charge (geregeld), peak shaving en
             meer..._
           text_only: true
-      subview: false
+      subview: true
+      back_path: /home-battery-control-plus/advanced-settings
       max_columns: 3
     - type: sections
       title: Batterijen
@@ -9920,7 +9514,7 @@
             ### Batterijen
 
 
-            Levensduur, de fasetest en kalibratie; per batterij: fase, cutoffs en
+            Levensduur, kalibratie en de fasetest; per batterij: fase, cutoffs en
             maximaal vermogen.
       cards: []
       sections:
@@ -10296,584 +9890,46 @@
                   ha-card {
                     border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                   }
-        - type: grid
-          cards:
             - type: heading
-              heading: Batterijkalibratie
+              heading: Kalibratie en fasetest
               heading_style: title
+              icon: mdi:clipboard-check-outline
               grid_options:
                 rows: 1
-              icon: mdi:battery-sync
-            - type: heading
-              icon: mdi:information
-              heading: Hoe kalibratie werkt
-              heading_style: subtitle
-              tap_action:
-                action: fire-dom-event
-                browser_mod:
-                  service: browser_mod.popup
-                  data:
-                    title: Hoe kalibratie werkt
-                    content:
-                      type: markdown
-                      card_mod:
-                        style: |
-                          ha-card { color: var(--secondary-text-color); }
-                      content: >-
-                        **Zorgt dat het laadpercentage blijft kloppen.**
-
-
-                        In de winter wordt een batterij soms wekenlang niet vol,
-                        en dan klopt het laadpercentage niet meer. Als een
-                        batterij langer dan *Kalibreren na* (standaard 14 dagen)
-                        niet vol is geweest, laadt HBC+ die één keer tot 100 %.
-
-
-                        Om 15:05, als de prijzen van morgen binnen zijn, kijkt
-                        HBC+ welke batterijen aan de beurt zijn. Als de zon ze
-                        morgen vol krijgt, plant HBC+ niets. Anders kiest HBC+
-                        het goedkoopste blok tussen 00:00 en *Vol om* en stuurt je
-                        een melding. Daarna zet HBC+ alle instellingen terug. Op
-                        *Notify* krijg je alleen de melding.
-
-
-                        [Meer in de
-                        gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#batterijkalibratie)
-              card_mod:
-                style: >
-                  .container:focus, .container:focus-visible,
-                  [role="button"]:focus,
-
-                  [role="button"]:focus-visible, ha-card:focus-visible {
-                    outline: none !important;
-                    box-shadow: none !important;
-                  }
             - type: markdown
               text_only: true
-              content: >-
-                {%- set n = [states('input_number.house_battery_count') | int(0),
-                6] | min -%}
-
-                {%- set lim =
-                states('input_number.house_battery_calibration_days') | int(14)
-                -%}
-
-                {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
-                {} -%}
-
-                {%- set mode =
-                states('input_select.house_battery_calibration_mode') -%}
-
+              content: |-
                 {%- set raw = states('input_text.hbc_calibration_state') -%}
-
-                {%- set j = raw | from_json if raw.startswith('{') else {} -%}
-
-                {%- set b = j.get('b', []) | map('string') | map('regex_replace',
-                '^', 'B') | join(', ') -%}
-
-                {%- set p = j.get('p', 'idle') -%}
-
-                {%- set full_by =
-                states('input_datetime.house_battery_calibration_deadline')[:5]
-                -%}
-
-                {%- set due = (state_attr('sensor.hbc_calibration_due',
-                'batteries') or []) | map('string') | map('regex_replace', '^',
-                'B') | list -%}
-
-                {%- set ns = namespace(id=none, d=-1) -%}
-
-                {%- for i in range(1, n + 1) -%}{%- set d = days.get('B' ~ i) -%}
-                  {%- if d is not none and d > ns.d -%}{%- set ns.id = 'B' ~ i -%}{%- set ns.d = d -%}{%- endif -%}
-                {%- endfor -%}
-
-                {%- if mode == 'Off' -%}
-
-                <ha-alert alert-type="info" title="Kalibratie staat uit"><br>Zet
-                <b>Modus</b> op Auto om HBC+ de batterijen te laten kalibreren, of
-                op Notify voor alleen een melding.</ha-alert>
-
-                {%- elif p == 'running' -%}
-
-                <ha-alert alert-type="warning" title="{{ b }} wordt
-                gekalibreerd"><br>Laden tot 100 % tot {{ j.get('e') }}. Daarna
-                zet HBC+ je instellingen terug.</ha-alert>
-
-                {%- elif p == 'planned' -%}
-
-                <ha-alert alert-type="info" title="{{ b }} kalibreert
-                vannacht"><br>{{ j.get('s') }}–{{ j.get('e') }}, het goedkoopste
-                blok vóór {{ full_by }}.</ha-alert>
-
-                {%- elif p == 'waiting_pv' -%}
-
-                <ha-alert alert-type="info" title="{{ b }} wacht op de zon"><br>De
-                zon van morgen zou {{ 'ze' if ',' in b else 'hem' }} moeten
-                vullen, dus er is geen nachtlading gepland.</ha-alert>
-
-                {%- elif p == 'gave_up' -%}
-
-                <ha-alert alert-type="error" title="{{ b }}: kalibratie
-                opgegeven"><br>Na 3 nachten geen volle lading. HBC+ probeert het
-                weer zodra de batterij vol is geweest.</ha-alert>
-
-                {%- elif due -%}
-
-                <ha-alert alert-type="warning" title="{{ due | join(', ') }}:
-                kalibratie nodig"><br>{{ 'Modus Notify: HBC+ stuurt alleen een
-                melding.' if mode == 'Notify' else 'HBC+ plant het om 15:05, zodra
-                de prijzen van morgen binnen zijn.' }}</ha-alert>
-
-                {%- elif ns.id -%}
-
-                {%- set left = (lim - ns.d) | round(0, 'ceil') | int -%}
-
-                <ha-alert alert-type="success" title="Geen kalibratie
-                nodig"><br><b>Volgende:</b> <font color="grey">{{ ns.id }} {{
-                ('over ' ~ left ~ ' dag' ~ ('en' if left != 1 else '')) if left >
-                0 else 'is vandaag aan de beurt' }}</font></ha-alert>
-
-                {%- else -%}
-
-                <ha-alert alert-type="success" title="Geen kalibratie
-                nodig"><br>Nog geen volle lading gezien: HBC+ begint te tellen bij
-                de eerste volle lading.</ha-alert>
-
-                {%- endif -%}
-            - type: tile
-              entity: script.hbc_calibration_now
-              name: Nu kalibreren
-              icon: mdi:battery-sync
-              hide_state: true
-              vertical: false
-              grid_options:
-                columns: full
-                rows: 1
-              tap_action:
-                action: perform-action
-                perform_action: script.hbc_calibration_now
-                confirmation:
-                  text: >-
-                    Nu tot 100 % laden, van het net tegen de prijzen van vandaag?
-                    HBC+ neemt elke batterij die aan de beurt is, of anders de
-                    batterij die het langst niet vol is geweest. Daarna zet HBC+
-                    je instellingen terug.
-              icon_tap_action:
-                action: perform-action
-                perform_action: script.hbc_calibration_now
-                confirmation:
-                  text: >-
-                    Nu tot 100 % laden, van het net tegen de prijzen van vandaag?
-                    HBC+ neemt elke batterij die aan de beurt is, of anders de
-                    batterij die het langst niet vol is geweest. Daarna zet HBC+
-                    je instellingen terug.
-              visibility:
-                - condition: state
-                  entity: input_select.house_battery_calibration_mode
-                  state_not: 'Off'
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-            - type: markdown
-              content: >-
-                {%- set n = [states('input_number.house_battery_count') | int(0),
-                6] | min -%}
-
-                {%- set lim =
-                states('input_number.house_battery_calibration_days') | int(14)
-                -%}
-
-                {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
-                {} -%}
-
-                {%- set cells = 16 -%}
-
-                <font color="grey">Dagen sinds laatst vol · grens {{ lim }}
-                dagen</font>
-
-                {% for i in range(1, n + 1) -%}
-
-                {%- set d = days.get('B' ~ i) -%}
-
-                <br><b>M{{ i }}</b>&nbsp;&nbsp;
-
-                {%- if d is none -%}
-
-                <font color="#5f6368">{{ '━' * cells }}</font>&nbsp;&nbsp;nog geen
-                volle lading gezien
-
-                {%- else -%}
-
-                {%- set k = [((d / lim) * cells) | round(0) | int, cells] | min if
-                lim > 0 else cells -%}
-
-                {%- set k = [k, 1] | max -%}
-
-                {%- set c = '#f44336' if d >= lim else ('#ff9800' if d >= lim - 3
-                else '#4caf50') -%}
-
-                {%- set left = (lim - d) | round(0, 'ceil') | int -%}
-
-                <font color="{{ c }}">{{ '━' * k }}</font><font color="#5f6368">{{
-                '━' * (cells - k) }}</font>&nbsp;&nbsp;{{ d | round(0) | int }} d
-                · {% if d >= lim %}<font color="#f44336"><b>aan de
-                beurt</b></font>{% else %}nog {{ left }} dag{{ 'en' if left != 1
-                }}{% endif %}
-
-                {%- endif -%}
-
-                {%- endfor %}
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-            - type: entities
-              entities:
-                - type: custom:fold-entity-row
-                  head:
-                    type: attribute
-                    entity: sensor.hbc_calibration_due
-                    attribute: settings
-                    name: Instellingen batterijkalibratie
-                    icon: mdi:cog-outline
-                    tap_action:
-                      action: fire-dom-event
-                      fold_row: true
-                    card_mod:
-                      style: |
-                        hui-generic-entity-row > * { display: none !important; }
-                  open: false
-                  padding: 0
-                  entities:
-                    - entity: input_select.house_battery_calibration_mode
-                      name: Modus
-                    - entity: input_number.house_battery_calibration_days
-                      name: Kalibreren na
-                    - entity: input_datetime.house_battery_calibration_deadline
-                      name: Vol om
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-        - type: grid
-          cards:
-            - type: heading
-              heading: Fasetest batterijen
-              heading_style: title
-              grid_options:
-                rows: 1
-              icon: mdi:sine-wave
-            - type: heading
-              icon: mdi:information
-              heading: Hoe de fasetest werkt
-              heading_style: subtitle
-              tap_action:
-                action: fire-dom-event
-                browser_mod:
-                  service: browser_mod.popup
-                  data:
-                    title: Hoe de fasetest werkt
-                    content:
-                      type: markdown
-                      card_mod:
-                        style: |
-                          ha-card { color: var(--secondary-text-color); }
-                      content: >-
-                        **Meet op welke fase elke batterij is aangesloten.**
-
-
-                        - Eén batterij tegelijk laadt ongeveer 35 s met 800 W;
-                        HBC+ ziet op welke fase het vermogen stijgt.
-
-                        - Het duurt 1 tot 3 minuten per batterij. Daarna neemt je
-                        strategie het weer over.
-
-                        - Eerst loopt de installatiecontrole van het tabblad
-                        Instellingen. Als die een probleem vindt dat de test
-                        hindert, wordt er niets gemeten.
-
-
-                        De test verandert je fasekaart nooit. Wijkt een gemeten
-                        fase af, dan verschijnt de knop **Fasekaart toepassen**.
-
-
-                        [Meer in de
-                        gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#zelftest-bij-installatie)
-              card_mod:
-                style: >
-                  .container:focus, .container:focus-visible,
-                  [role="button"]:focus,
-
-                  [role="button"]:focus-visible, ha-card:focus-visible {
-                    outline: none !important;
-                    box-shadow: none !important;
-                  }
-            - type: markdown
-              text_only: true
-              content: >-
-                {#- v1.3.1: phase test, part 2 of the self-test; keeps its own
-                result and date -#}
-
-                {%- set st = states('sensor.hbc_self_test_status') -%}
-
+                {%- set c = (raw | from_json if raw.startswith('{') else {}).get('p', 'idle') -%}
+                {%- set due = states('sensor.hbc_calibration_due') | int(0) -%}
+                {%- set off = is_state('input_select.house_battery_calibration_mode', 'Off') -%}
                 {%- set p = states('sensor.hbc_self_test_phases') -%}
-
-                {%- set bs = state_attr('sensor.hbc_self_test_phases',
-                'batteries') or [] -%}
-
-                {%- set why = state_attr('sensor.hbc_self_test_phases', 'reason')
-                or '' -%}
-
-                {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_phases',
-                'finished'), none) -%}
-
-                {%- set when = '' if ts is none else (('vandaag ' if ts |
-                timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
-                | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
-
-                {%- set ns = namespace(ids=[], lines=[], m=[]) -%}
-
-                {%- for b in bs -%}
-                  {%- set cur = states('input_select.hbc_' ~ (b.id | lower) ~ '_phase') -%}
-                  {%- set ns.m = ns.m + [b.id ~ ' ' ~ (b.measured if b.certain and b.measured else 'niet zeker')] -%}
-                  {%- if b.certain and b.measured in ['L1', 'L2', 'L3'] and cur in ['L1', 'L2', 'L3'] and b.measured != cur -%}
-                    {%- set ns.ids = ns.ids + [b.id] -%}
-                    {%- set ns.lines = ns.lines + ['<b>' ~ b.id ~ '</b>: fasekaart ' ~ cur ~ ', gemeten ' ~ b.measured ~ '. Druk op <b>Fasekaart toepassen</b>.'] -%}
-                  {%- endif -%}
-                {%- endfor -%}
-
-                {%- set last = '<br><b>Laatste test:</b> <font color="grey">' ~ when ~
-                '</font>' if when else '' -%}
-
-                {%- set meas = '<br><b>Gemeten:</b> <font color="grey">' ~ ns.m |
-                join(' · ') ~ '</font>' if ns.m else '' -%}
-
-                {%- if st == 'running' -%}
-
-                {%- if is_state_attr('sensor.hbc_self_test_status', 'step',
-                'phase_detection') -%}
-
-                <ha-alert alert-type="info"
-                title="Fasen meten"><br>Telkens laadt één batterij met 800 W.</ha-alert>
-
-                {%- else -%}
-
-                <ha-alert alert-type="info"
-                title="Installatiecontrole loopt"><br>Eerst wordt de installatie gecontroleerd…</ha-alert>
-
-                {%- endif -%}
-
-                {%- elif p in ['unknown', 'unavailable'] -%}
-
-                <ha-alert alert-type="info"
-                title="Fasen nog niet gemeten"><br>Druk na het installeren of wisselen van batterijen één keer op <b>Fasen meten</b>.</ha-alert>
-
-                {%- elif p in ['ok', 'mismatch'] -%}
-
-                <ha-alert alert-type="{{ 'warning' if ns.ids else 'success' }}"
-                title="{{ (ns.ids | join(', ') ~ ' op een andere fase') if ns.ids else
-                'Alle batterijen op de verwachte fase' }}">{{ meas }}{{ last }}{% for m in ns.lines
-                %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
-
-                {%- else -%}
-
-                <ha-alert alert-type="warning" title="{{ {'uncertain': 'Niet elke fase is zeker', 'skipped': 'Niet gemeten', 'not_started': 'Fasetest niet gestart', 'timeout': 'Fasetest duurde te lang', 'aborted': 'Fasetest gestopt', 'error': 'Fasetest mislukt'}.get(p,
-                'Fasetest: ' ~ p) }}">{{ meas }}{% if p == 'skipped'
-                %}<br><b>De installatiecontrole vond iets dat in de weg zit:</b> {{ why |
-                replace('not possible, see: ', '') }}. Los het op via het
-                tabblad Instellingen en meet dan opnieuw.{% elif p ==
-                'uncertain' %}<br>Meet opnieuw als het stroomverbruik in huis rustig is.{% elif why
-                %}<br><b>Reden:</b> {{ why }}{% endif %}{{ last }}{% for m in
-                ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
-
-                {%- endif -%}
-
-                {%- if p == 'skipped' and st != 'running' %}
-
-
-
-                [Open Instellingen](/home-battery-control-plus/advanced-settings)
-
-                {%- endif %}
+                {%- set ch = states('sensor.hbc_self_test_phase_changes') | int(0) -%}
+                {%- set meas = is_state_attr('sensor.hbc_self_test_status', 'step', 'phase_detection') and is_state('sensor.hbc_self_test_status', 'running') -%}
+                {%- set never = p in ['unknown', 'unavailable'] -%}
+                {%- set cal = 'uit' if off else {'running': 'loopt nu', 'planned': 'gepland voor vannacht', 'waiting_pv': 'wacht op de zon', 'gave_up': 'gestopt na 3 nachten'}.get(c, due ~ ' aan de beurt' if due > 0 else 'nu niet nodig') -%}
+                {%- set ph = 'wordt nu gemeten' if meas else 'nog niet gemeten' if never else ch ~ ' op een andere fase dan ingesteld' if ch > 0 else 'zoals verwacht' if p in ['ok', 'mismatch'] else 'niet zeker' if p == 'uncertain' else 'niet gemeten, zie de test' -%}
+                {%- set gave = c == 'gave_up' and not off -%}
+                {%- set bad = ch > 0 or (due > 0 and c == 'idle' and not off) or (not never and not meas and p not in ['ok', 'mismatch']) -%}
+                {%- set info = never and not meas -%}
+                <ha-alert alert-type="{{ 'error' if gave else 'warning' if bad else 'info' if info else 'success' }}" title="{{ 'Kijk dit even na' if gave or bad else 'Nog niet compleet' if info else 'Alles in orde' }}"><br><b>Kalibratie:</b> <font color="grey">{{ cal }}</font><br><b>Fasen:</b> <font color="grey">{{ ph }}</font></ha-alert>
             - type: tile
-              entity: script.hbc_selftest_run
-              name: Fasen meten
-              icon: mdi:play-circle-outline
-              hide_state: true
-              vertical: false
-              grid_options:
-                columns: 6
-                rows: 1
-              tap_action:
-                action: perform-action
-                perform_action: script.hbc_selftest_run
-                data:
-                  phase_detection: true
-                confirmation:
-                  text: >-
-                    De fasen meten? Elke batterij laadt om de beurt met
-                    800 W, zo'n 1 tot 3 minuten per batterij; daarna neemt je
-                    strategie het weer over.
-              icon_tap_action:
-                action: perform-action
-                perform_action: script.hbc_selftest_run
-                data:
-                  phase_detection: true
-                confirmation:
-                  text: >-
-                    De fasen meten? Elke batterij laadt om de beurt met
-                    800 W, zo'n 1 tot 3 minuten per batterij; daarna neemt je
-                    strategie het weer over.
-              visibility:
-                - condition: state
-                  entity: sensor.hbc_self_test_status
-                  state_not: running
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-            - type: tile
-              entity: script.hbc_selftest_abort
-              name: Test stoppen
-              icon: mdi:stop-circle-outline
-              hide_state: true
-              vertical: false
               grid_options:
                 columns: full
                 rows: 1
-              tap_action:
-                action: perform-action
-                perform_action: script.hbc_selftest_abort
-              icon_tap_action:
-                action: perform-action
-                perform_action: script.hbc_selftest_abort
-              visibility:
-                - condition: state
-                  entity: sensor.hbc_self_test_status
-                  state: running
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-            - type: tile
-              entity: input_boolean.hbc_show_phase_test_details
-              name: Toon details
-              icon: mdi:chevron-down
+              entity: sensor.hbc_calibration_status
+              name: Kalibratie en fasetest
+              icon: mdi:clipboard-check-outline
               hide_state: true
+              show_entity_picture: false
               vertical: false
-              grid_options:
-                columns: 6
-                rows: 1
+              features_position: bottom
               tap_action:
-                action: toggle
+                action: navigate
+                navigation_path: /home-battery-control-plus/battery-tests
               icon_tap_action:
-                action: toggle
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_phase_test_details
-                  state_not: 'on'
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-            - type: tile
-              entity: input_boolean.hbc_show_phase_test_details
-              name: Verberg details
-              icon: mdi:chevron-up
-              hide_state: true
-              vertical: false
-              grid_options:
-                columns: 6
-                rows: 1
-              tap_action:
-                action: toggle
-              icon_tap_action:
-                action: toggle
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_phase_test_details
-                  state: 'on'
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-            - type: button
-              name: Fasekaart toepassen
-              icon: mdi:sine-wave
-              show_state: false
-              grid_options:
-                columns: 6
-                rows: 1
-              tap_action:
-                action: perform-action
-                perform_action: script.hbc_selftest_apply_phase_map
-                confirmation:
-                  text: >-
-                    De gemeten fasen overnemen in de fasekaart (Marstek MN phase)?
-                    Batterijen op Own circuit veranderen niet.
-              visibility:
-                - condition: numeric_state
-                  entity: sensor.hbc_self_test_phase_changes
-                  above: 0
-              card_mod:
-                style: |
-                  ha-card {
-                    border: 2px solid var(--warning-color) !important;
-                  }
-            - type: markdown
-              content: >-
-                {%- set bs = state_attr('sensor.hbc_self_test_phases',
-                'batteries') or [] -%}
-
-                {%- set notes = bs | selectattr('note', 'defined') |
-                selectattr('note') | list | count > 0 -%}
-
-                {%- if bs %}
-
-                | Batterij | Fasekaart | Gemeten | Gemeten stijging (W){{ ' |
-                Opmerking' if notes }} |
-
-                | :--- | :---: | :---: | :---{{ ' | :---' if notes }} |
-
-                {% for b in bs -%}
-
-                {%- set cur = states('input_select.hbc_' ~ (b.id | lower) ~
-                '_phase') -%}
-
-                {%- set d = b.delta or {} -%}
-
-                | {{ b.id }} | {{ cur }} | {{ b.measured or '–' }}{{ ' ⚠️' if
-                b.measured and cur in ['L1', 'L2', 'L3'] and cur != b.measured }}
-                | {% for ph in ['L1', 'L2', 'L3'] %}{{ '**' if ph == b.measured
-                }}{{ ph }} {{ d.get(ph, '–') }}{{ '**' if ph == b.measured }}{{ '
-                · ' if not loop.last }}{% endfor %}{% if notes %} | {{ b.note |
-                default('') }}{{ ' (' ~ b.attempts ~ ' pogingen)' if b.attempts |
-                default(0) > 1 }}{% endif %} |
-
-                {% endfor %}
-
-                {%- else %}
-
-                Fasen nog niet gemeten.
-
-                {%- endif %}
-
-
-                Fasebewaking: **{{
-                states('input_select.house_battery_phase_guard_mode') }}** · {{
-                states('input_select.house_battery_phase_sharing') }}
-              visibility:
-                - condition: state
-                  entity: input_boolean.hbc_show_phase_test_details
-                  state: 'on'
+                action: navigate
+                navigation_path: /home-battery-control-plus/battery-tests
               card_mod:
                 style: |
                   ha-card {
@@ -12376,6 +11432,736 @@
               entity: input_number.house_battery_count
               above: 5
       max_columns: 3
+    - type: sections
+      title: Kalibratie en fasetest
+      path: battery-tests
+      subview: true
+      back_path: /home-battery-control-plus/batteries
+      icon: mdi:clipboard-check-outline
+      badges:
+        - type: entity
+          show_name: true
+          show_state: true
+          show_icon: true
+          entity: sensor.hbc_health
+          name: Gezondheid
+          icon: mdi:stethoscope
+          show_entity_picture: false
+          visibility:
+            - condition: state
+              entity: sensor.hbc_health
+              state: ok
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-border-color: var(--success-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  border: 2px solid var(--success-color) !important;
+                }
+        - type: entity
+          show_name: true
+          show_state: true
+          show_icon: true
+          entity: sensor.hbc_health
+          name: Gezondheid
+          icon: mdi:stethoscope
+          show_entity_picture: false
+          visibility:
+            - condition: state
+              entity: sensor.hbc_health
+              state_not: ok
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-border-color: var(--error-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  border: 2px solid var(--error-color) !important;
+                }
+        - type: entity
+          entity: sensor.hbc_controller_shown
+          name: Controller
+          icon: mdi:steering
+          show_name: true
+          show_state: true
+          show_icon: true
+          tap_action:
+            action: more-info
+          visibility:
+            - condition: state
+              entity: sensor.hbc_controller_shown
+              state: HBC+
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                  --ha-card-border-color: var(--primary-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+        - type: entity
+          entity: sensor.hbc_controller_shown
+          name: Controller
+          icon: mdi:battery-sync
+          show_name: true
+          show_state: true
+          show_icon: true
+          tap_action:
+            action: more-info
+          visibility:
+            - condition: state
+              entity: sensor.hbc_controller_shown
+              state: Battery
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                  --ha-card-border-color: var(--primary-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+        - type: entity
+          entity: sensor.hbc_controller_shown
+          name: Controller
+          icon: mdi:hand-pointing-right
+          show_name: true
+          show_state: true
+          show_icon: true
+          tap_action:
+            action: more-info
+          visibility:
+            - condition: state
+              entity: sensor.hbc_controller_shown
+              state: Manual
+          card_mod:
+            style:
+              .: |
+                ha-badge {
+                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
+                  --ha-card-border-color: var(--primary-color);
+                  --ha-card-border-width: 2px;
+                }
+              ha-badge$: |
+                .badge {
+                  background: rgba(var(--rgb-primary-color), 0.15) !important;
+                  border: 2px solid var(--primary-color) !important;
+                }
+      header:
+        layout: center
+        badges_position: top
+        badges_wrap: scroll
+        card:
+          type: markdown
+          text_only: true
+          content: >-
+            ### Kalibratie en fasetest
+
+
+            **Kalibratie** houdt de laadstand van de batterijen kloppend; de
+            **fasetest** meet op welke fase elke batterij zit.
+      sections:
+        - type: grid
+          cards:
+            - type: heading
+              heading: Batterijkalibratie
+              heading_style: title
+              grid_options:
+                rows: 1
+              icon: mdi:battery-sync
+            - type: heading
+              icon: mdi:information
+              heading: Hoe kalibratie werkt
+              heading_style: subtitle
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    title: Hoe kalibratie werkt
+                    content:
+                      type: markdown
+                      card_mod:
+                        style: |
+                          ha-card { color: var(--secondary-text-color); }
+                      content: >-
+                        **Zorgt dat het laadpercentage blijft kloppen.**
+
+
+                        In de winter wordt een batterij soms wekenlang niet vol,
+                        en dan klopt het laadpercentage niet meer. Als een
+                        batterij langer dan *Kalibreren na* (standaard 14 dagen)
+                        niet vol is geweest, laadt HBC+ die één keer tot 100 %.
+
+
+                        Om 15:05, als de prijzen van morgen binnen zijn, kijkt
+                        HBC+ welke batterijen aan de beurt zijn. Als de zon ze
+                        morgen vol krijgt, plant HBC+ niets. Anders kiest HBC+
+                        het goedkoopste blok tussen 00:00 en *Vol om* en stuurt je
+                        een melding. Daarna zet HBC+ alle instellingen terug. Op
+                        *Notify* krijg je alleen de melding.
+
+
+                        [Meer in de
+                        gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#batterijkalibratie)
+              card_mod:
+                style: >
+                  .container:focus, .container:focus-visible,
+                  [role="button"]:focus,
+
+                  [role="button"]:focus-visible, ha-card:focus-visible {
+                    outline: none !important;
+                    box-shadow: none !important;
+                  }
+            - type: markdown
+              text_only: true
+              content: >-
+                {%- set n = [states('input_number.house_battery_count') | int(0),
+                6] | min -%}
+
+                {%- set lim =
+                states('input_number.house_battery_calibration_days') | int(14)
+                -%}
+
+                {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
+                {} -%}
+
+                {%- set mode =
+                states('input_select.house_battery_calibration_mode') -%}
+
+                {%- set raw = states('input_text.hbc_calibration_state') -%}
+
+                {%- set j = raw | from_json if raw.startswith('{') else {} -%}
+
+                {%- set b = j.get('b', []) | map('string') | map('regex_replace',
+                '^', 'B') | join(', ') -%}
+
+                {%- set p = j.get('p', 'idle') -%}
+
+                {%- set full_by =
+                states('input_datetime.house_battery_calibration_deadline')[:5]
+                -%}
+
+                {%- set due = (state_attr('sensor.hbc_calibration_due',
+                'batteries') or []) | map('string') | map('regex_replace', '^',
+                'B') | list -%}
+
+                {%- set ns = namespace(id=none, d=-1) -%}
+
+                {%- for i in range(1, n + 1) -%}{%- set d = days.get('B' ~ i) -%}
+                  {%- if d is not none and d > ns.d -%}{%- set ns.id = 'B' ~ i -%}{%- set ns.d = d -%}{%- endif -%}
+                {%- endfor -%}
+
+                {%- if mode == 'Off' -%}
+
+                <ha-alert alert-type="info" title="Kalibratie staat uit"><br>Zet
+                <b>Modus</b> op Auto om HBC+ de batterijen te laten kalibreren, of
+                op Notify voor alleen een melding.</ha-alert>
+
+                {%- elif p == 'running' -%}
+
+                <ha-alert alert-type="warning" title="{{ b }} wordt
+                gekalibreerd"><br>Laden tot 100 % tot {{ j.get('e') }}. Daarna
+                zet HBC+ je instellingen terug.</ha-alert>
+
+                {%- elif p == 'planned' -%}
+
+                <ha-alert alert-type="info" title="{{ b }} kalibreert
+                vannacht"><br>{{ j.get('s') }}–{{ j.get('e') }}, het goedkoopste
+                blok vóór {{ full_by }}.</ha-alert>
+
+                {%- elif p == 'waiting_pv' -%}
+
+                <ha-alert alert-type="info" title="{{ b }} wacht op de zon"><br>De
+                zon van morgen zou {{ 'ze' if ',' in b else 'hem' }} moeten
+                vullen, dus er is geen nachtlading gepland.</ha-alert>
+
+                {%- elif p == 'gave_up' -%}
+
+                <ha-alert alert-type="error" title="{{ b }}: kalibratie
+                opgegeven"><br>Na 3 nachten geen volle lading. HBC+ probeert het
+                weer zodra de batterij vol is geweest.</ha-alert>
+
+                {%- elif due -%}
+
+                <ha-alert alert-type="warning" title="{{ due | join(', ') }}:
+                kalibratie nodig"><br>{{ 'Modus Notify: HBC+ stuurt alleen een
+                melding.' if mode == 'Notify' else 'HBC+ plant het om 15:05, zodra
+                de prijzen van morgen binnen zijn.' }}</ha-alert>
+
+                {%- elif ns.id -%}
+
+                {%- set left = (lim - ns.d) | round(0, 'ceil') | int -%}
+
+                <ha-alert alert-type="success" title="Geen kalibratie
+                nodig"><br><b>Volgende:</b> <font color="grey">{{ ns.id }} {{
+                ('over ' ~ left ~ ' dag' ~ ('en' if left != 1 else '')) if left >
+                0 else 'is vandaag aan de beurt' }}</font></ha-alert>
+
+                {%- else -%}
+
+                <ha-alert alert-type="success" title="Geen kalibratie
+                nodig"><br>Nog geen volle lading gezien: HBC+ begint te tellen bij
+                de eerste volle lading.</ha-alert>
+
+                {%- endif -%}
+            - type: tile
+              entity: script.hbc_calibration_now
+              name: Nu kalibreren
+              icon: mdi:battery-sync
+              hide_state: true
+              vertical: false
+              grid_options:
+                columns: full
+                rows: 1
+              tap_action:
+                action: perform-action
+                perform_action: script.hbc_calibration_now
+                confirmation:
+                  text: >-
+                    Nu tot 100 % laden, van het net tegen de prijzen van vandaag?
+                    HBC+ neemt elke batterij die aan de beurt is, of anders de
+                    batterij die het langst niet vol is geweest. Daarna zet HBC+
+                    je instellingen terug.
+              icon_tap_action:
+                action: perform-action
+                perform_action: script.hbc_calibration_now
+                confirmation:
+                  text: >-
+                    Nu tot 100 % laden, van het net tegen de prijzen van vandaag?
+                    HBC+ neemt elke batterij die aan de beurt is, of anders de
+                    batterij die het langst niet vol is geweest. Daarna zet HBC+
+                    je instellingen terug.
+              visibility:
+                - condition: state
+                  entity: input_select.house_battery_calibration_mode
+                  state_not: 'Off'
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: markdown
+              content: >-
+                {%- set n = [states('input_number.house_battery_count') | int(0),
+                6] | min -%}
+
+                {%- set lim =
+                states('input_number.house_battery_calibration_days') | int(14)
+                -%}
+
+                {%- set days = state_attr('sensor.hbc_calibration_due', 'days') or
+                {} -%}
+
+                {%- set cells = 16 -%}
+
+                <font color="grey">Dagen sinds laatst vol · grens {{ lim }}
+                dagen</font>
+
+                {% for i in range(1, n + 1) -%}
+
+                {%- set d = days.get('B' ~ i) -%}
+
+                <br><b>M{{ i }}</b>&nbsp;&nbsp;
+
+                {%- if d is none -%}
+
+                <font color="#5f6368">{{ '━' * cells }}</font>&nbsp;&nbsp;nog geen
+                volle lading gezien
+
+                {%- else -%}
+
+                {%- set k = [((d / lim) * cells) | round(0) | int, cells] | min if
+                lim > 0 else cells -%}
+
+                {%- set k = [k, 1] | max -%}
+
+                {%- set c = '#f44336' if d >= lim else ('#ff9800' if d >= lim - 3
+                else '#4caf50') -%}
+
+                {%- set left = (lim - d) | round(0, 'ceil') | int -%}
+
+                <font color="{{ c }}">{{ '━' * k }}</font><font color="#5f6368">{{
+                '━' * (cells - k) }}</font>&nbsp;&nbsp;{{ d | round(0) | int }} d
+                · {% if d >= lim %}<font color="#f44336"><b>aan de
+                beurt</b></font>{% else %}nog {{ left }} dag{{ 'en' if left != 1
+                }}{% endif %}
+
+                {%- endif -%}
+
+                {%- endfor %}
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: entities
+              entities:
+                - type: custom:fold-entity-row
+                  head:
+                    type: attribute
+                    entity: sensor.hbc_calibration_due
+                    attribute: settings
+                    name: Instellingen batterijkalibratie
+                    icon: mdi:cog-outline
+                    tap_action:
+                      action: fire-dom-event
+                      fold_row: true
+                    card_mod:
+                      style: |
+                        hui-generic-entity-row > * { display: none !important; }
+                  open: false
+                  padding: 0
+                  entities:
+                    - entity: input_select.house_battery_calibration_mode
+                      name: Modus
+                    - entity: input_number.house_battery_calibration_days
+                      name: Kalibreren na
+                    - entity: input_datetime.house_battery_calibration_deadline
+                      name: Vol om
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+        - type: grid
+          cards:
+            - type: heading
+              heading: Fasetest batterijen
+              heading_style: title
+              grid_options:
+                rows: 1
+              icon: mdi:sine-wave
+            - type: heading
+              icon: mdi:information
+              heading: Hoe de fasetest werkt
+              heading_style: subtitle
+              tap_action:
+                action: fire-dom-event
+                browser_mod:
+                  service: browser_mod.popup
+                  data:
+                    title: Hoe de fasetest werkt
+                    content:
+                      type: markdown
+                      card_mod:
+                        style: |
+                          ha-card { color: var(--secondary-text-color); }
+                      content: >-
+                        **Meet op welke fase elke batterij is aangesloten.**
+
+
+                        - Eén batterij tegelijk laadt ongeveer 35 s met 800 W;
+                        HBC+ ziet op welke fase het vermogen stijgt.
+
+                        - Het duurt 1 tot 3 minuten per batterij. Daarna neemt je
+                        strategie het weer over.
+
+                        - Eerst loopt de installatiecontrole van het tabblad
+                        Instellingen. Als die een probleem vindt dat de test
+                        hindert, wordt er niets gemeten.
+
+
+                        De test verandert je fasekaart nooit. Wijkt een gemeten
+                        fase af, dan verschijnt de knop **Fasekaart toepassen**.
+
+
+                        [Meer in de
+                        gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#zelftest-bij-installatie)
+              card_mod:
+                style: >
+                  .container:focus, .container:focus-visible,
+                  [role="button"]:focus,
+
+                  [role="button"]:focus-visible, ha-card:focus-visible {
+                    outline: none !important;
+                    box-shadow: none !important;
+                  }
+            - type: markdown
+              text_only: true
+              content: >-
+                {#- v1.3.1: phase test, part 2 of the self-test; keeps its own
+                result and date -#}
+
+                {%- set st = states('sensor.hbc_self_test_status') -%}
+
+                {%- set p = states('sensor.hbc_self_test_phases') -%}
+
+                {%- set bs = state_attr('sensor.hbc_self_test_phases',
+                'batteries') or [] -%}
+
+                {%- set why = state_attr('sensor.hbc_self_test_phases', 'reason')
+                or '' -%}
+
+                {%- set ts = as_timestamp(state_attr('sensor.hbc_self_test_phases',
+                'finished'), none) -%}
+
+                {%- set when = '' if ts is none else (('vandaag ' if ts |
+                timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
+                | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M')) -%}
+
+                {%- set ns = namespace(ids=[], lines=[], m=[]) -%}
+
+                {%- for b in bs -%}
+                  {%- set cur = states('input_select.hbc_' ~ (b.id | lower) ~ '_phase') -%}
+                  {%- set ns.m = ns.m + [b.id ~ ' ' ~ (b.measured if b.certain and b.measured else 'niet zeker')] -%}
+                  {%- if b.certain and b.measured in ['L1', 'L2', 'L3'] and cur in ['L1', 'L2', 'L3'] and b.measured != cur -%}
+                    {%- set ns.ids = ns.ids + [b.id] -%}
+                    {%- set ns.lines = ns.lines + ['<b>' ~ b.id ~ '</b>: fasekaart ' ~ cur ~ ', gemeten ' ~ b.measured ~ '. Druk op <b>Fasekaart toepassen</b>.'] -%}
+                  {%- endif -%}
+                {%- endfor -%}
+
+                {%- set last = '<br><b>Laatste test:</b> <font color="grey">' ~ when ~
+                '</font>' if when else '' -%}
+
+                {%- set meas = '<br><b>Gemeten:</b> <font color="grey">' ~ ns.m |
+                join(' · ') ~ '</font>' if ns.m else '' -%}
+
+                {%- if st == 'running' -%}
+
+                {%- if is_state_attr('sensor.hbc_self_test_status', 'step',
+                'phase_detection') -%}
+
+                <ha-alert alert-type="info"
+                title="Fasen meten"><br>Telkens laadt één batterij met 800 W.</ha-alert>
+
+                {%- else -%}
+
+                <ha-alert alert-type="info"
+                title="Installatiecontrole loopt"><br>Eerst wordt de installatie gecontroleerd…</ha-alert>
+
+                {%- endif -%}
+
+                {%- elif p in ['unknown', 'unavailable'] -%}
+
+                <ha-alert alert-type="info"
+                title="Fasen nog niet gemeten"><br>Druk na het installeren of wisselen van batterijen één keer op <b>Fasen meten</b>.</ha-alert>
+
+                {%- elif p in ['ok', 'mismatch'] -%}
+
+                <ha-alert alert-type="{{ 'warning' if ns.ids else 'success' }}"
+                title="{{ (ns.ids | join(', ') ~ ' op een andere fase') if ns.ids else
+                'Alle batterijen op de verwachte fase' }}">{{ meas }}{{ last }}{% for m in ns.lines
+                %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+
+                {%- else -%}
+
+                <ha-alert alert-type="warning" title="{{ {'uncertain': 'Niet elke fase is zeker', 'skipped': 'Niet gemeten', 'not_started': 'Fasetest niet gestart', 'timeout': 'Fasetest duurde te lang', 'aborted': 'Fasetest gestopt', 'error': 'Fasetest mislukt'}.get(p,
+                'Fasetest: ' ~ p) }}">{{ meas }}{% if p == 'skipped'
+                %}<br><b>De installatiecontrole vond iets dat in de weg zit:</b> {{ why |
+                replace('not possible, see: ', '') }}. Los het op via het
+                tabblad Instellingen en meet dan opnieuw.{% elif p ==
+                'uncertain' %}<br>Meet opnieuw als het stroomverbruik in huis rustig is.{% elif why
+                %}<br><b>Reden:</b> {{ why }}{% endif %}{{ last }}{% for m in
+                ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
+
+                {%- endif -%}
+
+                {%- if p == 'skipped' and st != 'running' %}
+
+
+
+                [Open Instellingen](/home-battery-control-plus/advanced-settings)
+
+                {%- endif %}
+            - type: tile
+              entity: script.hbc_selftest_run
+              name: Fasen meten
+              icon: mdi:play-circle-outline
+              hide_state: true
+              vertical: false
+              grid_options:
+                columns: 6
+                rows: 1
+              tap_action:
+                action: perform-action
+                perform_action: script.hbc_selftest_run
+                data:
+                  phase_detection: true
+                confirmation:
+                  text: >-
+                    De fasen meten? Elke batterij laadt om de beurt met
+                    800 W, zo'n 1 tot 3 minuten per batterij; daarna neemt je
+                    strategie het weer over.
+              icon_tap_action:
+                action: perform-action
+                perform_action: script.hbc_selftest_run
+                data:
+                  phase_detection: true
+                confirmation:
+                  text: >-
+                    De fasen meten? Elke batterij laadt om de beurt met
+                    800 W, zo'n 1 tot 3 minuten per batterij; daarna neemt je
+                    strategie het weer over.
+              visibility:
+                - condition: state
+                  entity: sensor.hbc_self_test_status
+                  state_not: running
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: tile
+              entity: script.hbc_selftest_abort
+              name: Test stoppen
+              icon: mdi:stop-circle-outline
+              hide_state: true
+              vertical: false
+              grid_options:
+                columns: full
+                rows: 1
+              tap_action:
+                action: perform-action
+                perform_action: script.hbc_selftest_abort
+              icon_tap_action:
+                action: perform-action
+                perform_action: script.hbc_selftest_abort
+              visibility:
+                - condition: state
+                  entity: sensor.hbc_self_test_status
+                  state: running
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: tile
+              entity: input_boolean.hbc_show_phase_test_details
+              name: Toon details
+              icon: mdi:chevron-down
+              hide_state: true
+              vertical: false
+              grid_options:
+                columns: 6
+                rows: 1
+              tap_action:
+                action: toggle
+              icon_tap_action:
+                action: toggle
+              visibility:
+                - condition: state
+                  entity: input_boolean.hbc_show_phase_test_details
+                  state_not: 'on'
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: tile
+              entity: input_boolean.hbc_show_phase_test_details
+              name: Verberg details
+              icon: mdi:chevron-up
+              hide_state: true
+              vertical: false
+              grid_options:
+                columns: 6
+                rows: 1
+              tap_action:
+                action: toggle
+              icon_tap_action:
+                action: toggle
+              visibility:
+                - condition: state
+                  entity: input_boolean.hbc_show_phase_test_details
+                  state: 'on'
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: button
+              name: Fasekaart toepassen
+              icon: mdi:sine-wave
+              show_state: false
+              grid_options:
+                columns: 6
+                rows: 1
+              tap_action:
+                action: perform-action
+                perform_action: script.hbc_selftest_apply_phase_map
+                confirmation:
+                  text: >-
+                    De gemeten fasen overnemen in de fasekaart (Marstek MN phase)?
+                    Batterijen op Own circuit veranderen niet.
+              visibility:
+                - condition: numeric_state
+                  entity: sensor.hbc_self_test_phase_changes
+                  above: 0
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid var(--warning-color) !important;
+                  }
+            - type: markdown
+              content: >-
+                {%- set bs = state_attr('sensor.hbc_self_test_phases',
+                'batteries') or [] -%}
+
+                {%- set notes = bs | selectattr('note', 'defined') |
+                selectattr('note') | list | count > 0 -%}
+
+                {%- if bs %}
+
+                | Batterij | Fasekaart | Gemeten | Gemeten stijging (W){{ ' |
+                Opmerking' if notes }} |
+
+                | :--- | :---: | :---: | :---{{ ' | :---' if notes }} |
+
+                {% for b in bs -%}
+
+                {%- set cur = states('input_select.hbc_' ~ (b.id | lower) ~
+                '_phase') -%}
+
+                {%- set d = b.delta or {} -%}
+
+                | {{ b.id }} | {{ cur }} | {{ b.measured or '–' }}{{ ' ⚠️' if
+                b.measured and cur in ['L1', 'L2', 'L3'] and cur != b.measured }}
+                | {% for ph in ['L1', 'L2', 'L3'] %}{{ '**' if ph == b.measured
+                }}{{ ph }} {{ d.get(ph, '–') }}{{ '**' if ph == b.measured }}{{ '
+                · ' if not loop.last }}{% endfor %}{% if notes %} | {{ b.note |
+                default('') }}{{ ' (' ~ b.attempts ~ ' pogingen)' if b.attempts |
+                default(0) > 1 }}{% endif %} |
+
+                {% endfor %}
+
+                {%- else %}
+
+                Fasen nog niet gemeten.
+
+                {%- endif %}
+
+
+                Fasebewaking: **{{
+                states('input_select.house_battery_phase_guard_mode') }}** · {{
+                states('input_select.house_battery_phase_sharing') }}
+              visibility:
+                - condition: state
+                  entity: input_boolean.hbc_show_phase_test_details
+                  state: 'on'
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+      max_columns: 3
+      cards: []
     - type: sections
       title: Fasebewaking
       path: phases
@@ -14955,6 +14741,33 @@
                   ha-card {
                     border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                   }
+            - type: heading
+              heading: Historie en replay
+              heading_style: title
+              icon: mdi:database-clock-outline
+              grid_options:
+                rows: 1
+            - type: tile
+              grid_options:
+                columns: full
+                rows: 1
+              entity: sensor.hbc_history_status
+              name: Historie en replay
+              icon: mdi:database-clock-outline
+              show_entity_picture: false
+              vertical: false
+              features_position: bottom
+              tap_action:
+                action: navigate
+                navigation_path: /home-battery-control-plus/history
+              icon_tap_action:
+                action: navigate
+                navigation_path: /home-battery-control-plus/history
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
       badges:
         - type: entity
           show_name: true
@@ -15235,6 +15048,8 @@
     - type: sections
       title: Historie
       path: history
+      subview: true
+      back_path: /home-battery-control-plus/savings
       icon: mdi:database-clock-outline
       badges:
         - type: entity
@@ -15348,139 +15163,6 @@
             - condition: state
               entity: sensor.hbc_controller_shown
               state: Manual
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_control_mode_shown
-          name: Control mode
-          tap_action:
-            action: more-info
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_control_state
-          show_entity_picture: false
-          name: Strategie
-          icon: mdi:strategy
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          entity: sensor.hbc_captar_quarter_used
-          name: Afname 15 min
-          icon: mdi:transmission-tower-export
-          show_name: true
-          show_state: true
-          show_icon: true
-          show_entity_picture: false
-          tap_action:
-            action: navigate
-            navigation_path: /home-battery-control-plus/phases
-          visibility:
-            - condition: state
-              entity: input_select.hbc_captar_limit_type
-              state: Quarter budget
-            - condition: state
-              entity: input_boolean.house_battery_control_has_power_limit_import
-              state: 'on'
-          card_mod:
-            style:
-              .: >
-                {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-                states.sensor.hbc_captar_allowed_power else {} -%}
-
-                {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-                100 or a.status | default('ok') != 'ok'
-                      else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                      else 'var(--success-color)' -%}
-                ha-badge {
-                  --hbc-badge-border: {{ c }};
-                  --ha-card-border-color: {{ c }};
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
-                }
-        - type: entity
-          entity: sensor.hbc_export_quarter_used
-          name: Injectie 15 min
-          icon: mdi:transmission-tower-import
-          show_name: true
-          show_state: true
-          show_icon: true
-          show_entity_picture: false
-          tap_action:
-            action: navigate
-            navigation_path: /home-battery-control-plus/phases
-          visibility:
-            - condition: state
-              entity: input_boolean.house_battery_control_has_power_limit_export
-              state: 'on'
-          card_mod:
-            style:
-              .: >
-                {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-                {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-                {%- set c = 'var(--error-color)' if u >= 100
-                      else 'var(--warning-color)' if f > 100
-                      else 'var(--success-color)' -%}
-                ha-badge {
-                  --hbc-badge-border: {{ c }};
-                  --ha-card-border-color: {{ c }};
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_time
-          show_entity_picture: false
-          name: Tijd
-          tap_action:
-            action: none
           card_mod:
             style:
               .: |
@@ -16283,8 +15965,8 @@
             ### Instellingen
 
 
-            **Installatie**, **prijsbewaking**, **meldingen**, **MQTT-aanvragen** en
-            **EV-stoptrigger**.
+            **Installatie**, **prijsbewaking**, **meldingen**, **MQTT-aanvragen**,
+            **EV-stoptrigger** en **Geavanceerd**.
       sections:
         - type: grid
           cards:
@@ -16650,7 +16332,7 @@
                 color="grey">{{ s }}</font></ha-alert>{% elif s == 'running'
                 %}<ha-alert title="Zelftest"><br>Bezig…</ha-alert>{% else
                 %}<ha-alert title="Voer de zelftest uit"><br>Druk met Full
-                control aan op <b>Fasen meten</b> op het tabblad Batterijen: dat controleert de installatie en meet de fase van
+                control aan op <b>Fasen meten</b> onder Kalibratie en fasetest: dat controleert de installatie en meet de fase van
                 elke batterij.</ha-alert>{% endif %}
               card_mod:
                 style: |
@@ -16658,12 +16340,12 @@
                     border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                   }
             - type: heading
-              heading: Open Batterijen
+              heading: Open Kalibratie en fasetest
               heading_style: subtitle
               icon: mdi:pen
               tap_action:
                 action: navigate
-                navigation_path: /home-battery-control-plus/batteries
+                navigation_path: /home-battery-control-plus/battery-tests
             - type: markdown
               content: '### Klaar'
               text_only: true
@@ -17208,7 +16890,7 @@
 
 
                         Op welke fase elke batterij zit, meet de *Fasetest
-                        batterijen* op het tabblad Batterijen.
+                        batterijen* (*Batterijen*, *Kalibratie en fasetest*).
 
 
                         [Meer in de
@@ -17798,11 +17480,60 @@
                   ha-card {
                     border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                   }
+            - type: heading
+              heading: Geavanceerd
+              heading_style: title
+              icon: mdi:tune
+              grid_options:
+                rows: 1
+            - type: tile
+              grid_options:
+                columns: 6
+                rows: 1
+              entity: input_select.house_battery_control_pid_presets
+              name: PID-regeling
+              icon: mdi:math-integral-box
+              show_entity_picture: false
+              vertical: false
+              features_position: bottom
+              tap_action:
+                action: navigate
+                navigation_path: /home-battery-control-plus/self-consumption
+              icon_tap_action:
+                action: navigate
+                navigation_path: /home-battery-control-plus/self-consumption
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+            - type: tile
+              grid_options:
+                columns: 6
+                rows: 1
+              entity: sensor.hbc_health
+              name: Logging
+              icon: mdi:spider-outline
+              show_entity_picture: false
+              vertical: false
+              features_position: bottom
+              tap_action:
+                action: navigate
+                navigation_path: /home-battery-control-plus/problem-solver
+              icon_tap_action:
+                action: navigate
+                navigation_path: /home-battery-control-plus/problem-solver
+              card_mod:
+                style: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
       max_columns: 3
     - type: sections
       title: Logging
       icon: mdi:spider-outline
       path: problem-solver
+      subview: true
       background:
         opacity: 10
         alignment: center
@@ -18150,139 +17881,6 @@
             - condition: state
               entity: sensor.hbc_controller_shown
               state: Manual
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_control_mode_shown
-          name: Control mode
-          tap_action:
-            action: more-info
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_control_state
-          show_entity_picture: false
-          name: Strategie
-          icon: mdi:strategy
-          card_mod:
-            style:
-              .: |
-                ha-badge {
-                  --ha-card-background: rgba(var(--rgb-primary-color), 0.15);
-                  --ha-card-border-color: var(--primary-color);
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  background: rgba(var(--rgb-primary-color), 0.15) !important;
-                  border: 2px solid var(--primary-color) !important;
-                }
-        - type: entity
-          entity: sensor.hbc_captar_quarter_used
-          name: Afname 15 min
-          icon: mdi:transmission-tower-export
-          show_name: true
-          show_state: true
-          show_icon: true
-          show_entity_picture: false
-          tap_action:
-            action: navigate
-            navigation_path: /home-battery-control-plus/phases
-          visibility:
-            - condition: state
-              entity: input_select.hbc_captar_limit_type
-              state: Quarter budget
-            - condition: state
-              entity: input_boolean.house_battery_control_has_power_limit_import
-              state: 'on'
-          card_mod:
-            style:
-              .: >
-                {%- set a = states.sensor.hbc_captar_allowed_power.attributes if
-                states.sensor.hbc_captar_allowed_power else {} -%}
-
-                {%- set c = 'var(--error-color)' if (a.used_pct | default(0)) >=
-                100 or a.status | default('ok') != 'ok'
-                      else 'var(--warning-color)' if (a.forecast_w | default(0)) > (a.target_w | default(0)) > 0
-                      else 'var(--success-color)' -%}
-                ha-badge {
-                  --hbc-badge-border: {{ c }};
-                  --ha-card-border-color: {{ c }};
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
-                }
-        - type: entity
-          entity: sensor.hbc_export_quarter_used
-          name: Injectie 15 min
-          icon: mdi:transmission-tower-import
-          show_name: true
-          show_state: true
-          show_icon: true
-          show_entity_picture: false
-          tap_action:
-            action: navigate
-            navigation_path: /home-battery-control-plus/phases
-          visibility:
-            - condition: state
-              entity: input_boolean.house_battery_control_has_power_limit_export
-              state: 'on'
-          card_mod:
-            style:
-              .: >
-                {%- set u = states('sensor.hbc_export_quarter_used') | float(0) -%}
-                {%- set f = state_attr('sensor.hbc_export_quarter_used', 'forecast_pct') | float(0) -%}
-                {%- set c = 'var(--error-color)' if u >= 100
-                      else 'var(--warning-color)' if f > 100
-                      else 'var(--success-color)' -%}
-                ha-badge {
-                  --hbc-badge-border: {{ c }};
-                  --ha-card-border-color: {{ c }};
-                  --ha-card-border-width: 2px;
-                }
-              ha-badge$: |
-                .badge {
-                  border: 2px solid var(--hbc-badge-border, rgba(var(--rgb-primary-text-color), 0.22)) !important;
-                }
-        - type: entity
-          show_name: true
-          show_state: true
-          show_icon: true
-          entity: sensor.hbc_time
-          show_entity_picture: false
-          name: Tijd
-          tap_action:
-            action: none
           card_mod:
             style:
               .: |
