@@ -220,6 +220,8 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | 🟧 Oranje | Even kijken: iets vraagt je aandacht |
 | 🟥 Rood | Er is iets mis of onveilig |
 
+**De tegels onder *Instellingen & details*** gebruiken ook kleuren: een groen icoon is goed, geel vraagt om een blik, rood is een probleem of een lage waarde, zoals bijna lege batterijen.
+
 **De grijze regels met ⓘ** openen een korte uitleg met een voorbeeld. **Regels met ⌄** klappen instellingen uit die je zelden wijzigt. Wat je openklapt, klapt na 5 minuten vanzelf weer dicht.
 
 **Dashboard mode** (staat na elke herstart aan) houdt het Overzicht rustig: alleen wat je moet zien. De badges staan in twee rijen: bovenaan wat HBC+ doet, eronder de schakelaars. Druk op *Configure* om alle instellingen te zien en op *Dashboard* om terug te gaan; met de badges *Batterijen*, *Prijzen* en *Strategieën* zie je een extra kolom (amber zolang hij open is). Met *Info en handleidingen* toon of verberg je de links naar de handleidingen.

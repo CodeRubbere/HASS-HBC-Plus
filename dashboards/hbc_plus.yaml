@@ -3541,17 +3541,17 @@ views:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
                     content: |-
-                      **What the nine tiles open.** The second line on a tile shows how it stands now. The arrow at the top left brings you back to where you were, usually these tiles.
+                      **What the nine tiles open.** The second line on a tile shows how it stands now, and so does the color of most icons: green is good, yellow asks for a look, red is a problem or a low value. Blue is neutral or off. The arrow at the top left brings you back to where you were, usually these tiles.
 
-                      - **Batteries**: each battery, the round-trip efficiency, calibration and the charging order. *Shows the charge level of all batteries together.*
-                      - **Phase guard**: keeps each phase below its grid fuse and battery circuit, and the phase test, which measures the phase of each battery. *Shows the mode: Off, Monitor or Enforce.*
-                      - **Peak shaving**: the limits for grid import and export. *Shows which limits are on.*
-                      - **Savings**: what the batteries saved you, the energy charged per month and the load forecast. *Shows the amount this month.*
-                      - **Price guard**: what the batteries do while prices are negative. *Shows the mode: Off, Monitor or On.*
+                      - **Batteries**: each battery, the round-trip efficiency, calibration and the charging order. *Shows the charge level of all batteries together: green from 70%, yellow from 30%, red below that.*
+                      - **Phase guard**: keeps each phase below its grid fuse and battery circuit, and the phase test, which measures the phase of each battery. *Shows the mode: Off, Monitor (yellow) or Enforce (green).*
+                      - **Peak shaving**: the limits for grid import and export. *Shows which limits are on. Green when at least one is on.*
+                      - **Savings**: what the batteries saved you, the energy charged per month and the load forecast. *Shows the amount this month: green when positive, red when negative.*
+                      - **Price guard**: what the batteries do while prices are negative. *Shows the mode: Off, Monitor (yellow) or On (green).*
                       - **Connections**: EV stop trigger, MQTT requests and notifications.
-                      - **PID Control**: how fast HBC+ reacts to changes in grid power. *Shows the preset in use.*
-                      - **Node-RED log**: errors, warnings and the steps HBC+ took. *Shows ok, the number of errors or warnings in the last 10 minutes, or not running.*
-                      - **Setup**: the setup steps, software versions and the setup check. *Shows the result of the last setup check.*
+                      - **PID Control**: how fast HBC+ reacts to changes in grid power. *Shows the preset in use. Green while PID control is running, within a few minutes.*
+                      - **Node-RED log**: errors, warnings and the steps HBC+ took. *Shows ok (green), the number of errors (red) or warnings (yellow) in the last 10 minutes, or not running (red).*
+                      - **Setup**: the setup steps, software versions and the setup check. *Shows the result of the last setup check. Green when every setup step is done and the check is ok, yellow with warnings, red with errors.*
 
                       [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
             card_mod:
@@ -3590,6 +3590,14 @@ views:
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
+                    {%- set soc = states('sensor.hbc_battery_fleet_soc') | float(-1) %}
+                    {%- if soc >= 70 %}
+                    ha-card { --tile-color: var(--success-color) !important; }
+                    {%- elif soc >= 30 %}
+                    ha-card { --tile-color: var(--amber-color) !important; }
+                    {%- elif soc >= 0 %}
+                    ha-card { --tile-color: var(--error-color) !important; }
+                    {%- endif %}
               - type: tile
                 entity: input_select.house_battery_phase_guard_mode
                 name: Phase guard
@@ -3613,6 +3621,12 @@ views:
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
+                    {%- set m = states('input_select.house_battery_phase_guard_mode') %}
+                    {%- if m == 'Enforce' %}
+                    ha-card { --tile-color: var(--success-color) !important; }
+                    {%- elif m == 'Monitor' %}
+                    ha-card { --tile-color: var(--amber-color) !important; }
+                    {%- endif %}
               - type: tile
                 entity: input_boolean.house_battery_control_has_power_limit_import
                 name: Peak shaving
@@ -3654,6 +3668,12 @@ views:
                     ha-tile-info [slot="secondary"]::after {
                       content: "{{ 'Import + export' if i and x else 'Import' if i else 'Export' if x else 'Off' }}";
                     }
+
+                    {%- if i or x %}
+
+                    ha-card { --tile-color: var(--success-color) !important; }
+
+                    {%- endif %}
           - type: horizontal-stack
             grid_options:
               columns: 12
@@ -3682,6 +3702,12 @@ views:
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
+                    {%- set v = states('sensor.hbc_savings_month') | float(0) | round(2) %}
+                    {%- if v > 0 %}
+                    ha-card { --tile-color: var(--success-color) !important; }
+                    {%- elif v < 0 %}
+                    ha-card { --tile-color: var(--error-color) !important; }
+                    {%- endif %}
               - type: tile
                 entity: input_select.house_battery_price_guard_mode
                 name: Price guard
@@ -3705,6 +3731,12 @@ views:
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
+                    {%- set m = states('input_select.house_battery_price_guard_mode') %}
+                    {%- if m == 'On' %}
+                    ha-card { --tile-color: var(--success-color) !important; }
+                    {%- elif m == 'Monitor' %}
+                    ha-card { --tile-color: var(--amber-color) !important; }
+                    {%- endif %}
               - type: tile
                 entity: sensor.hbc_package_version
                 name: Connections
@@ -3758,6 +3790,12 @@ views:
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
+                    {#- the PID writes its error signal at most every 10 s while it runs: a write in the last 3 minutes = active -#}
+                    {%- set e = states.input_number.house_battery_control_error_signal %}
+                    {%- set at = none if e is none else (e.last_reported if e.last_reported is defined and e.last_reported else e.last_updated) %}
+                    {%- if at is not none and (now() - at).total_seconds() < 180 and is_state('input_select.marstek_master_battery_mode', 'Full control') and is_state('binary_sensor.hbc_heartbeat_stale', 'off') %}
+                    ha-card { --tile-color: var(--success-color) !important; }
+                    {%- endif %}
               - type: tile
                 entity: sensor.hbc_health
                 name: Node-RED log
@@ -3800,6 +3838,13 @@ views:
                       content: "{{ e ~ (' error' if e == 1 else ' errors') if e > 0 else w ~ (' warning' if w == 1 else ' warnings') }}";
                     }
                     {%- endif %}
+                    {%- if states(h) in ['unavailable', 'unknown'] or (states(h) in ['warning', 'error'] and e > 0) %}
+                    ha-card { --tile-color: var(--error-color) !important; }
+                    {%- elif states(h) in ['warning', 'error'] and w > 0 %}
+                    ha-card { --tile-color: var(--amber-color) !important; }
+                    {%- elif states(h) == 'ok' %}
+                    ha-card { --tile-color: var(--success-color) !important; }
+                    {%- endif %}
               - type: tile
                 entity: sensor.hbc_self_test_status
                 name: Setup
@@ -3831,6 +3876,19 @@ views:
                     ha-tile-info [slot="secondary"]::after {
                       content: "{{ {'ok': 'ok', 'warnings': 'warnings', 'errors': 'errors', 'running': 'checking'}.get(t, 'not checked') }}";
                     }
+                    {#- done = the same steps as 'Setup is finished' on the Setup view -#}
+                    {%- set done = states('input_number.house_battery_count') | int(0) > 0
+                       and states('sensor.p1_meter_power') not in ['unknown', 'unavailable']
+                       and is_state('input_boolean.house_battery_control_has_node_red', 'on')
+                       and states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable']
+                       and is_state('input_select.marstek_master_battery_mode', 'Full control') %}
+                    {%- if t == 'errors' %}
+                    ha-card { --tile-color: var(--error-color) !important; }
+                    {%- elif t == 'warnings' %}
+                    ha-card { --tile-color: var(--amber-color) !important; }
+                    {%- elif t == 'ok' and done %}
+                    ha-card { --tile-color: var(--success-color) !important; }
+                    {%- endif %}
       - type: grid
         visibility:
           - condition: state

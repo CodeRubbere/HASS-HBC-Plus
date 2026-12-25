@@ -26,6 +26,11 @@ A minor release: every part has the new version.
   *PID Control*, *Node-RED log* and *Setup* are sub-views. You open them with three rows of tiles under *Settings & details* on the
   Overview, and each tile shows a status, such as the SoC, the guard mode or the savings this month. The back arrow returns to where
   you were. The addresses of the existing views stay the same, so links keep working.
+- **Dashboard: tile icons show the status in color** — *Batteries* by charge level (green from 70 %, yellow from 30 %, red below), *Savings*
+  green when positive and red when negative, *Phase guard* and *Price guard* yellow on *Monitor* and green on *Enforce* or *On*,
+  *Peak shaving* green with a limit on, *PID Control* green while the PID runs, *Node-RED log* green when ok, yellow with warnings
+  and red with errors or *not running*, *Setup* green when
+  everything is done and ok, yellow with warnings and red with errors.
 - **Dashboard: new and renamed views** — *Peak shaving* was part of *Phase guard*. *Setup* (setup steps, software versions, setup check)
   and *Connections* (EV stop trigger, MQTT requests, notifications) were part of *Settings*. What was left of *Settings* is now
   *Price guard*, and *Logging* is now *Node-RED log*.

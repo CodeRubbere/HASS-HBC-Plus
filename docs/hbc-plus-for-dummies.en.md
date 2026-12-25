@@ -220,6 +220,8 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | 🟧 Amber | Have a look: something needs your attention |
 | 🟥 Red | Something is wrong or unsafe |
 
+**The tiles under *Settings & details*** use colors too: a green icon is good, yellow asks for a look, red is a problem or a low value, such as nearly empty batteries.
+
 **The grey lines with ⓘ** open a short explanation with an example. **Rows with ⌄** fold out settings you rarely change. Anything you fold open folds back by itself after 5 minutes.
 
 **Dashboard mode** (on after every restart) keeps the Overview calm: only what you need to see. The badges sit in two rows: what HBC+ does on top, switches below. Press *Configure* to see all settings and *Dashboard* to go back; the *Batteries*, *Prices* and *Strategies* badges show an extra column (amber while open). *Info & guides* shows or hides the links to the guides.

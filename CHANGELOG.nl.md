@@ -27,6 +27,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   *Koppelingen*, *PID-regeling*, *Node-RED log* en *Installatie* zijn subweergaven. Je opent ze met drie rijen tegels onder
   *Instellingen & details* op het Overzicht, en elke tegel toont een status, zoals de SoC, de modus van de fasebewaking of de besparing van
   deze maand. De pijl terug brengt je naar waar je was. De adressen van de bestaande weergaven blijven gelijk, dus links blijven werken.
+- **Dashboard: tegeliconen tonen de status in kleur** — *Batterijen* naar laadniveau (groen vanaf 70 %, geel vanaf 30 %, daaronder rood),
+  *Besparing* groen als het bedrag positief is en rood als het negatief is, *Fasebewaking* en *Prijsbewaking* geel op *Monitor* en groen op
+  *Enforce* of *On*, *Peak shaving* groen als er een grens aan staat, *PID-regeling* groen zolang de PID draait, *Node-RED log* groen als het ok is, geel bij
+  waarschuwingen en rood bij fouten of *draait niet*, *Installatie* groen als alles klaar en ok is, geel bij waarschuwingen en rood bij fouten.
 - **Dashboard: nieuwe en hernoemde weergaven** — *Peak shaving* hoorde bij *Fasebewaking*. *Installatie* (installatiestappen,
   softwareversies, installatiecontrole) en *Koppelingen* (EV-stoptrigger, MQTT-aanvragen, meldingen) hoorden bij *Instellingen*. Wat er van
   *Instellingen* overbleef heet nu *Prijsbewaking*, en *Logging* heet nu *Node-RED log*.
