@@ -35,7 +35,7 @@ Batterijpackages bijgedragen door de community:
 - **Juist plafond voor planners** — Charge Deadline plant met het maximale vermogen per fase, niet met de som van alle batterijen.
 - **Strategie Charge Deadline** — laadt vóór een deadline tot een doel (vol, SoC of energiereserve), in de goedkoopste kwartieren, met optioneel een PV-reserve en een vervolgstrategie zodra de deadline voorbij is.
 - **Grid Clock-prijzen** — de tariefbron *Grid Clock* leest all-in inkoop- en terugleverprijzen per kwartier voor je eigen leverancier uit de openbare [Grid Clock](https://gridclock.eu)-feed: geen account, token of registratie. De prijzen worden vanzelf ververst na een wijziging van zone of leverancier.
-- **Inkoop- en terugleverprijs** — Price waardeert *Sell* naar wat een teruggeleverde kWh echt oplevert, klaar voor het einde van de salderingsregeling op 1 januari 2027.
+- **Inkoop- en terugleverprijs** — Price waardeert *Sell* naar wat een teruggeleverde kWh echt oplevert.
 - **Prijsbewaking** — stopt met terugleveren en laadt juist bij negatieve prijzen; signalen voor een PV-begrenzer. Standaard uit.
 - **Subweergave Phase guard** op het dashboard en een overbelastingsalarm in Home Assistant dat ook werkt als Node-RED niet draait.
 - **Gedeelde prijsophaling** — de groep *API call to Data Source* in *HBC+ Strategy Price* is een link-call-subroutine: elke flow kan de actuele prijslijst ophalen met één **link call** naar *Dynamic Fetch from Data Source* (time-out ≥ 30 s), eventueel voor een andere bron (`msg.dynamic.data_source`) of uit de cache (`msg.dynamic_use_cache`). De aanroeper krijgt altijd antwoord in `msg.dynamic`: verse prijzen, de laatste geldige prijzen (`stale`) als de bron faalt, of `no_data`. Fouten binnen de groep worden opgevangen, dus een aanroeper wacht nooit op een time-out.
@@ -47,6 +47,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 
 - **Extra kwartieren toevoegen indien nodig** — Price kan ook laden in gewone kwartieren tussen goedkope, als de goedkope kwartieren de batterijen niet vol krijgen. Standaard uit.
 - **Stoppen als het doel is bereikt** — bij *Manual* kunnen Charge en Sell definitief stoppen zodra hun doel is bereikt. Standaard uit.
+- **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, met zon tegen de terugleverprijs en met zon als gratis. Alleen met Grid Clock.
 - **Eén Overzicht in plaats van tabbladen** — tegels onder *Instellingen & details* tonen de status van elke andere weergave en openen die.
 - **Duidelijkere waarschuwingen** — HBC+ noemt dubbele Node-RED-tabbladen, en de tegel *Node-RED log* zegt het als Node-RED niet draait.
 - **UI eXtension vervangt card-mod** voor de opmaak van het dashboard; card-mod blijft werken.

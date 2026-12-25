@@ -35,7 +35,7 @@ Battery packages contributed by the community:
 - **Correct planner ceiling** — Charge Deadline plans with the max power per phase, not the sum of all batteries.
 - **Charge Deadline strategy** — charges to a target (full, SoC or energy reserve) before a deadline, in the cheapest quarter-hours, with optional PV reserve and a follow-up strategy once the deadline has passed.
 - **Grid Clock prices** — the tariff source *Grid Clock* reads all-in buy and sell prices per quarter for your own supplier from the public [Grid Clock](https://gridclock.eu) feed: no account, token or registration. Prices refresh automatically after a change of zone or supplier.
-- **Buy and sell prices** — Price values *Sell* at what an exported kWh really earns, ready for the end of Dutch net metering on 1 January 2027.
+- **Buy and sell prices** — Price values *Sell* at what an exported kWh really earns.
 - **Price guard** — while prices are negative, stop exporting and charge instead; signals for a PV limiter. Off by default.
 - **Phase guard view** on the dashboard and an overload alarm in Home Assistant that works even when Node-RED is down.
 - **Shared price fetch** — the *API call to Data Source* group in *HBC+ Strategy Price* is a link-call subroutine: any flow can fetch the current price list with one **link call** to *Dynamic Fetch from Data Source* (timeout ≥ 30 s), optionally for another source (`msg.dynamic.data_source`) or from the cache (`msg.dynamic_use_cache`). The caller always gets a reply in `msg.dynamic`: fresh prices, the last valid prices (`stale`) when the source fails, or `no_data`. Errors inside the group are caught, so a caller never waits for a timeout.
@@ -47,6 +47,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 
 - **Add additional quarters when needed** — Price can also charge in regular quarters between cheap ones when the cheap quarters cannot fill the batteries. Off by default.
 - **Stop after reaching the goal** — with *Manual*, Charge and Sell can stop for good once their goal is reached. Off by default.
+- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, with solar at the sell price and with solar as free. Only with Grid Clock.
 - **One Overview instead of tabs** — tiles under *Settings & details* show the status of every other view and open it.
 - **Clearer warnings** — HBC+ names duplicate Node-RED tabs, and the *Node-RED log* tile says when Node-RED is not running.
 - **UI eXtension replaces card-mod** for the dashboard styling; card-mod still works.

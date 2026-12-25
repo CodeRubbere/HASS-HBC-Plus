@@ -237,7 +237,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | **PID-regeling** (op het Overzicht, onder *Instellingen & details*) | Hoe soepel Self-consumption regelt (laat het op preset *Safe*) |
 | **Fasebewaking** | Elke fase tegenover zijn zekering, en de zelftest |
 | **Peak shaving** | De netgrenzen, bijvoorbeeld voor een capaciteitstarief |
-| **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar |
+| **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar, en wat de energie erin heeft gekost |
 | **Installatie** | De installatiechecklist, versies en de installatiecontrole |
 | **Koppelingen** | EV-stoptrigger, MQTT-aanvragen en meldingen |
 | **Prijsbewaking** | Wat de batterijen doen bij negatieve prijzen |
@@ -247,7 +247,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 
 ## 6. Goed om te weten
 
-- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ rekent bij terugleveren dan met de inkoopprijs. In Nederland stopt de saldering op 1 januari 2027, kies daar dus Grid Clock voor de juiste terugleverprijzen.
+- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ rekent bij terugleveren dan met de inkoopprijs. Kies Grid Clock voor de juiste terugleverprijzen.
 - **Extra kwartieren toevoegen indien nodig.** Zijn er te weinig goedkope kwartieren om de batterijen vol te krijgen? Dan laadt Price ook in de gewone kwartieren ertussen die hoogstens 1 ct meer kosten. Standaard uit; de schakelaar staat onder *Goedkope periodes*.
 - **Stoppen als het doel is bereikt.** Bij *Manual* beginnen Charge en Sell opnieuw als de batterijen onder of boven het doel komen. Wil je dat ze maar één keer draaien? Zet dan deze schakelaar aan onder *Daarna overschakelen naar*. Standaard uit.
 - **Batterijkalibratie.** Een batterij die 14 dagen niet vol is geweest, wordt één keer tot 100 % geladen in de goedkoopste nachturen, zodat zijn laadtoestand klopt. Gaat vanzelf; je krijgt een melding.
@@ -255,6 +255,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 - **Elektrische auto.** Stel op de subweergave Koppelingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
 - **Capaciteitstarief (België).** Op de subweergave *Peak shaving* kun je begrenzen wat je van het net haalt, en die grens de *maandpiek laten volgen* zodra die piek toch al op je factuur staat.
 - **Besparing.** De subweergave *Besparing* vergelijkt je energierekening met en zonder batterijen. Vaste kosten tellen niet mee, want die zijn in beide gevallen gelijk.
+- **Wat zit er in je batterijen?** Dezelfde subweergave toont hoeveel energie er is opgeslagen en wat een kWh daarvan je gemiddeld heeft gekost, bijvoorbeeld *6,7 kWh voor 13,7 ct/kWh (11,0 ct met gratis zon)*. Is de prijs nu hoger? Dan loont het om die energie te gebruiken. De eerste prijs telt zon voor wat terugleveren had opgebracht. Alleen met Grid Clock.
 
 ---
 

@@ -19,6 +19,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   wacht tot het doel 30 seconden bereikt is met gegevens van elke batterij. Nieuw:
   `input_boolean.house_battery_strategy_charge_stop_at_goal` en `…_sell_stop_at_goal` en automatisering
   `hbc_goal_reached_stop` in `hbc_control.yaml`, HA-event `hbc_goal_reached` uit de flows van Charge en Sell.
+- **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, inclusief
+  verliezen, en hetzelfde met zon als gratis: de regel *In de batterijen* in de eerste kaart. Elke keer laden verandert de prijs, ontladen niet. Zon telt tegen de
+  terugleverprijs. Alleen met *Tariefbron* Grid Clock. Nieuw: `sensor.hbc_battery_energy_price` en
+  `sensor.hbc_battery_energy_price_solar_free` in `hbc_savings.yaml`; alleen informatie, HBC+ stuurt er niet op.
 - **Waarschuwing bij dubbele Node-RED-tabbladen** — *HBC+ health* noemt elk HBC+-tabblad dat meer dan één keer in Node-RED staat en
   zegt hoe je het oplost, ook op de weergave *Installatie*. Een tweede kopie legt de aansturing stil. Nieuw attribuut `duplicate_tabs` op `sensor.hbc_health`.
 
@@ -62,6 +66,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   dashboard opende. Het dashboard houdt zijn `card_mod:`-sleutels, die UI eXtension ook leest, dus card-mod werkt nog.
   `sensor.hbc_marketplace` accepteert allebei; *Softwareversies* raadt UI eXtension aan als het card-mod vindt. De stappen
   staan in de installatiehandleiding.
+- **Salderen verwijderd uit HBC+** — de teksten noemen het niet meer en de verwerking van de Grid Clock-feed heeft er geen regel meer voor.
+  HBC+ gebruikt de terugleverprijs van de feed zoals hij is. In België komen de kosten van je *Netbeheerder* daardoor alleen bij de
+  inkoopprijs: eerst kwamen ze bij de marktprijs zonder leverancier ook bij de terugleverprijs. Een leverancier zonder terugleverprijs
+  toont er nu geen; Price en *Besparing* rekenen dan met de inkoopprijs, net als bij andere bronnen. In Nederland veranderen de prijzen niet.
 - **Documentatie** — alle handleidingen beschrijven v1.4. Nieuw in de installatiehandleiding: *Van card-mod naar UI eXtension*, met hoe je
   controleert op een regel `extra_module_url`, en wat je doet als het dashboard geen kleuren of kaders toont.
 

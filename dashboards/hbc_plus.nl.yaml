@@ -3369,7 +3369,7 @@ views:
                       Assistant. Die geven geen terugleverprijs: HBC+ rekent bij
                       Sell dan met de inkoopprijs en de prijsbewaking kijkt
                       alleen naar de inkoopprijs. Kies Grid Clock voor de juiste
-                      terugleverprijzen als de salderingsregeling stopt (1 januari 2027).
+                      terugleverprijzen.
 
 
                       De regel *Grid Clock-feed* hoort `ok` of `not modified` te
@@ -3438,8 +3438,7 @@ views:
               title="{{ src }}"><br>{{ until }}<br>Deze bron geeft geen
               terugleverprijs, dus HBC+ toont geen terugleverprijs en rekent bij
               Sell met de inkoopprijs. Kies <b>Grid Clock</b> als bron voor
-              tariefgegevens voor de juiste terugleverprijzen als de
-              salderingsregeling stopt (1 januari 2027).</ha-alert>
+              tariefgegevens voor de juiste terugleverprijzen.</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -3553,7 +3552,7 @@ views:
                       - **Batterijen**: elke batterij, het batterijrendement, kalibratie en de laadvolgorde. *Toont hoe vol alle batterijen samen zijn: groen vanaf 70%, geel vanaf 30%, daaronder rood.*
                       - **Fasebewaking**: houdt elke fase onder de hoofdzekering en batterijgroep, en de fasetest, die de fase van elke batterij meet. *Toont de modus: Off, Monitor (geel) of Enforce (groen).*
                       - **Peak shaving**: de grenzen voor afname en teruglevering. *Toont welke grenzen aan staan. Groen als er minstens één aan staat.*
-                      - **Besparing**: wat de batterijen je opleverden, de geladen energie per maand en de verbruiksvoorspelling. *Toont het bedrag van deze maand: groen als het positief is, rood als het negatief is.*
+                      - **Besparing**: wat de batterijen je opleverden, de gemiddelde prijs van de energie erin (met Grid Clock), de geladen energie per maand en de verbruiksvoorspelling. *Toont het bedrag van deze maand: groen als het positief is, rood als het negatief is.*
                       - **Prijsbewaking**: wat de batterijen doen bij negatieve prijzen. *Toont de modus: Off, Monitor (geel) of On (groen).*
                       - **Koppelingen**: EV-stoptrigger, MQTT-aanvragen en meldingen.
                       - **PID-regeling**: hoe snel HBC+ reageert op veranderingen in het netvermogen. *Toont de gekozen preset. Groen zolang de PID-regeling draait, op een paar minuten na.*
@@ -14352,6 +14351,14 @@ views:
                       lag eruit, of geen prijs).{% endif %}
 
 
+                      **In de batterijen** is de gemiddelde prijs van de
+                      opgeslagen energie, inclusief verliezen, zodat je die met
+                      de prijs van nu kunt vergelijken. Elke keer laden
+                      verandert de prijs, ontladen niet. Zon telt tegen de
+                      terugleverprijs; de tweede prijs telt zon als gratis.
+                      Alleen met *Tariefbron* Grid Clock.
+
+
 
                       [Meer in de
                       gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#besparing-en-rendement)
@@ -14405,6 +14412,18 @@ views:
               eur(cwo) }}</b> zonder{%- if m > 0 %}<br><font color="grey">{{ m
               }} kwartier{{ 'en' if m != 1 }} kon{{ 'den' if m != 1 }} niet
               berekend worden.</font>{% endif %}
+
+
+              {%- set bp = states('sensor.hbc_battery_energy_price') |
+              float(none) -%}
+
+              {%- set bf = states('sensor.hbc_battery_energy_price_solar_free')
+              | float(none) -%}
+
+              {%- if bp is not none and bf is not none %}<br>In de batterijen: <b>{{
+              f([states('input_number.house_battery_total_available_energy') |
+              float(0), 0] | max) }} kWh</b> voor <b>{{ f(bp) }} ct/kWh</b>
+              ({{ f(bf) }} ct met gratis zon){% endif %}
             card_mod:
               style:
                 .: |

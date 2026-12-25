@@ -237,7 +237,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | **PID Control** (on the Overview, under *Settings & details*) | How smoothly Self-consumption steers (leave it on preset *Safe*) |
 | **Phase guard** | Each phase against its fuse, and the self-test |
 | **Peak shaving** | The grid limits, for example for a capacity tariff |
-| **Savings** | What the batteries saved you: today, this month, this year |
+| **Savings** | What the batteries saved you: today, this month, this year, and what the energy in them cost |
 | **Setup** | The setup checklist, versions and the setup check |
 | **Connections** | EV stop trigger, MQTT requests and notifications |
 | **Price guard** | What the batteries do while prices are negative |
@@ -247,7 +247,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 
 ## 6. Good to know
 
-- **Prices.** By default HBC+ gets your real buy and sell prices per quarter from **Grid Clock**, free, without an account. Choose your country zone and your supplier on the Overview under *Tariff data source*. Another price source (Frank Energie, Nordpool, Tibber, …) gives no sell price; HBC+ then values selling at the buy price. In the Netherlands net metering ends on 1 January 2027, so choose Grid Clock there for correct sell prices.
+- **Prices.** By default HBC+ gets your real buy and sell prices per quarter from **Grid Clock**, free, without an account. Choose your country zone and your supplier on the Overview under *Tariff data source*. Another price source (Frank Energie, Nordpool, Tibber, …) gives no sell price; HBC+ then values selling at the buy price. Choose Grid Clock for correct sell prices.
 - **Add additional quarters when needed.** Are the cheap quarters too few to fill the batteries? Then Price also charges in the regular quarters between them that cost at most 1 ct more. Off by default; the switch is under *Cheap periods*.
 - **Stop after reaching the goal.** With *Manual*, Charge and Sell start again when the batteries drop below or rise above the goal. Do you want them to run once? Turn on this switch under *Then switch to*. Off by default.
 - **Battery calibration.** A battery that has not been full for 14 days is charged to 100 % once, in the cheapest night hours, so its charge reading stays honest. Automatic; you get a notification.
@@ -255,6 +255,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 - **Electric car.** Set the *EV stop trigger* on the Connections view, so the batteries do not empty themselves into your car.
 - **Capacity tariff (Belgium).** On the *Peak shaving* view you can cap what you take from the grid, and let the cap *follow the month peak* once that peak is already on your bill.
 - **Savings.** The *Savings* view compares your energy bill with and without the batteries. Fixed costs are left out, because they are the same either way.
+- **What is in your batteries?** The same view shows how much energy is stored and what a kWh of it cost you on average, for example *6,7 kWh at 13,7 ct/kWh (11,0 ct with free solar)*. Is the price now higher? Then using that energy pays. The first price counts solar at what selling it would have earned. Only with Grid Clock.
 
 ---
 

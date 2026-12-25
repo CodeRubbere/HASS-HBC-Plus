@@ -18,6 +18,10 @@ A minor release: every part has the new version.
   *Manual*. It waits until the goal has been reached for 30 seconds with data from every battery. New
   `input_boolean.house_battery_strategy_charge_stop_at_goal` and `…_sell_stop_at_goal` and automation
   `hbc_goal_reached_stop` in `hbc_control.yaml`, HA event `hbc_goal_reached` from the Charge and Sell flows.
+- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, losses included, and the same
+  with solar as free: the line *In the batteries* in the first card. Every charge changes it, discharging does not. Solar counts at the sell price. Only with *Tariff data
+  source* Grid Clock. New `sensor.hbc_battery_energy_price` and `sensor.hbc_battery_energy_price_solar_free` in
+  `hbc_savings.yaml`; information only, HBC+ does not steer by it.
 - **Warning for duplicate Node-RED tabs** — *HBC+ health* names every HBC+ tab that is in Node-RED more than once and says how to fix
   it, also on the *Setup* view. A second copy stops the battery control. New attribute `duplicate_tabs` on `sensor.hbc_health`.
 
@@ -60,6 +64,10 @@ A minor release: every part has the new version.
   opened another dashboard. The dashboard keeps its `card_mod:` keys, which UI eXtension reads too, so card-mod still works.
   `sensor.hbc_marketplace` accepts either one; *Software versions* recommends UI eXtension when it finds card-mod. The
   installation guide has the steps.
+- **Net metering removed from HBC+** — the texts no longer mention it, and the Grid Clock feed parser has no rule for it any more. HBC+
+  uses the sell price of the feed as it is. In Belgium the costs of your *Grid operator* are therefore added to the buy price only: before,
+  the market price without a supplier also got them on the sell price. A supplier without a sell price now shows none; Price and
+  *Savings* then use the buy price, as with other sources. Prices in the Netherlands do not change.
 - **Docs** — all guides describe v1.4. New in the installation guide: *From card-mod to UI eXtension*, with how to check for an
   `extra_module_url` line, and what to do when the dashboard shows no colours or frames.
 

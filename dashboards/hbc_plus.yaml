@@ -3362,8 +3362,7 @@ views:
                       - **Other sources**: a price integration in Home
                       Assistant. These give no sell price: HBC+ values Sell at
                       the buy price and the price guard only checks the buy
-                      price. Choose Grid Clock for correct sell prices once
-                      Dutch net metering ends (1 January 2027).
+                      price. Choose Grid Clock for correct sell prices.
 
 
                       The *Grid Clock feed* line should say `ok` or `not
@@ -3431,8 +3430,7 @@ views:
               title="{{ src }}"><br>{{ until }}<br>This source gives no sell
               price, so HBC+ shows no export price and values Sell at the buy
               price. Choose <b>Grid Clock</b> as tariff data source for correct
-              sell prices once Dutch net metering ends (1 January
-              2027).</ha-alert>
+              sell prices.</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -3546,7 +3544,7 @@ views:
                       - **Batteries**: each battery, the round-trip efficiency, calibration and the charging order. *Shows the charge level of all batteries together: green from 70%, yellow from 30%, red below that.*
                       - **Phase guard**: keeps each phase below its grid fuse and battery circuit, and the phase test, which measures the phase of each battery. *Shows the mode: Off, Monitor (yellow) or Enforce (green).*
                       - **Peak shaving**: the limits for grid import and export. *Shows which limits are on. Green when at least one is on.*
-                      - **Savings**: what the batteries saved you, the energy charged per month and the load forecast. *Shows the amount this month: green when positive, red when negative.*
+                      - **Savings**: what the batteries saved you, the average price of the energy in them (with Grid Clock), the energy charged per month and the load forecast. *Shows the amount this month: green when positive, red when negative.*
                       - **Price guard**: what the batteries do while prices are negative. *Shows the mode: Off, Monitor (yellow) or On (green).*
                       - **Connections**: EV stop trigger, MQTT requests and notifications.
                       - **PID Control**: how fast HBC+ reacts to changes in grid power. *Shows the preset in use. Green while PID control is running, within a few minutes.*
@@ -14343,6 +14341,14 @@ views:
                       %}
 
 
+                      **In the batteries** is the average price of the stored
+                      energy, losses included, so you can compare it with the
+                      price now. Every charge changes it, discharging does not.
+                      Solar counts at the sell price; the second price counts
+                      solar as free. Only with *Tariff data source* Grid
+                      Clock.
+
+
 
                       [More in the user
                       guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#savings-and-round-trip-efficiency)
@@ -14396,6 +14402,18 @@ views:
               eur(cwo) }}</b> without{%- if m > 0 %}<br><font color="grey">{{ m
               }} quarter{{ 's' if m != 1 }} could not be valued.</font>{% endif
               %}
+
+
+              {%- set bp = states('sensor.hbc_battery_energy_price') |
+              float(none) -%}
+
+              {%- set bf = states('sensor.hbc_battery_energy_price_solar_free')
+              | float(none) -%}
+
+              {%- if bp is not none and bf is not none %}<br>In the batteries: <b>{{
+              f([states('input_number.house_battery_total_available_energy') |
+              float(0), 0] | max) }} kWh</b> at <b>{{ f(bp) }} ct/kWh</b>
+              ({{ f(bf) }} ct with free solar){% endif %}
             card_mod:
               style:
                 .: |
