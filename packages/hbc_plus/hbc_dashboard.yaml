@@ -235,7 +235,7 @@ template:
             {%- endfor -%}
             {%- set run = states('input_select.house_battery_strategy_timed_strat_' ~ ns.p) -%}
           {%- elif eff == 'Dynamic' -%}
-            {#- v1.5: 'save' is what a quarter runs instead, to save energy for the expensive hours. -#}
+            {#- v1.4: 'save' is what a quarter runs instead, to save energy for the expensive hours. -#}
             {%- set ns = namespace(m=none, save=none) -%}
             {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
               {%- if iv.start is defined and iv.end is defined

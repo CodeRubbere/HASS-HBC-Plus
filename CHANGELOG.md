@@ -7,12 +7,7 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
 
 A minor release: every part has the new version.
 
-### Added
-- **Price: *Save energy for expensive hours*** — with this switch on, the batteries stop supplying the house while HBC+ expects to need
-  the stored energy in quarters that cost at least 1 ct/kWh more, and *Sell* only sells what is left over. Uses the learned load
-  profile. Off by default. New `input_boolean.house_battery_dynamic_save_energy` in `hbc_control.yaml`, step 3d in *Determine
-  price strategy*, attribute `save_energy` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
-  *Next quarter* on the Overview follows it (`hbc_dashboard.yaml`).
+No new features yet. *Save energy for expensive hours*, first planned for this release, is in v1.4.
 
 ## [1.4.0] – 30 December 2026
 
@@ -24,6 +19,11 @@ A minor release: every part has the new version.
   1 ct/kWh above the cheap quarters around it, however long the gap is, cheapest first and no more than needed. Cheap quarters are never removed. Off by
   default. New `input_boolean.house_battery_dynamic_add_regular` in `hbc_control.yaml`, step 3c in *Determine price
   strategy*, attribute `regular_added` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
+- **Price: *Save energy for expensive hours*** — with this switch on, the batteries stop supplying the house while HBC+ expects to need
+  the stored energy in quarters that cost at least 1 ct/kWh more, and *Sell* only sells what is left over. Uses the learned load
+  profile. Off by default. New `input_boolean.house_battery_dynamic_save_energy` in `hbc_control.yaml`, step 3d in *Determine
+  price strategy*, attribute `save_energy` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
+  *Next quarter* on the Overview follows it (`hbc_dashboard.yaml`).
 - **Charge and Sell: *Stop after reaching the goal*** — once the goal is reached, the strategy after it becomes your own choice, so
   Charge or Sell does not start again when the batteries drop below or rise above the goal. Off by default, only with control mode
   *Manual*. It waits until the goal has been reached for 30 seconds with data from every battery. New
