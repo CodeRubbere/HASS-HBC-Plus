@@ -272,7 +272,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | Onder *Softwareversies* staat *… te controleren* | Een deel van HBC+ is van een andere versie: kopieer alle bestanden van dezelfde release opnieuw |
 | Er komt geen testmelding | Controleer de naam onder *Meldingsdoelen*: die moet precies je notify-actie of notify-entiteit zijn |
 
-Kom je er niet uit? Tik op *Gebruikershandleiding* onder *Info en handleidingen* onderaan het Overzicht, open **Node-RED log** (op het Overzicht, onder *Instellingen & details*) en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Vragen of fouten: [maak een issue aan](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Kom je er niet uit? Tik op *Gebruikershandleiding* onder *Info en handleidingen* onderaan het Overzicht, open **Node-RED log** (op het Overzicht, onder *Instellingen & details*) en druk op *Live* om te zien wat HBC+ beslist, of kijk in [Problemen oplossen](gebruikershandleiding.nl.md#problemen-oplossen). Fouten: [meld een probleem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml). Vragen: stel ze op [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080).
 
 ---
 

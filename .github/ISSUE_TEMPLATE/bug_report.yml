@@ -1,0 +1,97 @@
+name: Report a problem / Probleem melden
+description: Something in HBC+ does not work as expected / Iets in HBC+ werkt niet zoals verwacht
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem with HBC+! You may write in English or Dutch.
+        Please look in [Troubleshooting](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#troubleshooting) and the [existing issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue) first.
+
+        Bedankt voor het melden van een probleem met HBC+! Je mag in het Nederlands of Engels schrijven.
+        Kijk eerst bij [Problemen oplossen](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#problemen-oplossen) en de [bestaande issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue).
+
+        **Everyone can read this report: leave out passwords, tokens and addresses. / Iedereen kan deze melding lezen: laat wachtwoorden, tokens en adressen weg.**
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happens? / Wat gebeurt er?
+      description: What did you see, and when did it start? / Wat zag je, en sinds wanneer?
+      placeholder: "Example / Voorbeeld: At 14:00 battery M2 stopped charging, while the strategy was Charge."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Wat verwachtte je?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we repeat it? / Hoe kunnen we het nadoen?
+      description: The steps or settings that lead to the problem, if you know them. / De stappen of instellingen die tot het probleem leiden, als je ze weet.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of HBC+? / Welk deel van HBC+?
+      multiple: true
+      options:
+        - Overview / Overzicht
+        - Prices / Prijzen
+        - Strategies / Strategieën
+        - Batteries / Batterijen
+        - Phase guard / Fasebewaking
+        - Price guard / Prijsbewaking
+        - Peak shaving
+        - Savings / Besparing
+        - PID control / PID-regeling
+        - Setup / Installatie
+        - Connections (EV, MQTT, notifications) / Koppelingen
+        - Node-RED log or flows / Node-RED log of flows
+        - Documentation / Documentatie
+        - I don't know / Weet ik niet
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: HBC+ version / HBC+-versie
+      description: Shown on the Overview, behind "Status & control". / Staat op het Overzicht, achter "Status & bediening".
+      placeholder: "v1.3.2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: batteries
+    attributes:
+      label: Batteries / Batterijen
+      description: Brand, model, number, phases and how they are connected. / Merk, model, aantal, fasen en hoe ze zijn aangesloten.
+      placeholder: "2x Marstek Venus E V2 (M1 on L1, M2 on L2), RS485"
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Node-RED log
+      description: The warnings and errors from Node-RED's own log around that time. / De waarschuwingen en fouten uit het eigen log van Node-RED rond dat moment.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else / Verder nog iets
+      description: Screenshots, your Home Assistant version, meter or price source. / Schermafbeeldingen, je versie van Home Assistant, meter of prijsbron.
+    validations:
+      required: false

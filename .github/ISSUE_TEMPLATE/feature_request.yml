@@ -1,90 +1,90 @@
-name: Feature request
-description: Suggest a new feature or an improvement for HBC+
+name: Feature request / Nieuw functieverzoek
+description: Suggest a new feature or an improvement for HBC+ / Stel een nieuwe functie of verbetering voor HBC+ voor
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to suggest an improvement to HBC+!
-        Before you start, please check the [existing issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue) to see if someone already asked for the same thing.
+        Thanks for taking the time to suggest an improvement to HBC+! You may write in English or Dutch.
+        Please check the [existing issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue) first, to see if someone already asked for the same thing.
 
-        You may write in English or Dutch (Nederlands mag ook).
+        Bedankt dat je de tijd neemt om een verbetering voor HBC+ voor te stellen! Je mag in het Nederlands of Engels schrijven.
+        Kijk eerst bij de [bestaande issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue) of iemand hetzelfde al heeft gevraagd.
 
   - type: textarea
     id: problem
     attributes:
-      label: What problem would this solve?
-      description: Describe the situation or limitation you run into. What are you trying to achieve?
-      placeholder: "Example: When prices are negative for several hours, I want my battery to..."
+      label: What problem would this solve? / Welk probleem lost dit op?
+      description: Describe the situation or limitation you run into. What are you trying to achieve? / Beschrijf de situatie of beperking waar je tegenaan loopt. Wat wil je bereiken?
+      placeholder: "Example / Voorbeeld: When prices are negative for several hours, I want my battery to..."
     validations:
       required: true
 
   - type: textarea
     id: solution
     attributes:
-      label: Proposed solution
-      description: How would you like HBC+ to handle this? Mention settings, dashboard fields or behaviour you have in mind.
+      label: Proposed solution / Voorgestelde oplossing
+      description: How would you like HBC+ to handle this? Mention settings, dashboard fields or behaviour you have in mind. / Hoe moet HBC+ hiermee omgaan? Noem instellingen, dashboardvelden of gedrag waar je aan denkt.
     validations:
       required: true
 
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives you considered
-      description: Workarounds you use today, or other ways this could be solved.
+      label: Alternatives you considered / Alternatieven die je hebt overwogen
+      description: Workarounds you use today, or other ways this could be solved. / Hoe je het nu oplost, of andere manieren om dit op te lossen.
     validations:
       required: false
 
   - type: dropdown
     id: area
     attributes:
-      label: Which part of HBC+ does this concern?
+      label: Which part of HBC+? / Welk deel van HBC+?
       multiple: true
       options:
-        - Overview / Status & control
-        - Prices / Grid Clock tariff data
-        - Charge & Sell
-        - Timed & Dynamic
-        - Phase guard
-        - PID Control
-        - Batteries
-        - Price guard
+        - Overview / Overzicht
+        - Prices / Prijzen
+        - Strategies / Strategieën
+        - Batteries / Batterijen
+        - Phase guard / Fasebewaking
+        - Price guard / Prijsbewaking
         - Peak shaving
-        - Setup
-        - Connections (EV, MQTT, notifications)
-        - Node-RED log
-        - Node-RED flows
-        - Documentation / user guide
-        - Other
+        - Savings / Besparing
+        - PID control / PID-regeling
+        - Setup / Installatie
+        - Connections (EV, MQTT, notifications) / Koppelingen
+        - Node-RED log or flows / Node-RED log of flows
+        - Documentation / Documentatie
+        - Other / Anders
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: HBC+ version
-      description: Shown on the Overview tab under "Status & control (vX.Y.Z)".
-      placeholder: "v1.2.2"
+      label: HBC+ version / HBC+-versie
+      description: Shown on the Overview, behind "Status & control". / Staat op het Overzicht, achter "Status & bediening".
+      placeholder: "v1.3.2"
     validations:
       required: false
 
   - type: textarea
     id: setup
     attributes:
-      label: Your setup (optional)
-      description: Battery brand/model, number of batteries, phases, country, tariff type. Helps judge whether the feature fits your situation.
+      label: Your setup / Jouw installatie
+      description: Battery brand/model, number of batteries, phases, country, tariff type. Helps judge whether the feature fits your situation. / Merk en model van de batterijen, aantal, fasen, land en soort contract. Zo is te zien of de functie bij jouw situatie past.
       placeholder: |
-        - Batteries: 2x Marstek Venus E V2 on L1 and L2
-        - Country / tariff: NL, dynamic contract
+        - Batteries / Batterijen: 2x Marstek Venus E V2 (L1, L2)
+        - Country, tariff / Land, contract: NL, dynamic / dynamisch
     validations:
       required: false
 
   - type: textarea
     id: context
     attributes:
-      label: Additional context
-      description: Screenshots, graphs, links or anything else that helps explain the request.
+      label: Anything else / Verder nog iets
+      description: Screenshots, graphs, links or anything else that helps explain the request. / Schermafbeeldingen, grafieken, links of iets anders dat je verzoek duidelijker maakt.
     validations:
       required: false
 
@@ -93,7 +93,7 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: I searched the existing issues and this has not been requested yet.
+        - label: I searched the existing issues and this has not been requested yet. / Ik heb de bestaande issues doorzocht en dit is nog niet gevraagd.
           required: true
-        - label: I am willing to help test this feature.
+        - label: I am willing to help test this feature. / Ik wil helpen deze functie te testen.
           required: false
