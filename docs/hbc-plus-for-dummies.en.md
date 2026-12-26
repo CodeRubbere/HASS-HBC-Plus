@@ -281,8 +281,8 @@ Still stuck? Tap *User guide* under *Info & guides* at the bottom of the Overvie
 
 1. Back up (step 2).
 2. Replace the folder `packages/hbc_plus/` as a whole with the new one. **Keep your `hbc_config.yaml`.** Check the configuration and restart.
-3. In Node-RED, **first** delete every tab whose name starts with *HBC+*, then import `hbc-plus-all-flows.json` once and deploy. Do not skip the deleting: two copies of a tab stop the battery control.
-4. Paste the new `dashboards/hbc_plus.yaml` (Dutch: `hbc_plus.nl.yaml`) in the raw configuration editor.
+3. Paste the new `dashboards/hbc_plus.yaml` (Dutch: `hbc_plus.nl.yaml`) in the raw configuration editor.
+4. On the *Setup* view, press *Check Node-RED tabs* and then *Update Node-RED tabs*. Is Node-RED not an app in Home Assistant, then do it by hand: in Node-RED, **first** delete every tab whose name starts with *HBC+*, then import `hbc-plus-all-flows.json` once and deploy. Do not skip the deleting: two copies of a tab stop the battery control.
 
 Your settings stay. The release notes say what is new and whether anything extra is needed. When a new version is out, the Overview tells you. A blue line under *Status & control* also tells you when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version; update those under *Settings → Updates* or in the Marketplace.
 

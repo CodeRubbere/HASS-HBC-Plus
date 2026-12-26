@@ -7,7 +7,13 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
 
 A minor release: every part has the new version.
 
-No new features yet. *Save energy for expensive hours*, first planned for this release, is in v1.4.
+### Added
+- **Update the Node-RED tabs with a button** — *Check Node-RED tabs*, *Update Node-RED tabs* and *Put the previous tabs back* on the
+  *Setup* view. The update makes a backup, replaces every HBC+ tab in one request, removes extra copies, checks that the new tabs
+  work and otherwise puts the previous ones back. Other tabs, the server node, credentials and the environment variables of the
+  HBC+ tabs stay. Only with the Node-RED app in Home Assistant. New `hbc_update_flows.py` and a copy of `hbc-plus-all-flows.json` in
+  `packages/hbc_plus/`; scripts `hbc_flows_check`, `hbc_flows_update` and `hbc_flows_restore`, `shell_command.hbc_flows` and two
+  sensors in `hbc_control.yaml`. The hints of *HBC+ health* name the button.
 
 ## [1.4.0] – 30 December 2026
 
