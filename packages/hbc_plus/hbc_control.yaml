@@ -1855,6 +1855,9 @@ template:
           updated: "{{ now().isoformat() }}"
 
   # Strategy dynamic | price data missing (HBC+ v1.0)
+  # v1.4: also on when the price list has run out (status 'expired'). HA keeps the last list and status when Node-RED
+  # stops or loses its connection, so 'ok' alone does not mean that there is a price for now. An empty list without
+  # 'no_data' (new install, Node-RED not set up yet) does not count.
   - binary_sensor:
       - name: "HBC price data missing"
         unique_id: hbc_price_data_missing
@@ -1862,9 +1865,12 @@ template:
         icon: mdi:cash-remove
         state: >
           {{ states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable']
-             and state_attr('sensor.hbc_energy_prices_data', 'status') == 'no_data' }}
+             and (state_attr('sensor.hbc_energy_prices_data', 'status') == 'no_data'
+                  or 0 < as_timestamp(((state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | last | default({})).end | default(none), 0) <= as_timestamp(now())) }}
         attributes:
-          status: "{{ state_attr('sensor.hbc_energy_prices_data', 'status') or 'unknown' }}"
+          status: >-
+            {{ 'expired' if 0 < as_timestamp(((state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | last | default({})).end | default(none), 0) <= as_timestamp(now())
+               else state_attr('sensor.hbc_energy_prices_data', 'status') or 'unknown' }}
           data_source: "{{ states('input_select.house_battery_strategy_dynamic_data_source') }}"
 
   # ---- hbc_strategy_arbiter ----
@@ -2010,17 +2016,26 @@ automation:
                   notification_id: hbc_price_data
                   title: "HBC+: no energy prices"
                   message: >-
+                    {% if is_state_attr('binary_sensor.hbc_price_data_missing', 'status', 'expired') -%}
+                    The last prices expired more than 30 minutes ago and Node-RED sends no new ones. Check that Node-RED
+                    is running and connected to Home Assistant, and restart it if needed.
+                    {%- else -%}
                     The tariff source '{{ states('input_select.house_battery_strategy_dynamic_data_source') }}'
                     has delivered no valid prices for 30 minutes. Price runs its baseline strategy
                     ({{ states('input_select.house_battery_strategy_dynamic_default') }}) until prices are back.
                     Check the price integration, or pin the sensor in input_text.house_battery_strategy_dynamic_price_sensor.
+                    {%- endif %}
               - action: script.hbc_notify
                 continue_on_error: true
                 data:
                   title: "HBC+: no energy prices"
                   message: >-
+                    {% if is_state_attr('binary_sensor.hbc_price_data_missing', 'status', 'expired') -%}
+                    The last prices have expired and Node-RED sends no new ones. Check Node-RED.
+                    {%- else -%}
                     No valid prices from '{{ states('input_select.house_battery_strategy_dynamic_data_source') }}' for 30 min;
                     Price runs {{ states('input_select.house_battery_strategy_dynamic_default') }}.
+                    {%- endif %}
           - conditions:
               - condition: trigger
                 id: back

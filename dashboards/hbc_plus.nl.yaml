@@ -1087,11 +1087,16 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              <ha-alert alert-type="warning">HBC+ heeft geen prijzen voor het
+              {% if is_state_attr('binary_sensor.hbc_price_data_missing',
+              'status', 'expired') %}<ha-alert alert-type="warning">De laatste
+              prijzen zijn verlopen en Node-RED stuurt geen nieuwe. Controleer
+              of Node-RED draait en verbonden is met Home Assistant, en herstart
+              het zo nodig.</ha-alert>{% else %}<ha-alert
+              alert-type="warning">HBC+ heeft geen prijzen voor het
               huidige kwartier, dus Price gebruikt nu de strategie van de
               <i>gewone periode</i>. Controleer hieronder de <b>Tariefbron</b>: met Grid
               Clock toont de feedregel de reden; met een andere bron controleer
-              je of die integratie de prijzen van vandaag heeft.</ha-alert>
+              je of die integratie de prijzen van vandaag heeft.</ha-alert>{% endif %}
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -3414,6 +3419,13 @@ views:
               <ha-alert alert-type="error" title="Geen tariefbron"><br>Price en
               Charge deadline hebben geen prijzen.<br>Kies Grid Clock
               (standaard) of je prijsintegratie.</ha-alert>
+
+              {%- elif last and last <= as_timestamp(now()) -%}
+
+              <ha-alert alert-type="warning" title="Prijzen verlopen"><br><b>Prijzen tot:</b>
+              <font color="grey">{{ last | timestamp_custom('%d-%m %H:%M')
+              }}</font><br>Node-RED stuurt geen nieuwe prijzen.
+              Controleer of Node-RED draait en verbonden is met Home Assistant.</ha-alert>
 
               {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
 

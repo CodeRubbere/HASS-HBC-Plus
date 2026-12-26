@@ -1082,11 +1082,16 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              <ha-alert alert-type="warning">HBC+ has no prices for the current
+              {% if is_state_attr('binary_sensor.hbc_price_data_missing',
+              'status', 'expired') %}<ha-alert alert-type="warning">The last
+              prices have expired and Node-RED sends no new ones. Check that
+              Node-RED is running and connected to Home Assistant, and restart
+              it if needed.</ha-alert>{% else %}<ha-alert
+              alert-type="warning">HBC+ has no prices for the current
               quarter, so Price runs its <i>Regular period</i> mode. Check
               <b>Tariff data source</b> below: with Grid Clock the feed line
               shows the reason; with another source, check that its integration
-              has today's prices.</ha-alert>
+              has today's prices.</ha-alert>{% endif %}
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -3407,6 +3412,13 @@ views:
               <ha-alert alert-type="error" title="No tariff source"><br>Price
               and Charge deadline have no prices.<br>Choose Grid Clock (default)
               or your price integration.</ha-alert>
+
+              {%- elif last and last <= as_timestamp(now()) -%}
+
+              <ha-alert alert-type="warning" title="Prices expired"><br><b>Prices until:</b>
+              <font color="grey">{{ last | timestamp_custom('%d-%m %H:%M')
+              }}</font><br>Node-RED sends no new prices. Check that
+              Node-RED is running and connected to Home Assistant.</ha-alert>
 
               {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
 

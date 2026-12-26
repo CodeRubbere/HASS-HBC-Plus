@@ -75,6 +75,9 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   controleert op een regel `extra_module_url`, en wat je doet als het dashboard geen kleuren of kaders toont.
 
 ### Opgelost
+- **Waarschuwing bij verlopen prijzen** — stopte Node-RED, dan bleef de tariefkaart groen met de prijzen van gisteren en een lege
+  grafiek. `binary_sensor.hbc_price_data_missing` (`hbc_control.yaml`) gaat nu ook aan als de laatste prijs voorbij is, met `status`
+  *expired*; de tariefkaart, de waarschuwing op het Overzicht en de melding na 30 minuten zeggen dan dat je Node-RED moet controleren.
 - **Statusvak van de prijsbewaking** — *Volgende negatieve prijs* zei altijd *geen in de prijslijst*. Het vak zegt nu ook wanneer er
   nog geen prijzen zijn, en waarom de prijsbewaking op *On* niet ingrijpt.
 - **Een herstart van Home Assistant telt niet meer als fouten** — *Connection lost*, en een entiteit die niet gevonden wordt terwijl er

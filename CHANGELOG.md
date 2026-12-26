@@ -73,6 +73,9 @@ A minor release: every part has the new version.
   `extra_module_url` line, and what to do when the dashboard shows no colours or frames.
 
 ### Fixed
+- **Warning when the prices have expired** — when Node-RED stopped, the tariff card stayed green with yesterday's prices and an empty
+  chart. `binary_sensor.hbc_price_data_missing` (`hbc_control.yaml`) now also turns on when the last price is over, with `status`
+  *expired*; the tariff card, the warning on the Overview and the notification after 30 minutes then say to check Node-RED.
 - **Price guard status box** — *Next negative price* always said *none in the price list*. The box now also says when there are no
   prices yet, and why the guard does not act on *On*.
 - **A restart of Home Assistant no longer counts as errors** — *Connection lost*, and an entity that is not found while there is no
