@@ -255,7 +255,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 - **Electric car.** Set the *EV stop trigger* on the Connections view, so the batteries do not empty themselves into your car.
 - **Capacity tariff (Belgium).** On the *Peak shaving* view you can cap what you take from the grid, and let the cap *follow the month peak* once that peak is already on your bill.
 - **Savings.** The *Savings* view compares your energy bill with and without the batteries. Fixed costs are left out, because they are the same either way.
-- **What is in your batteries?** The same view shows how much energy is stored and what a kWh of it cost you on average, for example *6,7 kWh at 13,7 ct/kWh (11,0 ct with free solar)*. Is the price now higher? Then using that energy pays. The first price counts solar at what selling it would have earned. Only with Grid Clock.
+- **What is in your batteries?** The same view shows how much energy is stored, what a kWh of it cost you on average and how much of it is solar, for example *6,7 kWh at 11,0 ct/kWh, solar 2,6 kWh (38%)*. Is the price now higher? Then using that energy pays. Solar counts as free, grid energy at the price you paid. Only with Grid Clock.
 
 ---
 

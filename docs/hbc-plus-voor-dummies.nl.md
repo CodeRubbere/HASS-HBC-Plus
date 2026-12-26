@@ -255,7 +255,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 - **Elektrische auto.** Stel op de subweergave Koppelingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
 - **Capaciteitstarief (België).** Op de subweergave *Peak shaving* kun je begrenzen wat je van het net haalt, en die grens de *maandpiek laten volgen* zodra die piek toch al op je factuur staat.
 - **Besparing.** De subweergave *Besparing* vergelijkt je energierekening met en zonder batterijen. Vaste kosten tellen niet mee, want die zijn in beide gevallen gelijk.
-- **Wat zit er in je batterijen?** Dezelfde subweergave toont hoeveel energie er is opgeslagen en wat een kWh daarvan je gemiddeld heeft gekost, bijvoorbeeld *6,7 kWh voor 13,7 ct/kWh (11,0 ct met gratis zon)*. Is de prijs nu hoger? Dan loont het om die energie te gebruiken. De eerste prijs telt zon voor wat terugleveren had opgebracht. Alleen met Grid Clock.
+- **Wat zit er in je batterijen?** Dezelfde subweergave toont hoeveel energie er is opgeslagen, wat een kWh daarvan je gemiddeld heeft gekost en hoeveel ervan zon is, bijvoorbeeld *6,7 kWh voor 11,0 ct/kWh, zon 2,6 kWh (38%)*. Is de prijs nu hoger? Dan loont het om die energie te gebruiken. Zon telt als gratis, energie van het net voor de prijs die je betaalde. Alleen met Grid Clock.
 
 ---
 

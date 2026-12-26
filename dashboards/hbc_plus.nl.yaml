@@ -14352,11 +14352,12 @@ views:
 
 
                       **In de batterijen** is de gemiddelde prijs van de
-                      opgeslagen energie, inclusief verliezen, zodat je die met
-                      de prijs van nu kunt vergelijken. Elke keer laden
-                      verandert de prijs, ontladen niet. Zon telt tegen de
-                      terugleverprijs; de tweede prijs telt zon als gratis.
-                      Alleen met *Tariefbron* Grid Clock.
+                      opgeslagen energie: energie van het net tegen de
+                      inkoopprijs, zon tegen 0 ct. De verliezen zijn
+                      meegeteld, zodat je die met de prijs van nu kunt
+                      vergelijken. Elke keer laden verandert de prijs, ontladen
+                      niet. Daarachter: hoeveel van de opgeslagen energie zon
+                      is. Alleen met *Tariefbron* Grid Clock.
 
 
 
@@ -14417,13 +14418,16 @@ views:
               {%- set bp = states('sensor.hbc_battery_energy_price') |
               float(none) -%}
 
-              {%- set bf = states('sensor.hbc_battery_energy_price_solar_free')
-              | float(none) -%}
+              {%- set bs = state_attr('sensor.hbc_battery_solar_energy',
+              'share') -%}
 
-              {%- if bp is not none and bf is not none %}<br>In de batterijen: <b>{{
-              f([states('input_number.house_battery_total_available_energy') |
-              float(0), 0] | max) }} kWh</b> voor <b>{{ f(bp) }} ct/kWh</b>
-              ({{ f(bf) }} ct met gratis zon){% endif %}
+              {%- set be =
+              [states('input_number.house_battery_total_available_energy') |
+              float(0), 0] | max -%}
+
+              {%- if bp is not none and bs is number %}<br>In de batterijen: <b>{{
+              f(be) }} kWh</b> voor <b>{{ f(bp) }} ct/kWh</b>, zon
+              <b>{{ f(be * bs / 100) }} kWh</b> ({{ bs | round(0) | int }}%){% endif %}
             card_mod:
               style:
                 .: |

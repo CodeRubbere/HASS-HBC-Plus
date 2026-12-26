@@ -47,7 +47,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 
 - **Add additional quarters when needed** — Price can also charge in regular quarters between cheap ones when the cheap quarters cannot fill the batteries. Off by default.
 - **Stop after reaching the goal** — with *Manual*, Charge and Sell can stop for good once their goal is reached. Off by default.
-- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, with solar at the sell price and with solar as free. Only with Grid Clock.
+- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, with solar at 0 ct, and how much of the stored energy is solar. Only with Grid Clock.
 - **One Overview instead of tabs** — tiles under *Settings & details* show the status of every other view and open it.
 - **Clearer warnings** — HBC+ names duplicate Node-RED tabs, and the *Node-RED log* tile says when Node-RED is not running.
 - **UI eXtension replaces card-mod** for the dashboard styling; card-mod still works.

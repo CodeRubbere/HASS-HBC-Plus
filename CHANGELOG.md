@@ -18,10 +18,11 @@ A minor release: every part has the new version.
   *Manual*. It waits until the goal has been reached for 30 seconds with data from every battery. New
   `input_boolean.house_battery_strategy_charge_stop_at_goal` and `…_sell_stop_at_goal` and automation
   `hbc_goal_reached_stop` in `hbc_control.yaml`, HA event `hbc_goal_reached` from the Charge and Sell flows.
-- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, losses included, and the same
-  with solar as free: the line *In the batteries* in the first card. Every charge changes it, discharging does not. Solar counts at the sell price. Only with *Tariff data
-  source* Grid Clock. New `sensor.hbc_battery_energy_price` and `sensor.hbc_battery_energy_price_solar_free` in
-  `hbc_savings.yaml`; information only, HBC+ does not steer by it.
+- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, losses included, and
+  how much of the stored energy is solar: the line *In the batteries* in the first card. Grid energy counts at the buy price,
+  solar at 0 ct. Every charge changes it, discharging does not. Only with *Tariff data source* Grid Clock. New
+  `sensor.hbc_battery_energy_price` and `sensor.hbc_battery_solar_energy` in `hbc_savings.yaml`; information only, HBC+ does
+  not steer by it.
 - **Warning for duplicate Node-RED tabs** — *HBC+ health* names every HBC+ tab that is in Node-RED more than once and says how to fix
   it, also on the *Setup* view. A second copy stops the battery control. New attribute `duplicate_tabs` on `sensor.hbc_health`.
 

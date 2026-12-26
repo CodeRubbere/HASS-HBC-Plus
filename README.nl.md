@@ -47,7 +47,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 
 - **Extra kwartieren toevoegen indien nodig** — Price kan ook laden in gewone kwartieren tussen goedkope, als de goedkope kwartieren de batterijen niet vol krijgen. Standaard uit.
 - **Stoppen als het doel is bereikt** — bij *Manual* kunnen Charge en Sell definitief stoppen zodra hun doel is bereikt. Standaard uit.
-- **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, met zon tegen de terugleverprijs en met zon als gratis. Alleen met Grid Clock.
+- **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, met zon tegen 0 ct, en hoeveel van de opgeslagen energie zon is. Alleen met Grid Clock.
 - **Eén Overzicht in plaats van tabbladen** — tegels onder *Instellingen & details* tonen de status van elke andere weergave en openen die.
 - **Duidelijkere waarschuwingen** — HBC+ noemt dubbele Node-RED-tabbladen, en de tegel *Node-RED log* zegt het als Node-RED niet draait.
 - **UI eXtension vervangt card-mod** voor de opmaak van het dashboard; card-mod blijft werken.

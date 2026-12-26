@@ -14342,11 +14342,11 @@ views:
 
 
                       **In the batteries** is the average price of the stored
-                      energy, losses included, so you can compare it with the
+                      energy: energy from the grid at the buy price, solar at 0
+                      ct. Losses are included, so you can compare it with the
                       price now. Every charge changes it, discharging does not.
-                      Solar counts at the sell price; the second price counts
-                      solar as free. Only with *Tariff data source* Grid
-                      Clock.
+                      Behind it: how much of the stored energy is solar. Only
+                      with *Tariff data source* Grid Clock.
 
 
 
@@ -14407,13 +14407,16 @@ views:
               {%- set bp = states('sensor.hbc_battery_energy_price') |
               float(none) -%}
 
-              {%- set bf = states('sensor.hbc_battery_energy_price_solar_free')
-              | float(none) -%}
+              {%- set bs = state_attr('sensor.hbc_battery_solar_energy',
+              'share') -%}
 
-              {%- if bp is not none and bf is not none %}<br>In the batteries: <b>{{
-              f([states('input_number.house_battery_total_available_energy') |
-              float(0), 0] | max) }} kWh</b> at <b>{{ f(bp) }} ct/kWh</b>
-              ({{ f(bf) }} ct with free solar){% endif %}
+              {%- set be =
+              [states('input_number.house_battery_total_available_energy') |
+              float(0), 0] | max -%}
+
+              {%- if bp is not none and bs is number %}<br>In the batteries: <b>{{
+              f(be) }} kWh</b> at <b>{{ f(bp) }} ct/kWh</b>, solar
+              <b>{{ f(be * bs / 100) }} kWh</b> ({{ bs | round(0) | int }}%){% endif %}
             card_mod:
               style:
                 .: |

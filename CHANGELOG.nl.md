@@ -20,9 +20,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   `input_boolean.house_battery_strategy_charge_stop_at_goal` en `…_sell_stop_at_goal` en automatisering
   `hbc_goal_reached_stop` in `hbc_control.yaml`, HA-event `hbc_goal_reached` uit de flows van Charge en Sell.
 - **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, inclusief
-  verliezen, en hetzelfde met zon als gratis: de regel *In de batterijen* in de eerste kaart. Elke keer laden verandert de prijs, ontladen niet. Zon telt tegen de
-  terugleverprijs. Alleen met *Tariefbron* Grid Clock. Nieuw: `sensor.hbc_battery_energy_price` en
-  `sensor.hbc_battery_energy_price_solar_free` in `hbc_savings.yaml`; alleen informatie, HBC+ stuurt er niet op.
+  verliezen, en hoeveel van de opgeslagen energie zon is: de regel *In de batterijen* in de eerste kaart. Energie van het net telt
+  tegen de inkoopprijs, zon tegen 0 ct. Elke keer laden verandert de prijs, ontladen niet. Alleen met *Tariefbron* Grid
+  Clock. Nieuw: `sensor.hbc_battery_energy_price` en `sensor.hbc_battery_solar_energy` in `hbc_savings.yaml`; alleen
+  informatie, HBC+ stuurt er niet op.
 - **Waarschuwing bij dubbele Node-RED-tabbladen** — *HBC+ health* noemt elk HBC+-tabblad dat meer dan één keer in Node-RED staat en
   zegt hoe je het oplost, ook op de weergave *Installatie*. Een tweede kopie legt de aansturing stil. Nieuw attribuut `duplicate_tabs` op `sensor.hbc_health`.
 
