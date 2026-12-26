@@ -139,6 +139,8 @@ Volledige instructies: **[Nieuwe installatie](docs/installatie.nl.md#nieuwe-inst
 
 Vragen of bugs: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
+Ideeën: bekijk de [functieverzoeken](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc) en geef een 👍 aan wat jij graag wilt, of [stuur je eigen idee in](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml).
+
 ## Kom je van HBC?
 
 Draai je al House Battery Control (HBC) van CodeBob? Dan kun je overstappen op HBC+ zonder opnieuw te beginnen: HBC+ gebruikt dezelfde helpernamen, dus je strategie en je instellingen voor Timed, Price, Charge, Sell en PID komen mee. Wat er verandert:

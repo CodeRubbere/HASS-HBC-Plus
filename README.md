@@ -139,6 +139,8 @@ Full instructions: **[New installation](docs/installation.en.md#new-installation
 
 Questions or bugs: open an issue at [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
+Ideas: see the [feature requests](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc) and give a 👍 to the ones you want, or [send in your own](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml).
+
 ## Coming from HBC?
 
 Already running House Battery Control (HBC) by CodeBob? You can switch to HBC+ without starting over: HBC+ uses the same helper names, so your strategy, Timed, Price, Charge, Sell and PID settings carry over. What changes:
