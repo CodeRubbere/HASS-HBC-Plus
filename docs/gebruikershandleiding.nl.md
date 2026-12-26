@@ -403,6 +403,19 @@ Kiest een strategie op basis van de energieprijzen van vandaag en morgen. Op het
 | Duur | `…_dynamic_expensive` | Self-consumption, Sell, Zero import, Standby / peak shave |
 | Normaal | `…_dynamic_default` (*Regular period*) | Charge PV, Self-consumption, Zero import, Standby / peak shave, Full stop |
 
+**Hoeveel goedkope uren?** *Max. # goedkope uren* (`input_number.house_battery_strategy_dynamic_cheapest_hrs`) staat standaard op 0, geen grens. Price laadt dan ook in uren die maar matig goedkoop zijn, en dat bespaart vaak minder. Zijn je batterijen op *Max. charge power* binnen 2 tot 3 uur vol, dan is 3 een goede waarde om mee te beginnen. Laden ze langzamer, begin dan met ongeveer het aantal uren dat een volle lading duurt. Met zonnepanelen kan het minder zijn.
+
+In een simulatie bespaarde 3 uur in plaats van geen grens ongeveer € 40 tot € 100 per jaar extra. Zie dat als een indicatie, niet als een belofte: er is gerekend met Nederlandse uurprijzen van december 2025 tot december 2026, nagebootst huisverbruik (3.500 kWh per jaar) en nagebootste zon, en *Self-consumption* in zowel de normale als de dure periodes.
+
+| Batterijen (vol in ongeveer 2 uur) | Besparing per jaar, geen grens | Besparing per jaar, 3 uur |
+| --- | --- | --- |
+| 5 kWh, zonder zon | € 80 | € 120 |
+| 10 kWh, zonder zon | € 81 | € 180 |
+| 5 kWh, met zon | € 125 | € 193 |
+| 10 kWh, met zon | € 104 | € 195 |
+
+Een te lage grens kost geld. Met 10 kWh, zonder zon en maar 1,25 kW laadvermogen (een volle lading duurt dan bijna 9 uur) bespaarde 3 uur € 75 en geen grens € 139. Met *Sell* in de dure periodes maakte de grens weinig uit (ongeveer € 6 per jaar). Jouw prijzen, verbruik en batterijen zijn anders, dus vergelijk na een wijziging de resultaten in de subweergave *Besparing*.
+
 **Extra kwartieren toevoegen indien nodig** (*Nieuw in v1.4*, `input_boolean.house_battery_dynamic_add_regular`, standaard uit, onder *Goedkope periodes*). HBC+ zet elk kwartier op volgorde van prijs, dus tussen goedkope kwartieren kan een gewoon kwartier vallen dat bijna evenveel kost. Met de schakelaar aan laadt Price ook in zulke kwartieren, maar alleen als de goedkope kwartieren de batterijen niet vol krijgen.
 
 - **Genoeg of niet.** HBC+ vergelijkt de energie die nog nodig is voor het doel van *Charge* met wat de komende goedkope kwartieren, tot het volgende dure, kunnen laden. Een kwartier laadt op *Max. charge power* (inclusief fasebewaking) of, met *Peak shaving bij afname* aan, op de afnamegrens min het verwachte huisverbruik, met aftrek van laadverlies. Bij *Quarter budget* telt het CAPTAR-doel. Zijn de goedkope kwartieren genoeg, dan komt er niets bij.
