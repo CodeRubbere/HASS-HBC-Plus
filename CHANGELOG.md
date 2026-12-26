@@ -19,7 +19,8 @@ A minor release: every part has the new version.
   `input_boolean.house_battery_strategy_charge_stop_at_goal` and `…_sell_stop_at_goal` and automation
   `hbc_goal_reached_stop` in `hbc_control.yaml`, HA event `hbc_goal_reached` from the Charge and Sell flows.
 - **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, losses included, and
-  how much of the stored energy is solar: the line *In the batteries* in the first card. Grid energy counts at the buy price,
+  how much of the stored energy is solar: the line *In the batteries* in the first card. *Battery remaining energy* on the
+  Overview shows the price too (`hbc_control.yaml`). Grid energy counts at the buy price,
   solar at 0 ct. Every charge changes it, discharging does not. Only with *Tariff data source* Grid Clock. New
   `sensor.hbc_battery_energy_price` and `sensor.hbc_battery_solar_energy` in `hbc_savings.yaml`; information only, HBC+ does
   not steer by it.
@@ -52,6 +53,8 @@ A minor release: every part has the new version.
   `hbc_control.yaml` together: with an older Start flow the tile says *not running* in between.
 - **Price chart: price class always visible** — a quarter in which feeding in costs money has a purple dot below its bar
   instead of a purple bar, so you see whether it is cheap, regular or expensive. Additional quarters are light green.
+- **Next quarter shows the price** — under Price the tile gives the buy price of that quarter after the price class, for example
+  *regular price (23.4 ct/kWh)* (`hbc_dashboard.yaml`).
 - **Overview: *Using Charge* and *Using Sell*** — an info row under both headings opens a popup with every setting, the power used and an
   example, like *Using Charge Deadline*.
 - **Overview: *Strategies* starts with the strategy itself** — with Dashboard mode off, the *Strategies* heading and *Using Strategies* are

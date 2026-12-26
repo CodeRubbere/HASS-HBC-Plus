@@ -20,7 +20,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   `input_boolean.house_battery_strategy_charge_stop_at_goal` en `…_sell_stop_at_goal` en automatisering
   `hbc_goal_reached_stop` in `hbc_control.yaml`, HA-event `hbc_goal_reached` uit de flows van Charge en Sell.
 - **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, inclusief
-  verliezen, en hoeveel van de opgeslagen energie zon is: de regel *In de batterijen* in de eerste kaart. Energie van het net telt
+  verliezen, en hoeveel van de opgeslagen energie zon is: de regel *In de batterijen* in de eerste kaart. *Resterende batterij-energie*
+  op het Overzicht toont de prijs ook (`hbc_control.yaml`). Energie van het net telt
   tegen de inkoopprijs, zon tegen 0 ct. Elke keer laden verandert de prijs, ontladen niet. Alleen met *Tariefbron* Grid
   Clock. Nieuw: `sensor.hbc_battery_energy_price` en `sensor.hbc_battery_solar_energy` in `hbc_savings.yaml`; alleen
   informatie, HBC+ stuurt er niet op.
@@ -52,6 +53,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   Start-flow en `hbc_control.yaml` samen bij: met een oudere Start-flow zegt de tegel tussendoor *draait niet*.
 - **Prijsgrafiek: prijsklasse altijd zichtbaar** — een kwartier waarin terugleveren geld kost heeft een paarse stip onder de
   staaf in plaats van een paarse staaf, zodat je ziet of het goedkoop, gewoon of duur is. Extra kwartieren zijn lichtgroen.
+- **Volgend kwartier toont de prijs** — onder Price geeft de tegel na de prijsklasse de koopprijs van dat kwartier, bijvoorbeeld
+  *normale prijs (23.4 ct/kWh)* (`hbc_dashboard.yaml`).
 - **Overzicht: *Charge gebruiken* en *Sell gebruiken*** — een inforegel onder beide koppen opent een popup met elke instelling, het
   vermogen en een voorbeeld, net als *Charge Deadline gebruiken*.
 - **Overzicht: *Strategieën* begint met de strategie zelf** — met Dashboard mode uit zijn de kop *Strategieën* en *Strategieën gebruiken*

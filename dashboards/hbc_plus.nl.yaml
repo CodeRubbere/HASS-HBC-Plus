@@ -6252,8 +6252,9 @@ views:
                       het volhouden bij het huidige ontlaadvermogen (of
                       *Charging*), de bruikbare energie erin en de netto SoC: 0
                       % bij de ontlaadgrens, 100 % bij de laadgrens, negatief
-                      onder de ontlaadgrens. Voorbeeld: *02:10 hours (2.25 kWh ·
-                      50%)*.
+                      onder de ontlaadgrens. Met tariefbron Grid Clock ook de
+                      gemiddelde prijs van die energie. Voorbeeld: *02:10 hours
+                      (2.25 kWh · 50% · 11.0 ct/kWh)*.
 
                       - **Batterijvermogen**: alle batterijen samen, gemeten aan
                       de AC-kant van de batterij (wat die uit het huisnet

@@ -6239,7 +6239,9 @@ views:
                       last at the current discharge power (or *Charging*), the
                       usable energy in them and the usable SoC: 0 % at the
                       discharge cutoff, 100 % at the charging cutoff, negative
-                      below the cutoff. Example: *02:10 hours (2.25 kWh · 50%)*.
+                      below the cutoff. With tariff data source Grid Clock also the
+                      average price of that energy. Example: *02:10 hours (2.25 kWh ·
+                      50% · 11.0 ct/kWh)*.
 
                       - **Battery power**: all batteries together, measured at
                       the battery's AC side (what it draws from the house);

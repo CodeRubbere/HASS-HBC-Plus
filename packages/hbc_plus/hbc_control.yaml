@@ -1569,14 +1569,18 @@ template:
           {% set max_kwh = states('input_number.house_battery_total_max_available_energy') | float(0) %}
           {% set pct = (' · ' ~ ([100, (capacity_kwh / max_kwh * 100)] | min | round(0) | int) ~ '%')
                        if max_kwh > 0 else '' %}
+          {# HBC+ v1.4: average price of the stored energy (hbc_savings.yaml, only with Grid Clock); left out without
+             a price or without usable energy. #}
+          {% set avg = states('sensor.hbc_battery_energy_price') | float(none) %}
+          {% set price = ' · %.1f ct/kWh' | format(avg) if avg is not none and capacity_kwh > 0 else '' %}
           {# display #}
           {% if power > 0 and capacity_kwh > 0 %}
             {% set time_hrs = (capacity_kwh * 1000) / power %}
             {% set hrs = time_hrs | int %}
             {% set minutes = ((time_hrs - hrs) * 60) | int %}
-            {{ '{:02}:{:02}'.format(hrs, minutes) }} hours ({{capacity_kwh | round(2)}} kWh{{ pct }})
+            {{ '{:02}:{:02}'.format(hrs, minutes) }} hours ({{capacity_kwh | round(2)}} kWh{{ pct }}{{ price }})
           {% else %}
-            Charging ({{capacity_kwh | round(2)}} kWh{{ pct }})
+            Charging ({{capacity_kwh | round(2)}} kWh{{ pct }}{{ price }})
           {% endif %}
 
       # EV stop trigger: always 'on' or 'off', whatever words your sensor uses (v1.3.2). Before, it copied the state and

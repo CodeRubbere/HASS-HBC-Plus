@@ -267,16 +267,19 @@ template:
               {%- endfor -%}
               {{ ('period ' ~ ns.p | upper) if ns.p else 'outside the periods' }}
             {%- elif eff == 'Dynamic' -%}
-              {#- A regular quarter has mark null, so 'found' (not the mark) tells whether the quarter has a price. -#}
-              {%- set ns = namespace(m=none, found=false) -%}
+              {#- A regular quarter has mark null, so 'found' (not the mark) tells whether the quarter has a price.
+                  v1.4: the buy price of that quarter follows in brackets. -#}
+              {%- set ns = namespace(m=none, found=false, p=none) -%}
               {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
                 {%- if iv.start is defined and iv.end is defined
                        and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
                   {%- set ns.m = iv.get('mark') -%}
                   {%- set ns.found = true -%}
+                  {%- set ns.p = iv.get('price') -%}
                 {%- endif -%}
               {%- endfor -%}
-              {{ {'low': 'cheap price', 'high': 'expensive price'}.get(ns.m, 'regular price' if ns.found else 'no price yet') }}
+              {{ {'low': 'cheap price', 'high': 'expensive price'}.get(ns.m, 'regular price' if ns.found else 'no price yet')
+                 ~ (' (%.1f ct/kWh)' | format(ns.p) if ns.p is number else '') }}
             {%- elif eff == 'Helios' -%}
               HELIOS plan
             {%- else -%}
@@ -284,9 +287,11 @@ template:
             {%- endif -%}
           reason_nl: >-
             {%- set r = state_attr('sensor.hbc_next_quarter_strategy', 'reason') or '' -%}
+            {%- set b = r.split(' (') -%}
             {{ {'outside the periods': 'buiten de perioden', 'cheap price': 'goedkope prijs',
                 'expensive price': 'dure prijs', 'regular price': 'normale prijs', 'no price yet': 'nog geen prijs',
-                'HELIOS plan': 'plan van HELIOS', 'unchanged': 'ongewijzigd'}.get(r, r | replace('period', 'periode')) }}
+                'HELIOS plan': 'plan van HELIOS', 'unchanged': 'ongewijzigd'}.get(b[0], b[0] | replace('period', 'periode'))
+               ~ (' (' ~ b[1] if b | count > 1 else '') }}
 
   # ---- hbc_dashboard ----
   - sensor:
