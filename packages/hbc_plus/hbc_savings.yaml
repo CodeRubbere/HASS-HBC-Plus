@@ -378,7 +378,7 @@ template:
         availability: >-
           {{ is_state('input_select.house_battery_strategy_dynamic_data_source', 'Grid Clock')
              and (state_attr('sensor.hbc_savings_total', 'battery_price') or {}).get('solar') is number }}
-        state: "{{ state_attr('sensor.hbc_savings_total', 'battery_price').avg | round(2) }}"
+        state: "{{ (state_attr('sensor.hbc_savings_total', 'battery_price') or {}).get('avg', 0) | round(2) }}"
       - name: "HBC battery solar energy"
         unique_id: hbc_battery_solar_energy
         icon: mdi:solar-power-variant-outline
@@ -389,8 +389,8 @@ template:
           {{ is_state('input_select.house_battery_strategy_dynamic_data_source', 'Grid Clock')
              and (state_attr('sensor.hbc_savings_total', 'battery_price') or {}).get('solar') is number }}
         state: >-
-          {%- set b = state_attr('sensor.hbc_savings_total', 'battery_price') -%}
-          {{ (b.kwh * b.solar) | round(2) }}
+          {%- set b = state_attr('sensor.hbc_savings_total', 'battery_price') or {} -%}
+          {{ (b.get('kwh', 0) * b.get('solar', 0)) | round(2) }}
         attributes:
           share: "{{ ((state_attr('sensor.hbc_savings_total', 'battery_price') or {}).get('solar', 0) * 100) | round(1) }}"
 
