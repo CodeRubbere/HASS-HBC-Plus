@@ -66,7 +66,7 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 - **Alle badges zichtbaar op de subweergaven** — de rij badges loopt door op een tweede regel in plaats van voorbij de rechterrand te
   schuiven. *PID-regeling* en *Node-RED log* hebben dezelfde badges als de andere weergaven.
 - **Info en handleidingen zonder de link *Logging*** — de tegel *Node-RED log* opent die weergave.
-- **Info en handleidingen: *Probleem melden* en *Nieuwe functie voorstellen*** — onder *Problemen oplossen*, openen de formulieren op GitHub. Het formulier voor problemen is nieuw.
+- **Info en handleidingen: *Probleem melden* en *Nieuwe functie voorstellen*** — onder *Problemen oplossen*, openen de formulieren op GitHub. Het formulier voor problemen is nieuw; beide formulieren zijn in het Engels en Nederlands.
 - **Dashboardlinks** — de links tussen weergaven blijven in het dashboard waarin je bent, dus de URL hoeft niet meer
   `home-battery-control-plus` te zijn.
 - **UI eXtension vervangt card-mod** — de opmaak van het dashboard komt nu van UI eXtension (UIX), dat vóór de kaarten laadt.

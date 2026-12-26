@@ -137,7 +137,7 @@ Full instructions: **[New installation](docs/installation.en.md#new-installation
 
 **Updating?** To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
-Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Questions: open an issue at [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Questions: ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080).
 
 Ideas: see the [feature requests](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc) and give a 👍 to the ones you want, or [send in your own](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml).
 

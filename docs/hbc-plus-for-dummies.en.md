@@ -272,7 +272,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | A box says *… to check* under *Software versions* | One part of HBC+ is of another version: copy all files of the same release again |
 | No test notification arrives | Check the name in *Notify targets*: it must be exactly your notify action or notify entity |
 
-Still stuck? Tap *User guide* under *Info & guides* at the bottom of the Overview, open **Node-RED log** (on the Overview, under *Settings & details*) and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Questions or bugs: [open an issue](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Still stuck? Tap *User guide* under *Info & guides* at the bottom of the Overview, open **Node-RED log** (on the Overview, under *Settings & details*) and press *Live* to see what HBC+ decides, or look in [Troubleshooting](user-guide.en.md#troubleshooting). Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml). Questions: ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080).
 
 ---
 

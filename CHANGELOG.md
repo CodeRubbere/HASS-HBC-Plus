@@ -65,7 +65,7 @@ A minor release: every part has the new version.
 - **Every badge visible on the sub-views** — the badge row goes on to a second line instead of scrolling past the right edge. *PID Control*
   and *Node-RED log* have the same badges as the other views.
 - **Info & guides without the *Logging* link** — the *Node-RED log* tile opens that view.
-- **Info & guides: *Report a problem* and *Request a feature*** — below *Troubleshooting*, open the forms on GitHub. The form for problems is new.
+- **Info & guides: *Report a problem* and *Request a feature*** — below *Troubleshooting*, open the forms on GitHub. The form for problems is new; both forms are in English and Dutch.
 - **Dashboard links** — the links between views stay in the dashboard you are in, so its URL no longer has to be
   `home-battery-control-plus`.
 - **UI eXtension replaces card-mod** — the dashboard styling now comes from UI eXtension (UIX), which loads before the cards.

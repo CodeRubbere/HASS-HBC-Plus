@@ -1382,7 +1382,7 @@ Elk tabblad heeft een commentaar **📖 How this flow works - HBC+ v1.4.0**: ope
 
 ## Hulp en feedback
 
-Bugs: [meld een probleem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) met het formulier. Vragen en ideeën: open een issue in [de repository](https://github.com/CodeRubbere/HASS-HBC-Plus/issues). Noem bij een bug de HBC+-versie, wat je verwachtte en wat er in plaats daarvan gebeurde. Voeg als het kan de status van de betrokken Node-RED-nodes toe en het HA-logboek rond dat moment.
+Bugs: [meld een probleem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) met het formulier. Ideeën: [stel een nieuwe functie voor](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml). Vragen: stel ze op [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080). Noem bij een bug de HBC+-versie, wat je verwachtte en wat er in plaats daarvan gebeurde. Voeg als het kan de status van de betrokken Node-RED-nodes toe en het HA-logboek rond dat moment.
 
 ## Gerelateerd
 

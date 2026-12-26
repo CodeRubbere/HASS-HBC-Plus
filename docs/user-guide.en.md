@@ -1382,7 +1382,7 @@ Every tab has a **📖 How this flow works - HBC+ v1.4.0** comment: open it and 
 
 ## Help and feedback
 
-Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Questions and ideas: open an issue in [the repository](https://github.com/CodeRubbere/HASS-HBC-Plus/issues). For a bug, mention the HBC+ version, what you expected and what happened instead. If you can, add the status of the Node-RED nodes involved and the HA logbook around that time.
+Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Ideas: [request a feature](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml). Questions: ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080). For a bug, mention the HBC+ version, what you expected and what happened instead. If you can, add the status of the Node-RED nodes involved and the HA logbook around that time.
 
 ## Related
 

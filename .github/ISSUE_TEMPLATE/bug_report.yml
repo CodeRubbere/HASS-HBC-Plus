@@ -65,8 +65,8 @@ body:
     id: version
     attributes:
       label: HBC+ version / HBC+-versie
-      description: See Software versions on the Setup view. / Zie de softwareversies op de weergave Installatie.
-      placeholder: "v1.4.0"
+      description: Shown on the Overview, behind "Status & control". / Staat op het Overzicht, achter "Status & bediening".
+      placeholder: "v1.3.2"
     validations:
       required: true
 
