@@ -4,7 +4,9 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
-## [Unreleased]
+## [1.5.0] – gepland (nog geen datum)
+
+Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 
 ### Toegevoegd
 - **Price: *Energie bewaren voor dure uren*** — met deze schakelaar aan leveren de batterijen niet aan het huis zolang HBC+ de opgeslagen

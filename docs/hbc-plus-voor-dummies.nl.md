@@ -1,6 +1,6 @@
 # HBC+ voor dummies
 
-*HBC+ v1.4 — Home Battery Control Plus installeren, instellen en gebruiken, in gewone taal.*
+*HBC+ v1.5 — Home Battery Control Plus installeren, instellen en gebruiken, in gewone taal.*
 
 Dit is de korte, vriendelijke versie. Elk hoofdstuk eindigt met een link naar de volledige [gebruikershandleiding](gebruikershandleiding.nl.md), voor als je de details wilt.
 

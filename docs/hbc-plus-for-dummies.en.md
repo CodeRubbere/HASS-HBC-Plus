@@ -1,6 +1,6 @@
 # HBC+ for dummies
 
-*HBC+ v1.4 — installing, setting up and using Home Battery Control Plus, in plain words.*
+*HBC+ v1.5 — installing, setting up and using Home Battery Control Plus, in plain words.*
 
 This is the short, friendly version. Every chapter ends with a link to the full [user guide](user-guide.en.md) for when you want the details.
 

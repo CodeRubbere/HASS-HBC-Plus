@@ -14,6 +14,8 @@ Dit project is bedoeld voor hobbyisten die volledige controle willen over hun th
 
 **Huidige versie: v1.4.0** (30 december 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [Nieuw in v1.4](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.nl.md) · [Changelog](CHANGELOG.nl.md)
 
+**Volgende: v1.5**, gepland voor een latere datum · [Nieuw in v1.5](docs/gebruikershandleiding.nl.md#nieuw-in-hbc-v15) · [Release notes](docs/release-notes/v1.5.nl.md)
+
 **Installeren:** [Installatiehandleiding](docs/installatie.nl.md) (vereisten, nieuwe installatie, bijwerken, overstappen van HBC)
 
 > 🇬🇧 English: [README.md](README.md) · [installation guide](docs/installation.en.md) · [user guide](docs/user-guide.en.md) · [release notes v1.4](docs/release-notes/v1.4.md) · [changelog](CHANGELOG.md)
@@ -42,6 +44,10 @@ Batterijpackages bijgedragen door de community:
 - **Verbeteringen in veiligheid, performance en stabiliteit** (een fail-safe fasebewaking op *Enforce*, een *Full stop* als de batterijen een fase overbelast houden, een heartbeat-fallback die alleen werkende regelcycli telt, batterijwaarden die nooit NaN worden, waarschuwingen en fouten die altijd in het Node-RED-log en `sensor.hbc_health` komen, minder Modbus-schrijfacties, één snelle leesnode, bugfixes).
 
 Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faseregels. Alleen *Enforce* past ze toe.
+
+**Komt in v1.5** (in ontwikkeling, gepland voor een latere datum):
+
+- **Energie bewaren voor dure uren** — Price kan de opgeslagen energie bewaren voor de duurste uren, en alleen verkopen wat er overblijft. Standaard uit.
 
 **Nieuw in v1.4**:
 
@@ -135,7 +141,7 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 
 Volledige instructies: **[Nieuwe installatie](docs/installatie.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for dummies](docs/hbc-plus-for-dummies.en.md).
 
-**Bijwerken?** Naar v1.4 vanaf v1.3: volg [Bijwerken vanaf v1.3](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v13). Naar v1.3.2 vanaf v1.3.1: volg [Bijwerken vanaf v1.3.1](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v131). Vanaf v1.2: volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/installatie.nl.md#hbc-bijwerken).
+**Bijwerken?** Naar v1.5 vanaf v1.4: volg [Bijwerken vanaf v1.4](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v14). Naar v1.4 vanaf v1.3: volg [Bijwerken vanaf v1.3](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v13). Naar v1.3.2 vanaf v1.3.1: volg [Bijwerken vanaf v1.3.1](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v131). Vanaf v1.2: volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/installatie.nl.md#hbc-bijwerken).
 
 Vragen of bugs: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 

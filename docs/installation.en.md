@@ -1,4 +1,4 @@
-# HBC+ v1.4 — Installation guide
+# HBC+ v1.5 — Installation guide
 
 *30 December 2026* · 🇳🇱 [Nederlandse versie](installatie.nl.md) · [User guide](user-guide.en.md)
 
@@ -93,7 +93,7 @@ Every route ends with the same layout in Home Assistant. Only `hbc_config.yaml` 
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboard logo, served as /local/hbc-plus/…
 
-Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.4.0")
+Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.5.0")
 Dashboard   paste dashboards/hbc_plus.yaml (Dutch: hbc_plus.nl.yaml), URL home-battery-control-plus
 ```
 
@@ -169,7 +169,7 @@ Home Assistant restores these values after every later restart, so your own chan
    Click *Update*.
 4. **Deploy.** Click *Deploy* at the top right. The flows now run, but HBC+ does not steer the batteries yet: that only starts in [Step 6](#step-6--first-start).
 
-**Done when** the 16 tabs *HBC+ … v1.4.0* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
+**Done when** the 16 tabs *HBC+ … v1.5.0* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
 
 ### Step 4 — Dashboard
 
@@ -241,7 +241,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → delete    ├── hbc_config.yaml       ← your house_battery_control_config.yaml, renamed
 └── house_battery_control_config.yaml          └── hbc_plus/             ← copied from the release (six files)
                                                www/hbc-plus/             ← copied from the release (dashboard logo)
-Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.4.0"
+Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.5.0"
 Dashboard: URL home-battery                         → new dashboard, URL home-battery-control-plus
 ```
 

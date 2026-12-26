@@ -274,7 +274,7 @@ def release_rules(rel, date):
         ('CHANGELOG.nl.md', r'^(## \[' + v + r'\]) – gepland [^\n]*', r'\1 – ' + nl),
         ('docs/user-guide.en.md', r'^\*In development — release planned for [^*]*\*', f'*Released {en}*'),
         ('docs/gebruikershandleiding.nl.md', r'^\*In ontwikkeling — release gepland op [^*]*\*', f'*Uitgebracht op {nl}*'),
-        ('node-red/README.md', r'\(v' + mmv + r', release planned [0-9-]+\)', f'(v{mm(rel)}, released {date})'),
+        ('node-red/README.md', r'\(v' + mmv + r', release planned [^)]+\)', f'(v{mm(rel)}, released {date})'),
     ]
 
 

@@ -1,4 +1,4 @@
-# HBC+ v1.4 — Installatiehandleiding
+# HBC+ v1.5 — Installatiehandleiding
 
 *30 december 2026* · 🇬🇧 [English version](installation.en.md) · [Gebruikershandleiding](gebruikershandleiding.nl.md)
 
@@ -93,7 +93,7 @@ Elke route eindigt met dezelfde indeling in Home Assistant. Alleen `hbc_config.y
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboardlogo, aangeboden als /local/hbc-plus/…
 
-Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.4.0")
+Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.5.0")
 Dashboard   plak dashboards/hbc_plus.nl.yaml (Engels: hbc_plus.yaml), URL home-battery-control-plus
 ```
 
@@ -169,7 +169,7 @@ Home Assistant zet deze waarden na elke volgende herstart terug; je eigen wijzig
    Klik op *Update*.
 4. **Deployen.** Klik rechtsboven op *Deploy*. De flows draaien nu, maar HBC+ stuurt de batterijen nog niet: dat begint pas in [Stap 6](#stap-6--eerste-start).
 
-**Klaar als** de 16 tabbladen *HBC+ … v1.4.0* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
+**Klaar als** de 16 tabbladen *HBC+ … v1.5.0* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
 
 ### Stap 4 — Dashboard
 
@@ -241,7 +241,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → verwijder ├── hbc_config.yaml       ← je house_battery_control_config.yaml, hernoemd
 └── house_battery_control_config.yaml          └── hbc_plus/             ← gekopieerd uit de release (zes bestanden)
                                                www/hbc-plus/             ← gekopieerd uit de release (dashboardlogo)
-Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.4.0"
+Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.5.0"
 Dashboard: URL home-battery                              → nieuw dashboard, URL home-battery-control-plus
 ```
 

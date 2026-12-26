@@ -14,6 +14,8 @@ This project is designed for hobbyists who want full control over their home bat
 
 **Current version: v1.4.0** (30 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
 
+**Next: v1.5**, planned for a later date · [What's new in v1.5](docs/user-guide.en.md#whats-new-in-hbc-v15) · [Release notes](docs/release-notes/v1.5.md)
+
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
 > 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.4](docs/release-notes/v1.4.nl.md) · [changelog](CHANGELOG.nl.md)
@@ -42,6 +44,10 @@ Battery packages contributed by the community:
 - **Safety, performance and stability** improvements (a fail-safe phase guard on *Enforce*, a *Full stop* when the batteries keep a phase overloaded, a heartbeat fallback that only counts working control cycles, battery values that never turn into NaN, warnings and errors that always reach the Node-RED log and `sensor.hbc_health`, fewer Modbus writes, one fast read node, bug fixes).
 
 With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without phase rules. Only *Enforce* applies them.
+
+**Coming in v1.5** (in development, planned for a later date):
+
+- **Save energy for expensive hours** — Price can keep the stored energy for the most expensive hours, and sell only what is left over. Off by default.
 
 **New in v1.4**:
 
@@ -135,7 +141,7 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 
 Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for dummies](docs/hbc-plus-for-dummies.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md).
 
-**Updating?** To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
+**Updating?** To v1.5 from v1.4: follow [Updating from v1.4](docs/user-guide.en.md#updating-from-v14). To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
 Questions or bugs: open an issue at [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 

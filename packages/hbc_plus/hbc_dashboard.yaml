@@ -235,7 +235,7 @@ template:
             {%- endfor -%}
             {%- set run = states('input_select.house_battery_strategy_timed_strat_' ~ ns.p) -%}
           {%- elif eff == 'Dynamic' -%}
-            {#- After v1.4: 'save' is what a quarter runs instead, to save energy for the expensive hours. -#}
+            {#- v1.5: 'save' is what a quarter runs instead, to save energy for the expensive hours. -#}
             {%- set ns = namespace(m=none, save=none) -%}
             {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
               {%- if iv.start is defined and iv.end is defined
@@ -485,7 +485,7 @@ template:
       - name: "HBC version hbc_dashboard"
         unique_id: hbc_version_hbc_dashboard
         icon: mdi:tag-outline
-        state: "1.4.0"
+        state: "1.5.0"
 
   # v1.3 2026-11-30, changed 2026-12-05: on when the HELIOS strategy flow is not active in Node-RED. Since 5 Dec 2026
   # 'HBC+ Strategy Helios' is an HBC+ tab (in hbc-plus-all-flows.json, replacing the placeholder): Node-RED reports

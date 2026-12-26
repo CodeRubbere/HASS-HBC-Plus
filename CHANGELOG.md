@@ -3,7 +3,9 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
-## [Unreleased]
+## [1.5.0] – planned (no date yet)
+
+A minor release: every part has the new version.
 
 ### Added
 - **Price: *Save energy for expensive hours*** — with this switch on, the batteries stop supplying the house while HBC+ expects to need
