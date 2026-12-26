@@ -7135,6 +7135,17 @@ views:
               - condition: state
                 entity: input_boolean.hbc_show_info
                 state: 'on'
+            icon: mdi:bug-outline
+            heading: Report a problem
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             icon: mdi:lightbulb-on-outline
             heading: Request a feature
             heading_style: subtitle
@@ -7637,6 +7648,28 @@ views:
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#troubleshooting
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            icon: mdi:bug-outline
+            heading: Report a problem
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
           - type: heading
             visibility:
               - condition: state
@@ -9549,6 +9582,17 @@ views:
               - condition: state
                 entity: input_boolean.hbc_show_info
                 state: 'on'
+            icon: mdi:bug-outline
+            heading: Report a problem
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
+          - type: heading
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
             icon: mdi:lightbulb-on-outline
             heading: Request a feature
             heading_style: subtitle
@@ -9645,6 +9689,13 @@ views:
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#troubleshooting
+          - type: heading
+            icon: mdi:bug-outline
+            heading: Report a problem
+            heading_style: subtitle
+            tap_action:
+              action: url
+              url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
           - type: heading
             icon: mdi:lightbulb-on-outline
             heading: Request a feature

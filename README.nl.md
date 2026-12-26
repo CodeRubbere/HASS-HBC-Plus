@@ -137,7 +137,7 @@ Volledige instructies: **[Nieuwe installatie](docs/installatie.nl.md#nieuwe-inst
 
 **Bijwerken?** Naar v1.4 vanaf v1.3: volg [Bijwerken vanaf v1.3](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v13). Naar v1.3.2 vanaf v1.3.1: volg [Bijwerken vanaf v1.3.1](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v131). Vanaf v1.2: volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/installatie.nl.md#hbc-bijwerken).
 
-Vragen of bugs: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Bugs: [meld een probleem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) met het formulier. Vragen: open een issue op [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
 
 Ideeën: bekijk de [functieverzoeken](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc) en geef een 👍 aan wat jij graag wilt, of [stuur je eigen idee in](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml).
 
