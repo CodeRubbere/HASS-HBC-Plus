@@ -16514,6 +16514,199 @@ views:
               new }}</ha-alert>
 
               {%- endif -%}
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.4: check or update of the HBC+ tabs in Node-RED (script.hbc_flows_*) -#}
+
+              {%- set st = states('sensor.hbc_node_red_tabs_update') -%}
+
+              {%- set r = state_attr('sensor.hbc_node_red_tabs_update', 'result') or {} -%}
+
+              {%- set code = r.code | default('') -%}
+
+              {%- set d = r.detail | default('') | e -%}
+
+              {%- set ts = as_timestamp(state_attr('sensor.hbc_node_red_tabs_update', 'time'), none) -%}
+
+              {%- set when = '' if ts is none else ts | timestamp_custom('%d-%m %H:%M') -%}
+
+              {%- set files = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+
+              {%- set tabs = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+
+              {%- set want = (files.hbc_control | default('') | string).split('.')[:2] | join('.') -%}
+
+              {%- set old = tabs.values() | select('string') | map('regex_replace', '^(\d+\.\d+).*$', '\\1') | reject('eq', want) | list | count > 0 -%}
+
+              {%- set todo = want != '' and (old or state_attr('sensor.hbc_health', 'duplicate_tabs')) -%}
+
+              {%- if st == 'checking' -%}
+
+              <ha-alert alert-type="info" title="Checking the Node-RED tabs…"></ha-alert>
+
+              {%- elif st == 'updating' -%}
+
+              <ha-alert alert-type="info" title="Updating the Node-RED tabs…"><br>This takes up to 5 minutes. Leave Home Assistant and Node-RED running.</ha-alert>
+
+              {%- elif st == 'restoring' -%}
+
+              <ha-alert alert-type="info" title="Putting the previous tabs back…"><br>This takes up to 5 minutes. Leave Home Assistant and Node-RED running.</ha-alert>
+
+              {%- elif st == 'ready' -%}
+
+              <ha-alert alert-type="info" title="Ready to update the Node-RED tabs"><br><b>Version:</b> <font color="grey">{{ r.from_version | default('?', true) }} → {{ r.to_version }}</font><br><b>Stays:</b> <font color="grey">your other tabs ({{ r.own_tabs }}), the server node and the settings of the HBC+ tabs</font>
+
+              {%- if r.duplicates %}<br><b>Extra copies that go:</b> <font color="grey">{{ r.duplicates | map(attribute='name') | map('replace', 'HBC+ ', '') | join(', ') }}</font>{% endif -%}
+
+              {%- if r.own_changes %}<br><b>Your own changes that go:</b> <font color="grey">{{ r.own_changes | join('; ') | e }}</font>{% elif not r.own_changes_known %}<br><font color="grey">Changes you made inside HBC+ tabs are replaced. The backup has them.</font>{% endif -%}
+
+              {%- if r.no_global %}<br>⚠️ Switch on <i>Expose to global context</i> on the Home Assistant server node in Node-RED{% endif -%}
+
+              {%- if r.broken_links %}<br>⚠️ Your own link nodes that need a new target afterwards: {{ r.broken_links | join(', ') | e }}{% endif -%}
+
+              <br>Press <b>Update Node-RED tabs</b>.</ha-alert>
+
+              {%- elif st in ['blocked', 'failed', 'interrupted'] or code == 'rolled_back' -%}
+
+              {%- set text = {} -%}
+
+              <ha-alert alert-type="{{ 'error' if st == 'failed' else 'warning' }}" title="{{ 'Update interrupted' if st == 'interrupted' else 'Not updated: the previous tabs are back' if code == 'rolled_back' else 'The Node-RED tabs need your attention' if st == 'failed' else 'Nothing was changed' }}"><br>{{ 'Home Assistant restarted during the update. Press <b>Check Node-RED tabs</b> to see which tabs Node-RED has.' if st == 'interrupted' else text.get(code, r.message | default('') | e) }}<br><small>{{ when }}</small></ha-alert>
+
+              {%- elif todo -%}
+
+              <ha-alert alert-type="info" title="The Node-RED tabs need an update"><br>Press <b>Check Node-RED tabs</b> first. That changes nothing yet.</ha-alert>
+
+              {%- elif st == 'updated' -%}
+
+              <ha-alert alert-type="success" title="Node-RED tabs updated to v{{ r.to_version }}"><br><small>{{ when }}</small></ha-alert>
+
+              {%- elif st == 'restored' -%}
+
+              <ha-alert alert-type="success" title="The previous Node-RED tabs are back (v{{ r.to_version }})"><br><small>{{ when }}</small></ha-alert>
+
+              {%- elif st == 'current' -%}
+
+              <ha-alert alert-type="success" title="The Node-RED tabs are up to date"><br><small>{{ when }}</small></ha-alert>
+
+              {%- endif -%}
+          - type: tile
+            entity: script.hbc_flows_check
+            name: Check Node-RED tabs
+            icon: mdi:sitemap-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_check
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_check
+            visibility:
+              - condition: state
+                entity: script.hbc_flows_check
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_update
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_restore
+                state: 'off'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: script.hbc_flows_update
+            name: Update Node-RED tabs
+            icon: mdi:sitemap
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_update
+              confirmation:
+                text: >-
+                  Replace all HBC+ tabs in Node-RED? First deploy or close open changes
+                  in the Node-RED editor. HBC+ makes a backup and stops steering the
+                  batteries for a moment.
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_update
+              confirmation:
+                text: >-
+                  Replace all HBC+ tabs in Node-RED? First deploy or close open changes
+                  in the Node-RED editor. HBC+ makes a backup and stops steering the
+                  batteries for a moment.
+            visibility:
+              - condition: state
+                entity: script.hbc_flows_check
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_update
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_restore
+                state: 'off'
+              - condition: state
+                entity: sensor.hbc_node_red_tabs_update
+                state: ready
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: script.hbc_flows_restore
+            name: Put the previous tabs back
+            icon: mdi:backup-restore
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_restore
+              confirmation:
+                text: >-
+                  Put the HBC+ tabs of the last backup back in Node-RED? Your other tabs
+                  stay as they are now.
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_restore
+              confirmation:
+                text: >-
+                  Put the HBC+ tabs of the last backup back in Node-RED? Your other tabs
+                  stay as they are now.
+            visibility:
+              - condition: state
+                entity: script.hbc_flows_check
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_update
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_restore
+                state: 'off'
+              - condition: state
+                entity: sensor.hbc_node_red_tabs_previous
+                state_not:
+                  - 'no'
+                  - unknown
+                  - unavailable
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             entity: input_boolean.hbc_show_alert_info
             name: Show software version details
@@ -16661,8 +16854,8 @@ views:
 
               {{ d.name }} is in Node-RED {{ d.count }} times<br>
 
-              {%- endfor %}<small>Delete every tab whose name
-              starts with HBC+, import hbc-plus-all-flows.json once and
+              {%- endfor %}<small>Press <b>Check Node-RED tabs</b>, or delete every
+              tab whose name starts with HBC+, import hbc-plus-all-flows.json once and
               deploy.</small></ha-alert>
 
               {%- endif -%}

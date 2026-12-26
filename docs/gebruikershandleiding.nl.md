@@ -605,6 +605,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 
 *Uitgebracht op 30 december 2026*
 
+- **De Node-RED-tabbladen bijwerken met een knop.** Op de weergave *Installatie* laat *Controleer Node-RED-tabbladen* zien wat er verandert, en *Werk Node-RED-tabbladen bij* vervangt elk HBC+-tabblad, ook dubbele kopieën. Je hoeft tabbladen niet meer met de hand te verwijderen en te importeren. HBC+ maakt eerst een back-up, controleert of de nieuwe tabbladen werken en zet anders de vorige terug. Alleen met de Node-RED-app in Home Assistant (zie [De Node-RED-tabbladen bijwerken](#de-node-red-tabbladen-bijwerken)).
 - **Extra kwartieren toevoegen indien nodig.** Met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. Ze kosten hoogstens 1 ct/kWh meer dan de goedkope kwartieren eromheen; eerst de goedkoopste, niet meer dan nodig, standaard uit (zie [Price](#price)).
 - **Energie bewaren voor dure uren.** Met deze schakelaar aan leveren de batterijen niet aan het huis zolang HBC+ de opgeslagen energie verwacht nodig te hebben in kwartieren die minstens 1 ct/kWh meer kosten, en *Sell* verkoopt alleen wat er overblijft. Het gebruikt het geleerde verbruiksprofiel, standaard uit (zie [Price](#price)).
 - **Stoppen als het doel is bereikt.** Een schakelaar voor *Charge* en *Sell* bij control mode *Manual*, standaard uit: is het doel bereikt, dan blijft de volgende strategie aan, in plaats van opnieuw te beginnen als de batterijen onder of boven het doel komen (zie [Charge en Sell](#charge-en-sell)).
@@ -618,12 +619,32 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 - **Salderen verwijderd.** HBC+ heeft er geen regel meer voor en gebruikt de terugleverprijs van de Grid Clock-feed zoals hij is. In Nederland blijven de prijzen gelijk. In België komen de kosten van je netbeheerder nu alleen bij de inkoopprijs; zonder leverancier kwamen ze ook bij de terugleverprijs, dus er kunnen minder *Sell*-periodes zijn en terugleveren kan minder besparing geven. Een leverancier zonder terugleverprijs toont er nu geen (zie [Inkoop- en terugleverprijs](#inkoop--en-terugleverprijs)).
 - **UI eXtension in plaats van card-mod.** De opmaak van het dashboard komt nu van UI eXtension (UIX), dat vóór de kaarten laadt. Met card-mod miste het dashboard soms zijn kleuren en kaders, tot je een ander dashboard opende. card-mod werkt nog met v1.4, maar wordt niet meer onderhouden (zie [Van card-mod naar UI eXtension](installatie.nl.md#van-card-mod-naar-ui-extension)).
 
+### De Node-RED-tabbladen bijwerken
+
+*Nieuw in v1.4.* De knoppen staan op de weergave *Installatie*, onder *Softwareversies*. Ze werken alleen met de Node-RED-app (add-on) in Home Assistant. Draait Node-RED in Docker of op een andere machine, vervang de tabbladen dan [met de hand](installatie.nl.md#hbc-bijwerken).
+
+1. Deploy of sluit open wijzigingen in de Node-RED-editor. HBC+ ziet alleen wat gedeployd is.
+2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen, en toont de versies, dubbele kopieën en alles wat het bijwerken in de weg staat.
+3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. Het duurt hooguit 5 minuten, meestal ongeveer één.
+
+| Onderdeel | Wat er gebeurt |
+| --- | --- |
+| Je andere tabbladen | Blijven staan en starten niet opnieuw |
+| Servernode *HA System*, wachtwoorden en tokens | Blijven. Wachtwoorden en tokens staan niet in de back-up |
+| Omgevingsvariabelen van een HBC+-tabblad, een uitgeschakeld tabblad | Blijven zoals je ze hebt ingesteld |
+| Wijzigingen die je in HBC+-tabbladen maakte | Worden vervangen. Ze staan in de back-up, en vanaf de tweede keer bijwerken met de knop noemt de controle ze |
+
+- **Batterijen.** Ze houden hun laatste commando terwijl de tabbladen herstarten, net als bij een deploy met de hand.
+- **Als het niet lukt.** De nieuwe tabbladen moeten zich binnen 2,5 minuut melden, en de regellus moet draaien als die ervoor ook draaide. Anders stopt HBC+ de batterijen, zet de vorige tabbladen terug en stuurt een melding. Lukt dat ook niet, dan geeft de heartbeat-fallback de batterijen terug aan hun firmware.
+- **Terug.** *Zet de vorige tabbladen terug* herstelt de HBC+-tabbladen van de laatste back-up. Andere tabbladen blijven zoals ze nu zijn. De packages houden hun nieuwe versie, dus HBC+ meldt dan dat de versies niet bij elkaar passen.
+- **Back-ups.** De laatste vijf staan in `/config/hbc_plus_backup`. Ze bevatten al je flows als leesbare tekst, dus deel ze niet zonder ernaar te kijken.
+
 ### Bijwerken vanaf v1.3
 
 1. **Maak een back-up** zoals in [Stap 1](installatie.nl.md#stap-1--back-up-maken).
 2. **Packages:** vervang de map `packages/hbc_plus/`, zoals in [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken), en houd `hbc_config.yaml`. Kies *Configuratie controleren* en herstart HA.
-3. **Flows:** verwijder elk tabblad waarvan de naam met *HBC+* begint **vóór** je importeert, en deploy nog niet. Importeer daarna `node-red/hbc-plus-all-flows.json` één keer en deploy. Node-RED kan een tabblad niet vervangen: staan de oude er nog, dan krijg je kopieën, en die leggen de aansturing van de batterijen stil.
-4. **Dashboard:** plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor.
+3. **Dashboard:** plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor.
+4. **Flows:** druk op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en daarna op *Werk Node-RED-tabbladen bij* (zie [De Node-RED-tabbladen bijwerken](#de-node-red-tabbladen-bijwerken)). Zonder de Node-RED-app, of als de knop niet werkt: verwijder elk tabblad waarvan de naam met *HBC+* begint **vóór** je importeert, en deploy nog niet. Importeer daarna `node-red/hbc-plus-all-flows.json` één keer en deploy. Node-RED kan een tabblad niet vervangen: staan de oude er nog, dan krijg je kopieën, en die leggen de aansturing van de batterijen stil.
 5. **Opmaak:** vervang card-mod door UI eXtension, zoals in [Van card-mod naar UI eXtension](installatie.nl.md#van-card-mod-naar-ui-extension).
 6. **Controle:** *Softwareversies* op de weergave *Installatie* zegt dat alle onderdelen in orde zijn. Tot het laatste onderdeel erin staat, kan HBC+ melden dat de versies niet bij elkaar passen.
 7. **Optioneel:** zet *Extra kwartieren toevoegen indien nodig* aan (Overzicht, control mode *Price*, onder *Goedkope periodes*), *Energie bewaren voor dure uren* (zelfde plek, onder *Dure periodes*; heb je zonnepanelen, stel dan eerst de zonvoorspellingen van vandaag en morgen in) of *Stoppen als het doel is bereikt* (control mode *Manual* met *Charge* of *Sell*, onder *Daarna overschakelen naar*).
@@ -1008,6 +1029,7 @@ Na de installatie: [In bedrijf nemen](#in-bedrijf-nemen-van-monitor-naar-enforce
 | `hbc_plus/hbc_battery.yaml` | Batterijen: de fasebewaking (instellingen, fasekaart M1–M6, vermogen en zekeringruimte per fase, overbelastingsalarm, MQTT-statussensoren, het script met standaardwaarden en de melding als een veiligheidsinstelling verandert), de zelftest bij installatie (`script.hbc_selftest_run`, `_abort`, `_apply_phase_map` en de uitslagsensoren) en de batterijkalibratie (instellingen, laatste volle lading per batterij, planning, automatiseringen voor starten en afronden) |
 | `hbc_plus/hbc_savings.yaml` | Besparing en rendement (gesplitst vermogen, energietellers, afrekening per kwartier, utility meters, rendement en voorgestelde spread) en de verbruiksvoorspelling (geleerd profiel per kwartier, voorspellingssensoren, schakelaar en marge voor Price, resetscript) |
 | `hbc_plus/hbc_dashboard.yaml` | Dashboardhelpers: *Control mode* en modus met hun koppeling aan de strategie, `sensor.hbc_control_state`, `sensor.hbc_steered_by`, *Dashboard mode*, de schakelaars achter de badges *Batterijen*, *Prijzen* en *Strategieën*, en de automatisering die opengeklapte details na 5 minuten weer dichtklapt (de info-pop-ups zelf staan in het dashboard) |
+| `hbc_plus/hbc_update_flows.py`, `hbc_plus/hbc-plus-all-flows.json` | v1.4: het script achter *Werk Node-RED-tabbladen bij* en de tabbladen die het plaatst (hetzelfde bestand als in `node-red/`). Geen package: Home Assistant draait het script alleen als je op een knop drukt |
 
 Tot v1.3 waren dit zeven bestanden direct in `packages/` (plus je eigen `hbc_config.yaml`); elk onderdeel heeft nu een sectie in een van de bestanden hierboven, gemarkeerd met `---- <onderdeel> ----`. De entiteit-id's zijn niet veranderd.
 
@@ -1179,6 +1201,8 @@ De template-sensoren en het alarm draaien alleen in Home Assistant en blijven du
 | Entiteit | Package | Wat het is |
 | --- | --- | --- |
 | `input_text.house_battery_notify_targets` | `hbc_control.yaml` | Waar HBC+-meldingen heen gaan: notify-acties of notify-entiteiten, met komma's gescheiden; leeg = `notify.notify` (v1.3) |
+| `script.hbc_flows_check`, `script.hbc_flows_update`, `script.hbc_flows_restore` | `hbc_control.yaml` | De HBC+-tabbladen in Node-RED controleren, bijwerken en terugzetten (v1.4); ze draaien `hbc_update_flows.py` via `shell_command.hbc_flows` |
+| `sensor.hbc_node_red_tabs_update`, `sensor.hbc_node_red_tabs_previous` | `hbc_control.yaml` | Uitkomst van de laatste controle of het laatste bijwerken, en de versie van de back-up waar je naar terug kunt (v1.4) |
 | `script.hbc_notify` | `hbc_control.yaml` | Stuurt een HBC+-melding (`title`, `message`) naar elk doel; gebruikt door alle HBC+-automatiseringen en de Oscillation Guard (v1.3) |
 | `script.hbc_notify_send` | `hbc_control.yaml` | Eén doel van `script.hbc_notify`, zodat een fout doel geen andere melding tegenhoudt (v1.3.2) |
 | `script.hbc_strategy_hold`, `script.hbc_strategy_release` | `hbc_control.yaml` | Een strategie vasthouden of vrijgeven via de Strategy arbiter vanuit HA (v1.3); hetzelfde via MQTT `hbc/arbiter/request`, antwoord op `hbc/arbiter/result` (MQTT alleen met `input_boolean.hbc_allow_mqtt_requests` aan) |
@@ -1353,8 +1377,8 @@ De twee balken per fase volgen vanzelf de instellingen van de fasebewaking, in %
 | Health toont *No P1 data* en de batterijen staan stil | De P1-meter is offline of hangt | Controleer voeding, netwerk en integratie van de meter; HBC+ start vanzelf weer |
 | Nieuwe instellingen staan na installatie op hun minimum | Standaardwaarden nooit toegepast | Voer *HBC+ phase guard: apply defaults* uit |
 | Charge Deadline boekt te weinig uren | Guard niet op Enforce met 6 batterijen, dus het telt 15000 W | Zet Enforce |
-| Na een update zijn de HBC+-tabbladen nog de oude versie, of staan ze er dubbel | De oude tabbladen zijn niet vóór de import verwijderd: Node-RED slaat een bestaande flow over, of importeert een kopie | Verwijder elk HBC+-tabblad, importeer `hbc-plus-all-flows.json` opnieuw en deploy ([HBC+ bijwerken](installatie.nl.md#hbc-bijwerken)) |
-| Melding met *Duplicate HBC+ tabs in Node-RED*, vaak met link-call-fouten en batterijen die niet meer reageren (v1.4) | Een HBC+-tabblad staat meer dan één keer in Node-RED, dus de Start-flow kan het niet aanroepen | Verwijder elk HBC+-tabblad, alle kopieën, importeer `hbc-plus-all-flows.json` één keer en deploy; de waarschuwing verdwijnt na 10 minuten |
+| Na een update zijn de HBC+-tabbladen nog de oude versie, of staan ze er dubbel | De oude tabbladen zijn niet vóór de import verwijderd: Node-RED slaat een bestaande flow over, of importeert een kopie | Met de Node-RED-app: *Controleer Node-RED-tabbladen* en daarna *Werk Node-RED-tabbladen bij* op de weergave Installatie (v1.4). Met de hand: verwijder elk HBC+-tabblad, importeer `hbc-plus-all-flows.json` opnieuw en deploy ([HBC+ bijwerken](installatie.nl.md#hbc-bijwerken)) |
+| Melding met *Duplicate HBC+ tabs in Node-RED*, vaak met link-call-fouten en batterijen die niet meer reageren (v1.4) | Een HBC+-tabblad staat meer dan één keer in Node-RED, dus de Start-flow kan het niet aanroepen | Met de Node-RED-app: *Controleer Node-RED-tabbladen* en daarna *Werk Node-RED-tabbladen bij* op de weergave Installatie (v1.4). Met de hand: verwijder elk HBC+-tabblad, alle kopieën, importeer `hbc-plus-all-flows.json` één keer en deploy; de waarschuwing verdwijnt na 10 minuten |
 | Een dashboardknop opent niet de juiste weergave | Dashboard van vóór v1.4: de links werken alleen met de URL `home-battery-control-plus` | Plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`) van deze release opnieuw; sinds v1.4 werken de links met elke URL |
 | De dashboardkop toont een kapotte afbeelding in plaats van het logo | `www/hbc-plus/` staat niet in de map `www/` van HA, of die map is na de laatste herstart aangemaakt | Kopieer `www/hbc-plus/` naar de map `www/` van HA en herstart Home Assistant (stap 2) |
 | *PID analysis* (tabblad PID Control) toont *Unable to load history: Invalid start_time* | Dashboard van voor v1.3: de grafiek vraagt maar 90 s geschiedenis op, en de klok van je telefoon of computer loopt meer dan 90 s voor op de HA-server | Plak het dashboard van deze release opnieuw (die toont 6 minuten); synchroniseer ook de klokken van het apparaat en de HA-server (NTP) |

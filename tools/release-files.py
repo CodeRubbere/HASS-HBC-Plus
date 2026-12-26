@@ -74,13 +74,14 @@ def main():
             print('No files for Home Assistant or Node-RED changed.')
         for part, files in sorted(groups.items(), key=lambda i: i[0]):
             v = f' — {before.get(part) or "new"} → {now.get(part)}' if part in now else ''
-            what = {'flows': 'Node-RED flows: delete every HBC+ tab, import `node-red/hbc-plus-all-flows.json`, deploy',
+            what = {'flows': 'Node-RED flows: copy `packages/hbc_plus/hbc-plus-all-flows.json` and press *Check Node-RED tabs* and *Update '
+                             'Node-RED tabs* on the Setup view, or delete every HBC+ tab, import that file and deploy',
                     'dashboard': 'Dashboard: paste `dashboards/hbc_plus.yaml` again',
                     'www': 'Logo: copy `www/hbc-plus/` again'}.get(part)
             if what:
                 print(f'- {what}{v}')
             else:
-                print(f'- `{files[0]}`{v}')
+                print('- ' + ', '.join(f'`{f}`' for f in files) + v)
     else:
         print(f'Changed for users since {frm}:')
         for part, files in sorted(groups.items(), key=lambda i: i[0]):

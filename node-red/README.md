@@ -37,6 +37,9 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 
 ## Changes in v1.4
 - **All tabs:** names end in v1.4.0.
+- **Update with a button:** with the Node-RED app, *Update Node-RED tabs* on the Setup view replaces the tabs, so an update does not need
+  step 3 below. It uses the copy of `hbc-plus-all-flows.json` in `packages/hbc_plus/`; both files are identical.
+- **Start:** the hints of *HBC+ health* for old or duplicate tabs name that button.
 - **Price:** *Determine price strategy* step 3c adds regular quarters between cheap ones when the cheap quarters cannot
   fill the batteries (optional, `input_boolean.house_battery_dynamic_add_regular`; switch off: identical marks). Added
   quarters have `joined: true` in `marks`; the calculation is in `regular_added` on `sensor.hbc_energy_prices_data`.

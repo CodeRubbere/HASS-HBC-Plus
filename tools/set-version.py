@@ -41,7 +41,7 @@ TAB_REF_FILES = ['README.md', 'README.nl.md', 'node-red/README.md', 'docs/user-g
                  'dashboards/hbc_plus.yaml', 'dashboards/hbc_plus.nl.yaml']
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hbc_versions import (planned_leftovers, release_rules, manifest, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
+from hbc_versions import (planned_leftovers, release_rules, manifest, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, FLOWS_COPY, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
                           dump_flows, flow_files, full_num, load_flows, manifest_text, mm, num, package_names,
                           package_path, package_re, read, strings, tab_labels, write)
 
@@ -143,7 +143,8 @@ def main():
                         v = rx.sub(lambda m, b=b: b, v)
                     n[k] = v
             write(p, dump_flows(data))
-        changed.append('node-red/*.json')
+        write(os.path.join(root, FLOWS_COPY), read(os.path.join(root, 'node-red', 'hbc-plus-all-flows.json')))
+        changed.append('node-red/*.json, ' + FLOWS_COPY)
         # tab names quoted in the packages and the current docs follow the flows
         tab_pairs = pairs[:len(all_labels)]
         for f in TAB_REF_FILES + [os.path.relpath(package_path(root, x), root) for x in pk]:

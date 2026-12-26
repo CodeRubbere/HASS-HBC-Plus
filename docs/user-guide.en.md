@@ -605,6 +605,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 *Released 30 December 2026*
 
+- **Update the Node-RED tabs with a button.** On the *Setup* view, *Check Node-RED tabs* shows what an update would change, and *Update Node-RED tabs* replaces every HBC+ tab, extra copies included. You no longer delete and import tabs by hand. HBC+ makes a backup first, checks that the new tabs work and otherwise puts the previous ones back. Only with the Node-RED app in Home Assistant (see [Updating the Node-RED tabs](#updating-the-node-red-tabs)).
 - **Add additional quarters when needed.** With this switch on, Price also charges in regular quarters that fall between cheap ones, when the cheap quarters cannot fill the batteries within the import limit. They cost at most 1 ct/kWh more than the cheap quarters around them; cheapest first, no more than needed, off by default (see [Price](#price)).
 - **Save energy for expensive hours.** With this switch on, the batteries stop supplying the house while HBC+ expects to need the stored energy in quarters that cost at least 1 ct/kWh more, and *Sell* only sells what is left over. It uses the learned load profile, off by default (see [Price](#price)).
 - **Stop after reaching the goal.** A switch for *Charge* and *Sell* with control mode *Manual*, off by default: once the goal is reached, the next strategy stays on instead of starting again when the batteries drop below or rise above the goal (see [Charge and Sell](#charge-and-sell)).
@@ -618,12 +619,32 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 - **Net metering removed.** HBC+ no longer has a rule for it and uses the sell price of the Grid Clock feed as it is. In the Netherlands the prices stay the same. In Belgium the costs of your grid operator are now added to the buy price only; without a supplier they were also on the sell price, so *Sell* periods can become fewer and the savings from exporting lower. A supplier without a sell price now shows none (see [Buy and sell prices](#buy-and-sell-prices)).
 - **UI eXtension instead of card-mod.** The dashboard styling now comes from UI eXtension (UIX), which loads before the cards. With card-mod the dashboard sometimes missed its colours and frames until you opened another dashboard. card-mod still works with v1.4, but it is no longer maintained (see [From card-mod to UI eXtension](installation.en.md#from-card-mod-to-ui-extension)).
 
+### Updating the Node-RED tabs
+
+*New in v1.4.* The buttons are on the *Setup* view, under *Software versions*. They only work with the Node-RED app (add-on) in Home Assistant. With Node-RED in Docker or on another machine, replace the tabs [by hand](installation.en.md#updating-hbc).
+
+1. Deploy or close open changes in the Node-RED editor. HBC+ only sees what is deployed.
+2. Press **Check Node-RED tabs**. It only reads, and shows the versions, extra copies and anything that stands in the way.
+3. Press **Update Node-RED tabs** and confirm. It takes up to 5 minutes, usually about one.
+
+| Part | What happens |
+| --- | --- |
+| Your other tabs | Stay, and are not restarted |
+| *HA System* server node, passwords and tokens | Stay. Passwords and tokens are not in the backup |
+| Environment variables of an HBC+ tab, a disabled tab | Stay as you set them |
+| Changes you made inside HBC+ tabs | Are replaced. The backup has them, and from the second update with the button on, the check names them |
+
+- **Batteries.** They keep their last command while the tabs restart, as with a deploy by hand.
+- **When it does not work.** The new tabs must report themselves within 2.5 minutes, and the control loop must run if it ran before. Otherwise HBC+ stops the batteries, puts the previous tabs back and sends a notification. If that fails too, the heartbeat fallback hands the batteries to their firmware.
+- **Going back.** *Put the previous tabs back* restores the HBC+ tabs of the last backup. Other tabs stay as they are now. The packages keep their new version, so HBC+ then reports a version mismatch.
+- **Backups.** The last five are in `/config/hbc_plus_backup`. They hold all your flows as text, so do not share them without looking.
+
 ### Updating from v1.3
 
 1. **Back up** as in [Step 1](installation.en.md#step-1--back-up).
 2. **Packages:** replace the folder `packages/hbc_plus/`, as in [Updating HBC+](installation.en.md#updating-hbc), and keep `hbc_config.yaml`. *Check configuration* and restart HA.
-3. **Flows:** delete every tab whose name starts with *HBC+* **before** you import, and do not deploy yet. Then import `node-red/hbc-plus-all-flows.json` once and deploy. Node-RED cannot replace a tab: with the old tabs still there you get copies, and those stop the battery control.
-4. **Dashboard:** paste `dashboards/hbc_plus.yaml` again in the raw configuration editor.
+3. **Dashboard:** paste `dashboards/hbc_plus.yaml` again in the raw configuration editor.
+4. **Flows:** on the *Setup* view, press *Check Node-RED tabs* and then *Update Node-RED tabs* (see [Updating the Node-RED tabs](#updating-the-node-red-tabs)). Without the Node-RED app, or when the button does not work: delete every tab whose name starts with *HBC+* **before** you import, and do not deploy yet. Then import `node-red/hbc-plus-all-flows.json` once and deploy. Node-RED cannot replace a tab: with the old tabs still there you get copies, and those stop the battery control.
 5. **Styling:** replace card-mod with UI eXtension, as in [From card-mod to UI eXtension](installation.en.md#from-card-mod-to-ui-extension).
 6. **Check:** *Software versions* on the *Setup* view says that all parts are in order. Until the last part is in, HBC+ can report that the versions do not match.
 7. **Optional:** switch on *Add additional quarters when needed* (Overview, control mode *Price*, under *Cheap periods*), *Save energy for expensive hours* (same place, under *Expensive periods*; with solar panels, set up the solar forecasts of today and tomorrow first) or *Stop after reaching the goal* (control mode *Manual* with *Charge* or *Sell*, under *Then switch to*).
@@ -1008,6 +1029,7 @@ After installing: [Commissioning](#commissioning-from-monitor-to-enforce) and [S
 | `hbc_plus/hbc_battery.yaml` | Batteries: the phase guard (settings, phase map M1–M6, per-phase power and fuse headroom, overload alarm, MQTT status sensors, the defaults script and the notification when a safety setting changes), the setup self-test (`script.hbc_selftest_run`, `_abort`, `_apply_phase_map` and the result sensors) and battery calibration (settings, last full per battery, plan, start and finish automations) |
 | `hbc_plus/hbc_savings.yaml` | Savings and round-trip efficiency (split power, energy counters, quarterly settlement, utility meters, efficiency and suggested spread) and the load forecast (learned profile per quarter, forecast sensors, switch and margin for Price, reset script) |
 | `hbc_plus/hbc_dashboard.yaml` | Dashboard helpers: *Control mode* and mode with their sync to the strategy, `sensor.hbc_control_state`, `sensor.hbc_steered_by`, *Dashboard mode*, the switches behind the *Batteries*, *Prices* and *Strategies* badges, and the automation that folds unfolded details away after 5 minutes (the info popups themselves are in the dashboard) |
+| `hbc_plus/hbc_update_flows.py`, `hbc_plus/hbc-plus-all-flows.json` | v1.4: the script behind *Update Node-RED tabs* and the tabs it installs (the same file as in `node-red/`). Not a package: Home Assistant only runs the script when you press a button |
 
 Until v1.3 these were seven files directly in `packages/` (plus your `hbc_config.yaml`); each part now has a section in one of the files above, marked `---- <part> ----`. Entity ids did not change.
 
@@ -1179,6 +1201,8 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | Entity | Package | What it is |
 | --- | --- | --- |
 | `input_text.house_battery_notify_targets` | `hbc_control.yaml` | Where HBC+ notifications go: notify actions or notify entities, comma-separated; empty = `notify.notify` (v1.3) |
+| `script.hbc_flows_check`, `script.hbc_flows_update`, `script.hbc_flows_restore` | `hbc_control.yaml` | Check, update and put back the HBC+ tabs in Node-RED (v1.4); they run `hbc_update_flows.py` through `shell_command.hbc_flows` |
+| `sensor.hbc_node_red_tabs_update`, `sensor.hbc_node_red_tabs_previous` | `hbc_control.yaml` | Outcome of the last check or update, and the version of the backup you can go back to (v1.4) |
 | `script.hbc_notify` | `hbc_control.yaml` | Sends an HBC+ notification (`title`, `message`) to every target; used by all HBC+ automations and the Oscillation Guard (v1.3) |
 | `script.hbc_notify_send` | `hbc_control.yaml` | One target of `script.hbc_notify`, so a wrong target stops no other notification (v1.3.2) |
 | `script.hbc_strategy_hold`, `script.hbc_strategy_release` | `hbc_control.yaml` | Hold or release a strategy through the Strategy arbiter from HA (v1.3); the same over MQTT `hbc/arbiter/request`, answers on `hbc/arbiter/result` (MQTT only with `input_boolean.hbc_allow_mqtt_requests` on) |
@@ -1353,8 +1377,8 @@ The two bars per phase follow the phase guard settings by themselves, in % of th
 | Health shows *No P1 data* and the batteries are stopped | The P1 meter is offline or hangs | Check the meter's power, network and integration; HBC+ starts again by itself |
 | New settings start at their minimum after install | Defaults never applied | Run *HBC+ phase guard: apply defaults* |
 | Charge Deadline books too few hours | Guard not on Enforce with 6 batteries, so it counts 15000 W | Set Enforce |
-| After an update the HBC+ tabs are still the old version, or appear twice | The old tabs were not deleted before the import: Node-RED skips a flow that already exists, or imports a copy | Delete every HBC+ tab, import `hbc-plus-all-flows.json` again and deploy ([Updating HBC+](installation.en.md#updating-hbc)) |
-| Alert with *Duplicate HBC+ tabs in Node-RED*, often with link call errors and batteries that no longer respond (v1.4) | An HBC+ tab is in Node-RED more than once, so the Start flow cannot call it | Delete every HBC+ tab, all copies, import `hbc-plus-all-flows.json` once and deploy; the warning clears after 10 minutes |
+| After an update the HBC+ tabs are still the old version, or appear twice | The old tabs were not deleted before the import: Node-RED skips a flow that already exists, or imports a copy | With the Node-RED app: *Check Node-RED tabs* and then *Update Node-RED tabs* on the Setup view (v1.4). By hand: delete every HBC+ tab, import `hbc-plus-all-flows.json` again and deploy ([Updating HBC+](installation.en.md#updating-hbc)) |
+| Alert with *Duplicate HBC+ tabs in Node-RED*, often with link call errors and batteries that no longer respond (v1.4) | An HBC+ tab is in Node-RED more than once, so the Start flow cannot call it | With the Node-RED app: *Check Node-RED tabs* and then *Update Node-RED tabs* on the Setup view (v1.4). By hand: delete every HBC+ tab, all copies, import `hbc-plus-all-flows.json` once and deploy; the warning clears after 10 minutes |
 | A dashboard button does not open the right view | Dashboard from before v1.4: its links only work with the URL `home-battery-control-plus` | Paste `dashboards/hbc_plus.yaml` of this release again; since v1.4 the links work with any URL |
 | The dashboard header shows a broken image instead of the logo | `www/hbc-plus/` is not in the HA `www/` folder, or that folder was created after the last restart | Copy `www/hbc-plus/` into the HA `www/` folder and restart Home Assistant (Step 2) |
 | *PID analysis* (PID Control view) shows *Unable to load history: Invalid start_time* | Dashboard from before v1.3: the graph asks for only 90 s of history, and the clock of your phone or computer runs more than 90 s ahead of the HA server | Paste the dashboard of this release again (it shows 6 minutes); also sync the clocks of the device and the HA server (NTP) |

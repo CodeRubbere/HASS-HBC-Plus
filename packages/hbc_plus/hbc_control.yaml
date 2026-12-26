@@ -1935,6 +1935,36 @@ template:
           {{ e is none or e.state in ['unknown', 'unavailable', '']
              or (now() - e.last_reported).total_seconds() > 300 }}
 
+  # ---- hbc_flows (v1.4) ----
+  # Result of the last check or update of the HBC+ tabs in Node-RED (script.hbc_flows_check, _update, _restore).
+  # State: checking, ready (an update is possible), current, blocked (nothing was changed, 'message' says why),
+  # updating, updated, restoring, restored, failed, interrupted (Home Assistant restarted during an update).
+  - triggers:
+      - trigger: event
+        event_type: hbc_flows_status
+      - trigger: homeassistant
+        event: start
+    sensor:
+      - name: "HBC Node-RED tabs update"
+        unique_id: hbc_node_red_tabs_update
+        icon: mdi:sitemap-outline
+        state: >-
+          {%- set old = this.state | default('unknown') -%}
+          {{ trigger.event.data.state if trigger.platform == 'event'
+             else ('interrupted' if old in ['updating', 'restoring'] else 'unknown' if old == 'checking' else old) }}
+        attributes:
+          code: "{{ trigger.event.data.result.code | default('') if trigger.platform == 'event' else (this.attributes.code | default('')) }}"
+          message: "{{ trigger.event.data.result.message | default('') if trigger.platform == 'event' else (this.attributes.message | default('')) }}"
+          result: "{{ trigger.event.data.result | default({}) if trigger.platform == 'event' else (this.attributes.result | default({})) }}"
+          time: "{{ now().isoformat() if trigger.platform == 'event' else (this.attributes.time | default(none)) }}"
+      # version of the backup that 'Put the previous tabs back' would use, or 'no'
+      - name: "HBC Node-RED tabs previous"
+        unique_id: hbc_node_red_tabs_previous
+        icon: mdi:backup-restore
+        state: >-
+          {%- set r = (trigger.event.data.result | default({})) if trigger.platform == 'event' else {} -%}
+          {{ 'v' ~ r.previous if r.previous | default(none) else 'no' if 'previous' in r else this.state | default('no') }}
+
   # ---- hbc_notify ----
 ###########################################################################################################
 # VERSION
@@ -2752,6 +2782,8 @@ recorder:
       # --- Version check (hbc_control.yaml): display-only; sensor.hbc_apps changes every minute (report age) ---
       - sensor.hbc_marketplace
       - sensor.hbc_apps
+      - sensor.hbc_node_red_tabs_update
+      - sensor.hbc_node_red_tabs_previous
       # CAPTAR quarter budget (hbc_control.yaml): changes every 10 s, only 'last quarter' is kept in history
       - sensor.hbc_captar_allowed_power
       - sensor.hbc_captar_quarter_used
@@ -2784,7 +2816,243 @@ recorder:
       # Recording both would just double the rows.
       - input_number.house_battery_deadline_*_power
 
+shell_command:
+  # ---- hbc_flows (v1.4) ----
+  # Reads or replaces the HBC+ tabs in Node-RED: see hbc_update_flows.py. Used by the scripts hbc_flows_* below.
+  # Only the known commands get through, and of the revision only letters and digits.
+  hbc_flows: >-
+    python3 /config/packages/hbc_plus/hbc_update_flows.py
+    {{ 'update --rev ' ~ (rev | default('') | string | regex_replace('[^A-Za-z0-9]', '') or 'none') if command | default('') == 'update'
+       else 'restore' if command | default('') == 'restore'
+       else 'restore --failed' if command | default('') == 'restore_failed' else 'check' }}
+
 script:
+  # ---- hbc_flows (v1.4) ----
+###########################################################################################################
+# HBC+ v1.4 - replace the HBC+ tabs in Node-RED from Home Assistant (Node-RED app only)
+#
+# The buttons are on the Setup view. hbc_flows_check only reads. hbc_flows_update makes a backup in
+# /config/hbc_plus_backup, replaces the tabs in one request and then waits until the new tabs report themselves
+# (sensor.hbc_health) and the control loop runs (heartbeat). When that does not happen within 2.5 minutes, it stops
+# the batteries and puts the previous tabs back. When that does not work either, the heartbeat fallback above
+# hands the batteries to their firmware, as always when Node-RED stops.
+# The outcome is in sensor.hbc_node_red_tabs_update.
+###########################################################################################################
+  hbc_flows_check:
+    alias: "HBC+: check the Node-RED tabs"
+    description: "Reads the flows of the Node-RED app and says whether the HBC+ tabs can be replaced. Changes nothing."
+    icon: mdi:sitemap-outline
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ is_state('script.hbc_flows_update', 'off') and is_state('script.hbc_flows_restore', 'off') }}"
+      - event: hbc_flows_status
+        event_data:
+          state: checking
+      - variables:
+          answer: {}
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: check
+        response_variable: answer
+      - variables:
+          out: &hbc_flows_out >-
+            {%- set t = (answer.stdout | default('', true) | trim) if answer is defined and answer is mapping else '' -%}
+            {{ t | from_json if t[:1] == '{' else
+               {'ok': false, 'code': 'no_script', 'changed': 'unknown',
+                'message': 'hbc_update_flows.py gave no answer. Is the whole folder packages/hbc_plus of this release in /config/packages? The Home Assistant log has the details.'} }}
+      - event: hbc_flows_status
+        event_data:
+          state: "{{ 'blocked' if not out.ok else 'current' if out.code == 'current' else 'ready' }}"
+          result: "{{ out }}"
+
+  hbc_flows_update:
+    alias: "HBC+: update the Node-RED tabs"
+    description: "Replaces the HBC+ tabs in Node-RED with those of this release, after script.hbc_flows_check. Makes a backup first, checks the result and puts the previous tabs back when it does not work."
+    icon: mdi:sitemap
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ is_state('sensor.hbc_node_red_tabs_update', 'ready') and is_state('script.hbc_flows_restore', 'off') }}"
+      - variables:
+          plan: "{{ state_attr('sensor.hbc_node_red_tabs_update', 'result') }}"
+          answer: {}
+          # only ask for a running control loop when it ran before the update
+          beat: &hbc_flows_beat >-
+            {{ is_state('input_select.marstek_master_battery_mode', 'Full control') and is_state('binary_sensor.hbc_heartbeat_stale', 'off') }}
+      - if: "{{ is_state('script.hbc_selftest_run', 'on') }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result:
+                ok: false
+                code: selftest
+                changed: "no"
+                message: "The self-test is running. Nothing was changed. Try again when it is done."
+          - stop: "The self-test is running"
+      - event: hbc_flows_status
+        event_data:
+          state: updating
+          result: "{{ plan }}"
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: update
+          rev: "{{ plan.rev }}"
+        response_variable: answer
+      - variables:
+          out: *hbc_flows_out
+          t0: "{{ now().timestamp() }}"   # a heartbeat after this comes from the tabs just sent
+      - if: "{{ not out.ok and out.changed == 'no' }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result: "{{ out }}"
+          - stop: "Nothing was changed"
+      # the new tabs report their version within 30 seconds, the control loop sends a heartbeat at most once a minute
+      - wait_template: >-
+          {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {%- set run = states.sensor.hbc_last_run -%}
+          {{ h.items() | selectattr('0', 'in', plan.expect) | selectattr('1', 'eq', plan.to_version) | list | count == plan.expect | count
+             and not state_attr('sensor.hbc_health', 'duplicate_tabs')
+             and (not beat or (run is not none and run.last_changed.timestamp() > t0)) }}
+        timeout: "00:02:30"
+        continue_on_timeout: true
+      - if: "{{ wait.completed }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: updated
+              result: "{{ dict(dict(plan, previous=plan.from_version), **out) }}"
+          - action: logbook.log
+            data:
+              name: HBC+ Node-RED tabs
+              message: "updated from v{{ plan.from_version }} to v{{ plan.to_version }}"
+          - stop: "Updated"
+      # it did not work: stop the batteries (they keep their last command otherwise) and put the previous tabs back
+      - event: hbc_flows_status
+        event_data:
+          state: restoring
+          result: "{{ dict(plan, **out) }}"
+      - &hbc_flows_stop_batteries
+        if: "{{ is_state('input_select.marstek_master_battery_mode', 'Full control') and states('input_number.house_battery_count') | int(0) > 0 }}"
+        then:
+          - action: select.select_option
+            continue_on_error: true
+            target:
+              entity_id: >-
+                {{ range(1, states('input_number.house_battery_count') | int(0) + 1) | map('string')
+                   | map('regex_replace', '^', 'select.marstek_m') | map('regex_replace', '$', '_forcible_charge_discharge') | list }}
+            data:
+              option: stop
+      # empty again: when the command below gives no answer, the one of the update must not count
+      - variables:
+          answer: {}
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: restore_failed
+        response_variable: answer
+      - variables:
+          out: *hbc_flows_out
+          t1: "{{ now().timestamp() }}"
+      - wait_template: >-
+          {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {%- set run = states.sensor.hbc_last_run -%}
+          {#- tabs before v1.3 do not report a version, and those of v1.3.0 are named 'v1.3' -#}
+          {%- set old = plan.from_version | default('', true) -%}
+          {{ (run is not none and run.last_changed.timestamp() > t1) if beat
+             else version(old or '0') < '1.3' or h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'match', old) | list | count > 0 }}
+        timeout: "00:02:30"
+        continue_on_timeout: true
+      - variables:
+          back: "{{ out.ok and wait.completed }}"
+          text: >-
+            The new HBC+ tabs did not start working within 2.5 minutes.
+            {{ 'The previous tabs are back and work.' if back
+               else 'The previous tabs are back, but do not report themselves yet. Open Node-RED and look at its log.' if out.ok
+               else 'Putting the previous tabs back failed too: ' ~ out.message ~ ' Open Node-RED and replace the tabs by hand. The backup is in /config/hbc_plus_backup.' }}
+      - event: hbc_flows_status
+        event_data:
+          state: "{{ 'restored' if back else 'failed' }}"
+          result: "{{ dict(plan, **dict(out, code='rolled_back' if back else 'failed', message=text)) }}"
+      - action: persistent_notification.create
+        data:
+          notification_id: hbc_flows
+          title: "HBC+: the Node-RED tabs were not updated"
+          message: "{{ text }}"
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC+: the Node-RED tabs were not updated"
+          message: "{{ text }}"
+
+  hbc_flows_restore:
+    alias: "HBC+: put the previous Node-RED tabs back"
+    description: "Replaces the HBC+ tabs in Node-RED with those of the last backup. Other tabs stay as they are now."
+    icon: mdi:backup-restore
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ is_state('script.hbc_flows_update', 'off') }}"
+      - variables:
+          answer: {}
+          beat: *hbc_flows_beat
+      - event: hbc_flows_status
+        event_data:
+          state: restoring
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: restore
+        response_variable: answer
+      - variables:
+          out: *hbc_flows_out
+          t0: "{{ now().timestamp() }}"   # a heartbeat after this comes from the tabs just sent
+      - if: "{{ not out.ok and out.changed == 'no' }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result: "{{ out }}"
+          - stop: "Nothing was changed"
+      - wait_template: >-
+          {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {%- set run = states.sensor.hbc_last_run -%}
+          {#- tabs before v1.3 do not report a version, and those of v1.3.0 are named 'v1.3' -#}
+          {%- set old = out.to_version | default('', true) -%}
+          {{ (run is not none and run.last_changed.timestamp() > t0) if beat
+             else version(old or '0') < '1.3' or h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'match', old) | list | count > 0 }}
+        timeout: "00:02:30"
+        continue_on_timeout: true
+      - if: "{{ wait.completed }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: restored
+              result: "{{ out }}"
+        else:
+          - *hbc_flows_stop_batteries
+          - variables:
+              text: "The previous HBC+ tabs did not start working within 2.5 minutes. {{ 'The batteries are stopped. ' if is_state('input_select.marstek_master_battery_mode', 'Full control') }}Open Node-RED and look at its log. The backups are in /config/hbc_plus_backup."
+          - event: hbc_flows_status
+            event_data:
+              state: failed
+              result: "{{ dict(out, ok=false, code='failed', message=text) }}"
+          - action: persistent_notification.create
+            data:
+              notification_id: hbc_flows
+              title: "HBC+: the previous Node-RED tabs do not work"
+              message: "{{ text }}"
+          - action: script.hbc_notify
+            continue_on_error: true
+            data:
+              title: "HBC+: the previous Node-RED tabs do not work"
+              message: "{{ text }}"
+
   # ---- hbc_strategy_arbiter ----
 ###########################################################################################################
 # HBC+ v1.3 - strategy requests from Home Assistant

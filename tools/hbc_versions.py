@@ -49,6 +49,7 @@ def write(p, s):
         f.write(s)
 
 
+FLOWS_COPY = os.path.join('packages', 'hbc_plus', 'hbc-plus-all-flows.json')   # v1.4: the copy hbc_update_flows.py installs
 PKG_DIR = os.path.join('packages', 'hbc_plus')   # the HBC+ package files; packages/hbc_config.yaml is the user's own
 
 
@@ -192,6 +193,9 @@ def check_flow_files(root):
     allp = os.path.join(d, 'hbc-plus-all-flows.json')
     if not os.path.exists(allp):
         return ['node-red: hbc-plus-all-flows.json missing']
+    cp = os.path.join(root, FLOWS_COPY)
+    if not os.path.exists(cp) or read(cp) != read(allp):
+        errors.append(f'{FLOWS_COPY} is not the same as node-red/hbc-plus-all-flows.json: copy that file over it')
     allf = [n for n in json.loads(read(allp)) if n.get('type') != 'global-config']
     by_id = {n['id']: n for n in allf}
     tabs = {n['id']: n.get('label', '') for n in allf if n.get('type') == 'tab'}
@@ -230,6 +234,10 @@ def part_of(path):
     # releases before the merge (v1.3) kept every package file directly in packages/
     if path.startswith('packages/hbc_') and '/' not in path[len('packages/'):] and path.endswith('.yaml'):
         return path[len('packages/'):-5]
+    if path == 'packages/hbc_plus/hbc_update_flows.py':
+        return 'hbc_control'   # its scripts and version are there
+    if path == 'packages/hbc_plus/hbc-plus-all-flows.json':
+        return 'flows'
     if path.startswith('node-red/') and path.endswith('.json') and '/examples/' not in path:
         return 'flows'
     if path in ('dashboards/hbc_plus.yaml', 'dashboards/hbc_plus.nl.yaml'):

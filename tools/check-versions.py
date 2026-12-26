@@ -10,7 +10,8 @@ Rules:
   - Across parts major.minor is the same. A patch release only bumps the parts it changed, so
     patch numbers may differ between parts.
   - EXPECTED_PACKAGES in 'HBC+ health' lists exactly the package files in packages/hbc_plus/.
-  - Every tab is identical in node-red/hbc-plus-all-flows.json and in its own file.
+  - Every tab is identical in node-red/hbc-plus-all-flows.json and in its own file, and packages/hbc_plus/ has the
+    same hbc-plus-all-flows.json (v1.4, for the button Update Node-RED tabs).
   - versions.json (the release manifest) matches the files.
   - With --tag: the newest version in the repository equals the tag (v prefix optional), and no doc still
     calls that release 'planned' or 'in development' (tools/set-version.py --released fixes that).

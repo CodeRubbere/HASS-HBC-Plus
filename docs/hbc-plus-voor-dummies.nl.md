@@ -281,8 +281,8 @@ Kom je er niet uit? Tik op *Gebruikershandleiding* onder *Info en handleidingen*
 
 1. Maak een back-up (stap 2).
 2. Vervang de map `packages/hbc_plus/` in zijn geheel door de nieuwe. **Houd je `hbc_config.yaml`.** Controleer de configuratie en herstart.
-3. Verwijder in Node-RED **eerst** elk tabblad waarvan de naam begint met *HBC+*, importeer daarna `hbc-plus-all-flows.json` één keer en druk op Deploy. Sla het verwijderen niet over: twee kopieën van een tabblad leggen de aansturing van de batterijen stil.
-4. Plak de nieuwe `dashboards/hbc_plus.nl.yaml` in de ruwe configuratie-editor.
+3. Plak de nieuwe `dashboards/hbc_plus.nl.yaml` in de ruwe configuratie-editor.
+4. Druk op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en daarna op *Werk Node-RED-tabbladen bij*. Is Node-RED geen app in Home Assistant, doe het dan met de hand: verwijder in Node-RED **eerst** elk tabblad waarvan de naam begint met *HBC+*, importeer daarna `hbc-plus-all-flows.json` één keer en druk op Deploy. Sla het verwijderen niet over: twee kopieën van een tabblad leggen de aansturing van de batterijen stil.
 
 Je instellingen blijven bewaard. In de release notes staat wat er nieuw is en of er iets extra's nodig is. Komt er een nieuwe versie uit, dan meldt het Overzicht dat. Een blauwe regel onder *Status & bediening* meldt ook wanneer een Marketplace-onderdeel, de app Mosquitto broker of Node-RED, of Batterijplan of HELIOS een nieuwere versie heeft; werk die bij onder *Instellingen → Updates* of in de Marketplace.
 

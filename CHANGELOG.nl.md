@@ -9,6 +9,13 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 
 ### Toegevoegd
+- **De Node-RED-tabbladen bijwerken met een knop** — *Controleer Node-RED-tabbladen*, *Werk Node-RED-tabbladen bij* en *Zet de vorige
+  tabbladen terug* op de weergave *Installatie*. Het bijwerken maakt een back-up, vervangt elk HBC+-tabblad in één keer, verwijdert
+  dubbele kopieën, controleert of de nieuwe tabbladen werken en zet anders de vorige terug. Andere tabbladen, de servernode,
+  wachtwoorden en de omgevingsvariabelen van de HBC+-tabbladen blijven. Alleen met de Node-RED-app in Home Assistant. Nieuw:
+  `hbc_update_flows.py` en een kopie van `hbc-plus-all-flows.json` in `packages/hbc_plus/`; scripts `hbc_flows_check`,
+  `hbc_flows_update` en `hbc_flows_restore`, `shell_command.hbc_flows` en twee sensors in `hbc_control.yaml`. De tips van *HBC+ health*
+  noemen de knop.
 - **Price: *Extra kwartieren toevoegen indien nodig*** — met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope
   vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. De prijs beslist: hoogstens
   1 ct/kWh boven de goedkope kwartieren eromheen, hoe lang het gat ook is, eerst de goedkoopste en niet meer dan nodig. Goedkope kwartieren vallen

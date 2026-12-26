@@ -49,6 +49,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Save energy for expensive hours** — Price can keep the stored energy for the most expensive hours, and sell only what is left over. Off by default.
 - **Stop after reaching the goal** — with *Manual*, Charge and Sell can stop for good once their goal is reached. Off by default.
 - **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, with solar at 0 ct, and how much of the stored energy is solar. Only with Grid Clock.
+- **Update the Node-RED tabs with a button** — no more deleting and importing tabs by hand, with a backup and a way back. Only with the Node-RED app in Home Assistant.
 - **One Overview instead of tabs** — tiles under *Settings & details* show the status of every other view and open it.
 - **Clearer warnings** — HBC+ names duplicate Node-RED tabs, and the *Node-RED log* tile says when Node-RED is not running.
 - **UI eXtension replaces card-mod** for the dashboard styling; card-mod still works.

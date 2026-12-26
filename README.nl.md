@@ -49,6 +49,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Energie bewaren voor dure uren** — Price kan de opgeslagen energie bewaren voor de duurste uren, en alleen verkopen wat er overblijft. Standaard uit.
 - **Stoppen als het doel is bereikt** — bij *Manual* kunnen Charge en Sell definitief stoppen zodra hun doel is bereikt. Standaard uit.
 - **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, met zon tegen 0 ct, en hoeveel van de opgeslagen energie zon is. Alleen met Grid Clock.
+- **De Node-RED-tabbladen bijwerken met een knop** — geen tabbladen meer met de hand verwijderen en importeren, met een back-up en een weg terug. Alleen met de Node-RED-app in Home Assistant.
 - **Eén Overzicht in plaats van tabbladen** — tegels onder *Instellingen & details* tonen de status van elke andere weergave en openen die.
 - **Duidelijkere waarschuwingen** — HBC+ noemt dubbele Node-RED-tabbladen, en de tegel *Node-RED log* zegt het als Node-RED niet draait.
 - **UI eXtension vervangt card-mod** voor de opmaak van het dashboard; card-mod blijft werken.
