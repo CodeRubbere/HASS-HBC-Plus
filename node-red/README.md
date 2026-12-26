@@ -40,6 +40,9 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 - **Price:** *Determine price strategy* step 3c adds regular quarters between cheap ones when the cheap quarters cannot
   fill the batteries (optional, `input_boolean.house_battery_dynamic_add_regular`; switch off: identical marks). Added
   quarters have `joined: true` in `marks`; the calculation is in `regular_added` on `sensor.hbc_energy_prices_data`.
+- **Price:** *Determine price strategy* step 3d saves stored energy for the most expensive hours (optional,
+  `input_boolean.house_battery_dynamic_save_energy`; switch off: identical marks and strategy). Quarters that run something else than
+  their price class have `save` in `marks`; the calculation is in `save_energy` on `sensor.hbc_energy_prices_data`.
 - **Charge / Sell:** *Decided* has a second output to the new node *Goal reached: stop* (HA event `hbc_goal_reached`), for *Stop
   after reaching the goal* (`input_boolean.house_battery_strategy_charge_stop_at_goal` / `…_sell_stop_at_goal`; switch off: identical).
 - **Start:** *HBC+ health* warns about HBC+ tabs that are in Node-RED more than once (`duplicate_tabs`) and puts that fix first in `hint`.

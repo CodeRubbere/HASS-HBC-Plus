@@ -4907,6 +4907,30 @@ views:
               'low': ('Goedkoop kwartier', chp), 'high': ('Duur
               kwartier', exp)}.get(ns.cur, ('Gewoon kwartier', reg)) -%}
 
+              {%- set sr = {'Batterijplan steers': 'Batterijplan stuurt',
+              'no strategy that discharges': 'geen gekozen strategie ontlaadt',
+              'no load profile': 'er is nog geen verbruiksprofiel', 'load profile
+              still learning': 'HBC+ leert je verbruik nog', 'battery energy
+              unknown': 'de energie in de batterijen is onbekend'} -%}
+
+              {%- set se = state_attr('sensor.hbc_energy_prices_data',
+              'save_energy') or {} -%}
+
+              {%- set son =
+              is_state('input_boolean.house_battery_dynamic_save_energy', 'on')
+              -%}
+
+              {%- set sv = '' if not son else ('niet gebruikt, ' ~ sr.get(se.reason, se.reason) if
+              se.get('reason') else ('nog niet berekend' if not
+              se.get('used') else ('bewaart ' ~ kw([se.get('reserve_kwh', 0), se.get('stored_kwh', 0)] | min |
+              float(0)) ~
+              ' kWh' ~ (' tot ' ~ t(as_timestamp(se.until)) if se.get('until')
+              else '') ~ ' voor duurdere kwartieren' if
+              se.get('saving') else 'nu niet nodig'))) -%}
+
+              {%- set run_t = nm.get(se.run, se.run) if son and se.get('saving')
+              else none -%}
+
               {%- if not marks -%}
 
               <ha-alert alert-type="warning" title="Nog geen prijzen"><br>Price
@@ -4916,7 +4940,7 @@ views:
               {%- else -%}
 
               <ha-alert alert-type="info" title="Nu: {{ now_t[0] }} · {{
-              now_t[1] }}"><br><b>Volgende goedkope:</b> <font color="grey">{{
+              run_t or now_t[1] }}"><br><b>Volgende goedkope:</b> <font color="grey">{{
               (t(ns.low) ~ '–' ~ (ns.lowe | timestamp_custom('%H:%M')) ~ ' (' ~
               chp ~ ')') if ns.low is not none else 'geen in de prijslijst'
               }}</font><br><b>Volgende dure:</b> <font color="grey">{{
@@ -4924,7 +4948,8 @@ views:
               ~ exp ~ ')') if ns.high is not none else 'geen in de prijslijst'
               }}</font>{{
               '<br><b>Extra kwartieren:</b> <font color="grey">' ~ radd ~
-              '</font>' if radd }}</ha-alert>
+              '</font>' if radd }}{{ '<br><b>Energie bewaren:</b> <font
+              color="grey">' ~ sv ~ '</font>' if sv }}</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -5147,6 +5172,21 @@ views:
                       de 2 duurste uren van de avond. Standaard 0 (geen grens).
 
 
+                      Met *Energie bewaren voor dure uren* leveren de batterijen
+                      niet aan het huis zolang HBC+ die energie verwacht nodig
+                      te hebben in kwartieren die minstens 1 ct meer kosten. De
+                      zon laadt ze nog wel. *Sell* verkoopt dan alleen wat er
+                      overblijft. Het gebruikt de *Verbruiksvoorspelling* op de
+                      subweergave Besparing, die eerst 7 werkdagen en 4
+                      weekenddagen je verbruik leert. Heb je zonnepanelen, stel
+                      dan eerst de zonvoorspellingen van vandaag en morgen in.
+
+
+                      Voorbeeld: er is 4 kWh opgeslagen, het is 14:00 en HBC+
+                      verwacht dat je 5 kWh gebruikt in de duurdere avond: de
+                      batterijen wachten tot dan. Standaard uit.
+
+
                       [Meer in de
                       gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#price)
             card_mod:
@@ -5168,6 +5208,8 @@ views:
                 name: Kies strategie
               - entity: input_number.house_battery_strategy_dynamic_expensive_hrs
                 name: 'Max. # dure uren'
+              - entity: input_boolean.house_battery_dynamic_save_energy
+                name: Energie bewaren voor dure uren
             card_mod:
               style: >
                 {#- v1.3: blue frame while this is the price class of the

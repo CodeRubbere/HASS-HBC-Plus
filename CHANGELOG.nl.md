@@ -14,6 +14,11 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   1 ct/kWh boven de goedkope kwartieren eromheen, hoe lang het gat ook is, eerst de goedkoopste en niet meer dan nodig. Goedkope kwartieren vallen
   nooit weg. Standaard uit. Nieuw: `input_boolean.house_battery_dynamic_add_regular` in `hbc_control.yaml`, stap 3c in
   *Determine price strategy*, attribuut `regular_added` op `sensor.hbc_energy_prices_data` en een regel in het statusvak van *Price*.
+- **Price: *Energie bewaren voor dure uren*** — met deze schakelaar aan leveren de batterijen niet aan het huis zolang HBC+ de opgeslagen
+  energie verwacht nodig te hebben in kwartieren die minstens 1 ct/kWh meer kosten, en *Sell* verkoopt alleen wat er overblijft.
+  Gebruikt het geleerde verbruiksprofiel. Standaard uit. Nieuw: `input_boolean.house_battery_dynamic_save_energy` in
+  `hbc_control.yaml`, stap 3d in *Determine price strategy*, attribuut `save_energy` op `sensor.hbc_energy_prices_data` en een
+  regel in het statusvak van *Price*. *Volgend kwartier* op het Overzicht volgt mee (`hbc_dashboard.yaml`).
 - **Charge en Sell: *Stoppen als het doel is bereikt*** — is het doel bereikt, dan wordt de strategie erna je eigen keuze, dus Charge of
   Sell begint niet opnieuw als de batterijen onder of boven het doel komen. Standaard uit, alleen bij control mode *Manual*. HBC+
   wacht tot het doel 30 seconden bereikt is met gegevens van elke batterij. Nieuw:

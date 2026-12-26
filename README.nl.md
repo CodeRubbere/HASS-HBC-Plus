@@ -46,6 +46,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 **Nieuw in v1.4**:
 
 - **Extra kwartieren toevoegen indien nodig** — Price kan ook laden in gewone kwartieren tussen goedkope, als de goedkope kwartieren de batterijen niet vol krijgen. Standaard uit.
+- **Energie bewaren voor dure uren** — Price kan de opgeslagen energie bewaren voor de duurste uren, en alleen verkopen wat er overblijft. Standaard uit.
 - **Stoppen als het doel is bereikt** — bij *Manual* kunnen Charge en Sell definitief stoppen zodra hun doel is bereikt. Standaard uit.
 - **Gemiddelde prijs van de energie in de batterijen** — de subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, met zon tegen 0 ct, en hoeveel van de opgeslagen energie zon is. Alleen met Grid Clock.
 - **Eén Overzicht in plaats van tabbladen** — tegels onder *Instellingen & details* tonen de status van elke andere weergave en openen die.

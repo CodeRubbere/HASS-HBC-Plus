@@ -186,6 +186,12 @@ input_boolean:
     name: Add additional quarters when needed
     icon: mdi:timeline-plus-outline
 
+  # Strategy dynamic | v1.4: keep the stored energy for the most expensive hours (Determine price strategy, step 3d).
+  # Needs the learned load profile (hbc_savings.yaml). No 'initial': off on first install, and your choice is kept.
+  house_battery_dynamic_save_energy:
+    name: Save energy for expensive hours
+    icon: mdi:battery-lock
+
   # ---- hbc_import_limit_ratchet ----
   house_battery_control_power_limit_import_follow_peak:
     name: Follow month peak
@@ -1851,6 +1857,10 @@ template:
           # HBC+ v1.4: regular quarters added between cheap ones in the last Price run (used, added, added_total,
           # cheap_short_kwh = what the cheap quarters alone fall short, short_kwh = what is still short, or reason).
           regular_added: "{{ trigger.event.data.regular_added | default({'used': false}) }}"
+          # HBC+ v1.4: saving energy for the most expensive hours in the last Price run (used, saving = the current quarter
+          # saves, run, count, reserve_kwh, stored_kwh, until, next_use, or reason). Quarters that run something else than their
+          # price class have save: '<strategy>' in marks.
+          save_energy: "{{ trigger.event.data.save_energy | default({'used': false}) }}"
           # 2026-10-23: a fresh value on every update_energy_prices event, so HA always
           # writes a new state object. The 'Price intervals' apexcharts card (no
           # update_interval) then redraws straight away: on a tariff source change and on

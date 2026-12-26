@@ -427,6 +427,16 @@ Voorbeeld: de afnamegrens is 2500 W en het huis gebruikt 300 W, dus een kwartier
 
 Toegevoegde kwartieren zijn lichtgroen in de prijsgrafiek, en het statusvak van *Price* zegt hoeveel er zijn toegevoegd en hoeveel de goedkope kwartieren tekortkomen. Ze hebben `joined: true` in het attribuut `marks` van `sensor.hbc_energy_prices_data`; het attribuut `regular_added` bevat de berekening. Het wordt niet gebruikt bij een andere goedkope strategie dan *Charge*, bij prijzen per uur, zolang Batterijplan stuurt, of als de verbruiksvoorspelling al goedkope kwartieren liet vallen. Het verwachte huisverbruik komt uit het geleerde profiel (zie [Voorspelling huisverbruik](#voorspelling-huisverbruik)); zolang dat er niet is, gebruikt HBC+ een gemiddelde van het huidige verbruik.
 
+**Energie bewaren voor dure uren** (*Nieuw in v1.4*, `input_boolean.house_battery_dynamic_save_energy`, standaard uit, onder *Dure periodes*). Met *Self-consumption* als *Regular period* kunnen de batterijen leeg zijn voordat de duurste uren beginnen. Met deze schakelaar aan houdt HBC+ achter wat het huis naar verwachting in de duurdere uren gebruikt, en gebruikt het daarvoor alleen wat er overblijft.
+
+- **Hoeveel.** Voor elk komend kwartier telt HBC+ het verwachte verbruik op (zie [Voorspelling huisverbruik](#voorspelling-huisverbruik)) van de latere kwartieren die minstens 1 ct/kWh meer kosten, plus *Margin*. Daar gaat af wat goedkope kwartieren met *Charge* en het verwachte zonne-overschot vóór die tijd opleveren.
+- **Tijdens het bewaren.** *Self-consumption* wordt *Solar only* en *Zero import* wordt *Standby*. Bij *Solar only* laadt de zon de batterijen nog, en peak shaving bij afname kan ze nog gebruiken.
+- **Sell.** Verkopen gebeurt alleen als er na een heel kwartier verkopen genoeg overblijft voor het huis in uren die meer kosten dan de terugleverprijs nu. Anders leveren de batterijen aan het huis, of bewaren ze.
+- **Zon.** Het zonne-overschot van vandaag en morgen is je zonvoorspelling min *Est. daily PV consumption* (`sensor.solar_forecast_surplus_today`, `sensor.solar_forecast_surplus_tomorrow`). Heb je zonnepanelen? Stel dan eerst beide voorspellingen in. Zonder die voorspellingen telt HBC+ geen zon mee en bewaart het soms energie die de zon had aangevuld, wat op zonnige dagen geld kan kosten.
+- **Elk kwartier opnieuw.** De berekening gebruikt de echte batterijstand en verandert de strategie hoogstens één keer per kwartier, tenzij je een instelling wijzigt.
+
+Het begint zodra de verbruiksvoorspelling 7 werkdagen en 4 weekenddagen heeft geleerd; *Price gebruikt verbruiksvoorspelling* mag uit blijven. Het doet niets zolang Batterijplan stuurt, of buiten control mode *Price*. Het statusvak van *Price* toont hoeveel het bewaart en tot wanneer, of waarom het niet wordt gebruikt. Kwartieren die iets anders draaien dan hun prijsklasse hebben `save` in het attribuut `marks` van `sensor.hbc_energy_prices_data`; het attribuut `save_energy` bevat de berekening.
+
 De prijzen worden ververst om middernacht, om 13:15 en 15:00, na een bronwissel, en tot de prijzen van morgen binnen zijn. Valt de bron uit, dan houdt Price de laatste geldige prijzen aan of valt terug op *Regular period* (zie R3). Andere flows kunnen dezelfde prijzen ophalen via de link call (zie *Gedeelde prijsophaling*).
 
 ### Voorspelling huisverbruik
@@ -596,6 +606,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 *Uitgebracht op 30 december 2026*
 
 - **Extra kwartieren toevoegen indien nodig.** Met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. Ze kosten hoogstens 1 ct/kWh meer dan de goedkope kwartieren eromheen; eerst de goedkoopste, niet meer dan nodig, standaard uit (zie [Price](#price)).
+- **Energie bewaren voor dure uren.** Met deze schakelaar aan leveren de batterijen niet aan het huis zolang HBC+ de opgeslagen energie verwacht nodig te hebben in kwartieren die minstens 1 ct/kWh meer kosten, en *Sell* verkoopt alleen wat er overblijft. Het gebruikt het geleerde verbruiksprofiel, standaard uit (zie [Price](#price)).
 - **Stoppen als het doel is bereikt.** Een schakelaar voor *Charge* en *Sell* bij control mode *Manual*, standaard uit: is het doel bereikt, dan blijft de volgende strategie aan, in plaats van opnieuw te beginnen als de batterijen onder of boven het doel komen (zie [Charge en Sell](#charge-en-sell)).
 - **Gemiddelde prijs van de energie in de batterijen.** De subweergave *Besparing* toont wat een opgeslagen kWh je heeft gekost, inclusief verliezen en met zon tegen 0 ct, en hoeveel van de opgeslagen energie zon is. Het is de regel *In de batterijen* in de eerste kaart. Alleen met *Tariefbron* Grid Clock (zie [Besparing en rendement](#besparing-en-rendement)).
 - **Dubbele Node-RED-tabbladen.** *HBC+ health* waarschuwt als een HBC+-tabblad meer dan één keer in Node-RED staat, noemt het en zegt hoe je het oplost. Een tweede kopie, bijvoorbeeld na een import zonder de oude tabbladen te verwijderen, legt de aansturing van de batterijen stil.
@@ -615,9 +626,9 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 4. **Dashboard:** plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor.
 5. **Opmaak:** vervang card-mod door UI eXtension, zoals in [Van card-mod naar UI eXtension](installatie.nl.md#van-card-mod-naar-ui-extension).
 6. **Controle:** *Softwareversies* op de weergave *Installatie* zegt dat alle onderdelen in orde zijn. Tot het laatste onderdeel erin staat, kan HBC+ melden dat de versies niet bij elkaar passen.
-7. **Optioneel:** zet *Extra kwartieren toevoegen indien nodig* aan (Overzicht, control mode *Price*, onder *Goedkope periodes*) of *Stoppen als het doel is bereikt* (control mode *Manual* met *Charge* of *Sell*, onder *Daarna overschakelen naar*).
+7. **Optioneel:** zet *Extra kwartieren toevoegen indien nodig* aan (Overzicht, control mode *Price*, onder *Goedkope periodes*), *Energie bewaren voor dure uren* (zelfde plek, onder *Dure periodes*; heb je zonnepanelen, stel dan eerst de zonvoorspellingen van vandaag en morgen in) of *Stoppen als het doel is bereikt* (control mode *Manual* met *Charge* of *Sell*, onder *Daarna overschakelen naar*).
 
-Beide schakelaars staan standaard uit: Price markeert dan dezelfde kwartieren als in v1.3 (in België zonder leverancier kunnen de *Sell*-periodes anders zijn, zie hierboven), en Charge en Sell beginnen opnieuw zoals voorheen. Kom je van v1.3.0 of v1.3.1? Lees dan ook stap 5 van [Bijwerken vanaf v1.3.1](#bijwerken-vanaf-v131), over strategie-aanvragen via MQTT.
+Alle drie de schakelaars staan standaard uit: Price maakt dan dezelfde keuzes als in v1.3 (in België zonder leverancier kunnen de *Sell*-periodes anders zijn, zie hierboven), en Charge en Sell beginnen opnieuw zoals voorheen. Kom je van v1.3.0 of v1.3.1? Lees dan ook stap 5 van [Bijwerken vanaf v1.3.1](#bijwerken-vanaf-v131), over strategie-aanvragen via MQTT.
 
 ## Nieuw in HBC+ v1.3
 
@@ -1191,6 +1202,7 @@ De template-sensoren en het alarm draaien alleen in Home Assistant en blijven du
 | `sensor.hbc_m1_charge_energy`, `…_discharge_energy` … `m6` | `hbc_savings.yaml` | v1.3.2: energietellers per batterij (kWh, AC-kant) |
 | `sensor.hbc_suggested_minimum_spread`, `input_number.house_battery_wear_cost`, `script.hbc_apply_suggested_spread` | `hbc_savings.yaml` | Voorgesteld *Minimaal prijsverschil* (attribuut `basis`: `loss_in_spread` of `wear_only`), slijtagekosten en het script dat het voorstel toepast |
 | `input_boolean.house_battery_dynamic_add_regular` | `hbc_control.yaml` | v1.4: ook laden in gewone kwartieren tussen goedkope als die de batterijen niet vol krijgen (standaard uit) |
+| `input_boolean.house_battery_dynamic_save_energy` | `hbc_control.yaml` | v1.4: Price bewaart de opgeslagen energie voor de duurste uren (standaard uit, heeft het geleerde verbruiksprofiel nodig) |
 | `input_boolean.house_battery_strategy_charge_stop_at_goal`, `…_sell_stop_at_goal` | `hbc_control.yaml` | v1.4: is het doel van Charge of Sell bereikt, dan wordt de strategie bij *Then switch to* je eigen keuze (standaard uit, alleen bij control mode *Manual*) |
 | `input_boolean.house_battery_dynamic_use_efficiency` | `hbc_savings.yaml` | Price koppelt op rendement × hoog − laag (standaard uit) |
 | `input_boolean.house_battery_control_power_limit_import_follow_peak`, `input_number.house_battery_control_power_limit_import_follow_band` | `hbc_control.yaml` | *Maandpiek volgen* (standaard uit) en *Bandbreedte voor verhogen* (0–2000 W, stap 50) |

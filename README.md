@@ -46,6 +46,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 **New in v1.4**:
 
 - **Add additional quarters when needed** — Price can also charge in regular quarters between cheap ones when the cheap quarters cannot fill the batteries. Off by default.
+- **Save energy for expensive hours** — Price can keep the stored energy for the most expensive hours, and sell only what is left over. Off by default.
 - **Stop after reaching the goal** — with *Manual*, Charge and Sell can stop for good once their goal is reached. Off by default.
 - **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, with solar at 0 ct, and how much of the stored energy is solar. Only with Grid Clock.
 - **One Overview instead of tabs** — tiles under *Settings & details* show the status of every other view and open it.
