@@ -37,7 +37,7 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   *Enforce* of *On*, *Peak shaving* groen als er een grens aan staat, *PID-regeling* groen zolang de PID draait, *Node-RED log* groen als het ok is, geel bij
   waarschuwingen en rood bij fouten of *draait niet*, *Installatie* groen als alles klaar en ok is, geel bij waarschuwingen en rood bij fouten.
 - **Dashboard: nieuwe en hernoemde weergaven** — *Peak shaving* hoorde bij *Fasebewaking*. *Installatie* (installatiestappen,
-  softwareversies, installatiecontrole) en *Koppelingen* (EV-stoptrigger, MQTT-aanvragen, meldingen) hoorden bij *Instellingen*. Wat er van
+  installatiecontrole, softwareversies) en *Koppelingen* (EV-stoptrigger, MQTT-aanvragen, meldingen) hoorden bij *Instellingen*. Wat er van
   *Instellingen* overbleef heet nu *Prijsbewaking*, en *Logging* heet nu *Node-RED log*.
 - **Dashboard: verplaatste onderdelen** — *Batterijrendement*, met het voorgestelde *Minimaal prijsverschil* en *Slijtagekosten*, ging van
   *Besparing* naar *Batterijen*. *Fasetest batterijen* ging van *Batterijen* naar *Fasebewaking*; de meldingen die ernaar verwijzen

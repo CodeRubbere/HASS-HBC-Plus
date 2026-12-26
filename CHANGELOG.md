@@ -36,7 +36,7 @@ A minor release: every part has the new version.
   *Peak shaving* green with a limit on, *PID Control* green while the PID runs, *Node-RED log* green when ok, yellow with warnings
   and red with errors or *not running*, *Setup* green when
   everything is done and ok, yellow with warnings and red with errors.
-- **Dashboard: new and renamed views** — *Peak shaving* was part of *Phase guard*. *Setup* (setup steps, software versions, setup check)
+- **Dashboard: new and renamed views** — *Peak shaving* was part of *Phase guard*. *Setup* (setup steps, setup check, software versions)
   and *Connections* (EV stop trigger, MQTT requests, notifications) were part of *Settings*. What was left of *Settings* is now
   *Price guard*, and *Logging* is now *Node-RED log*.
 - **Dashboard: moved sections** — *Round-trip efficiency*, with the suggested *Minimum spread* and *Wear cost*, moved from *Savings* to

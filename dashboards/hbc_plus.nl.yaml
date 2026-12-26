@@ -3569,7 +3569,7 @@ views:
                       - **Koppelingen**: EV-stoptrigger, MQTT-aanvragen en meldingen.
                       - **PID-regeling**: hoe snel HBC+ reageert op veranderingen in het netvermogen. *Toont de gekozen preset. Groen zolang de PID-regeling draait, op een paar minuten na.*
                       - **Node-RED log**: fouten, waarschuwingen en de stappen die HBC+ nam. *Toont ok (groen), het aantal fouten (rood) of waarschuwingen (geel) van de laatste 10 minuten, of draait niet (rood).*
-                      - **Installatie**: de installatiestappen, softwareversies en de installatiecontrole. *Toont de uitslag van de laatste installatiecontrole. Groen als elke installatiestap klaar is en de controle ok is, geel bij waarschuwingen, rood bij fouten.*
+                      - **Installatie**: de installatiestappen, de installatiecontrole en de softwareversies. *Toont de uitslag van de laatste installatiecontrole. Groen als elke installatiestap klaar is en de controle ok is, geel bij waarschuwingen, rood bij fouten.*
 
                       [Meer in de gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#dashboard)
             card_mod:
@@ -15552,7 +15552,7 @@ views:
         content: |
           ### Installatie
 
-          De stappen van de **installatie**, de **softwareversies** en de **installatiecontrole**.
+          De stappen van de **installatie**, de **installatiecontrole** en de **softwareversies**.
     sections:
       - type: grid
         cards:
@@ -16068,6 +16068,223 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: Installatiecontrole
+            heading_style: title
+            icon: mdi:clipboard-check-outline
+          - type: heading
+            icon: mdi:information
+            heading: Wat wordt gecontroleerd
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Wat wordt gecontroleerd
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Controleert of alles wat HBC+ nodig heeft er is en
+                      werkt.**
+
+
+                      - P1-meter, batterijen, Full control, Node-RED, prijzen,
+                      meldingen en oude HBC-bestanden.
+
+                      - De batterijen bewegen niet. Het duurt hooguit zo'n 10
+                      seconden.
+
+                      - Voer de controle uit na het installeren of bijwerken, en
+                      nadat je
+                      iets hebt opgelost: de uitslag geldt alleen voor dat
+                      moment.
+
+
+                      Op welke fase elke batterij zit, meet de *Fasetest
+                      batterijen* op de subweergave Fasebewaking.
+
+
+                      [Meer in de
+                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#zelftest-bij-installatie)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {#- v1.3.1: setup check, part 1 of the self-test -#}
+
+              {%- set st = states('sensor.hbc_self_test_status') -%}
+
+              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
+              [] -%}
+
+              {%- set okc = c | selectattr('result', 'eq', 'ok') | list | count
+              -%}
+
+              {%- set bad = c | rejectattr('result', 'eq', 'ok') | list -%}
+
+              {%- set n_bad = bad | count -%}
+
+              {%- set ts =
+              as_timestamp(state_attr('sensor.hbc_self_test_status',
+              'finished'), none) -%}
+
+              {%- set when = '' if ts is none else (('vandaag ' if ts |
+              timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
+              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M'))
+              -%}
+
+              {%- if st == 'running' and not c -%}
+
+              <ha-alert alert-type="info" title="Controle loopt"><br>Controles
+              lopen…</ha-alert>
+
+              {%- elif not c -%}
+
+              <ha-alert alert-type="info" title="{{ 'Controle gestopt' if st ==
+              'aborted' else 'Nog niet uitgevoerd' }}"><br>Druk na het
+              installeren of bijwerken van HBC+ op <b>Installatie
+              controleren</b>.</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="{{ 'success' if not bad else ('error' if bad
+              | selectattr('result', 'eq', 'error') | list else 'warning') }}"
+              title="{{ (n_bad ~ ' controle' ~ ('s vragen' if n_bad != 1 else '
+              vraagt') ~ ' aandacht') if n_bad else ('Alle ' ~ (c | count) ~ '
+              controles geslaagd') }}"><br>{{ ('<b>Controles:</b> <font
+              color="grey">' ~ okc ~ ' van ' ~ (c | count) ~ '
+              geslaagd</font><br>') if n_bad }}{{ '<b>Laatste controle:</b>
+              <font color="grey">' ~ when ~ '</font>' if when and st !=
+              'running' }}
+
+              {%- for x in bad %}<br>{{ '❌' if x.result == 'error' else '⚠️' }}
+              <b>{{ x.label }}</b>: {{ x.info }}{% endfor -%}
+
+              </ha-alert>
+
+              {%- endif -%}
+          - type: tile
+            entity: script.hbc_selftest_run
+            name: Installatie controleren
+            icon: mdi:clipboard-list-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: 6
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: script.hbc_selftest_run
+              data:
+                phase_detection: false
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.hbc_selftest_run
+              data:
+                phase_detection: false
+            visibility:
+              - condition: state
+                entity: sensor.hbc_self_test_status
+                state_not: running
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: input_boolean.hbc_show_selftest_details
+            name: Toon details installatie
+            icon: mdi:chevron-down
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: 6
+              rows: 1
+            tap_action:
+              action: toggle
+            icon_tap_action:
+              action: toggle
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_selftest_details
+                state_not: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: tile
+            entity: input_boolean.hbc_show_selftest_details
+            name: Verberg details installatie
+            icon: mdi:chevron-up
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: 6
+              rows: 1
+            tap_action:
+              action: toggle
+            icon_tap_action:
+              action: toggle
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_selftest_details
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: markdown
+            content: >-
+              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
+              [] -%}
+
+              {%- set icon = {'ok': '✅', 'warning': '⚠️', 'error': '❌'} -%}
+
+              {%- if c %}
+
+              | Controle | | Details |
+
+              | :--- | :---: | :--- |
+
+              {% for x in c -%}
+
+              {%- set info = 'draait' if x.id == 'flow' and x.result == 'ok'
+                   else ('automatisch' if x.id == 'price' and x.result == 'ok' and (x.info | string).startswith('not pinned') else x.info) -%}
+              | {{ x.label }} | {{ icon.get(x.result, x.result) }} | {{ info |
+              string | replace('|', '/') }} |
+
+              {% endfor %}
+
+              {%- else %}
+
+              Nog geen test uitgevoerd.
+
+              {% endif %}
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_selftest_details
+                state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
             heading: Softwareversies
             heading_style: title
             icon: mdi:tag-multiple-outline
@@ -16396,223 +16613,6 @@ views:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
                 state: 'on'
-      - type: grid
-        cards:
-          - type: heading
-            heading: Installatiecontrole
-            heading_style: title
-            icon: mdi:clipboard-check-outline
-          - type: heading
-            icon: mdi:information
-            heading: Wat wordt gecontroleerd
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: Wat wordt gecontroleerd
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **Controleert of alles wat HBC+ nodig heeft er is en
-                      werkt.**
-
-
-                      - P1-meter, batterijen, Full control, Node-RED, prijzen,
-                      meldingen en oude HBC-bestanden.
-
-                      - De batterijen bewegen niet. Het duurt hooguit zo'n 10
-                      seconden.
-
-                      - Voer de controle uit na het installeren of bijwerken, en
-                      nadat je
-                      iets hebt opgelost: de uitslag geldt alleen voor dat
-                      moment.
-
-
-                      Op welke fase elke batterij zit, meet de *Fasetest
-                      batterijen* op de subweergave Fasebewaking.
-
-
-                      [Meer in de
-                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#zelftest-bij-installatie)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: markdown
-            text_only: true
-            content: >-
-              {#- v1.3.1: setup check, part 1 of the self-test -#}
-
-              {%- set st = states('sensor.hbc_self_test_status') -%}
-
-              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
-              [] -%}
-
-              {%- set okc = c | selectattr('result', 'eq', 'ok') | list | count
-              -%}
-
-              {%- set bad = c | rejectattr('result', 'eq', 'ok') | list -%}
-
-              {%- set n_bad = bad | count -%}
-
-              {%- set ts =
-              as_timestamp(state_attr('sensor.hbc_self_test_status',
-              'finished'), none) -%}
-
-              {%- set when = '' if ts is none else (('vandaag ' if ts |
-              timestamp_custom('%Y-%m-%d') == now().strftime('%Y-%m-%d') else ts
-              | timestamp_custom('%d-%m ')) ~ ts | timestamp_custom('%H:%M'))
-              -%}
-
-              {%- if st == 'running' and not c -%}
-
-              <ha-alert alert-type="info" title="Controle loopt"><br>Controles
-              lopen…</ha-alert>
-
-              {%- elif not c -%}
-
-              <ha-alert alert-type="info" title="{{ 'Controle gestopt' if st ==
-              'aborted' else 'Nog niet uitgevoerd' }}"><br>Druk na het
-              installeren of bijwerken van HBC+ op <b>Installatie
-              controleren</b>.</ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="{{ 'success' if not bad else ('error' if bad
-              | selectattr('result', 'eq', 'error') | list else 'warning') }}"
-              title="{{ (n_bad ~ ' controle' ~ ('s vragen' if n_bad != 1 else '
-              vraagt') ~ ' aandacht') if n_bad else ('Alle ' ~ (c | count) ~ '
-              controles geslaagd') }}"><br>{{ ('<b>Controles:</b> <font
-              color="grey">' ~ okc ~ ' van ' ~ (c | count) ~ '
-              geslaagd</font><br>') if n_bad }}{{ '<b>Laatste controle:</b>
-              <font color="grey">' ~ when ~ '</font>' if when and st !=
-              'running' }}
-
-              {%- for x in bad %}<br>{{ '❌' if x.result == 'error' else '⚠️' }}
-              <b>{{ x.label }}</b>: {{ x.info }}{% endfor -%}
-
-              </ha-alert>
-
-              {%- endif -%}
-          - type: tile
-            entity: script.hbc_selftest_run
-            name: Installatie controleren
-            icon: mdi:clipboard-list-outline
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: 6
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: script.hbc_selftest_run
-              data:
-                phase_detection: false
-            icon_tap_action:
-              action: perform-action
-              perform_action: script.hbc_selftest_run
-              data:
-                phase_detection: false
-            visibility:
-              - condition: state
-                entity: sensor.hbc_self_test_status
-                state_not: running
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: tile
-            entity: input_boolean.hbc_show_selftest_details
-            name: Toon details installatie
-            icon: mdi:chevron-down
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: 6
-              rows: 1
-            tap_action:
-              action: toggle
-            icon_tap_action:
-              action: toggle
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_selftest_details
-                state_not: 'on'
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: tile
-            entity: input_boolean.hbc_show_selftest_details
-            name: Verberg details installatie
-            icon: mdi:chevron-up
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: 6
-              rows: 1
-            tap_action:
-              action: toggle
-            icon_tap_action:
-              action: toggle
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_selftest_details
-                state: 'on'
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: markdown
-            content: >-
-              {%- set c = state_attr('sensor.hbc_self_test_status', 'checks') or
-              [] -%}
-
-              {%- set icon = {'ok': '✅', 'warning': '⚠️', 'error': '❌'} -%}
-
-              {%- if c %}
-
-              | Controle | | Details |
-
-              | :--- | :---: | :--- |
-
-              {% for x in c -%}
-
-              {%- set info = 'draait' if x.id == 'flow' and x.result == 'ok'
-                   else ('automatisch' if x.id == 'price' and x.result == 'ok' and (x.info | string).startswith('not pinned') else x.info) -%}
-              | {{ x.label }} | {{ icon.get(x.result, x.result) }} | {{ info |
-              string | replace('|', '/') }} |
-
-              {% endfor %}
-
-              {%- else %}
-
-              Nog geen test uitgevoerd.
-
-              {% endif %}
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_show_selftest_details
-                state: 'on'
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
     max_columns: 3
   - type: sections
     title: Koppelingen
