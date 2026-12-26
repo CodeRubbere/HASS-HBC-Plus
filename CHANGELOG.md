@@ -41,6 +41,10 @@ A minor release: every part has the new version.
   *Price guard*, and *Logging* is now *Node-RED log*.
 - **Dashboard: moved sections** — *Round-trip efficiency*, with the suggested *Minimum spread* and *Wear cost*, moved from *Savings* to
   *Batteries*. *Battery phase test* moved from *Batteries* to *Phase guard*; the messages that point to it (`hbc_battery.yaml`) follow.
+  *Calibrate now* is now under *Battery calibration settings*.
+- **Round-trip efficiency: simpler section** — one status box and one card. The table per battery is gone: each battery's card shows its
+  efficiency with the energy in and out, and the status box shows the total and explains a ⚠️. *Suggested Minimum spread* with
+  *Use* only shows when the suggestion differs from your setting.
 - **Node-RED log: errors and warnings listed** — the view lists those of the last 10 minutes, with how often and when, also without
   *Live*. The tile on the Overview shows how many there are, or *ok*.
 - **Node-RED log tile says *not running*** — within 2.5 minutes after Node-RED stops. HBC+ now sends its health every minute instead
@@ -53,8 +57,8 @@ A minor release: every part has the new version.
 - **Overview: *Strategies* starts with the strategy itself** — with Dashboard mode off, the *Strategies* heading and *Using Strategies* are
   hidden; in Dashboard mode they still show.
 - **Clearer names for buttons and rows** — *Show onboarding details*, *Show software version details* and *Show setup details* on *Setup*,
-  *Show phase details* under *Battery phase test*; each changes to *Hide …* while it is open. *Battery details* is now *Battery round-trip
-  details*. The folded rows for efficiency, calibration and load forecast show only their name; tap a row for the values.
+  *Show phase details* under *Battery phase test*; each changes to *Hide …* while it is open. The folded
+  rows for calibration and load forecast show only their name; tap a row for the values.
 - **Every badge visible on the sub-views** — the badge row goes on to a second line instead of scrolling past the right edge. *PID Control*
   and *Node-RED log* have the same badges as the other views.
 - **Info & guides without the *Logging* link** — the *Node-RED log* tile opens that view.

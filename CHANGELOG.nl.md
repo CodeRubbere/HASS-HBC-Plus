@@ -41,7 +41,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   *Instellingen* overbleef heet nu *Prijsbewaking*, en *Logging* heet nu *Node-RED log*.
 - **Dashboard: verplaatste onderdelen** — *Batterijrendement*, met het voorgestelde *Minimaal prijsverschil* en *Slijtagekosten*, ging van
   *Besparing* naar *Batterijen*. *Fasetest batterijen* ging van *Batterijen* naar *Fasebewaking*; de meldingen die ernaar verwijzen
-  (`hbc_battery.yaml`) zijn aangepast.
+  (`hbc_battery.yaml`) zijn aangepast. *Nu kalibreren* staat nu onder *Instellingen batterijkalibratie*.
+- **Batterijrendement: eenvoudiger onderdeel** — één statusvak en één kaart. De tabel per batterij is weg: de kaart van elke batterij
+  toont haar rendement met de energie erin en eruit, en het statusvak toont het totaal en legt een ⚠️ uit. *Voorgesteld minimaal
+  prijsverschil* met *Overnemen* verschijnt alleen als het voorstel afwijkt van je instelling.
 - **Node-RED log: fouten en waarschuwingen in een lijst** — de weergave toont die van de laatste 10 minuten, met hoe vaak en wanneer, ook
   zonder *Live*. De tegel op het Overzicht toont hoeveel het er zijn, of *ok*.
 - **Tegel Node-RED log zegt *draait niet*** — binnen 2,5 minuut nadat Node-RED stopt. HBC+ stuurt zijn gezondheid nu elke minuut in
@@ -54,8 +57,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 - **Overzicht: *Strategieën* begint met de strategie zelf** — met Dashboard mode uit zijn de kop *Strategieën* en *Strategieën gebruiken*
   verborgen; in Dashboard mode staan ze er nog.
 - **Duidelijkere namen voor knoppen en regels** — *Toon details onboarding*, *Toon details softwareversies* en *Toon details installatie* op
-  *Installatie*, *Toon details fasen* onder *Fasetest batterijen*; elke knop wordt *Verberg …* zolang hij open is. *Batterijdetails* heet nu
-  *Details batterijrendement*. De ingeklapte regels voor rendement, kalibratie en verbruiksvoorspelling tonen alleen hun naam; tik op een
+  *Installatie*, *Toon details fasen* onder *Fasetest batterijen*; elke knop wordt *Verberg …* zolang hij open is. De
+  ingeklapte regels voor kalibratie en verbruiksvoorspelling tonen alleen hun naam; tik op een
   regel voor de waarden.
 - **Alle badges zichtbaar op de subweergaven** — de rij badges loopt door op een tweede regel in plaats van voorbij de rechterrand te
   schuiven. *PID-regeling* en *Node-RED log* hebben dezelfde badges als de andere weergaven.

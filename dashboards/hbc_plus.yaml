@@ -10437,21 +10437,39 @@ views:
 
               {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
 
+              {%- set rs = state_attr(re, 'status') -%}
+
+              {%- set rc = state_attr(re, 'charged_kwh') -%}
+
+              {%- set rd = state_attr(re, 'discharged_kwh') -%}
+
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+
+              {{- '<br>' }}<font color="grey">
+
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
-              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
-              'status') in ['low', 'check'] else '' }}</font>
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
-              {%- elif states[re] and state_attr(re, 'status') in ['collecting',
-              none] -%}
+              {%- elif not states[re] -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~
-              as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if
-              state_attr(re, 'first_value') else 'measuring starts at 00:05'
-              }}</font>
+              Efficiency: no sensor, update hbc_savings.yaml
+
+              {%- elif rs == 'little' -%}
+
+              Efficiency: too little used this week{{ kwh }}
+
+              {%- elif rs == 'changed' -%}
+
+              Efficiency: battery changed, wait a week
+
+              {%- else -%}
+
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
+
+              </font>
 
               {%- endif -%}
             card_mod:
@@ -10463,17 +10481,10 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: attribute
-                  entity: input_select.marstek_m1_phase
-                  attribute: settings
+                  type: text
                   name: Marstek M1 settings
+                  text: ' '
                   icon: mdi:cog-outline
-                  tap_action:
-                    action: fire-dom-event
-                    fold_row: true
-                  card_mod:
-                    style: |
-                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -10488,10 +10499,13 @@ views:
                   - entity: number.marstek_m1_max_charge_power
                     name: Max charge power
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                fold-entity-row$hui-text-row$: |
+                  .text { display: none !important; }
       - type: grid
         cards:
           - type: heading
@@ -10564,21 +10578,39 @@ views:
 
               {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
 
+              {%- set rs = state_attr(re, 'status') -%}
+
+              {%- set rc = state_attr(re, 'charged_kwh') -%}
+
+              {%- set rd = state_attr(re, 'discharged_kwh') -%}
+
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+
+              {{- '<br>' }}<font color="grey">
+
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
-              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
-              'status') in ['low', 'check'] else '' }}</font>
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
-              {%- elif states[re] and state_attr(re, 'status') in ['collecting',
-              none] -%}
+              {%- elif not states[re] -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~
-              as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if
-              state_attr(re, 'first_value') else 'measuring starts at 00:05'
-              }}</font>
+              Efficiency: no sensor, update hbc_savings.yaml
+
+              {%- elif rs == 'little' -%}
+
+              Efficiency: too little used this week{{ kwh }}
+
+              {%- elif rs == 'changed' -%}
+
+              Efficiency: battery changed, wait a week
+
+              {%- else -%}
+
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
+
+              </font>
 
               {%- endif -%}
             card_mod:
@@ -10590,17 +10622,10 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: attribute
-                  entity: input_select.marstek_m2_phase
-                  attribute: settings
+                  type: text
                   name: Marstek M2 settings
+                  text: ' '
                   icon: mdi:cog-outline
-                  tap_action:
-                    action: fire-dom-event
-                    fold_row: true
-                  card_mod:
-                    style: |
-                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -10615,10 +10640,13 @@ views:
                   - entity: number.marstek_m2_max_charge_power
                     name: Max charge power
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                fold-entity-row$hui-text-row$: |
+                  .text { display: none !important; }
         visibility:
           - condition: numeric_state
             entity: input_number.house_battery_count
@@ -10695,21 +10723,39 @@ views:
 
               {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
 
+              {%- set rs = state_attr(re, 'status') -%}
+
+              {%- set rc = state_attr(re, 'charged_kwh') -%}
+
+              {%- set rd = state_attr(re, 'discharged_kwh') -%}
+
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+
+              {{- '<br>' }}<font color="grey">
+
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
-              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
-              'status') in ['low', 'check'] else '' }}</font>
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
-              {%- elif states[re] and state_attr(re, 'status') in ['collecting',
-              none] -%}
+              {%- elif not states[re] -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~
-              as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if
-              state_attr(re, 'first_value') else 'measuring starts at 00:05'
-              }}</font>
+              Efficiency: no sensor, update hbc_savings.yaml
+
+              {%- elif rs == 'little' -%}
+
+              Efficiency: too little used this week{{ kwh }}
+
+              {%- elif rs == 'changed' -%}
+
+              Efficiency: battery changed, wait a week
+
+              {%- else -%}
+
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
+
+              </font>
 
               {%- endif -%}
             card_mod:
@@ -10721,17 +10767,10 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: attribute
-                  entity: input_select.marstek_m3_phase
-                  attribute: settings
+                  type: text
                   name: Marstek M3 settings
+                  text: ' '
                   icon: mdi:cog-outline
-                  tap_action:
-                    action: fire-dom-event
-                    fold_row: true
-                  card_mod:
-                    style: |
-                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -10746,10 +10785,13 @@ views:
                   - entity: number.marstek_m3_max_charge_power
                     name: Max charge power
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                fold-entity-row$hui-text-row$: |
+                  .text { display: none !important; }
         visibility:
           - condition: numeric_state
             entity: input_number.house_battery_count
@@ -10826,21 +10868,39 @@ views:
 
               {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
 
+              {%- set rs = state_attr(re, 'status') -%}
+
+              {%- set rc = state_attr(re, 'charged_kwh') -%}
+
+              {%- set rd = state_attr(re, 'discharged_kwh') -%}
+
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+
+              {{- '<br>' }}<font color="grey">
+
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
-              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
-              'status') in ['low', 'check'] else '' }}</font>
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
-              {%- elif states[re] and state_attr(re, 'status') in ['collecting',
-              none] -%}
+              {%- elif not states[re] -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~
-              as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if
-              state_attr(re, 'first_value') else 'measuring starts at 00:05'
-              }}</font>
+              Efficiency: no sensor, update hbc_savings.yaml
+
+              {%- elif rs == 'little' -%}
+
+              Efficiency: too little used this week{{ kwh }}
+
+              {%- elif rs == 'changed' -%}
+
+              Efficiency: battery changed, wait a week
+
+              {%- else -%}
+
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
+
+              </font>
 
               {%- endif -%}
             card_mod:
@@ -10852,17 +10912,10 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: attribute
-                  entity: input_select.marstek_m4_phase
-                  attribute: settings
+                  type: text
                   name: Marstek M4 settings
+                  text: ' '
                   icon: mdi:cog-outline
-                  tap_action:
-                    action: fire-dom-event
-                    fold_row: true
-                  card_mod:
-                    style: |
-                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -10877,10 +10930,13 @@ views:
                   - entity: number.marstek_m4_max_charge_power
                     name: Max charge power
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                fold-entity-row$hui-text-row$: |
+                  .text { display: none !important; }
         visibility:
           - condition: numeric_state
             entity: input_number.house_battery_count
@@ -10957,21 +11013,39 @@ views:
 
               {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
 
+              {%- set rs = state_attr(re, 'status') -%}
+
+              {%- set rc = state_attr(re, 'charged_kwh') -%}
+
+              {%- set rd = state_attr(re, 'discharged_kwh') -%}
+
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+
+              {{- '<br>' }}<font color="grey">
+
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
-              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
-              'status') in ['low', 'check'] else '' }}</font>
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
-              {%- elif states[re] and state_attr(re, 'status') in ['collecting',
-              none] -%}
+              {%- elif not states[re] -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~
-              as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if
-              state_attr(re, 'first_value') else 'measuring starts at 00:05'
-              }}</font>
+              Efficiency: no sensor, update hbc_savings.yaml
+
+              {%- elif rs == 'little' -%}
+
+              Efficiency: too little used this week{{ kwh }}
+
+              {%- elif rs == 'changed' -%}
+
+              Efficiency: battery changed, wait a week
+
+              {%- else -%}
+
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
+
+              </font>
 
               {%- endif -%}
             card_mod:
@@ -10983,17 +11057,10 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: attribute
-                  entity: input_select.marstek_m5_phase
-                  attribute: settings
+                  type: text
                   name: Marstek M5 settings
+                  text: ' '
                   icon: mdi:cog-outline
-                  tap_action:
-                    action: fire-dom-event
-                    fold_row: true
-                  card_mod:
-                    style: |
-                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -11008,10 +11075,13 @@ views:
                   - entity: number.marstek_m5_max_charge_power
                     name: Max charge power
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                fold-entity-row$hui-text-row$: |
+                  .text { display: none !important; }
         visibility:
           - condition: numeric_state
             entity: input_number.house_battery_count
@@ -11088,21 +11158,39 @@ views:
 
               {%- set re = 'sensor.hbc_' ~ m[8:] ~ '_round_trip_efficiency' -%}
 
+              {%- set rs = state_attr(re, 'status') -%}
+
+              {%- set rc = state_attr(re, 'charged_kwh') -%}
+
+              {%- set rd = state_attr(re, 'discharged_kwh') -%}
+
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+
+              {{- '<br>' }}<font color="grey">
+
               {%- if states(re) | float(none) is not none -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency (7 days): {{ states(re)
-              | float(0) | round(0) | int }} %{{ ' ⚠️' if state_attr(re,
-              'status') in ['low', 'check'] else '' }}</font>
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
-              {%- elif states[re] and state_attr(re, 'status') in ['collecting',
-              none] -%}
+              {%- elif not states[re] -%}
 
-              {{- '<br>' }}<font color="grey">Efficiency: {{ 'first value ' ~
-              as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if
-              state_attr(re, 'first_value') else 'measuring starts at 00:05'
-              }}</font>
+              Efficiency: no sensor, update hbc_savings.yaml
+
+              {%- elif rs == 'little' -%}
+
+              Efficiency: too little used this week{{ kwh }}
+
+              {%- elif rs == 'changed' -%}
+
+              Efficiency: battery changed, wait a week
+
+              {%- else -%}
+
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
+
+              </font>
 
               {%- endif -%}
             card_mod:
@@ -11114,17 +11202,10 @@ views:
             entities:
               - type: custom:fold-entity-row
                 head:
-                  type: attribute
-                  entity: input_select.marstek_m6_phase
-                  attribute: settings
+                  type: text
                   name: Marstek M6 settings
+                  text: ' '
                   icon: mdi:cog-outline
-                  tap_action:
-                    action: fire-dom-event
-                    fold_row: true
-                  card_mod:
-                    style: |
-                      hui-generic-entity-row > * { display: none !important; }
                 open: false
                 padding: 0
                 entities:
@@ -11139,10 +11220,13 @@ views:
                   - entity: number.marstek_m6_max_charge_power
                     name: Max charge power
             card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
+              style:
+                .: |
+                  ha-card {
+                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                  }
+                fold-entity-row$hui-text-row$: |
+                  .text { display: none !important; }
         visibility:
           - condition: numeric_state
             entity: input_number.house_battery_count
@@ -11186,8 +11270,8 @@ views:
                       sensor has the wrong sign.
 
 
-                      With two or more batteries, a table shows each battery by
-                      itself. ⚠️ means 5 points or more below the others. A
+                      The card of each battery shows its own efficiency, and the
+                      energy in and out. ⚠️ means 5 points or more below the others. A
                       battery needs 5 kWh charged in the week. HBC+ does not
                       change anything because of it.
 
@@ -11196,8 +11280,9 @@ views:
                       price gap a cheap and an expensive quarter need before a
                       charge-and-discharge cycle pays. At 85 % and an expensive
                       price of 40 ct that is at least 6 ct, plus *Wear cost*.
-                      Nothing changes until you press *Use the suggested Minimum
-                      spread*.
+                      Nothing changes until you press *Use* next to *Suggested
+                      Minimum spread*. That row hides when you already use the
+                      suggestion.
 
 
                       [More in the user
@@ -11230,6 +11315,20 @@ views:
               states('input_number.house_battery_strategy_dynamic_threshold_delta')
               | float(0) -%}
 
+              {%- set ch = state_attr(e, 'charged_kwh') -%}
+
+              {%- set dis = state_attr(e, 'discharged_kwh') -%}
+
+              {%- set count = [states('input_number.house_battery_count') | int(0), 6] | min -%}
+
+              {%- set ns = namespace(w='') -%}
+
+              {%- for i in range(1, count + 1) if count > 1 -%}
+                {%- set b = 'sensor.hbc_m' ~ i ~ '_round_trip_efficiency' -%}
+                {%- if state_attr(b, 'status') == 'low' -%}{%- set ns.w = ns.w ~ '<br>⚠️ M' ~ i ~ ' is 5 points or more below the other batteries (' ~ (state_attr(b, 'other_batteries') | float(0) | round(0) | int) ~ ' %). A battery that is mostly idle also scores lower, because its standby use counts more.' -%}{%- endif -%}
+                {%- if state_attr(b, 'status') == 'check' -%}{%- set ns.w = ns.w ~ '<br>⚠️ M' ~ i ~ ': check this value and the power sensors of this battery.' -%}{%- endif -%}
+              {%- endfor -%}
+
               {%- macro bar(v, goal) -%}{%- set cells = 16 -%}{%- set k = [((v /
               goal) * cells) | round(0) | int, cells] | min -%}<font
               color="#ff9800">{{ '▬' * k }}</font><font color="#5f6368">{{ '━' *
@@ -11255,16 +11354,19 @@ views:
 
               <ha-alert alert-type="warning" title="Efficiency {{ eta | round(0)
               | int }} % · check this value"><br>{{ w[0] | upper }}{{ w[1:]
-              }}.</ha-alert>
+              }}.{{ ns.w }}</ha-alert>
 
               {%- else -%}
 
               <ha-alert alert-type="success" title="Efficiency {{ eta | round(0)
-              | int }} %"><br>Measured over the last 7 days.
+              | int }} %"><br>Last 7 days{{ ': ' ~ (ch | round(1)) ~ ' kWh in, '
+              ~ (dis | round(1)) ~ ' kWh out' if ch is number and dis is number
+              }}.
 
-              {%- if sug is not none %}<br>Suggested Minimum spread {{ sug | int
-              }} ct (now {{ cur | int }} ct){{ ': already in use' if sug | int
-              == cur | int else '' }}.{% endif %}</ha-alert>
+              {%- if sug is not none %}<br>{{ 'Minimum spread: ' ~ (cur | int) ~
+              ' ct, as suggested.' if sug | int == cur | int else 'Suggested
+              Minimum spread: ' ~ (sug | int) ~ ' ct (now ' ~ (cur | int) ~ '
+              ct).' }}{% endif %}{{ ns.w }}</ha-alert>
 
               {%- endif -%}
             card_mod:
@@ -11273,116 +11375,25 @@ views:
                   font[color="grey"] { color: var(--secondary-text-color)
                   !important; }
           - type: entities
-            visibility:
-              - condition: numeric_state
-                entity: input_number.house_battery_count
-                above: 1
-            entities:
-              - type: custom:fold-entity-row
-                head:
-                  type: text
-                  name: Battery round-trip details
-                  text: ' '
-                  icon: mdi:table
-                open: false
-                padding: 0
-                entities:
-                  - type: custom:hui-markdown-card
-                    text_only: true
-                    content: >-
-                      {%- set ns = namespace(r=[], w=[]) -%}
-
-                      {%- macro kwh(v) -%}{{ (v | round(1) ~ ' kWh') if v is
-                      number else '–' }}{%- endmacro -%}
-
-                      {%- for i in range(1, 7) if i <=
-                      states('input_number.house_battery_count') | int(0) -%}
-                        {%- set e = 'sensor.hbc_m' ~ i ~ '_round_trip_efficiency' -%}
-                        {%- set st = state_attr(e, 'status') or ('wait' if states[e] else 'missing') -%}
-                        {%- if st -%}
-                          {%- set v = states(e) | float(0) | round(0) | int -%}
-                          {%- set fd = as_datetime(state_attr(e, 'first_value') or now().date() | string).strftime('%-d %b') -%}
-                          {%- set txt = {'ok': v ~ ' %', 'low': '**' ~ v ~ ' %** ⚠️', 'check': '**' ~ v ~ ' %** ⚠️', 'little': 'too little used',
-                                         'changed': 'changed, wait a week', 'collecting': 'first value ' ~ fd, 'wait': 'starts at 00:05', 'missing': 'no sensor: update hbc_savings.yaml'}.get(st, '–') -%}
-                          {%- set ns.r = ns.r + ['| M' ~ i ~ ' | ' ~ txt ~ ' | ' ~ kwh(state_attr(e, 'charged_kwh')) ~ ' | ' ~ kwh(state_attr(e, 'discharged_kwh')) ~ ' |'] -%}
-                          {%- if st == 'low' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ' is 5 points or more below the other batteries (' ~ (state_attr(e, 'other_batteries') | round(0) | int) ~ ' %). A battery that is mostly idle also scores lower, because its standby use counts more.'] -%}{%- endif -%}
-                          {%- if st == 'check' -%}{%- set ns.w = ns.w + ['M' ~ i ~ ': check this value and the power sensors of this battery.'] -%}{%- endif -%}
-                        {%- endif -%}
-                      {%- endfor -%}
-
-                      {%- if ns.r | count > 1 -%}
-
-                      {%- set a = 'sensor.hbc_round_trip_efficiency' -%}
-
-                      {%- set av = states(a) | float(none) -%}
-
-                      | Battery | Efficiency | In | Out |
-
-                      |:--|--:|--:|--:|
-
-                      {{ ns.r | join('\n') }}
-
-                      | **All** | **{{ (av | round(0) | int ~ ' %') if av is not
-                      none else '–' }}** | {{ kwh(state_attr(a, 'charged_kwh'))
-                      }} | {{ kwh(state_attr(a, 'discharged_kwh')) }} |
-
-                      {%- for w in ns.w %}
-
-
-                      ⚠️ {{ w }}
-
-                      {%- endfor -%}
-
-                      {%- endif -%}
-            card_mod:
-              style:
-                .: |
-                  ha-card {
-                    border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                  }
-                fold-entity-row$hui-text-row$: |
-                  .text { display: none !important; }
-          - type: tile
-            entity: sensor.hbc_suggested_minimum_spread
-            name: Use the suggested Minimum spread
-            icon: mdi:cash-check
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: script.hbc_apply_suggested_spread
-            icon_tap_action:
-              action: perform-action
-              perform_action: script.hbc_apply_suggested_spread
-            visibility:
-              - condition: state
-                entity: sensor.hbc_suggested_minimum_spread
-                state_not:
-                  - unknown
-                  - unavailable
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: entities
             entities:
               - entity: input_boolean.house_battery_dynamic_use_efficiency
                 name: Price uses measured efficiency
-              - type: custom:fold-entity-row
-                head:
-                  type: text
-                  name: Settings
-                  text: ' '
-                  icon: mdi:cog-outline
-                open: false
-                padding: 0
-                entities:
-                  - entity: input_number.house_battery_wear_cost
-                    name: Wear cost
+              - entity: input_number.house_battery_wear_cost
+                name: Wear cost
+              - type: button
+                name: Suggested Minimum spread
+                icon: mdi:cash-check
+                action_name: Use
+                tap_action:
+                  action: perform-action
+                  perform_action: script.hbc_apply_suggested_spread
+                card_mod:
+                  style: |
+                    {%- set sug = states('sensor.hbc_suggested_minimum_spread') | float(none) %}
+                    {%- set cur = states('input_number.house_battery_strategy_dynamic_threshold_delta') | float(0) %}
+                    {%- if sug is none or sug | int == cur | int %}
+                    :host { display: none !important; }
+                    {%- endif %}
             card_mod:
               style: |
                 ha-card {
@@ -11532,42 +11543,6 @@ views:
               first full charge.</ha-alert>
 
               {%- endif -%}
-          - type: tile
-            entity: script.hbc_calibration_now
-            name: Calibrate now
-            icon: mdi:battery-sync
-            hide_state: true
-            vertical: false
-            grid_options:
-              columns: full
-              rows: 1
-            tap_action:
-              action: perform-action
-              perform_action: script.hbc_calibration_now
-              confirmation:
-                text: >-
-                  Charge to 100 % now, from the grid at today's prices? HBC+
-                  takes every battery that is due, or else the one that has gone
-                  longest without a full charge. Your settings go back
-                  afterwards.
-            icon_tap_action:
-              action: perform-action
-              perform_action: script.hbc_calibration_now
-              confirmation:
-                text: >-
-                  Charge to 100 % now, from the grid at today's prices? HBC+
-                  takes every battery that is due, or else the one that has gone
-                  longest without a full charge. Your settings go back
-                  afterwards.
-            visibility:
-              - condition: state
-                entity: input_select.house_battery_calibration_mode
-                state_not: 'Off'
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
           - type: markdown
             content: >-
               {%- set n = [states('input_number.house_battery_count') | int(0),
@@ -11638,6 +11613,24 @@ views:
                     name: Calibrate after
                   - entity: input_datetime.house_battery_calibration_deadline
                     name: Full by
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_calibration_mode
+                        state_not: 'Off'
+                    row:
+                      type: button
+                      name: Calibrate now
+                      icon: mdi:battery-sync
+                      action_name: Start
+                      tap_action:
+                        action: perform-action
+                        perform_action: script.hbc_calibration_now
+                        confirmation:
+                          text: >-
+                            Charge to 100 % now, from the grid at today's prices? HBC+
+                            takes every battery that is due, or else the one that has gone
+                            longest without a full charge. Your settings go back
+                            afterwards.
             card_mod:
               style:
                 .: |
