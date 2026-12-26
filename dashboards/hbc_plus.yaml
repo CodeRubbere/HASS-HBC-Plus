@@ -4895,6 +4895,24 @@ views:
               ('Cheap quarter', chp), 'high': ('Expensive quarter',
               exp)}.get(ns.cur, ('Regular quarter', reg)) -%}
 
+              {%- set se = state_attr('sensor.hbc_energy_prices_data',
+              'save_energy') or {} -%}
+
+              {%- set son =
+              is_state('input_boolean.house_battery_dynamic_save_energy', 'on')
+              -%}
+
+              {%- set sv = '' if not son else ('not used, ' ~ se.reason if
+              se.get('reason') else ('not calculated yet' if not
+              se.get('used') else ('keeping ' ~ '%.1f' % ([se.get('reserve_kwh', 0), se.get('stored_kwh', 0)]
+              | min | float(0)) ~
+              ' kWh' ~ (' until ' ~ t(as_timestamp(se.until)) if se.get('until')
+              else '') ~ ' for more expensive quarters' if
+              se.get('saving') else 'not needed now'))) -%}
+
+              {%- set run_t = nm.get(se.run, se.run) if son and se.get('saving')
+              else none -%}
+
               {%- if not marks -%}
 
               <ha-alert alert-type="warning" title="No prices yet"><br>Price
@@ -4904,14 +4922,15 @@ views:
               {%- else -%}
 
               <ha-alert alert-type="info" title="Now: {{ now_t[0] }} · {{
-              now_t[1] }}"><br><b>Next cheap:</b> <font color="grey">{{
+              run_t or now_t[1] }}"><br><b>Next cheap:</b> <font color="grey">{{
               (t(ns.low) ~ '–' ~ (ns.lowe | timestamp_custom('%H:%M')) ~ ' (' ~
               chp ~ ')') if ns.low is not none else 'none in the price list'
               }}</font><br><b>Next expensive:</b> <font color="grey">{{
               (t(ns.high) ~ '–' ~ (ns.highe | timestamp_custom('%H:%M')) ~ ' ('
               ~ exp ~ ')') if ns.high is not none else 'none in the price list'
               }}</font>{{ '<br><b>Additional quarters:</b> <font color="grey">'
-              ~ radd ~ '</font>' if radd }}</ha-alert>
+              ~ radd ~ '</font>' if radd }}{{ '<br><b>Saving energy:</b> <font
+              color="grey">' ~ sv ~ '</font>' if sv }}</ha-alert>
 
               {%- endif -%}
             visibility:
@@ -5132,6 +5151,21 @@ views:
                       cap).
 
 
+                      *Save energy for expensive hours* stops the batteries from
+                      supplying the house while HBC+ expects to need that energy
+                      in quarters that cost at least 1 ct more. Solar still
+                      charges them. *Sell* then only sells what is left over. It
+                      uses the *Load forecast* on the Savings view, which first
+                      learns your use for 7 working days and 4 weekend days. With
+                      solar panels, set up the solar forecasts of today and
+                      tomorrow first.
+
+
+                      Example: 4 kWh is stored, it is 14:00 and HBC+ expects you
+                      to use 5 kWh in the more expensive evening: the batteries
+                      wait until then. Default off.
+
+
                       [More in the user
                       guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#price)
             card_mod:
@@ -5153,6 +5187,8 @@ views:
                 name: Select strategy
               - entity: input_number.house_battery_strategy_dynamic_expensive_hrs
                 name: 'Max # expensive hrs'
+              - entity: input_boolean.house_battery_dynamic_save_energy
+                name: Save energy for expensive hours
             card_mod:
               style: >
                 {#- v1.3: blue frame while this is the price class of the

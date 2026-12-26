@@ -3,6 +3,15 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [Unreleased]
+
+### Added
+- **Price: *Save energy for expensive hours*** — with this switch on, the batteries stop supplying the house while HBC+ expects to need
+  the stored energy in quarters that cost at least 1 ct/kWh more, and *Sell* only sells what is left over. Uses the learned load
+  profile. Off by default. New `input_boolean.house_battery_dynamic_save_energy` in `hbc_control.yaml`, step 3d in *Determine
+  price strategy*, attribute `save_energy` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
+  *Next quarter* on the Overview follows it (`hbc_dashboard.yaml`).
+
 ## [1.4.0] – 30 December 2026
 
 A minor release: every part has the new version.

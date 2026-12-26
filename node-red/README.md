@@ -35,6 +35,11 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 | `hbc-plus-all-flows.json` | all of the above | one import file |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | **new** - example of the shared price fetch (dynamic link call, reading the price now); not in the all-flows file |
 
+## Changes after v1.4
+- **Price:** *Determine price strategy* step 3d saves stored energy for the most expensive hours (optional,
+  `input_boolean.house_battery_dynamic_save_energy`; switch off: identical marks and strategy). Quarters that run something else than
+  their price class have `save` in `marks`; the calculation is in `save_energy` on `sensor.hbc_energy_prices_data`.
+
 ## Changes in v1.4
 - **All tabs:** names end in v1.4.0.
 - **Price:** *Determine price strategy* step 3c adds regular quarters between cheap ones when the cheap quarters cannot

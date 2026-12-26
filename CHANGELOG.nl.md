@@ -4,6 +4,15 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [Unreleased]
+
+### Toegevoegd
+- **Price: *Energie bewaren voor dure uren*** — met deze schakelaar aan leveren de batterijen niet aan het huis zolang HBC+ de opgeslagen
+  energie verwacht nodig te hebben in kwartieren die minstens 1 ct/kWh meer kosten, en *Sell* verkoopt alleen wat er overblijft.
+  Gebruikt het geleerde verbruiksprofiel. Standaard uit. Nieuw: `input_boolean.house_battery_dynamic_save_energy` in
+  `hbc_control.yaml`, stap 3d in *Determine price strategy*, attribuut `save_energy` op `sensor.hbc_energy_prices_data` en een
+  regel in het statusvak van *Price*. *Volgend kwartier* op het Overzicht volgt mee (`hbc_dashboard.yaml`).
+
 ## [1.4.0] – 30 december 2026
 
 Een minor release: elk onderdeel krijgt het nieuwe versienummer.

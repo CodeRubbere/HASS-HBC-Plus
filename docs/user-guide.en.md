@@ -414,6 +414,16 @@ Example: the import limit is 2500 W and the house uses 300 W, so a quarter charg
 
 Added quarters are light green in the price chart, and the status box of *Price* says how many were added and how much the cheap quarters fall short. They have `joined: true` in the `marks` attribute of `sensor.hbc_energy_prices_data`; the attribute `regular_added` holds the calculation. It is not used with another cheap strategy than *Charge*, with prices per hour, while Batterijplan steers, or when the load forecast already dropped cheap quarters. The expected house use comes from the learned profile (see [Load forecast](#load-forecast)); until there is one, HBC+ uses an average of the current use.
 
+**Save energy for expensive hours** (*new after v1.4*, `input_boolean.house_battery_dynamic_save_energy`, off by default, under *Expensive periods*). With *Self-consumption* as *Regular period*, the batteries can be empty before the most expensive hours start. With this switch on, HBC+ keeps back what the house is expected to use in the more expensive hours, and uses only what is left over before then.
+
+- **How much.** For every coming quarter HBC+ adds up the expected use (see [Load forecast](#load-forecast)) of the later quarters that cost at least 1 ct/kWh more, plus *Margin*. It takes off what cheap quarters with *Charge* and the expected solar surplus bring in before then.
+- **While saving.** *Self-consumption* becomes *Solar only* and *Zero import* becomes *Standby*. Solar still charges the batteries with *Solar only*, and import peak shaving can still use them.
+- **Sell.** Selling only runs when a full quarter of it leaves enough for the house in hours that cost more than the sell price now. Otherwise the batteries supply the house, or save.
+- **Solar.** The solar surplus of today and tomorrow is your solar forecast minus *Est. daily PV consumption* (`sensor.solar_forecast_surplus_today`, `sensor.solar_forecast_surplus_tomorrow`). Do you have solar panels? Then set up both forecasts first. Without them HBC+ counts no solar and may keep energy that the sun would have replaced, which can cost money on sunny days.
+- **Every quarter again.** The calculation uses the real battery level and changes the strategy at most once per quarter, unless you change a setting.
+
+It starts once the load forecast has learned 7 working days and 4 weekend days; *Price uses load forecast* can stay off. It does nothing while Batterijplan steers, or outside control mode *Price*. The status box of *Price* shows how much it keeps and until when, or why it is not used. Quarters that run something else than their price class have `save` in the `marks` attribute of `sensor.hbc_energy_prices_data`; the attribute `save_energy` holds the calculation.
+
 Prices are refreshed at midnight, at 13:15 and 15:00, after a change of source, and until tomorrow's prices are in. If the source fails, Price keeps the last valid prices or falls back to *Regular period* (see R3). Other flows can fetch the same prices through the link call (see *Shared price fetch*).
 
 ### Load forecast
@@ -1178,6 +1188,7 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | `sensor.hbc_m1_charge_energy`, `…_discharge_energy` … `m6` | `hbc_savings.yaml` | v1.3.2: energy counters per battery (kWh, AC side) |
 | `sensor.hbc_suggested_minimum_spread`, `input_number.house_battery_wear_cost`, `script.hbc_apply_suggested_spread` | `hbc_savings.yaml` | Suggested *Minimum spread* (attribute `basis`: `loss_in_spread` or `wear_only`), wear cost, and the script that applies the suggestion |
 | `input_boolean.house_battery_dynamic_add_regular` | `hbc_control.yaml` | v1.4: also charge in regular quarters between cheap ones when the cheap quarters cannot fill the batteries (off by default) |
+| `input_boolean.house_battery_dynamic_save_energy` | `hbc_control.yaml` | After v1.4: Price keeps the stored energy for the most expensive hours (off by default, needs the learned load profile) |
 | `input_boolean.house_battery_strategy_charge_stop_at_goal`, `…_sell_stop_at_goal` | `hbc_control.yaml` | v1.4: once the goal of Charge or Sell is reached, the strategy in *Then switch to* becomes your own choice (off by default, control mode *Manual* only) |
 | `input_boolean.house_battery_dynamic_use_efficiency` | `hbc_savings.yaml` | Price pairs on efficiency × high − low (off by default) |
 | `input_boolean.house_battery_control_power_limit_import_follow_peak`, `input_number.house_battery_control_power_limit_import_follow_band` | `hbc_control.yaml` | *Follow month peak* (off by default) and *Bandwidth before raising* (0–2000 W, step 50) |
