@@ -403,6 +403,19 @@ Picks a strategy from the energy prices of today and tomorrow. On the dashboard:
 | Expensive | `…_dynamic_expensive` | Self-consumption, Sell, Zero import, Standby / peak shave |
 | Normal | `…_dynamic_default` (*Regular period*) | Charge PV, Self-consumption, Zero import, Standby / peak shave, Full stop |
 
+**How many cheap hours?** The default for *Max # cheap hrs* (`input_number.house_battery_strategy_dynamic_cheapest_hrs`) is 0, no cap. Price then also charges in hours that are only moderately cheap, and that often saves less. If your batteries are full within 2 to 3 hours at *Max. charge power*, 3 is a good value to start with. If they charge more slowly, start with about the number of hours a full charge takes. With solar panels it can be fewer.
+
+In a simulation, 3 hours instead of no cap saved about €40 to €100 more per year. Take that as an indication, not a promise: it used Dutch hourly prices from December 2025 to December 2026, simulated house use (3,500 kWh a year) and solar, and *Self-consumption* in both the regular and the expensive periods.
+
+| Batteries (full in about 2 hours) | Saved per year, no cap | Saved per year, 3 hours |
+| --- | --- | --- |
+| 5 kWh, no solar | €80 | €120 |
+| 10 kWh, no solar | €81 | €180 |
+| 5 kWh, with solar | €125 | €193 |
+| 10 kWh, with solar | €104 | €195 |
+
+A cap that is too low costs money. With 10 kWh, no solar and only 1.25 kW of charge power (a full charge takes almost 9 hours), 3 hours saved €75 and no cap €139. With *Sell* in the expensive periods the cap made little difference (about €6 a year). Your prices, use and batteries differ, so compare the results in the *Savings* view after a change.
+
 **Add additional quarters when needed** (*New in v1.4*, `input_boolean.house_battery_dynamic_add_regular`, off by default, under *Cheap periods*). HBC+ ranks every quarter by price, so a regular quarter can sit between cheap ones at almost the same price. With the switch on, Price also charges in such quarters, but only when the cheap quarters cannot fill the batteries.
 
 - **Enough or not.** HBC+ compares the energy still needed for the goal of *Charge* with what the coming cheap quarters, up to the next expensive one, can charge. A quarter charges *Max. charge power* (phase guard included) or, with import peak shaving on, the import limit minus the expected house use, less charging losses. With *Quarter budget* the CAPTAR target counts. If the cheap quarters are enough, nothing is added.
