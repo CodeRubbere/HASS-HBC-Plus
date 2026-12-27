@@ -16863,7 +16863,7 @@ views:
 
               {%- if is_state('binary_sensor.hbc_restart_needed', 'on') -%}
 
-              <ha-alert alert-type="warning" title="The new package files (v{{ inbox }}) are in the folder"><br>Home Assistant still runs v{{ run }}. It loads new files only when it starts: press <b>Restart Home Assistant</b>. After that, install the Node-RED flows here.</ha-alert>
+              <ha-alert alert-type="warning" title="The new package files{{ ' (v' ~ inbox ~ ')' if inbox != run }} are in the folder"><br>Home Assistant still runs {{ 'v' ~ run if inbox != run else 'another version of these files:<br>• ' ~ (state_attr('binary_sensor.hbc_restart_needed', 'parts') or []) | join('<br>• ') ~ '<br>' }}{{ '. ' if inbox != run }}It loads new files only when it starts: press <b>Restart Home Assistant</b>. After that, install the Node-RED flows here.</ha-alert>
 
               {%- elif states('script.hbc_flows_check') not in ['on', 'off'] or want != dash.split('.')[:2] | join('.') and states('sensor.hbc_release_number') | int(0) < (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
 
@@ -16880,6 +16880,10 @@ views:
               {%- elif st == 'restoring' -%}
 
               <ha-alert alert-type="info" title="Putting the previous tabs back, please wait"><br>HBC+ puts its previous tabs back in Node-RED and then checks that they work.<br><br>{{ busy }}<br><br><b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>The result appears here by itself.</ha-alert>
+
+              {%- elif st == 'ready' and r.differs | default([]) and not r.hbc_tabs and not r.duplicates -%}
+
+              <ha-alert alert-type="info" title="Node-RED v{{ r.to_version }} tabs differ from the release"><br>The version is right, but these parts are not the same as in the release:<font color="grey"><br>• {{ r.differs | map('replace', 'HBC+ ', '') | map('e') | join('<br>• ') }}{% if r.differs_count > r.differs | count %}<br>• and {{ r.differs_count - r.differs | count }} more{% endif %}</font><br><br><b>Did you change them yourself?</b> Then you can leave it like this.<br><b>Otherwise:</b> press <b>Update Node-RED tabs</b> to install the tabs of the release. HBC+ makes a backup first.</ha-alert>
 
               {%- elif st == 'ready' -%}
 
@@ -16917,7 +16921,7 @@ views:
 
               {%- elif st == 'current' -%}
 
-              <ha-alert alert-type="success" title="The Node-RED tabs are up to date"><br><small>{{ when }}</small></ha-alert>
+              <ha-alert alert-type="success" title="Node-RED v{{ r.to_version }} tabs up-to-date"><br><small>{{ when }}</small></ha-alert>
 
               {%- endif -%}
             # while a check, an update or a restore runs: a moving bar under the message

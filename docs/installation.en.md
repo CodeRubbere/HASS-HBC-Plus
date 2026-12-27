@@ -242,7 +242,8 @@ Pressing it where it does not work does no harm: HBC+ says that nothing was chan
    | *Step 1 of 2: load the … package files* | Copy the folder `packages/hbc_plus/` if you did not do that yet, then press *Restart Home Assistant* |
    | *The new package files … are in the folder* | Press *Restart Home Assistant* |
    | *Now install the Node-RED flows of …* | Go on with step 2 below |
-   | *The Node-RED tabs are up to date* | Nothing: you are done |
+   | *Node-RED … tabs up-to-date* | Nothing: you are done |
+   | *Node-RED … tabs differ from the release* | Changed them yourself? Leave it. Otherwise go on with step 3 below |
 
 2. Press **Check Node-RED tabs**. This only reads. After a moment you see *Ready to update the Node-RED tabs*, with the old and the new version, what stays and what goes. Lines with ⚠️ need your attention.
 3. Press **Update Node-RED tabs** and confirm. HBC+ first makes a backup, then replaces its tabs and checks that they work. This usually takes about 1 minute, 5 at most. Do not restart Home Assistant or Node-RED while you see *Update running, please wait*.

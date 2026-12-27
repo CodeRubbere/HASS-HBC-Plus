@@ -242,7 +242,8 @@ Drukken waar het niet werkt kan geen kwaad: HBC+ zegt dan dat er niets is gewijz
    | *Stap 1 van 2: laad de packagebestanden van …* | Kopieer de map `packages/hbc_plus/` als je dat nog niet deed, en druk op *Herstart Home Assistant* |
    | *De nieuwe packagebestanden … staan in de map* | Druk op *Herstart Home Assistant* |
    | *Installeer nu de Node-RED-flows van …* | Ga door met stap 2 hieronder |
-   | *De Node-RED-tabbladen zijn actueel* | Niets: je bent klaar |
+   | *Node-RED-tabbladen … zijn actueel* | Niets: je bent klaar |
+   | *Node-RED-tabbladen … wijken af van de release* | Zelf gewijzigd? Laat het zo. Ga anders door met stap 3 hieronder |
 
 2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen. Even later zie je *Klaar om de Node-RED-tabbladen bij te werken*, met de oude en de nieuwe versie, wat blijft en wat verdwijnt. Regels met ⚠️ vragen je aandacht.
 3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. HBC+ maakt eerst een back-up, vervangt dan zijn tabbladen en controleert of ze werken. Dat duurt meestal ongeveer 1 minuut, hooguit 5. Herstart Home Assistant en Node-RED niet zolang je *Update bezig, even wachten* ziet.

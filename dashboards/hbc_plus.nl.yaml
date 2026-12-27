@@ -16918,7 +16918,7 @@ views:
 
               {%- if is_state('binary_sensor.hbc_restart_needed', 'on') -%}
 
-              <ha-alert alert-type="warning" title="De nieuwe packagebestanden (v{{ inbox }}) staan in de map"><br>Home Assistant draait nog op v{{ run }}. Nieuwe bestanden laadt het alleen bij het opstarten: druk op <b>Herstart Home Assistant</b>. Installeer daarna hier de Node-RED-flows.</ha-alert>
+              <ha-alert alert-type="warning" title="De nieuwe packagebestanden{{ ' (v' ~ inbox ~ ')' if inbox != run }} staan in de map"><br>Home Assistant draait nog op {{ 'v' ~ run if inbox != run else 'een andere versie van deze bestanden:<br>• ' ~ (state_attr('binary_sensor.hbc_restart_needed', 'parts') or []) | join('<br>• ') ~ '<br>' }}{{ '. ' if inbox != run }}Nieuwe bestanden laadt het alleen bij het opstarten: druk op <b>Herstart Home Assistant</b>. Installeer daarna hier de Node-RED-flows.</ha-alert>
 
               {%- elif states('script.hbc_flows_check') not in ['on', 'off'] or want != dash.split('.')[:2] | join('.') and states('sensor.hbc_release_number') | int(0) < (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
 
@@ -16935,6 +16935,10 @@ views:
               {%- elif st == 'restoring' -%}
 
               <ha-alert alert-type="info" title="Vorige tabbladen worden teruggezet, even wachten"><br>HBC+ zet zijn vorige tabbladen terug in Node-RED en controleert daarna of ze werken.<br><br>{{ busy }}<br><br><b>Als het klaar is:</b> zet controller terug op HBC+ om Node-RED te starten.<br>De uitslag verschijnt hier vanzelf.</ha-alert>
+
+              {%- elif st == 'ready' and r.differs | default([]) and not r.hbc_tabs and not r.duplicates -%}
+
+              <ha-alert alert-type="info" title="Node-RED-tabbladen v{{ r.to_version }} wijken af van de release"><br>De versie klopt, maar deze onderdelen zijn niet gelijk aan die in de release:<font color="grey"><br>• {{ r.differs | map('replace', 'HBC+ ', '') | map('e') | join('<br>• ') }}{% if r.differs_count > r.differs | count %}<br>• en nog {{ r.differs_count - r.differs | count }}{% endif %}</font><br><br><b>Heb je ze zelf gewijzigd?</b> Dan kun je het zo laten.<br><b>Anders:</b> druk op <b>Werk Node-RED-tabbladen bij</b> om de tabbladen van de release te installeren. HBC+ maakt eerst een back-up.</ha-alert>
 
               {%- elif st == 'ready' -%}
 
@@ -16972,7 +16976,7 @@ views:
 
               {%- elif st == 'current' -%}
 
-              <ha-alert alert-type="success" title="De Node-RED-tabbladen zijn actueel"><br><small>{{ when }}</small></ha-alert>
+              <ha-alert alert-type="success" title="Node-RED-tabbladen v{{ r.to_version }} zijn actueel"><br><small>{{ when }}</small></ha-alert>
 
               {%- endif -%}
             # while a check, an update or a restore runs: a moving bar under the message

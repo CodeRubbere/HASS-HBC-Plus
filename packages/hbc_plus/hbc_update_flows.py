@@ -174,7 +174,7 @@ def folder(release):
             continue
         with open(os.path.join(HERE, name), encoding='utf-8') as f:
             m = re.search(r'name: "HBC version (hbc_\w+)"\n(?:[ \t]+[^\n]*\n)*?[ \t]+state: "([\d.]+)"', f.read())
-        if m:
+        if m and name == m[1] + '.yaml':       # not a copy such as hbc_control_old.yaml
             files[m[1]] = m[2]
     try:
         with open(release, encoding='utf-8') as f:
@@ -186,6 +186,35 @@ def folder(release):
 
 def content(n):
     return {k: v for k, v in n.items() if k not in LAYOUT}
+
+
+def works(n):
+    """What a node does, without what the Node-RED editor changes by itself or what is only for the eye: position, size,
+    group and shown label, empty fields, whether a debug node is on, and the way back that a 'link in' keeps of a link
+    from another tab. Two nodes with the same result work the same."""
+    out = {k: v for k, v in content(n).items() if k not in ('g', 'l') and v not in (None, '', [], {})}
+    if not out.get('disabled'):
+        out.pop('disabled', None)
+    if n['type'] == 'debug':
+        out.pop('active', None)
+    if n['type'] == 'link in':
+        out.pop('links', None)
+    elif 'links' in out:
+        out['links'] = sorted(out['links'])
+    return out
+
+
+def differences(new, live):
+    """Names of the nodes that work differently in live than in new; empty when the tabs are up to date."""
+    a, b = ({n['id']: n for n in x if n['type'] != 'group'} for x in (new, live))
+    label = {t['id']: tab_name(t.get('label')) for t in tabs_of(live) + tabs_of(new)}
+    out = set()
+    for i in a.keys() | b.keys():
+        if i in a and i in b and works(a[i]) == works(b[i]):
+            continue
+        n = b.get(i) or a[i]
+        out.add(label[i] if n['type'] == 'tab' else f'{label.get(n.get("z"), "?")}: {n.get("name") or n["type"]}')
+    return sorted(out)
 
 
 def digest(n):
@@ -390,7 +419,8 @@ def plan(a):
     count = {}
     for t in old_tabs:
         count[tab_name(t.get('label'))] = count.get(tab_name(t.get('label')), 0) + 1
-    current = {n['id']: content(n) for n in new} == {n['id']: content(n) for n in live}
+    differs = differences(new, live)
+    current = not differs
     server = {n['id']: n for n in new if n['type'] == 'server'}
     used = {n.get('server') for n in inside(new, {t['id'] for t in tabs_of(new) if tab_name(t.get('label')) in names})}
     no_global = any(not server[i].get('enableGlobalContextStore') for i in used if i in server)
@@ -403,6 +433,7 @@ def plan(a):
     broken = sorted({n.get('name') or n['type'] for n in mine.values() if set(n.get('links') or []) & gone
                      and tab_name(next((t.get('label') for t in tabs_of(new) if t['id'] == n.get('z')), '')) not in names})
     info = dict(rev=rev, from_version=frm, from_name=named(frm, hbc), to_version=to, current=current,
+                differs=differs[:10] if frm == to else [], differs_count=len(differs),
                 hbc_tabs=[str(t['label']).strip() for t in hbc],
                 duplicates=[{'name': k, 'count': c} for k, c in sorted(count.items()) if c > 1],
                 added=sorted(names - set(count)), tabs=len(names), own_tabs=len(tabs_of(live)) - len(old_tabs) - len(hbc),

@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -154,6 +155,50 @@ class Test(unittest.TestCase):
         self.assertEqual((out['code'], out['version'], out['flows'], len(out['files'])), ('files', VERSION, VERSION, 6))
         self.assertEqual(self.run_it('check')['files'], out['files'])
         self.assertEqual(self.nr.posts, [])
+
+    def test_a_copy_of_a_package_file_does_not_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.dirname(SCRIPT)
+            for name in os.listdir(src):
+                if name.endswith(('.yaml', '.py', '.json')):
+                    shutil.copy(os.path.join(src, name), d)
+            with open(os.path.join(d, 'hbc_control.yaml'), encoding='utf-8') as f:
+                old = f.read().replace(f'state: "{VERSION}"', 'state: "1.3.2"')
+            with open(os.path.join(d, 'hbc_control_old.yaml'), 'w', encoding='utf-8') as f:
+                f.write(old)
+            out = json.loads(subprocess.run([sys.executable, os.path.join(d, os.path.basename(SCRIPT)), 'files'],
+                                            capture_output=True, text=True, check=True).stdout)
+            self.assertEqual(out['files']['hbc_control'], VERSION)
+
+    def test_what_the_editor_changes_does_not_count(self):
+        self.nr.flows = copy.deepcopy(REL) + copy.deepcopy(OWN)
+        for n in self.nr.flows[:len(REL)]:
+            if n['type'] == 'tab':
+                n.setdefault('env', [])
+                n.pop('disabled')
+            elif n['type'] == 'group':
+                n['nodes'].reverse()
+                n['style'] = {}
+            elif n['type'] == 'debug':
+                n['active'] = not n['active']
+            elif n['type'] == 'link in':
+                n['links'] = n['links'] + ['own1']
+            elif n['type'] == 'link out':
+                n['links'] = n['links'][::-1]
+            if 'x' in n:
+                n['x'] += 20
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['differs']), ('current', []))
+
+    def test_a_real_difference_at_the_same_version(self):
+        self.nr.flows = copy.deepcopy(REL) + copy.deepcopy(OWN)
+        f = next(n for n in self.nr.flows if n['type'] == 'function' and n.get('name'))
+        f['func'] += '\n// mine'
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['differs_count']), ('ready', 1))
+        self.assertTrue(out['differs'][0].endswith(': ' + f['name']), out['differs'])
+        self.assertTrue(self.update()['ok'])
+        self.assertEqual(self.run_it('check')['code'], 'current')
 
     def test_files_changed_since_the_check(self):
         self.before = self.nr.flows

@@ -2006,9 +2006,24 @@ template:
       - name: "HBC restart needed"
         unique_id: hbc_restart_needed
         icon: mdi:restart-alert
+        # only a package file that both sides know, with another version: a file or a version that is not known (yet),
+        # for example while Home Assistant starts, is no reason to restart
         state: >-
           {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
-          {{ dict(have, **(state_attr('sensor.hbc_package_files', 'files') or {})) != have }}
+          {%- set new = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+          {%- set ns = namespace(n=0) -%}
+          {%- for k, v in have.items() if new.get(k, v) != v -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
+          {{ ns.n > 0 }}
+        attributes:
+          # the files that differ: 'hbc_prices.yaml v1.3.2 → v1.4.0'
+          parts: >-
+            {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+            {%- set new = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for k, v in have.items() if new.get(k, v) != v -%}
+              {%- set ns.l = ns.l + [k ~ '.yaml v' ~ v ~ ' → v' ~ new[k]] -%}
+            {%- endfor -%}
+            {{ ns.l }}
 
   # ---- hbc_notify ----
 ###########################################################################################################
@@ -2959,7 +2974,10 @@ script:
       # new package files in the folder that Home Assistant did not load yet: restart first, then the flows
       - if: >-
           {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
-          {{ out.ok and dict(have, **(out.files | default({}))) != have }}
+          {%- set new = out.files | default({}) -%}
+          {%- set ns = namespace(n=0) -%}
+          {%- for k, v in have.items() if new.get(k, v) != v -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
+          {{ out.ok and ns.n > 0 }}
         then:
           - event: hbc_flows_status
             event_data:
