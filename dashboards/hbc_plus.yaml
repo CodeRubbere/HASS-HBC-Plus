@@ -7299,10 +7299,12 @@ views:
                 state: 'on'
             show_empty: false
             text_only: true
-            content: >-
+            content: |-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
               {%- if names and names is not string -%}
-              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              **Thanks to our supporters:**
+
+              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
               {%- endif -%}
             card_mod:
               style: |
@@ -7976,10 +7978,12 @@ views:
                     state: HELIOS
             show_empty: false
             text_only: true
-            content: >-
+            content: |-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
               {%- if names and names is not string -%}
-              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              **Thanks to our supporters:**
+
+              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
               {%- endif -%}
             card_mod:
               style: |
@@ -9899,10 +9903,12 @@ views:
                 state: 'on'
             show_empty: false
             text_only: true
-            content: >-
+            content: |-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
               {%- if names and names is not string -%}
-              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              **Thanks to our supporters:**
+
+              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
               {%- endif -%}
             card_mod:
               style: |
@@ -10050,10 +10056,12 @@ views:
           - type: markdown
             show_empty: false
             text_only: true
-            content: >-
+            content: |-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
               {%- if names and names is not string -%}
-              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              **Thanks to our supporters:**
+
+              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
               {%- endif -%}
             card_mod:
               style: |
