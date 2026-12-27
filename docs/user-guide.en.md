@@ -621,7 +621,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 ### Updating the Node-RED tabs
 
-*New in v1.4.* The buttons are on the *Setup* view, under *Software versions*, as soon as the v1.4 packages and the v1.4 dashboard are in. They also replace the tabs of v1.3 and older. Home Assistant loads package files only when it starts. When you copied them but did not restart yet, that place says so, with a button *Restart Home Assistant*. From v1.4 on, it also shows the version of the files in the folder when that is not loaded yet; HBC+ looks every 5 minutes. They only work with the Node-RED app (add-on) in Home Assistant. With Node-RED in Docker or on another machine, replace the tabs [by hand](installation.en.md#updating-hbc).
+*New in v1.4.* The buttons are on the *Setup* view, under *Software versions*, as soon as the v1.4 packages and the v1.4 dashboard are in. They also replace the tabs of v1.3 and older. Home Assistant loads package files only when it starts. When you copied them but did not restart yet, that place says so, with a button *Restart Home Assistant*. From v1.4 on, it also shows the version of the files in the folder when that is not loaded yet; HBC+ looks every 5 minutes. They only work with the Node-RED app (add-on) in Home Assistant. With Node-RED in Docker or on another machine, replace the tabs [by hand](installation.en.md#installing-the-flows-by-hand). The installation guide has the [steps with every message](installation.en.md#installing-the-flows-with-the-button).
 
 1. Deploy or close open changes in the Node-RED editor. HBC+ only sees what is deployed.
 2. Press **Check Node-RED tabs**. It only reads, and shows the versions, extra copies and anything that stands in the way.

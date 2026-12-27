@@ -10,7 +10,7 @@ New to Home Assistant or Node-RED? [HBC+ for dummies](hbc-plus-for-dummies.en.md
 
 - **New installation** (no HBC or HBC+ yet): [Requirements](#requirements), [Download the release](#download-the-release), then [New installation](#new-installation) and [After installing](#after-installing).
 - **Migrating from HBC** (House Battery Control by CodeBob): [Migrating from HBC](#migrating-from-hbc); your settings carry over.
-- **Updating HBC+** (for example v1.3 → v1.4): [Updating HBC+](#updating-hbc) and the release notes of the new version.
+- **Updating HBC+** (for example v1.3 → v1.4): [Updating HBC+](#updating-hbc) and the release notes of the new version. With the Node-RED app, a button now installs the flows: [Installing the flows with the button](#installing-the-flows-with-the-button).
 
 Stuck? See [Installation problems](#installation-problems). Want to remove HBC+ again? See [Removing HBC+](#removing-hbc).
 
@@ -34,7 +34,7 @@ No MQTT yet? Install the **Mosquitto broker** app (*Settings* → *Apps*, search
 
 ### Node-RED
 
-- **Node-RED**: the **Node-RED** app (*Settings* → *Apps*; switch on *Show in sidebar*) or a Node-RED installation of your own.
+- **Node-RED**: the **Node-RED** app (*Settings* → *Apps*; switch on *Show in sidebar*) or a Node-RED installation of your own. Only with the app can HBC+ [update its flows with a button](#installing-the-flows-with-the-button).
 - **Home Assistant nodes**: the palette `node-red-contrib-home-assistant-websocket`, version 0.80 or newer. The app already has it; update it if it is older.
 - **Palette `node-red-contrib-time-range-switch`**: used by the Schedule tab. Without it, Node-RED reports an unknown node type on import.
 
@@ -159,7 +159,7 @@ Home Assistant restores these values after every later restart, so your own chan
 
 ### Step 3 — Node-RED flows
 
-1. **Old tabs out first.** New installation without HBC or HBC+? Skip this step. Already have tabs from HBC+ or HBC? Delete them first, as in [Updating HBC+](#updating-hbc) or [Migrating from HBC](#migrating-from-hbc): Node-RED cannot replace a tab on import, it skips it or imports a copy, and then two control loops write to the same batteries.
+1. **Old tabs out first.** New installation without HBC or HBC+? Skip this step. Already have tabs from HBC+ or HBC? Do not follow this step, but [Updating HBC+](#updating-hbc) or [Migrating from HBC](#migrating-from-hbc). By hand, the old tabs must go first: Node-RED cannot replace a tab on import, it skips it or imports a copy, and then two control loops write to the same batteries.
 2. **Import.** Menu ☰ → *Import* → *select a file to import* → choose `node-red/hbc-plus-all-flows.json` → *Import*. If Node-RED reports that the *HA System* server node already exists, leave it unselected, so your own server node and its access token stay.
 3. **Check the server node.** Menu ☰ → *Configuration nodes* → under *server*, double-click *HA System* (or your own server node if you kept it):
    - Node-RED app: *Using the Home Assistant Add-on* is on; no address or token needed.
@@ -215,10 +215,62 @@ A new HBC+ version comes as a new release on the [Releases page](https://github.
 
 1. **Back up** as in Step 1.
 2. **Read the release notes** for files that were renamed or removed, and delete those from your HA `packages/` folder (v1.4: none; in v1.3: the seven package files became six in `packages/hbc_plus/`, see [Updating from v1.2](user-guide.en.md#updating-from-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` and `nodered_heartbeat.yaml` became `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` and `hbc_heartbeat.yaml`).
-3. **Packages:** delete the folder `hbc_plus/` in your HA `packages/` folder and copy the new one in its place. Leave `hbc_config.yaml` alone: that one is yours and is never replaced. Replacing the whole folder makes sure no file of an older release stays behind. If you changed a package yourself, carry that change over into the new file. Then *Check configuration* and restart HA.
+3. **Packages:** delete the folder `hbc_plus/` in your HA `packages/` folder and copy the new one in its place. Leave `hbc_config.yaml` alone: that one is yours and is never replaced. Replacing the whole folder makes sure no file of an older release stays behind. If you changed a package yourself, carry that change over into the new file. Then *Check configuration* and restart HA: it loads new package files only when it starts.
 4. **Dashboard:** if the release changed `dashboards/hbc_plus.yaml`, paste it again in the raw configuration editor. Copy `www/hbc-plus/` again as well when the release changed it.
-5. **Flows:** with the Node-RED app and v1.4 or newer, press *Check Node-RED tabs* and then *Update Node-RED tabs* on the *Setup* view (see [Updating the Node-RED tabs](user-guide.en.md#updating-the-node-red-tabs)). By hand: Node-RED cannot replace a flow tab on import (it skips it or imports a copy), so delete the old tabs first. In the Node-RED editor, double-click each tab whose name starts with *HBC+* and choose *Delete*; leave your own flows alone and do not deploy yet. Then *Import* `node-red/hbc-plus-all-flows.json`; if Node-RED reports that the *HA System* server node already exists, leave it unselected. Then *Deploy*; HBC+ then sets the mode and power of every battery once more, which is normal. The tabs come back with the same node ids; if a flow of your own links to an HBC+ tab, open its link node and check that it still points to the right target. Changes you made inside HBC+ tabs are gone. From v1.3 the notification targets live in *Notify targets* on the Connections view, outside the flows, so they stay (updating from v1.2 or older: see [Updating from v1.2](user-guide.en.md#updating-from-v12), step 5).
+5. **Flows:** with the Node-RED app, use the button on the *Setup* view: [Installing the flows with the button](#installing-the-flows-with-the-button). Otherwise: [Installing the flows by hand](#installing-the-flows-by-hand).
 6. **New settings:** a helper that is new in a release starts at its minimum. Set it right after the update; the release notes name it (for example *Battery circuit per phase*). Running *HBC+ phase guard: apply defaults* also sets it, but resets the phase map too.
+
+### Installing the flows with the button
+
+*New in v1.4.* HBC+ replaces its own tabs in Node-RED: you no longer delete and import them. Does it work on your installation?
+
+| Your installation | The button |
+| --- | --- |
+| Home Assistant OS or Supervised, with the **Node-RED app** (add-on) | Works |
+| Node-RED in Docker or on another machine, also next to Home Assistant OS | Does not work: [by hand](#installing-the-flows-by-hand) |
+| Home Assistant Container or Core (these have no apps) | Does not work: [by hand](#installing-the-flows-by-hand) |
+| No HBC or HBC+ tab in Node-RED yet | Does not work the first time: import once, as in [Step 3](#step-3--node-red-flows) |
+
+Pressing it where it does not work does no harm: HBC+ says that nothing was changed.
+
+**Before you start:** the new package files are in and Home Assistant has restarted, the new dashboard is in, and open changes in the Node-RED editor are deployed or closed.
+
+1. Open the **Setup** view (the tile under *Settings & details* on the Overview) and look under *Software versions*. The message there names the next step:
+
+   | Message | What you do |
+   | --- | --- |
+   | *Step 1 of 2: load the … package files* | Copy the folder `packages/hbc_plus/` if you did not do that yet, then press *Restart Home Assistant* |
+   | *The new package files … are in the folder* | Press *Restart Home Assistant* |
+   | *Now install the Node-RED flows of …* | Go on with step 2 below |
+   | *The Node-RED tabs are up to date* | Nothing: you are done |
+
+2. Press **Check Node-RED tabs**. This only reads. After a moment you see *Ready to update the Node-RED tabs*, with the old and the new version, what stays and what goes. Lines with ⚠️ need your attention.
+3. Press **Update Node-RED tabs** and confirm. HBC+ first makes a backup, then replaces its tabs and checks that they work. This usually takes about 1 minute, 5 at most. Do not restart Home Assistant or Node-RED while you see *Update running, please wait*.
+4. Wait for *Node-RED tabs updated to v1.4.0*. Then look at *Controller* on the Overview: does it not show **HBC+**, press it to let HBC+ steer the batteries again. Are you migrating from HBC, do that only in step 10 of [Migrating from HBC](#migrating-from-hbc).
+
+**Good to know**
+
+- **What stays:** your own tabs, the server node with its token, and the environment variables of the HBC+ tabs. **What goes:** extra copies of HBC+ tabs, the tabs of the original HBC, and changes you made inside HBC+ tabs. The backup has them.
+- **When the new tabs do not work,** HBC+ puts the previous ones back by itself and sends a notification.
+- **Going back yourself:** press *Put the previous tabs back*, in the same place. It restores the last backup of the HBC+ and HBC tabs. The package files keep their new version, so HBC+ then reports a version mismatch.
+- **Backups** are in `/config/hbc_plus_backup`, the last five. They hold all your flows as text: do not share them without looking.
+
+All details are in [Updating the Node-RED tabs](user-guide.en.md#updating-the-node-red-tabs) in the user guide.
+
+**Done when** *Software versions* on the Setup view reports no old tabs and no version mismatch.
+
+### Installing the flows by hand
+
+For Node-RED that is not an app in Home Assistant, or when the button does not work. Node-RED cannot replace a flow tab on import (it skips it or imports a copy), so the old tabs go first.
+
+1. **Delete the old tabs.** In the Node-RED editor, double-click each tab whose name starts with *HBC+* and choose *Delete*, extra copies too. Leave your own flows alone and do not deploy yet.
+2. **Import** `node-red/hbc-plus-all-flows.json` once. If Node-RED reports that the *HA System* server node already exists, leave it unselected.
+3. **Deploy.** HBC+ then sets the mode and power of every battery once more, which is normal.
+4. **Check your own flows.** The tabs come back with the same node ids; if a flow of your own links to an HBC+ tab, open its link node and check that it still points to the right target.
+
+Changes you made inside HBC+ tabs are gone. From v1.3 the notification targets live in *Notify targets* on the Connections view, outside the flows, so they stay (updating from v1.2 or older: see [Updating from v1.2](user-guide.en.md#updating-from-v12), step 5).
+
+**Done when** Node-RED has 16 tabs *HBC+ … v1.4.0*, each only once.
 
 ### From card-mod to UI eXtension
 
@@ -276,7 +328,7 @@ Dashboard: URL home-battery                         → new dashboard, URL home-
    3. **Delete** `house_battery_control.yaml` from your HA `packages/` folder. With both HBC and HBC+ packages present, Home Assistant sees duplicate ids and refuses them. Also remove any HBC entities you once copied into `configuration.yaml` or another file (search `/config` for `house_battery_strategy`). Check after the restart: `input_select.house_battery_strategy` (*Developer tools* → *States*) must offer *Self-test* and *Charge Deadline*; does it still show *Charge Dynamic*, the old definition is still active. The setup check (*Setup* view) also looks for the old files: *Old HBC files*.
    4. **Copy** the folder `packages/hbc_plus/` (not `hbc_config.yaml`) and the folder `www/hbc-plus/` as in [Step 2](#step-2--home-assistant-packages). *Check configuration* and restart Home Assistant.
    5. Run the script **HBC+ phase guard: apply defaults** once. Then put back the PID values you wrote down in step 2 (*PID Control* on the Overview, preset *Custom*).
-6. **Node-RED.** With the Node-RED app and v1.4 or newer, a button does steps 1 to 3 below: do step 8 (*Dashboard*) first, then press *Check Node-RED tabs* and *Update Node-RED tabs* on the *Setup* view. It removes the HBC tabs and puts the HBC+ tabs in their place, with a backup (see [Updating the Node-RED tabs](user-guide.en.md#updating-the-node-red-tabs)). Continue with step 4 below. By hand:
+6. **Node-RED.** With the Node-RED app and v1.4 or newer, a button does steps 1 to 3 below: do step 8 (*Dashboard*) first, then press *Check Node-RED tabs* and *Update Node-RED tabs* on the *Setup* view. It removes the HBC tabs and puts the HBC+ tabs in their place, with a backup (see [Installing the flows with the button](#installing-the-flows-with-the-button)). Leave *Master Battery Mode* on *Marstek control*. Continue with step 4 below. By hand:
    1. Delete **every HBC tab**: *Home Battery Master Switch*, *Home Battery PID presets*, *Home Battery Start v4.x* (and *Home Battery Start - deprecated*, if present), and *Strategy Charge / Dynamic / Full stop / Partials / Self-consumption / Sell / Timed v4.x*. Double-click each tab → *Delete*; do not deploy yet. Disabling is not enough: the HBC and HBC+ Start tabs share node ids, so Node-RED would import copies, and two control loops would write to the same batteries.
    2. *Import* `node-red/hbc-plus-all-flows.json` as in [Step 3](#step-3--node-red-flows). Node-RED reports that the HA server node already exists (HBC uses the same id): leave it unselected, so your own server node and its access token stay. Check that **Expose to global context** is on.
    3. *Deploy*. Then, under *Manage palette*, you can remove `node-red-node-smooth`.
@@ -291,7 +343,7 @@ Dashboard: URL home-battery                         → new dashboard, URL home-
 
 - **Tariff source.** Your Price data source stays as it was. *Grid Clock* (buy and sell prices for your own supplier, no extra integration) is optional; see [Grid Clock feed](user-guide.en.md#grid-clock-feed).
 - **New strategies.** *Charge Deadline* is added to the strategy lists; nothing uses it until you choose it.
-- **Way back to HBC.** Set *Marstek control*, delete the HBC+ tabs, the folder `packages/hbc_plus/` and the HBC+ dashboard, rename `hbc_config.yaml` back to `house_battery_control_config.yaml` (the phase sensors may stay), put back `house_battery_control.yaml` and import your exported HBC flows. Your settings survive both ways.
+- **Way back to HBC.** Set *Marstek control*, delete the HBC+ tabs, the folder `packages/hbc_plus/` and the HBC+ dashboard, rename `hbc_config.yaml` back to `house_battery_control_config.yaml` (the phase sensors may stay), put back `house_battery_control.yaml` and import your exported HBC flows. Did the button remove the HBC tabs, and did you not update with it since? Then *Put the previous tabs back* on the *Setup* view does the Node-RED part; press it before you delete the folder and the dashboard. Your settings survive both ways.
 
 ## Removing HBC+
 
@@ -308,6 +360,9 @@ Want to stop using HBC+? Your batteries go back to their own firmware and Home A
 
 - **Repairs: *MQTT is not set up correctly*.** The MQTT integration is missing. Install it as in [Home Assistant and MQTT](#home-assistant-and-mqtt) and restart Home Assistant; you do not need to run *apply defaults* again.
 - **Node-RED reports an unknown node type `time-range-switch`.** Install the palette `node-red-contrib-time-range-switch` (see [Node-RED](#node-red)) and deploy again.
+- **No *Check Node-RED tabs* on the Setup view.** The v1.4 package files are not loaded, or the dashboard is older. Follow the message under *Software versions*; if it still names the old version after a restart, the files are in another folder than the one Home Assistant reads.
+- ***Check Node-RED tabs* says that Home Assistant cannot reach the Node-RED app.** Start the app under *Settings* → *Apps*. Is your Node-RED not an app in Home Assistant, then the button cannot work: [install the flows by hand](#installing-the-flows-by-hand).
+- ***Check Node-RED tabs* names missing node types.** Install that palette (see [Node-RED](#node-red)) and check again.
 - ***Setup of package … failed* after the restart.** The message names the file. Often there is a second copy of an HBC+ file under `packages/`; see [Where the files go](#where-the-files-go).
 - **Dashboard without colours or frames, or with an empty round badge next to the clock.** The styling is not loaded. With card-mod: switch to UI eXtension, see [From card-mod to UI eXtension](#from-card-mod-to-ui-extension). With UI eXtension: check that it is listed under *Settings* → *Devices & services* and reload the browser.
 - **Empty price chart or no info popups.** Check the five items from [Marketplace](#marketplace-dashboard-and-prices) and reload the browser.

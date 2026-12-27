@@ -10,7 +10,7 @@ Nieuw met Home Assistant of Node-RED? [HBC+ voor dummies](hbc-plus-voor-dummies.
 
 - **Nieuwe installatie** (nog geen HBC of HBC+): [Vereisten](#vereisten), [De release downloaden](#de-release-downloaden), dan [Nieuwe installatie](#nieuwe-installatie) en [Na de installatie](#na-de-installatie).
 - **Overstappen van HBC** (House Battery Control van CodeBob): [Overstappen van HBC](#overstappen-van-hbc); je instellingen gaan mee.
-- **HBC+ bijwerken** (bijvoorbeeld v1.3 → v1.4): [HBC+ bijwerken](#hbc-bijwerken) en de release notes van de nieuwe versie.
+- **HBC+ bijwerken** (bijvoorbeeld v1.3 → v1.4): [HBC+ bijwerken](#hbc-bijwerken) en de release notes van de nieuwe versie. Met de Node-RED-app installeert een knop nu de flows: [De flows installeren met de knop](#de-flows-installeren-met-de-knop).
 
 Loop je vast? Zie [Problemen bij de installatie](#problemen-bij-de-installatie). Wil je HBC+ weer weghalen? Zie [HBC+ verwijderen](#hbc-verwijderen).
 
@@ -34,7 +34,7 @@ Nog geen MQTT? Installeer de app **Mosquitto broker** (*Instellingen* → *Apps*
 
 ### Node-RED
 
-- **Node-RED**: de app **Node-RED** (*Instellingen* → *Apps*; zet *Toon in zijbalk* aan) of een eigen Node-RED-installatie.
+- **Node-RED**: de app **Node-RED** (*Instellingen* → *Apps*; zet *Toon in zijbalk* aan) of een eigen Node-RED-installatie. Alleen met de app kan HBC+ [zijn flows met een knop bijwerken](#de-flows-installeren-met-de-knop).
 - **Home Assistant-nodes**: het palet `node-red-contrib-home-assistant-websocket`, versie 0.80 of nieuwer. In de app zit het al; werk het bij als het ouder is.
 - **Palet `node-red-contrib-time-range-switch`**: gebruikt door het tabblad Schedule. Ontbreekt het, dan meldt Node-RED bij de import een onbekend nodetype.
 
@@ -159,7 +159,7 @@ Home Assistant zet deze waarden na elke volgende herstart terug; je eigen wijzig
 
 ### Stap 3 — Node-RED-flows
 
-1. **Oude tabbladen eerst weg.** Nieuwe installatie zonder HBC of HBC+? Sla deze stap over. Heb je al tabbladen van HBC+ of HBC, verwijder die dan eerst, zoals in [HBC+ bijwerken](#hbc-bijwerken) of [Overstappen van HBC](#overstappen-van-hbc): Node-RED kan bij een import geen tabblad vervangen, het slaat het over of importeert een kopie, en dan schrijven twee regellussen naar dezelfde batterijen.
+1. **Oude tabbladen eerst weg.** Nieuwe installatie zonder HBC of HBC+? Sla deze stap over. Heb je al tabbladen van HBC+ of HBC, volg dan niet deze stap, maar [HBC+ bijwerken](#hbc-bijwerken) of [Overstappen van HBC](#overstappen-van-hbc). Met de hand moeten de oude tabbladen eerst weg: Node-RED kan bij een import geen tabblad vervangen, het slaat het over of importeert een kopie, en dan schrijven twee regellussen naar dezelfde batterijen.
 2. **Importeren.** Menu ☰ → *Import* → *select a file to import* → kies `node-red/hbc-plus-all-flows.json` → *Import*. Meldt Node-RED dat de servernode *HA System* al bestaat, laat die dan uitgevinkt, zodat je eigen servernode met zijn toegangstoken blijft.
 3. **Servernode controleren.** Menu ☰ → *Configuration nodes* → dubbelklik onder *server* op *HA System* (of op je eigen servernode als je die hield):
    - Node-RED-app: *Using the Home Assistant Add-on* staat aan; adres en token hoef je niet in te vullen.
@@ -215,10 +215,62 @@ Een nieuwe HBC+-versie komt als nieuwe release op de [Releases-pagina](https://g
 
 1. **Maak een back-up** zoals in stap 1.
 2. **Lees de release notes** op hernoemde of verwijderde bestanden, en verwijder die uit de map `packages/` van HA (v1.4: geen; in v1.3: de zeven packagebestanden werden er zes in `packages/hbc_plus/`, zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` en `nodered_heartbeat.yaml` werden `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` en `hbc_heartbeat.yaml`).
-3. **Packages:** verwijder de map `hbc_plus/` in de map `packages/` van HA en kopieer de nieuwe op zijn plaats. Laat `hbc_config.yaml` staan: dat bestand is van jou en wordt nooit vervangen. Door de hele map te vervangen blijft er zeker geen bestand van een oudere release achter. Heb je zelf een package aangepast, neem die wijziging dan over in het nieuwe bestand. Daarna *Configuratie controleren* en HA herstarten.
+3. **Packages:** verwijder de map `hbc_plus/` in de map `packages/` van HA en kopieer de nieuwe op zijn plaats. Laat `hbc_config.yaml` staan: dat bestand is van jou en wordt nooit vervangen. Door de hele map te vervangen blijft er zeker geen bestand van een oudere release achter. Heb je zelf een package aangepast, neem die wijziging dan over in het nieuwe bestand. Daarna *Configuratie controleren* en HA herstarten: het laadt nieuwe packagebestanden alleen bij het opstarten.
 4. **Dashboard:** heeft de release `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`) gewijzigd, plak hem dan opnieuw in de ruwe configuratie-editor. Kopieer ook `www/hbc-plus/` opnieuw als de release die map heeft gewijzigd.
-5. **Flows:** druk met de Node-RED-app en v1.4 of nieuwer op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en daarna op *Werk Node-RED-tabbladen bij* (zie [De Node-RED-tabbladen bijwerken](gebruikershandleiding.nl.md#de-node-red-tabbladen-bijwerken)). Met de hand: Node-RED kan bij een import geen flow-tabblad vervangen (het slaat het over of importeert een kopie), dus verwijder eerst de oude tabbladen. Dubbelklik in de Node-RED-editor op elk tabblad waarvan de naam met *HBC+* begint en kies *Delete*; laat je eigen flows staan en deploy nog niet. *Importeer* daarna `node-red/hbc-plus-all-flows.json`; meldt Node-RED dat de servernode *HA System* al bestaat, laat die dan uitgevinkt. Daarna *Deploy*; HBC+ zet daarna één keer de modus en het vermogen van elke batterij opnieuw, dat is normaal. De tabbladen komen terug met dezelfde node-id's; linkt een eigen flow naar een HBC+-tabblad, open dan de link-node en controleer of die nog naar het juiste doel wijst. Wijzigingen die je in HBC+-tabbladen maakte zijn weg. Vanaf v1.3 staan de meldingsdoelen in *Meldingsdoelen* op de subweergave Koppelingen, buiten de flows, dus die blijven staan (bijwerken vanaf v1.2 of ouder: zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12), stap 5).
+5. **Flows:** gebruik met de Node-RED-app de knop op de weergave *Installatie*: [De flows installeren met de knop](#de-flows-installeren-met-de-knop). Anders: [De flows met de hand installeren](#de-flows-met-de-hand-installeren).
 6. **Nieuwe instellingen:** een helper die nieuw is in een release start op zijn minimum. Stel hem direct na het bijwerken in; de release notes noemen hem (bijvoorbeeld *Batterijgroep*). *HBC+ phase guard: apply defaults* zet hem ook, maar zet ook de fasekaart terug.
+
+### De flows installeren met de knop
+
+*Nieuw in v1.4.* HBC+ vervangt zijn eigen tabbladen in Node-RED: je hoeft ze niet meer te verwijderen en te importeren. Werkt het op jouw installatie?
+
+| Jouw installatie | De knop |
+| --- | --- |
+| Home Assistant OS of Supervised, met de **Node-RED-app** (add-on) | Werkt |
+| Node-RED in Docker of op een andere machine, ook naast Home Assistant OS | Werkt niet: [met de hand](#de-flows-met-de-hand-installeren) |
+| Home Assistant Container of Core (die hebben geen apps) | Werkt niet: [met de hand](#de-flows-met-de-hand-installeren) |
+| Nog geen tabblad van HBC of HBC+ in Node-RED | Werkt de eerste keer niet: importeer één keer, zoals in [Stap 3](#stap-3--node-red-flows) |
+
+Drukken waar het niet werkt kan geen kwaad: HBC+ zegt dan dat er niets is gewijzigd.
+
+**Voor je begint:** de nieuwe packagebestanden staan erin en Home Assistant is herstart, het nieuwe dashboard staat erin, en open wijzigingen in de Node-RED-editor zijn gedeployd of gesloten.
+
+1. Open de weergave **Installatie** (de tegel onder *Instellingen & details* op het Overzicht) en kijk onder *Softwareversies*. De melding daar noemt de volgende stap:
+
+   | Melding | Wat je doet |
+   | --- | --- |
+   | *Stap 1 van 2: laad de packagebestanden van …* | Kopieer de map `packages/hbc_plus/` als je dat nog niet deed, en druk op *Herstart Home Assistant* |
+   | *De nieuwe packagebestanden … staan in de map* | Druk op *Herstart Home Assistant* |
+   | *Installeer nu de Node-RED-flows van …* | Ga door met stap 2 hieronder |
+   | *De Node-RED-tabbladen zijn actueel* | Niets: je bent klaar |
+
+2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen. Even later zie je *Klaar om de Node-RED-tabbladen bij te werken*, met de oude en de nieuwe versie, wat blijft en wat verdwijnt. Regels met ⚠️ vragen je aandacht.
+3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. HBC+ maakt eerst een back-up, vervangt dan zijn tabbladen en controleert of ze werken. Dat duurt meestal ongeveer 1 minuut, hooguit 5. Herstart Home Assistant en Node-RED niet zolang je *Update bezig, even wachten* ziet.
+4. Wacht op *Node-RED-tabbladen bijgewerkt naar v1.4.0*. Kijk daarna bij *Controller* op het Overzicht: staat daar niet **HBC+**, druk er dan op om HBC+ de batterijen weer te laten sturen. Stap je over van HBC, doe dat dan pas in stap 10 van [Overstappen van HBC](#overstappen-van-hbc).
+
+**Goed om te weten**
+
+- **Wat blijft:** je eigen tabbladen, de servernode met zijn token, en de omgevingsvariabelen van de HBC+-tabbladen. **Wat verdwijnt:** dubbele kopieën van HBC+-tabbladen, de tabbladen van de oorspronkelijke HBC, en wijzigingen die je in HBC+-tabbladen maakte. Ze staan in de back-up.
+- **Werken de nieuwe tabbladen niet,** dan zet HBC+ de vorige vanzelf terug en stuurt het een melding.
+- **Zelf teruggaan:** druk op dezelfde plek op *Zet de vorige tabbladen terug*. Dat herstelt de laatste back-up van de HBC+- en HBC-tabbladen. De packagebestanden houden hun nieuwe versie, dus HBC+ meldt dan dat de versies niet bij elkaar passen.
+- **Back-ups** staan in `/config/hbc_plus_backup`, de laatste vijf. Ze bevatten al je flows als leesbare tekst: deel ze niet zonder ernaar te kijken.
+
+Alle details staan bij [De Node-RED-tabbladen bijwerken](gebruikershandleiding.nl.md#de-node-red-tabbladen-bijwerken) in de gebruikershandleiding.
+
+**Klaar als** *Softwareversies* op de weergave Installatie geen oude tabbladen en geen versieverschil meldt.
+
+### De flows met de hand installeren
+
+Voor een Node-RED die geen app in Home Assistant is, of als de knop niet werkt. Node-RED kan bij een import geen flow-tabblad vervangen (het slaat het over of importeert een kopie), dus de oude tabbladen gaan eerst weg.
+
+1. **Verwijder de oude tabbladen.** Dubbelklik in de Node-RED-editor op elk tabblad waarvan de naam met *HBC+* begint en kies *Delete*, ook dubbele kopieën. Laat je eigen flows staan en deploy nog niet.
+2. **Importeer** `node-red/hbc-plus-all-flows.json` één keer. Meldt Node-RED dat de servernode *HA System* al bestaat, laat die dan uitgevinkt.
+3. **Deploy.** HBC+ zet daarna één keer de modus en het vermogen van elke batterij opnieuw, dat is normaal.
+4. **Controleer je eigen flows.** De tabbladen komen terug met dezelfde node-id's; linkt een eigen flow naar een HBC+-tabblad, open dan de link-node en controleer of die nog naar het juiste doel wijst.
+
+Wijzigingen die je in HBC+-tabbladen maakte zijn weg. Vanaf v1.3 staan de meldingsdoelen in *Meldingsdoelen* op de subweergave Koppelingen, buiten de flows, dus die blijven staan (bijwerken vanaf v1.2 of ouder: zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12), stap 5).
+
+**Klaar als** Node-RED 16 tabbladen *HBC+ … v1.4.0* heeft, elk maar één keer.
 
 ### Van card-mod naar UI eXtension
 
@@ -276,7 +328,7 @@ Dashboard: URL home-battery                              → nieuw dashboard, UR
    3. **Verwijder** `house_battery_control.yaml` uit de map `packages/` van HA. Met HBC- én HBC+-packages ziet Home Assistant dubbele id's en weigert ze. Haal ook HBC-entiteiten weg die je ooit in `configuration.yaml` of een ander bestand hebt gezet (zoek in `/config` naar `house_battery_strategy`). Controleer na de herstart: `input_select.house_battery_strategy` (*Ontwikkelaarshulpmiddelen* → *Statussen*) moet *Self-test* en *Charge Deadline* bieden; toont hij nog *Charge Dynamic*, dan is de oude definitie nog actief. De installatiecontrole (subweergave *Installatie*) zoekt ook naar de oude bestanden: *Old HBC files*.
    4. **Kopieer** de map `packages/hbc_plus/` (niet `hbc_config.yaml`) en de map `www/hbc-plus/` zoals in [Stap 2](#stap-2--home-assistant-packages). *Configuratie controleren* en Home Assistant herstarten.
    5. Voer het script **HBC+ phase guard: apply defaults** één keer uit. Zet daarna de PID-waarden uit stap 2 terug (*PID-regeling* op het Overzicht, preset *Custom*).
-6. **Node-RED.** Met de Node-RED-app en v1.4 of nieuwer doet een knop stap 1 tot en met 3 hieronder: doe eerst stap 8 (*Dashboard*) en druk dan op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en *Werk Node-RED-tabbladen bij*. Dat verwijdert de HBC-tabbladen en zet de HBC+-tabbladen ervoor in de plaats, met een back-up (zie [De Node-RED-tabbladen bijwerken](gebruikershandleiding.nl.md#de-node-red-tabbladen-bijwerken)). Ga verder met stap 4 hieronder. Met de hand:
+6. **Node-RED.** Met de Node-RED-app en v1.4 of nieuwer doet een knop stap 1 tot en met 3 hieronder: doe eerst stap 8 (*Dashboard*) en druk dan op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en *Werk Node-RED-tabbladen bij*. Dat verwijdert de HBC-tabbladen en zet de HBC+-tabbladen ervoor in de plaats, met een back-up (zie [De flows installeren met de knop](#de-flows-installeren-met-de-knop)). Laat *Master Battery Mode* op *Marstek control* staan. Ga verder met stap 4 hieronder. Met de hand:
    1. Verwijder **alle HBC-tabbladen**: *Home Battery Master Switch*, *Home Battery PID presets*, *Home Battery Start v4.x* (en *Home Battery Start - deprecated*, als die er is), en *Strategy Charge / Dynamic / Full stop / Partials / Self-consumption / Sell / Timed v4.x*. Dubbelklik op elk tabblad → *Delete*; nog niet deployen. Uitschakelen is niet genoeg: de Start-tabbladen van HBC en HBC+ delen node-id's, dus Node-RED importeert kopieën, en twee regellussen schrijven dan naar dezelfde batterijen.
    2. *Import* `node-red/hbc-plus-all-flows.json` zoals in [Stap 3](#stap-3--node-red-flows). Node-RED meldt dat de HA-servernode al bestaat (HBC gebruikt hetzelfde id): laat hem uitgevinkt, zodat je eigen servernode en zijn access token blijven. Controleer dat **Expose to global context** aan staat.
    3. *Deploy*. Daarna kun je onder *Manage palette* `node-red-node-smooth` verwijderen.
@@ -291,7 +343,7 @@ Dashboard: URL home-battery                              → nieuw dashboard, UR
 
 - **Tariefbron.** Je databron voor Price blijft zoals hij was. *Grid Clock* (inkoop- en terugleverprijzen voor je eigen leverancier, zonder extra integratie) is optioneel; zie [Grid Clock-feed](gebruikershandleiding.nl.md#grid-clock-feed).
 - **Nieuwe strategieën.** *Charge Deadline* komt erbij in de strategielijsten; niets gebruikt hem tot je hem kiest.
-- **Terug naar HBC.** Zet *Marstek control*, verwijder de HBC+-tabbladen, de map `packages/hbc_plus/` en het HBC+-dashboard, hernoem `hbc_config.yaml` terug naar `house_battery_control_config.yaml` (de fasesensoren mogen blijven staan), zet `house_battery_control.yaml` terug en importeer je geëxporteerde HBC-flows. Je instellingen overleven het in beide richtingen.
+- **Terug naar HBC.** Zet *Marstek control*, verwijder de HBC+-tabbladen, de map `packages/hbc_plus/` en het HBC+-dashboard, hernoem `hbc_config.yaml` terug naar `house_battery_control_config.yaml` (de fasesensoren mogen blijven staan), zet `house_battery_control.yaml` terug en importeer je geëxporteerde HBC-flows. Heeft de knop de HBC-tabbladen verwijderd, en heb je er daarna niet meer mee bijgewerkt? Dan doet *Zet de vorige tabbladen terug* op de weergave *Installatie* het Node-RED-deel; druk erop voordat je de map en het dashboard verwijdert. Je instellingen overleven het in beide richtingen.
 
 ## HBC+ verwijderen
 
@@ -308,6 +360,9 @@ Wil je stoppen met HBC+? Je batterijen gaan terug naar hun eigen firmware en Hom
 
 - **Reparaties: *MQTT is not set up correctly*.** De MQTT-integratie ontbreekt. Installeer hem zoals in [Home Assistant en MQTT](#home-assistant-en-mqtt) en herstart Home Assistant; *apply defaults* hoef je niet opnieuw uit te voeren.
 - **Node-RED meldt een onbekend nodetype `time-range-switch`.** Installeer het palet `node-red-contrib-time-range-switch` (zie [Node-RED](#node-red)) en deploy opnieuw.
+- **Geen *Controleer Node-RED-tabbladen* op de weergave Installatie.** De packagebestanden van v1.4 zijn niet geladen, of het dashboard is ouder. Volg de melding onder *Softwareversies*; noemt die na een herstart nog de oude versie, dan staan de bestanden in een andere map dan die Home Assistant leest.
+- ***Controleer Node-RED-tabbladen* zegt dat Home Assistant de Node-RED-app niet kan bereiken.** Start de app bij *Instellingen* → *Apps*. Is jouw Node-RED geen app in Home Assistant, dan kan de knop niet werken: [installeer de flows met de hand](#de-flows-met-de-hand-installeren).
+- ***Controleer Node-RED-tabbladen* noemt ontbrekende nodetypes.** Installeer dat palet (zie [Node-RED](#node-red)) en controleer opnieuw.
 - ***Setup of package … failed* na de herstart.** De melding noemt het bestand. Vaak staat er een tweede kopie van een HBC+-bestand onder `packages/`; zie [Waar de bestanden komen](#waar-de-bestanden-komen).
 - **Dashboard zonder kleuren of kaders, of met een lege ronde badge naast de klok.** De opmaak is niet geladen. Met card-mod: stap over op UI eXtension, zie [Van card-mod naar UI eXtension](#van-card-mod-naar-ui-extension). Met UI eXtension: controleer of het bij *Instellingen* → *Apparaten & diensten* staat en herlaad de browser.
 - **Lege prijsgrafiek of geen infopopups.** Controleer de vijf onderdelen uit [Marketplace](#marketplace-dashboard-en-prijzen) en herlaad de browser.
