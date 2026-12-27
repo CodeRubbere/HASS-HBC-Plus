@@ -86,6 +86,7 @@ A minor release: every part has the new version.
   `sensor.hbc_open_problem_reports` and `sensor.hbc_open_feature_requests` in `hbc_control.yaml`.
 - **Info & guides: Ko-fi button in the style of the GitHub stars** — the same small button instead of the large green one,
   with the number of supporters beside it (`assets/ko-fi.json` on GitHub, updated by hand).
+  Supporters who agreed to it are listed by name below the button. New `sensor.hbc_supporters` in `hbc_control.yaml`.
 - **Dashboard links** — the links between views stay in the dashboard you are in, so its URL no longer has to be
   `home-battery-control-plus`.
 - **UI eXtension replaces card-mod** — the dashboard styling now comes from UI eXtension (UIX), which loads before the cards.

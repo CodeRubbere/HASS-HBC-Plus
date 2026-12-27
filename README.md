@@ -186,9 +186,11 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
    conflicts in favour of the branch's own version, then `python3 tools/set-version.py <branch version>` and
    `python3 tools/check-versions.py`.
 
-**Number of supporters in the Ko-fi button:** after a new donation, change the number in
+**Supporters on Ko-fi:** after a new donation, change the number `supporters` in
 [`assets/ko-fi.json`](https://github.com/CodeRubbere/HASS-HBC-Plus/edit/main/assets/ko-fi.json) on `main` (through a pull request).
-Every dashboard reads it there through shields.io, so no release is needed.
+Add a name to `names` only when that person agreed to be listed, for example `"names": ["First name", "Nickname"]`; a name stays
+in the Git history after you remove it. Every dashboard reads the file there, so no release is needed: the number follows within
+minutes, the names within 6 hours.
 
 **Testing the update check before a release:** push the branch with its `versions.json`, then in Home Assistant
 set `sensor.hbc_latest_version` to the branch name (*Developer tools* → *States*, for example `feature/v1.3`).

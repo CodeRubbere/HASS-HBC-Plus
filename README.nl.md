@@ -186,9 +186,11 @@ Elk onderdeel van HBC+ heeft een eigen versie; `tools/` houdt ze kloppend. Eén 
    het voordeel van de eigen versie van de branch, en draai daarna `python3 tools/set-version.py <versie van de
    branch>` en `python3 tools/check-versions.py`.
 
-**Aantal donateurs in de Ko-fi-knop:** pas na een nieuwe donatie het getal aan in
+**Supporters op Ko-fi:** pas na een nieuwe donatie het getal `supporters` aan in
 [`assets/ko-fi.json`](https://github.com/CodeRubbere/HASS-HBC-Plus/edit/main/assets/ko-fi.json) op `main` (via een pull request).
-Elk dashboard leest het daar via shields.io, dus een release is niet nodig.
+Zet een naam alleen in `names` als die persoon dat goed vindt, bijvoorbeeld `"names": ["Voornaam", "Bijnaam"]`; een naam blijft
+in de Git-geschiedenis staan nadat je hem weghaalt. Elk dashboard leest het bestand daar, dus een release is niet nodig: het getal
+volgt binnen enkele minuten, de namen binnen 6 uur.
 
 **De update-check testen vóór een release:** push de branch met zijn `versions.json`, en zet in Home Assistant
 `sensor.hbc_latest_version` op de naam van de branch (*Ontwikkelhulpmiddelen* → *Toestanden*, bijvoorbeeld

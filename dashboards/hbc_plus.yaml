@@ -7292,6 +7292,21 @@ views:
               [![Keep HBC+
               charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
+          - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            show_empty: false
+            text_only: true
+            content: >-
+              {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+              {%- if names and names is not string -%}
+              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card { color: var(--secondary-text-color); }
       - type: grid
         cards:
           - type: heading
@@ -7943,6 +7958,32 @@ views:
               [![Keep HBC+
               charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
+          - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state_not: Full control
+                  - condition: state
+                    entity: input_boolean.hbc_show_strategy
+                    state: 'off'
+                  - condition: state
+                    entity: sensor.hbc_steered_by
+                    state: HELIOS
+            show_empty: false
+            text_only: true
+            content: >-
+              {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+              {%- if names and names is not string -%}
+              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card { color: var(--secondary-text-color); }
         visibility:
           - condition: state
             entity: input_boolean.house_battery_control_show_price_list
@@ -9851,6 +9892,21 @@ views:
               [![Keep HBC+
               charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
+          - type: markdown
+            visibility:
+              - condition: state
+                entity: input_boolean.hbc_show_info
+                state: 'on'
+            show_empty: false
+            text_only: true
+            content: >-
+              {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+              {%- if names and names is not string -%}
+              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card { color: var(--secondary-text-color); }
       - type: grid
         visibility:
           - condition: state
@@ -9991,6 +10047,17 @@ views:
               [![Keep HBC+
               charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
+          - type: markdown
+            show_empty: false
+            text_only: true
+            content: >-
+              {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+              {%- if names and names is not string -%}
+              **Thanks to our supporters:** {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join(', ') }}
+              {%- endif -%}
+            card_mod:
+              style: |
+                ha-card { color: var(--secondary-text-color); }
     cards: []
     header:
       card:

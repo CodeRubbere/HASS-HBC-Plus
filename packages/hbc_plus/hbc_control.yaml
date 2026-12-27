@@ -2091,6 +2091,21 @@ rest:
         icon: mdi:lightbulb-on-outline
         value_template: "{{ value_json.total_count | default('unknown') if value_json is defined else 'unknown' }}"
 
+  # HBC+ v1.4: supporters on Ko-fi, from assets/ko-fi.json on GitHub (kept by hand). 'names' holds only the people who
+  # agreed to be listed; they are shown below the Ko-fi button under Info & guides. Asked at start and every 6 hours.
+  - resource: https://raw.githubusercontent.com/CodeRubbere/HASS-HBC-Plus/main/assets/ko-fi.json
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC supporters"
+        unique_id: hbc_supporters
+        icon: mdi:coffee-outline
+        value_template: "{{ value_json.supporters | default('unknown') if value_json is defined else 'unknown' }}"
+        json_attributes:
+          - names
+
 automation:
   # ---- hbc_control ----
 ###########################################################################################################
