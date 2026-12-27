@@ -1009,8 +1009,9 @@ views:
               -%} <ha-alert alert-type="warning">{% if newer %}Plak
               dashboards/hbc_plus.nl.yaml van v{{ inst }} opnieuw in de
               raw-configuratie-editor van dit dashboard.{% else %}Dit dashboard
-              is nieuwer dan je packages en flows: kopieer de packages en
-              importeer de flows van v{{ dash }}.{% endif %}</ha-alert>
+              is v{{ dash }}, maar Home Assistant draait nog op v{{ inst }}. Kopieer de map packages/hbc_plus
+              van v{{ dash }} als je dat nog niet deed, herstart Home Assistant en installeer daarna de
+              Node-RED-flows. De weergave [Installatie](/home-battery-control-plus/setup) toont de volgende stap.{% endif %}</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -16596,9 +16597,19 @@ views:
 
               {%- set todo = want != '' and (old or state_attr('sensor.hbc_health', 'duplicate_tabs')) -%}
 
-              {%- if states('script.hbc_flows_check') not in ['on', 'off'] -%}
+              {%- set dash = '1.4.0' -%}
 
-              <ha-alert alert-type="info" title="De Node-RED-knoppen hebben de packages van v1.4 nodig"><br>Kopieer de hele map <b>packages/hbc_plus</b> van deze release naar Home Assistant en herstart. Daarna staan hier de knoppen om de Node-RED-tabbladen te controleren en bij te werken.</ha-alert>
+              {%- set run = files.hbc_control | default('?', true) -%}
+
+              {%- set inbox = states('sensor.hbc_package_files') -%}
+
+              {%- if is_state('binary_sensor.hbc_restart_needed', 'on') -%}
+
+              <ha-alert alert-type="warning" title="De nieuwe packagebestanden (v{{ inbox }}) staan in de map"><br>Home Assistant draait nog op v{{ run }}. Nieuwe bestanden laadt het alleen bij het opstarten: druk op <b>Herstart Home Assistant</b>. Installeer daarna hier de Node-RED-flows.</ha-alert>
+
+              {%- elif states('script.hbc_flows_check') not in ['on', 'off'] or want != dash.split('.')[:2] | join('.') and states('sensor.hbc_release_number') | int(0) < (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
+
+              <ha-alert alert-type="warning" title="Stap 1 van 2: laad de packagebestanden van v{{ dash }}"><br>Home Assistant draait nog op de packagebestanden van v{{ run }}.<br><b>Nog niet gekopieerd?</b> Vervang de map <b>packages/hbc_plus</b> door die van v{{ dash }}.<br><b>Al gekopieerd?</b> Druk op <b>Herstart Home Assistant</b>: nieuwe bestanden laadt het alleen bij het opstarten.<br>Stap 2 is de Node-RED-flows installeren. De knoppen daarvoor staan hier na de herstart.<br><small>Na een herstart nog steeds v{{ run }}? Dan staan de bestanden in een andere map dan die Home Assistant leest.</small></ha-alert>
 
               {%- elif st == 'checking' -%}
 
@@ -16628,13 +16639,13 @@ views:
 
               {%- elif st in ['blocked', 'failed', 'interrupted'] or code == 'rolled_back' -%}
 
-              {%- set text = {'unreachable': 'Home Assistant kan de Node-RED-app niet bereiken (' ~ d ~ '). Draait die? Deze knop werkt alleen met de Node-RED-app in Home Assistant. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'no_release': 'hbc-plus-all-flows.json ontbreekt of is beschadigd. Kopieer de hele map packages/hbc_plus van de release opnieuw.', 'no_script': 'hbc_update_flows.py gaf geen antwoord. Staat de hele map packages/hbc_plus van deze release in /config/packages? Zie het logboek van Home Assistant.', 'no_tabs': 'Er staan nog geen HBC+-tabbladen in Node-RED. Importeer ze één keer met de hand, zie stap 3 van de installatiehandleiding.', 'older': 'Node-RED heeft nieuwere tabbladen dan packages/hbc_plus (' ~ d ~ '). Kopieer eerst de map packages/hbc_plus van de nieuwste release.', 'types': 'Node-RED mist deze soorten nodes: ' ~ d ~ '. Installeer ze eerst, anders start Node-RED geen enkele flow.', 'clash': 'Deze tabbladen gebruiken dezelfde node-ids als HBC+: ' ~ d ~ '. Ze zijn van de oorspronkelijke HBC, of het zijn hernoemde HBC+-tabbladen. Zie Overstappen van HBC in de installatiehandleiding, of geef het tabblad zijn HBC+-naam terug.', 'server': 'Het is niet duidelijk welke Home Assistant-servernode de HBC+-tabbladen moeten gebruiken. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'backup': 'De back-up in /config/hbc_plus_backup lukte niet (' ~ d ~ ').', 'no_backup': 'Er is geen bruikbare back-up in /config/hbc_plus_backup.', 'changed': 'De flows in Node-RED zijn intussen gewijzigd. Druk opnieuw op <b>Controleer Node-RED-tabbladen</b>.', 'refused': 'Node-RED weigerde de nieuwe tabbladen. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'selftest': 'De zelftest loopt. Probeer het opnieuw als die klaar is.', 'rolled_back': 'De nieuwe tabbladen kwamen niet binnen 2,5 minuut op gang. De vorige tabbladen staan terug en werken.', 'failed': 'De tabbladen kwamen niet binnen 2,5 minuut op gang. De batterijen kregen het commando om te stoppen. Open Node-RED en bekijk het logboek. De back-ups staan in /config/hbc_plus_backup.'} -%}
+              {%- set text = {'unreachable': 'Home Assistant kan de Node-RED-app niet bereiken (' ~ d ~ '). Draait die? Deze knop werkt alleen met de Node-RED-app in Home Assistant. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'no_release': 'hbc-plus-all-flows.json ontbreekt of is beschadigd. Kopieer de hele map packages/hbc_plus van de release opnieuw.', 'no_script': 'hbc_update_flows.py gaf geen antwoord. Staat de hele map packages/hbc_plus van deze release in /config/packages? Zie het logboek van Home Assistant.', 'no_tabs': 'Er staan nog geen HBC+-tabbladen in Node-RED. Importeer ze één keer met de hand, zie stap 3 van de installatiehandleiding.', 'older': 'Node-RED heeft nieuwere tabbladen dan packages/hbc_plus (' ~ d ~ '). Kopieer eerst de map packages/hbc_plus van de nieuwste release.', 'types': 'Node-RED mist deze soorten nodes: ' ~ d ~ '. Installeer ze eerst, anders start Node-RED geen enkele flow.', 'clash': 'Deze tabbladen gebruiken dezelfde node-ids als HBC+: ' ~ d ~ '. Ze zijn van de oorspronkelijke HBC, of het zijn hernoemde HBC+-tabbladen. Zie Overstappen van HBC in de installatiehandleiding, of geef het tabblad zijn HBC+-naam terug.', 'server': 'Het is niet duidelijk welke Home Assistant-servernode de HBC+-tabbladen moeten gebruiken. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'backup': 'De back-up in /config/hbc_plus_backup lukte niet (' ~ d ~ ').', 'no_backup': 'Er is geen bruikbare back-up in /config/hbc_plus_backup.', 'changed': 'De flows in Node-RED zijn intussen gewijzigd. Druk opnieuw op <b>Controleer Node-RED-tabbladen</b>.', 'files_changed': 'De bestanden in packages/hbc_plus zijn gewijzigd sinds de controle. Druk opnieuw op <b>Controleer Node-RED-tabbladen</b>.', 'restart': 'De nieuwe packagebestanden staan in de map, maar Home Assistant heeft ze nog niet geladen. Herstart eerst Home Assistant.', 'refused': 'Node-RED weigerde de nieuwe tabbladen. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'selftest': 'De zelftest loopt. Probeer het opnieuw als die klaar is.', 'rolled_back': 'De nieuwe tabbladen kwamen niet binnen 2,5 minuut op gang. De vorige tabbladen staan terug en werken.', 'failed': 'De tabbladen kwamen niet binnen 2,5 minuut op gang. De batterijen kregen het commando om te stoppen. Open Node-RED en bekijk het logboek. De back-ups staan in /config/hbc_plus_backup.'} -%}
 
               <ha-alert alert-type="{{ 'error' if st == 'failed' else 'warning' }}" title="{{ 'Bijwerken onderbroken' if st == 'interrupted' else 'Niet bijgewerkt: de vorige tabbladen staan terug' if code == 'rolled_back' else 'De Node-RED-tabbladen vragen je aandacht' if st == 'failed' else 'Er is niets gewijzigd' }}"><br>{{ 'Home Assistant startte opnieuw tijdens het bijwerken. Druk op <b>Controleer Node-RED-tabbladen</b> om te zien welke tabbladen Node-RED heeft.' if st == 'interrupted' else text.get(code, r.message | default('') | e) }}<br><small>{{ when }}</small></ha-alert>
 
               {%- elif todo -%}
 
-              <ha-alert alert-type="info" title="De Node-RED-tabbladen moeten worden bijgewerkt"><br>Druk eerst op <b>Controleer Node-RED-tabbladen</b>. Dat wijzigt nog niets.</ha-alert>
+              <ha-alert alert-type="info" title="Installeer nu de Node-RED-flows van v{{ run }}"><br>De packagebestanden van v{{ run }} zijn geladen. Node-RED heeft nog {{ 'v' ~ (state_attr('sensor.hbc_health', 'flows_version') or '?') if old else 'dubbele kopieën van HBC+-tabbladen' }}.<br>Druk eerst op <b>Controleer Node-RED-tabbladen</b>. Dat wijzigt nog niets.</ha-alert>
 
               {%- elif st == 'updated' -%}
 
@@ -16649,6 +16660,42 @@ views:
               <ha-alert alert-type="success" title="De Node-RED-tabbladen zijn actueel"><br><small>{{ when }}</small></ha-alert>
 
               {%- endif -%}
+          - type: tile
+            entity: sensor.hbc_package_version
+            name: Herstart Home Assistant
+            icon: mdi:restart
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: homeassistant.restart
+              confirmation:
+                text: >-
+                  Home Assistant herstarten? Het controleert eerst de configuratie en herstart niet als daar een fout in zit. HBC+ stuurt de batterijen niet aan tot Home Assistant terug is.
+            icon_tap_action:
+              action: perform-action
+              perform_action: homeassistant.restart
+              confirmation:
+                text: >-
+                  Home Assistant herstarten? Het controleert eerst de configuratie en herstart niet als daar een fout in zit. HBC+ stuurt de batterijen niet aan tot Home Assistant terug is.
+            # the 1.4 packages are not loaded (their scripts do not exist yet), or newer files wait in the folder
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: script.hbc_flows_check
+                    state: unavailable
+                  - condition: state
+                    entity: binary_sensor.hbc_restart_needed
+                    state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             entity: script.hbc_flows_check
             name: Controleer Node-RED-tabbladen
@@ -16866,6 +16913,8 @@ views:
               {%- set market = state_attr('sensor.hbc_marketplace', 'items') or
               [] -%}
 
+              {%- set inbox = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+
               {%- macro row(n, v) -%}{%- if v and (v | string).split('.')[:2] |
               join('.') == mm -%}{{ n }} · {{ v }}{%- else -%}<font color=red>{{
               n }} · {{ v or 'ontbreekt' }}</font>{%- endif -%}{%- endmacro -%}
@@ -16887,10 +16936,10 @@ views:
                 - <font color=grey>nog geen lijst met tabbladen (komt van *HBC+ health* in Node-RED)</font>
               {%- endif %}
 
-              - **Packagebestanden**
+              - **Packagebestanden** (geladen door Home Assistant)
 
               {%- for k, v in files | dictsort %}
-                - {{ row(k ~ '.yaml', v) }}
+                - {{ row(k ~ '.yaml', v) }}{{ ' · <font color=orange>v' ~ inbox[k] ~ ' in de map, herstart Home Assistant</font>' if inbox.get(k, v) != v }}
               {%- endfor %}
 
               - **Marketplace**

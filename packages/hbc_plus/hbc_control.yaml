@@ -1951,7 +1951,7 @@ template:
         state: >-
           {%- set old = this.state | default('unknown') -%}
           {{ trigger.event.data.state if trigger.platform == 'event'
-             else ('interrupted' if old in ['updating', 'restoring'] else 'unknown' if old == 'checking' else old) }}
+             else ('interrupted' if old in ['updating', 'restoring'] else 'unknown' if old in ['checking', 'ready', 'blocked'] else old) }}
         attributes:
           code: "{{ trigger.event.data.result.code | default('') if trigger.platform == 'event' else (this.attributes.code | default('')) }}"
           message: "{{ trigger.event.data.result.message | default('') if trigger.platform == 'event' else (this.attributes.message | default('')) }}"
@@ -1964,6 +1964,39 @@ template:
         state: >-
           {%- set r = (trigger.event.data.result | default({})) if trigger.platform == 'event' else {} -%}
           {{ 'v' ~ r.previous if r.previous | default(none) else 'no' if 'previous' in r else this.state | default('no') }}
+
+  # Versions of the files in packages/hbc_plus, read from the folder. Home Assistant loads package files only when it
+  # starts: after copying a new release this sensor is ahead of sensor.hbc_package_version until the restart.
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/5"
+    actions:
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: files
+        response_variable: answer
+      - variables:
+          out: >-
+            {%- set t = (answer.stdout | default('', true) | trim) if answer is defined and answer is mapping else '' -%}
+            {{ t | from_json if t[:1] == '{' else {} }}
+    sensor:
+      - name: "HBC package files"
+        unique_id: hbc_package_files
+        icon: mdi:folder-outline
+        state: "{{ out.version | default('unknown', true) }}"
+        attributes:
+          files: "{{ out.files | default({}) }}"
+          flows: "{{ out.flows | default(none) }}"
+  - binary_sensor:
+      - name: "HBC restart needed"
+        unique_id: hbc_restart_needed
+        icon: mdi:restart-alert
+        state: >-
+          {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+          {{ dict(have, **(state_attr('sensor.hbc_package_files', 'files') or {})) != have }}
 
   # ---- hbc_notify ----
 ###########################################################################################################
@@ -2819,10 +2852,12 @@ recorder:
 shell_command:
   # ---- hbc_flows (v1.4) ----
   # Reads or replaces the HBC+ tabs in Node-RED: see hbc_update_flows.py. Used by the scripts hbc_flows_* below.
-  # Only the known commands get through, and of the revision only letters and digits.
+  # Only the known commands get through, of the revision only letters and digits, of the version only digits and dots.
   hbc_flows: >-
     python3 /config/packages/hbc_plus/hbc_update_flows.py
-    {{ 'update --rev ' ~ (rev | default('') | string | regex_replace('[^A-Za-z0-9]', '') or 'none') if command | default('') == 'update'
+    {{ 'update --rev ' ~ (rev | default('') | string | regex_replace('[^A-Za-z0-9]', '') or 'none')
+         ~ ' --to ' ~ (to | default('') | string | regex_replace('[^0-9.]', '') or 'none') if command | default('') == 'update'
+       else 'files' if command | default('') == 'files'
        else 'restore' if command | default('') == 'restore'
        else 'restore --failed' if command | default('') == 'restore_failed' else 'check' }}
 
@@ -2862,6 +2897,20 @@ script:
             {{ t | from_json if t[:1] == '{' else
                {'ok': false, 'code': 'no_script', 'changed': 'unknown',
                 'message': 'hbc_update_flows.py gave no answer. Is the whole folder packages/hbc_plus of this release in /config/packages? The Home Assistant log has the details.'} }}
+      # new package files in the folder that Home Assistant did not load yet: restart first, then the flows
+      - if: >-
+          {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+          {{ out.ok and dict(have, **(out.files | default({}))) != have }}
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result:
+                ok: false
+                code: restart
+                changed: "no"
+                message: "The new package files are in the folder, but Home Assistant did not load them yet. Restart Home Assistant first."
+          - stop: "Restart Home Assistant first"
       - event: hbc_flows_status
         event_data:
           state: "{{ 'blocked' if not out.ok else 'current' if out.code == 'current' else 'ready' }}"
@@ -2901,6 +2950,7 @@ script:
         data:
           command: update
           rev: "{{ plan.rev }}"
+          to: "{{ plan.to_version }}"
         response_variable: answer
       - variables:
           out: *hbc_flows_out

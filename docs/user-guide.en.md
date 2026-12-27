@@ -621,7 +621,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 ### Updating the Node-RED tabs
 
-*New in v1.4.* The buttons are on the *Setup* view, under *Software versions*, as soon as the v1.4 packages and the v1.4 dashboard are in. They also replace the tabs of v1.3 and older. Before the packages are in, that place says what is missing. They only work with the Node-RED app (add-on) in Home Assistant. With Node-RED in Docker or on another machine, replace the tabs [by hand](installation.en.md#updating-hbc).
+*New in v1.4.* The buttons are on the *Setup* view, under *Software versions*, as soon as the v1.4 packages and the v1.4 dashboard are in. They also replace the tabs of v1.3 and older. Home Assistant loads package files only when it starts. When you copied them but did not restart yet, that place says so, with a button *Restart Home Assistant*. From v1.4 on, it also shows the version of the files in the folder when that is not loaded yet; HBC+ looks every 5 minutes. They only work with the Node-RED app (add-on) in Home Assistant. With Node-RED in Docker or on another machine, replace the tabs [by hand](installation.en.md#updating-hbc).
 
 1. Deploy or close open changes in the Node-RED editor. HBC+ only sees what is deployed.
 2. Press **Check Node-RED tabs**. It only reads, and shows the versions, extra copies and anything that stands in the way.
@@ -1202,6 +1202,7 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | --- | --- | --- |
 | `input_text.house_battery_notify_targets` | `hbc_control.yaml` | Where HBC+ notifications go: notify actions or notify entities, comma-separated; empty = `notify.notify` (v1.3) |
 | `script.hbc_flows_check`, `script.hbc_flows_update`, `script.hbc_flows_restore` | `hbc_control.yaml` | Check, update and put back the HBC+ tabs in Node-RED (v1.4); they run `hbc_update_flows.py` through `shell_command.hbc_flows` |
+| `sensor.hbc_package_files`, `binary_sensor.hbc_restart_needed` | `hbc_control.yaml` | Versions of the files in the folder `packages/hbc_plus` (attributes `files` and `flows`), and whether Home Assistant still has to load them with a restart (v1.4) |
 | `sensor.hbc_node_red_tabs_update`, `sensor.hbc_node_red_tabs_previous` | `hbc_control.yaml` | Outcome of the last check or update, and the version of the backup you can go back to (v1.4) |
 | `script.hbc_notify` | `hbc_control.yaml` | Sends an HBC+ notification (`title`, `message`) to every target; used by all HBC+ automations and the Oscillation Guard (v1.3) |
 | `script.hbc_notify_send` | `hbc_control.yaml` | One target of `script.hbc_notify`, so a wrong target stops no other notification (v1.3.2) |

@@ -135,6 +135,16 @@ class Test(unittest.TestCase):
         self.assertEqual((out['ok'], out['code'], out['changed']), (False, code, 'no'), out)
         self.assertEqual(self.nr.flows, self.before)
 
+    def test_files_in_the_folder(self):
+        out = self.run_it('files')
+        self.assertEqual((out['code'], out['version'], out['flows'], len(out['files'])), ('files', VERSION, VERSION, 6))
+        self.assertEqual(self.run_it('check')['files'], out['files'])
+        self.assertEqual(self.nr.posts, [])
+
+    def test_files_changed_since_the_check(self):
+        self.before = self.nr.flows
+        self.refused(self.run_it('update', '--rev', self.run_it('check')['rev'], '--to', '9.9.9'), 'files_changed')
+
     def test_check_only_reads(self):
         out = self.run_it('check')
         self.assertEqual((out['code'], out['from_version'], out['to_version'], out['own_tabs']), ('ready', '1.3.2', VERSION, 1))

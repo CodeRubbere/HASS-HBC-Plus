@@ -8,6 +8,7 @@ file) and sends everything back in one request, as the Node-RED editor does on D
 
   hbc_update_flows.py check                 reads only: what would change, and what stands in the way
   hbc_update_flows.py update --rev REV      backup, then replace; REV is the 'rev' that check returned
+  hbc_update_flows.py files                 reads only this folder: the versions of the package files and the flows
   hbc_update_flows.py restore               put the HBC+ tabs of the newest backup back
   hbc_update_flows.py restore --failed      the same, right after an update that did not work
 
@@ -140,6 +141,25 @@ def load_release(path):
         raise Stop('no_release', 'hbc-plus-all-flows.json is not a complete HBC+ release. Copy the whole folder '
                                  'packages/hbc_plus of the release again.')
     return nodes
+
+
+def folder(release):
+    """Versions of the files next to this script. Home Assistant reads package files only when it starts, so after
+    copying a new release these are newer than what it runs."""
+    files = {}
+    for name in sorted(os.listdir(HERE)):
+        if not re.fullmatch(r'hbc_\w+\.yaml', name):
+            continue
+        with open(os.path.join(HERE, name), encoding='utf-8') as f:
+            m = re.search(r'name: "HBC version (hbc_\w+)"\n(?:[ \t]+[^\n]*\n)*?[ \t]+state: "([\d.]+)"', f.read())
+        if m:
+            files[m[1]] = m[2]
+    try:
+        with open(release, encoding='utf-8') as f:
+            vs = re.findall(r'"label": *"HBC\+ [^"]* v(\d+(?:\.\d+)*)"', f.read())
+    except (OSError, ValueError):
+        vs = []
+    return files, max(vs, key=ver) if vs else None
 
 
 def content(n):
@@ -360,7 +380,7 @@ def plan(a):
                 own_changes=(changes or [])[:20],
                 own_changes_known=changes is not None,
                 expect=expected(new, names), no_global=no_global, broken_links=broken[:5],
-                previous=previous(a.backups, live, names))
+                previous=previous(a.backups, live, names), files=folder(a.release)[0])
     return live, new, names, info
 
 
@@ -373,8 +393,17 @@ def check(a):
     return dict(ok=True, code='current' if info['current'] else 'ready', message=msg, changed='no', **info)
 
 
+def files(a):
+    have, flows = folder(a.release)
+    vs = [v for v in list(have.values()) + [flows] if v]
+    return dict(ok=True, code='files', message='', changed='no', files=have, flows=flows,
+                version=max(vs, key=ver) if vs else None)
+
+
 def update(a):
     live, new, names, info = plan(a)
+    if a.to and a.to != info['to_version']:
+        raise Stop('files_changed', 'The files in packages/hbc_plus changed since the check. Nothing was changed. Check again.')
     if a.rev != info['rev']:
         raise Stop('changed', 'The flows in Node-RED changed since the check. Nothing was changed. Check again.')
     if info['current']:
@@ -424,15 +453,16 @@ def restore(a):
 
 def main():
     p = argparse.ArgumentParser(description='Replace the HBC+ tabs in Node-RED')
-    p.add_argument('command', choices=['check', 'update', 'restore'])
+    p.add_argument('command', choices=['check', 'files', 'update', 'restore'])
     p.add_argument('--rev', default='')
+    p.add_argument('--to', default='')
     p.add_argument('--failed', action='store_true')
     p.add_argument('--url', default=URL)
     p.add_argument('--release', default=RELEASE)
     p.add_argument('--backups', default=BACKUPS)
     a = p.parse_args()
     try:
-        out = {'check': check, 'update': update, 'restore': restore}[a.command](a)
+        out = {'check': check, 'files': files, 'update': update, 'restore': restore}[a.command](a)
     except Stop as e:
         out = e.out
     except Exception as e:   # a bug: never leave Home Assistant without an answer

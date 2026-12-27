@@ -1004,8 +1004,9 @@ views:
               -%} <ha-alert alert-type="warning">{% if newer %}Paste
               dashboards/hbc_plus.yaml of v{{ inst }} again in the raw
               configuration editor of this dashboard.{% else %}This dashboard is
-              newer than your packages and flows: copy the packages and import
-              the flows of v{{ dash }}.{% endif %}</ha-alert>
+              v{{ dash }}, but Home Assistant still runs v{{ inst }}. Copy the folder packages/hbc_plus
+              of v{{ dash }} if you did not do that yet, restart Home Assistant, and then install the
+              Node-RED flows. The [Setup view](/home-battery-control-plus/setup) shows the next step.{% endif %}</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -16541,9 +16542,19 @@ views:
 
               {%- set todo = want != '' and (old or state_attr('sensor.hbc_health', 'duplicate_tabs')) -%}
 
-              {%- if states('script.hbc_flows_check') not in ['on', 'off'] -%}
+              {%- set dash = '1.4.0' -%}
 
-              <ha-alert alert-type="info" title="The Node-RED buttons need the v1.4 packages"><br>Copy the whole folder <b>packages/hbc_plus</b> of this release to Home Assistant and restart it. The buttons to check and update the Node-RED tabs then appear here.</ha-alert>
+              {%- set run = files.hbc_control | default('?', true) -%}
+
+              {%- set inbox = states('sensor.hbc_package_files') -%}
+
+              {%- if is_state('binary_sensor.hbc_restart_needed', 'on') -%}
+
+              <ha-alert alert-type="warning" title="The new package files (v{{ inbox }}) are in the folder"><br>Home Assistant still runs v{{ run }}. It loads new files only when it starts: press <b>Restart Home Assistant</b>. After that, install the Node-RED flows here.</ha-alert>
+
+              {%- elif states('script.hbc_flows_check') not in ['on', 'off'] or want != dash.split('.')[:2] | join('.') and states('sensor.hbc_release_number') | int(0) < (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
+
+              <ha-alert alert-type="warning" title="Step 1 of 2: load the v{{ dash }} package files"><br>Home Assistant still runs the package files of v{{ run }}.<br><b>Not copied yet?</b> Replace the folder <b>packages/hbc_plus</b> with the one of v{{ dash }}.<br><b>Copied already?</b> Press <b>Restart Home Assistant</b>: it loads new files only when it starts.<br>Step 2 is installing the Node-RED flows. The buttons for that appear here after the restart.<br><small>Still v{{ run }} after a restart? Then the files are in another folder than the one Home Assistant reads.</small></ha-alert>
 
               {%- elif st == 'checking' -%}
 
@@ -16579,7 +16590,7 @@ views:
 
               {%- elif todo -%}
 
-              <ha-alert alert-type="info" title="The Node-RED tabs need an update"><br>Press <b>Check Node-RED tabs</b> first. That changes nothing yet.</ha-alert>
+              <ha-alert alert-type="info" title="Now install the Node-RED flows of v{{ run }}"><br>The package files of v{{ run }} are loaded. Node-RED still has {{ 'v' ~ (state_attr('sensor.hbc_health', 'flows_version') or '?') if old else 'extra copies of HBC+ tabs' }}.<br>Press <b>Check Node-RED tabs</b> first. That changes nothing yet.</ha-alert>
 
               {%- elif st == 'updated' -%}
 
@@ -16594,6 +16605,42 @@ views:
               <ha-alert alert-type="success" title="The Node-RED tabs are up to date"><br><small>{{ when }}</small></ha-alert>
 
               {%- endif -%}
+          - type: tile
+            entity: sensor.hbc_package_version
+            name: Restart Home Assistant
+            icon: mdi:restart
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: homeassistant.restart
+              confirmation:
+                text: >-
+                  Restart Home Assistant? It checks the configuration first and does not restart when that has an error. HBC+ does not steer the batteries until Home Assistant is back.
+            icon_tap_action:
+              action: perform-action
+              perform_action: homeassistant.restart
+              confirmation:
+                text: >-
+                  Restart Home Assistant? It checks the configuration first and does not restart when that has an error. HBC+ does not steer the batteries until Home Assistant is back.
+            # the 1.4 packages are not loaded (their scripts do not exist yet), or newer files wait in the folder
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: script.hbc_flows_check
+                    state: unavailable
+                  - condition: state
+                    entity: binary_sensor.hbc_restart_needed
+                    state: 'on'
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
           - type: tile
             entity: script.hbc_flows_check
             name: Check Node-RED tabs
@@ -16811,6 +16858,8 @@ views:
               {%- set market = state_attr('sensor.hbc_marketplace', 'items') or
               [] -%}
 
+              {%- set inbox = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+
               {%- macro row(n, v) -%}{%- if v and (v | string).split('.')[:2] |
               join('.') == mm -%}{{ n }} · {{ v }}{%- else -%}<font color=red>{{
               n }} · {{ v or 'missing' }}</font>{%- endif -%}{%- endmacro -%}
@@ -16832,10 +16881,10 @@ views:
                 - <font color=grey>no tab list yet (comes from *HBC+ health* in Node-RED)</font>
               {%- endif %}
 
-              - **Package files**
+              - **Package files** (loaded by Home Assistant)
 
               {%- for k, v in files | dictsort %}
-                - {{ row(k ~ '.yaml', v) }}
+                - {{ row(k ~ '.yaml', v) }}{{ ' · <font color=orange>v' ~ inbox[k] ~ ' in the folder, restart Home Assistant</font>' if inbox.get(k, v) != v }}
               {%- endfor %}
 
               - **Marketplace**

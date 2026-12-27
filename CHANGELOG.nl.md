@@ -16,6 +16,9 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   `hbc_update_flows.py` en een kopie van `hbc-plus-all-flows.json` in `packages/hbc_plus/`; scripts `hbc_flows_check`,
   `hbc_flows_update` en `hbc_flows_restore`, `shell_command.hbc_flows` en twee sensors in `hbc_control.yaml`. De tips van *HBC+ health*
   noemen de knop.
+- **De weergave Installatie toont de volgende stap van een update** — nieuwe packagebestanden staan in de map maar zijn nog niet geladen
+  (met een knop *Herstart Home Assistant*), de packages zijn geladen en de Node-RED-flows zijn aan de beurt, of alles is actueel.
+  Nieuw: `sensor.hbc_package_files` en `binary_sensor.hbc_restart_needed` in `hbc_control.yaml`.
 - **Price: *Extra kwartieren toevoegen indien nodig*** — met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope
   vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. De prijs beslist: hoogstens
   1 ct/kWh boven de goedkope kwartieren eromheen, hoe lang het gat ook is, eerst de goedkoopste en niet meer dan nodig. Goedkope kwartieren vallen

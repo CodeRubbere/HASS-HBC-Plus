@@ -621,7 +621,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 
 ### De Node-RED-tabbladen bijwerken
 
-*Nieuw in v1.4.* De knoppen staan op de weergave *Installatie*, onder *Softwareversies*, zodra de packages en het dashboard van v1.4 erin staan. Ze vervangen ook de tabbladen van v1.3 en ouder. Zolang de packages er nog niet in staan, zie je op die plek wat er ontbreekt. Ze werken alleen met de Node-RED-app (add-on) in Home Assistant. Draait Node-RED in Docker of op een andere machine, vervang de tabbladen dan [met de hand](installatie.nl.md#hbc-bijwerken).
+*Nieuw in v1.4.* De knoppen staan op de weergave *Installatie*, onder *Softwareversies*, zodra de packages en het dashboard van v1.4 erin staan. Ze vervangen ook de tabbladen van v1.3 en ouder. Home Assistant laadt packagebestanden alleen bij het opstarten. Heb je ze gekopieerd maar nog niet herstart, dan staat dat op die plek, met een knop *Herstart Home Assistant*. Vanaf v1.4 zie je er ook de versie van de bestanden in de map als die nog niet geladen is; HBC+ kijkt elke 5 minuten. Ze werken alleen met de Node-RED-app (add-on) in Home Assistant. Draait Node-RED in Docker of op een andere machine, vervang de tabbladen dan [met de hand](installatie.nl.md#hbc-bijwerken).
 
 1. Deploy of sluit open wijzigingen in de Node-RED-editor. HBC+ ziet alleen wat gedeployd is.
 2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen, en toont de versies, dubbele kopieën en alles wat het bijwerken in de weg staat.
@@ -1202,6 +1202,7 @@ De template-sensoren en het alarm draaien alleen in Home Assistant en blijven du
 | --- | --- | --- |
 | `input_text.house_battery_notify_targets` | `hbc_control.yaml` | Waar HBC+-meldingen heen gaan: notify-acties of notify-entiteiten, met komma's gescheiden; leeg = `notify.notify` (v1.3) |
 | `script.hbc_flows_check`, `script.hbc_flows_update`, `script.hbc_flows_restore` | `hbc_control.yaml` | De HBC+-tabbladen in Node-RED controleren, bijwerken en terugzetten (v1.4); ze draaien `hbc_update_flows.py` via `shell_command.hbc_flows` |
+| `sensor.hbc_package_files`, `binary_sensor.hbc_restart_needed` | `hbc_control.yaml` | Versies van de bestanden in de map `packages/hbc_plus` (attributen `files` en `flows`), en of Home Assistant ze nog moet laden met een herstart (v1.4) |
 | `sensor.hbc_node_red_tabs_update`, `sensor.hbc_node_red_tabs_previous` | `hbc_control.yaml` | Uitkomst van de laatste controle of het laatste bijwerken, en de versie van de back-up waar je naar terug kunt (v1.4) |
 | `script.hbc_notify` | `hbc_control.yaml` | Stuurt een HBC+-melding (`title`, `message`) naar elk doel; gebruikt door alle HBC+-automatiseringen en de Oscillation Guard (v1.3) |
 | `script.hbc_notify_send` | `hbc_control.yaml` | Eén doel van `script.hbc_notify`, zodat een fout doel geen andere melding tegenhoudt (v1.3.2) |

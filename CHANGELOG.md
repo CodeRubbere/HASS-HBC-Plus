@@ -14,6 +14,9 @@ A minor release: every part has the new version.
   HBC+ tabs stay. Only with the Node-RED app in Home Assistant. New `hbc_update_flows.py` and a copy of `hbc-plus-all-flows.json` in
   `packages/hbc_plus/`; scripts `hbc_flows_check`, `hbc_flows_update` and `hbc_flows_restore`, `shell_command.hbc_flows` and two
   sensors in `hbc_control.yaml`. The hints of *HBC+ health* name the button.
+- **Setup view shows the next step of an update** — new package files are in the folder but not loaded yet (with a *Restart Home
+  Assistant* button), the packages are loaded and the Node-RED flows are next, or everything is up to date. New
+  `sensor.hbc_package_files` and `binary_sensor.hbc_restart_needed` in `hbc_control.yaml`.
 - **Price: *Add additional quarters when needed*** — with this switch on, Price also charges in regular quarters that fall between cheap
   ones, when the cheap quarters cannot fill the batteries within the import limit. The price decides: at most
   1 ct/kWh above the cheap quarters around it, however long the gap is, cheapest first and no more than needed. Cheap quarters are never removed. Off by
