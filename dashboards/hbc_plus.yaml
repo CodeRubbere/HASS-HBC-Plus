@@ -7175,9 +7175,37 @@ views:
             icon: mdi:bug-outline
             heading: Report a problem
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_problem_reports
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Abug
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_problem_reports') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: heading
             visibility:
               - condition: state
@@ -7186,9 +7214,37 @@ views:
             icon: mdi:lightbulb-on-outline
             heading: Request a feature
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_feature_requests
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_feature_requests') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: markdown
             visibility:
               - condition: state
@@ -7234,7 +7290,7 @@ views:
                 state: 'on'
             content: >-
               [![Keep HBC+
-              charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
+              charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
       - type: grid
         cards:
@@ -7704,9 +7760,37 @@ views:
             icon: mdi:bug-outline
             heading: Report a problem
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_problem_reports
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Abug
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_problem_reports') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: heading
             visibility:
               - condition: state
@@ -7726,9 +7810,37 @@ views:
             icon: mdi:lightbulb-on-outline
             heading: Request a feature
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_feature_requests
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_feature_requests') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: markdown
             visibility:
               - condition: state
@@ -7829,7 +7941,7 @@ views:
                     state: HELIOS
             content: >-
               [![Keep HBC+
-              charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
+              charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
         visibility:
           - condition: state
@@ -9622,9 +9734,37 @@ views:
             icon: mdi:bug-outline
             heading: Report a problem
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_problem_reports
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Abug
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_problem_reports') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: heading
             visibility:
               - condition: state
@@ -9633,9 +9773,37 @@ views:
             icon: mdi:lightbulb-on-outline
             heading: Request a feature
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_feature_requests
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_feature_requests') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: markdown
             visibility:
               - condition: state
@@ -9681,7 +9849,7 @@ views:
                 state: 'on'
             content: >-
               [![Keep HBC+
-              charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
+              charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
       - type: grid
         visibility:
@@ -9730,16 +9898,72 @@ views:
             icon: mdi:bug-outline
             heading: Report a problem
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_problem_reports
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Abug
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_problem_reports') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: heading
             icon: mdi:lightbulb-on-outline
             heading: Request a feature
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_open_feature_requests
+                show_state: true
+                show_icon: false
+                state_content: state
+                tap_action:
+                  action: url
+                  url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement
             tap_action:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
+            card_mod:
+              style: |
+                {% set n = states('sensor.hbc_open_feature_requests') %}
+                {% if n | is_number %}
+                .container { justify-content: flex-start !important; gap: 0 !important; }
+                .container .content { flex: 0 1 auto !important; }
+                .badges {
+                  position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
+                  font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
+                  color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
+                  --ha-heading-badge-line-height: 32px;
+                }
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
+                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+                .badges::before { content: "("; right: calc(100% - 12px); }
+                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+                {% else %}
+                .badges { display: none !important; }
+                {% endif %}
           - type: markdown
             content: -----
             text_only: true
@@ -9765,7 +9989,7 @@ views:
           - type: markdown
             content: >-
               [![Keep HBC+
-              charged](https://img.shields.io/badge/Keep%20HBC%2B%20charged-7af573?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/I1C32BQGZP)
+              charged](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCodeRubbere%2FHASS-HBC-Plus%2Fmain%2Fassets%2Fko-fi.json&query=%24.supporters&label=Keep%20HBC%2B%20charged&style=social&logo=ko-fi)](https://ko-fi.com/I1C32BQGZP)
             text_only: true
     cards: []
     header:

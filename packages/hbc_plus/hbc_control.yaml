@@ -2059,6 +2059,38 @@ rest:
         json_attributes:
           - parts
 
+  # HBC+ v1.4: open problem reports and feature requests on GitHub, by the label that each form sets
+  # (.github/ISSUE_TEMPLATE). Shown in brackets behind the links under Info & guides on the Overview. Asked at Home
+  # Assistant start and every 6 hours; no account, token or personal data is sent. No answer: no number.
+  - resource: https://api.github.com/search/issues
+    params:
+      q: "repo:CodeRubbere/HASS-HBC-Plus is:issue is:open label:bug"
+      per_page: "1"
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC open problem reports"
+        unique_id: hbc_open_problem_reports
+        icon: mdi:bug-outline
+        value_template: "{{ value_json.total_count | default('unknown') if value_json is defined else 'unknown' }}"
+  - resource: https://api.github.com/search/issues
+    params:
+      q: "repo:CodeRubbere/HASS-HBC-Plus is:issue is:open label:enhancement"
+      per_page: "1"
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC open feature requests"
+        unique_id: hbc_open_feature_requests
+        icon: mdi:lightbulb-on-outline
+        value_template: "{{ value_json.total_count | default('unknown') if value_json is defined else 'unknown' }}"
+
 automation:
   # ---- hbc_control ----
 ###########################################################################################################

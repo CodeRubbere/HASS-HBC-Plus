@@ -81,6 +81,11 @@ A minor release: every part has the new version.
   and *Node-RED log* have the same badges as the other views.
 - **Info & guides without the *Logging* link** — the *Node-RED log* tile opens that view.
 - **Info & guides: *Report a problem* and *Request a feature*** — below *Troubleshooting*, open the forms on GitHub. The form for problems is new; both forms are in English and Dutch.
+  The number in brackets is how many are open on GitHub, asked at start and every 6 hours; without an answer there is no number.
+  Click the number to open that list on GitHub. New
+  `sensor.hbc_open_problem_reports` and `sensor.hbc_open_feature_requests` in `hbc_control.yaml`.
+- **Info & guides: Ko-fi button in the style of the GitHub stars** — the same small button instead of the large green one,
+  with the number of supporters beside it (`assets/ko-fi.json` on GitHub, updated by hand).
 - **Dashboard links** — the links between views stay in the dashboard you are in, so its URL no longer has to be
   `home-battery-control-plus`.
 - **UI eXtension replaces card-mod** — the dashboard styling now comes from UI eXtension (UIX), which loads before the cards.

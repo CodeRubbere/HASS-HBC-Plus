@@ -83,6 +83,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   schuiven. *PID-regeling* en *Node-RED log* hebben dezelfde badges als de andere weergaven.
 - **Info en handleidingen zonder de link *Logging*** — de tegel *Node-RED log* opent die weergave.
 - **Info en handleidingen: *Probleem melden* en *Nieuwe functie voorstellen*** — onder *Problemen oplossen*, openen de formulieren op GitHub. Het formulier voor problemen is nieuw; beide formulieren zijn in het Engels en Nederlands.
+  Het getal tussen haakjes is hoeveel er openstaan op GitHub, opgevraagd bij het opstarten en elke 6 uur; zonder antwoord staat er geen
+  getal. Klik op het getal om die lijst op GitHub te openen. Nieuw: `sensor.hbc_open_problem_reports` en `sensor.hbc_open_feature_requests` in `hbc_control.yaml`.
+- **Info en handleidingen: Ko-fi-knop in de stijl van de GitHub-sterren** — dezelfde kleine knop in plaats van de grote groene,
+  met het aantal donateurs ernaast (`assets/ko-fi.json` op GitHub, met de hand bijgewerkt).
 - **Dashboardlinks** — de links tussen weergaven blijven in het dashboard waarin je bent, dus de URL hoeft niet meer
   `home-battery-control-plus` te zijn.
 - **UI eXtension vervangt card-mod** — de opmaak van het dashboard komt nu van UI eXtension (UIX), dat vóór de kaarten laadt.

@@ -186,6 +186,10 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
    conflicts in favour of the branch's own version, then `python3 tools/set-version.py <branch version>` and
    `python3 tools/check-versions.py`.
 
+**Number of supporters in the Ko-fi button:** after a new donation, change the number in
+[`assets/ko-fi.json`](https://github.com/CodeRubbere/HASS-HBC-Plus/edit/main/assets/ko-fi.json) on `main` (through a pull request).
+Every dashboard reads it there through shields.io, so no release is needed.
+
 **Testing the update check before a release:** push the branch with its `versions.json`, then in Home Assistant
 set `sensor.hbc_latest_version` to the branch name (*Developer tools* → *States*, for example `feature/v1.3`).
 HBC+ fetches the manifest from that branch, and the Overview and the *Software versions* box on the Setup view show
