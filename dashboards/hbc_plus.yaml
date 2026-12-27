@@ -16485,7 +16485,15 @@ views:
               {%- if mk > 0 -%}{%- set ns.i = ns.i + [mk ~ ' Marketplace item' ~
               ('s' if mk != 1) ~ ' not found'] -%}{%- endif -%}
 
-              {%- if ap > 0 -%}{%- set ns.i = ns.i + ['MQTT or Node-RED not
+              {#- the original HBC reports no versions: what the last check or 'put back' found -#}
+
+              {%- set orig = (state_attr('sensor.hbc_node_red_tabs_update', 'original') or {}) if not tabs else {} -%}
+
+              {%- if orig -%}{%- set ns.i = ns.i + ['Node-RED has the tabs of the original HBC (' ~ orig.name ~ '), not those of HBC+'] -%}{%- endif -%}
+
+              {%- set nrquiet = orig and (state_attr('sensor.hbc_apps', 'items') or []) | selectattr('status', 'in', ['not set up', 'not connected']) | list | count == 0 -%}
+
+              {%- if ap > 0 and not nrquiet -%}{%- set ns.i = ns.i + ['MQTT or Node-RED not
               working'] -%}{%- endif -%}
 
               {%- set new = is_state('binary_sensor.hbc_update_available', 'on')
@@ -16568,11 +16576,11 @@ views:
 
               {%- elif st == 'updating' -%}
 
-              <ha-alert alert-type="info" title="Update running, please wait"><br>HBC+ replaces its tabs in Node-RED{{ ' with those of v' ~ r.to_version if r.to_version }} and then checks that they work.<br>{{ busy }}<br><b>Until it is done:</b> do not restart Home Assistant or Node-RED, and do not deploy in Node-RED.<br>The result appears here by itself.</ha-alert>
+              <ha-alert alert-type="info" title="Update running, please wait"><br>HBC+ replaces its tabs in Node-RED{{ ' with those of v' ~ r.to_version if r.to_version }} and then checks that they work.<br><br>{{ busy }}<br><br><b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>The result appears here by itself.</ha-alert>
 
               {%- elif st == 'restoring' -%}
 
-              <ha-alert alert-type="info" title="Putting the previous tabs back, please wait"><br>HBC+ puts its previous tabs back in Node-RED and then checks that they work.<br>{{ busy }}<br><b>Until it is done:</b> do not restart Home Assistant or Node-RED, and do not deploy in Node-RED.<br>The result appears here by itself.</ha-alert>
+              <ha-alert alert-type="info" title="Putting the previous tabs back, please wait"><br>HBC+ puts its previous tabs back in Node-RED and then checks that they work.<br><br>{{ busy }}<br><br><b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>The result appears here by itself.</ha-alert>
 
               {%- elif st == 'ready' -%}
 
@@ -16893,6 +16901,10 @@ views:
 
               {%- set inbox = state_attr('sensor.hbc_package_files', 'files') or {} -%}
 
+              {#- the original HBC reports no versions: what the last check or 'put back' found -#}
+
+              {%- set orig = (state_attr('sensor.hbc_node_red_tabs_update', 'original') or {}) if not tabs else {} -%}
+
               {%- macro row(n, v) -%}{%- if v and (v | string).split('.')[:2] |
               join('.') == mm -%}{{ n }} · {{ v }}{%- else -%}<font color=red>{{
               n }} · {{ v or 'missing' }}</font>{%- endif -%}{%- endmacro -%}
@@ -16904,13 +16916,17 @@ views:
 
               - {{ row('**Dashboard**', dash) }}
 
-              - {{ row('**Node-RED flows**', fl) }}
+              - {% if orig %}**Node-RED flows** · <font color=orange>{{ orig.name | e }} (original HBC)</font>{% else %}{{ row('**Node-RED flows**', fl) }}{% endif %}
+
+              {%- for k in orig.tabs | default([]) %}
+                - {{ k | e }}
+              {%- endfor %}
 
               {%- for k, v in tabs | dictsort %}
                 - {{ row(k | replace('HBC+ ', ''), v) }}
               {%- endfor %}
 
-              {%- if not tabs %}
+              {%- if not tabs and not orig %}
                 - <font color=grey>no tab list yet (comes from *HBC+ health* in Node-RED)</font>
               {%- endif %}
 
@@ -16935,7 +16951,7 @@ views:
               - **Apps**
 
               {%- for i in apps %}
-                - {% if i.status in ['not set up', 'not connected', 'not running'] %}<font color=red>{{ i.name }} · {{ i.status }}{{ (' (no report for ' ~ i.minutes ~ ' min)') if i.status == 'not running' and i.minutes is not none else '' }}</font>{% elif i.status in ['not an app', 'standalone', 'unknown'] %}{{ i.name }} · <font color=grey>{{ {'not an app': 'not an app here (external broker)', 'standalone': 'running (standalone)', 'unknown': 'unknown (needs MQTT)'}[i.status] }}</font>{% elif i.status == 'update' %}{{ i.name }} · {{ i.installed }} → <font color=orange>{{ i.latest }}</font>{{ ' · running' if i.name == 'Node-RED' else '' }}{% elif i.type == 'Integration' %}{{ i.name }} · connected{{ (' · built into HA ' ~ i.installed) if i.installed else '' }}{% else %}{{ i.name }} · {{ i.installed }}{{ ' · running' if i.name == 'Node-RED' else '' }}{% endif %}
+                - {% if orig and i.status == 'not running' %}{{ i.name }} · <font color=grey>no report: the original HBC sends none</font>{% elif i.status in ['not set up', 'not connected', 'not running'] %}<font color=red>{{ i.name }} · {{ i.status }}{{ (' (no report for ' ~ i.minutes ~ ' min)') if i.status == 'not running' and i.minutes is not none else '' }}</font>{% elif i.status in ['not an app', 'standalone', 'unknown'] %}{{ i.name }} · <font color=grey>{{ {'not an app': 'not an app here (external broker)', 'standalone': 'running (standalone)', 'unknown': 'unknown (needs MQTT)'}[i.status] }}</font>{% elif i.status == 'update' %}{{ i.name }} · {{ i.installed }} → <font color=orange>{{ i.latest }}</font>{{ ' · running' if i.name == 'Node-RED' else '' }}{% elif i.type == 'Integration' %}{{ i.name }} · connected{{ (' · built into HA ' ~ i.installed) if i.installed else '' }}{% else %}{{ i.name }} · {{ i.installed }}{{ ' · running' if i.name == 'Node-RED' else '' }}{% endif %}
               {%- endfor %}
 
               {%- if not apps %}

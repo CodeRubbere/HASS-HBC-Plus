@@ -1957,6 +1957,18 @@ template:
           message: "{{ trigger.event.data.result.message | default('') if trigger.platform == 'event' else (this.attributes.message | default('')) }}"
           result: "{{ trigger.event.data.result | default({}) if trigger.platform == 'event' else (this.attributes.result | default({})) }}"
           time: "{{ now().isoformat() if trigger.platform == 'event' else (this.attributes.time | default(none)) }}"
+          # Node-RED has the tabs of the original HBC and none of HBC+: {name: 'HBC v4.15.1', tabs: [...]}, otherwise {}.
+          # Those tabs report no version themselves. The dashboard uses this only while no HBC+ tab reports.
+          original: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- set r = d.result | default({}) if d else {} -%}
+            {%- if d and d.state in ['updated', 'current'] -%}{{ {} }}
+            {%- elif d and d.state in ['ready', 'restored'] -%}
+              {%- set back = d.state == 'restored' -%}
+              {%- set plus = r.to_version | default(none) if back else r.from_version | default(none) -%}
+              {{ {'name': (r.to_name if back else r.from_name) | default('HBC', true), 'tabs': r.hbc_tabs}
+                 if r.hbc_tabs | default([]) and not plus else {} }}
+            {%- else -%}{{ this.attributes.original | default({}) }}{%- endif -%}
       # what 'Put the previous tabs back' would put back: a version, 'HBC v4.15.1' for the original HBC, or 'no'
       - name: "HBC Node-RED tabs previous"
         unique_id: hbc_node_red_tabs_previous
@@ -3009,6 +3021,16 @@ script:
       - variables:
           out: *hbc_flows_out
           t1: "{{ now().timestamp() }}"
+      # only tabs of the original HBC are back: those report nothing, so the last report of the HBC+ tabs has to go
+      - &hbc_flows_clear_report
+        if: "{{ out.ok and out.hbc_tabs | default([]) | count > 0 and out.expect | default([]) | count == 0 }}"
+        then:
+          - action: mqtt.publish
+            continue_on_error: true
+            data:
+              topic: hbc/health
+              payload: '{"status": "unknown"}'
+              retain: true
       - wait_template: >-
           {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
           {%- set run = states.sensor.hbc_last_run -%}
@@ -3071,6 +3093,7 @@ script:
               state: blocked
               result: "{{ out }}"
           - stop: "Nothing was changed"
+      - *hbc_flows_clear_report
       - wait_template: >-
           {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
           {%- set run = states.sensor.hbc_last_run -%}
