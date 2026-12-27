@@ -621,11 +621,11 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 
 ### De Node-RED-tabbladen bijwerken
 
-*Nieuw in v1.4.* De knoppen staan op de weergave *Installatie*, onder *Softwareversies*. Ze werken alleen met de Node-RED-app (add-on) in Home Assistant. Draait Node-RED in Docker of op een andere machine, vervang de tabbladen dan [met de hand](installatie.nl.md#hbc-bijwerken).
+*Nieuw in v1.4.* De knoppen staan op de weergave *Installatie*, onder *Softwareversies*, zodra de packages en het dashboard van v1.4 erin staan. Ze vervangen ook de tabbladen van v1.3 en ouder. Zolang de packages er nog niet in staan, zie je op die plek wat er ontbreekt. Ze werken alleen met de Node-RED-app (add-on) in Home Assistant. Draait Node-RED in Docker of op een andere machine, vervang de tabbladen dan [met de hand](installatie.nl.md#hbc-bijwerken).
 
 1. Deploy of sluit open wijzigingen in de Node-RED-editor. HBC+ ziet alleen wat gedeployd is.
 2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen, en toont de versies, dubbele kopieën en alles wat het bijwerken in de weg staat.
-3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. Het duurt hooguit 5 minuten, meestal ongeveer één.
+3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. Zonder controle doet deze knop eerst de controle en wijzigt hij niets; druk er nog een keer op als de controle *Klaar* zegt. Het duurt hooguit 5 minuten, meestal ongeveer één.
 
 | Onderdeel | Wat er gebeurt |
 | --- | --- |
@@ -636,7 +636,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 
 - **Batterijen.** Ze houden hun laatste commando terwijl de tabbladen herstarten, net als bij een deploy met de hand.
 - **Als het niet lukt.** De nieuwe tabbladen moeten zich binnen 2,5 minuut melden, en de regellus moet draaien als die ervoor ook draaide. Anders stopt HBC+ de batterijen, zet de vorige tabbladen terug en stuurt een melding. Lukt dat ook niet, dan geeft de heartbeat-fallback de batterijen terug aan hun firmware.
-- **Terug.** *Zet de vorige tabbladen terug* herstelt de HBC+-tabbladen van de laatste back-up. Andere tabbladen blijven zoals ze nu zijn. De packages houden hun nieuwe versie, dus HBC+ meldt dan dat de versies niet bij elkaar passen.
+- **Terug.** *Zet de vorige tabbladen terug* verschijnt zodra er een back-up is. Die knop herstelt de HBC+-tabbladen van de laatste back-up. Andere tabbladen blijven zoals ze nu zijn. De packages houden hun nieuwe versie, dus HBC+ meldt dan dat de versies niet bij elkaar passen.
 - **Back-ups.** De laatste vijf staan in `/config/hbc_plus_backup`. Ze bevatten al je flows als leesbare tekst, dus deel ze niet zonder ernaar te kijken.
 
 ### Bijwerken vanaf v1.3

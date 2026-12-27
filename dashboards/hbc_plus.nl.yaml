@@ -16596,7 +16596,11 @@ views:
 
               {%- set todo = want != '' and (old or state_attr('sensor.hbc_health', 'duplicate_tabs')) -%}
 
-              {%- if st == 'checking' -%}
+              {%- if states('script.hbc_flows_check') not in ['on', 'off'] -%}
+
+              <ha-alert alert-type="info" title="De Node-RED-knoppen hebben de packages van v1.4 nodig"><br>Kopieer de hele map <b>packages/hbc_plus</b> van deze release naar Home Assistant en herstart. Daarna staan hier de knoppen om de Node-RED-tabbladen te controleren en bij te werken.</ha-alert>
+
+              {%- elif st == 'checking' -%}
 
               <ha-alert alert-type="info" title="Node-RED-tabbladen worden gecontroleerd…"></ha-alert>
 
@@ -16713,6 +16717,41 @@ views:
               - condition: state
                 entity: sensor.hbc_node_red_tabs_update
                 state: ready
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          # Update without a check: does the check first, which changes nothing. When there is something to update,
+          # the tile above takes its place.
+          - type: tile
+            entity: script.hbc_flows_update
+            name: Werk Node-RED-tabbladen bij
+            icon: mdi:sitemap
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_check
+            icon_tap_action:
+              action: perform-action
+              perform_action: script.hbc_flows_check
+            visibility:
+              - condition: state
+                entity: script.hbc_flows_check
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_update
+                state: 'off'
+              - condition: state
+                entity: script.hbc_flows_restore
+                state: 'off'
+              - condition: state
+                entity: sensor.hbc_node_red_tabs_update
+                state_not: ready
             card_mod:
               style: |
                 ha-card {

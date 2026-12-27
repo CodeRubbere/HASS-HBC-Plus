@@ -621,11 +621,11 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 ### Updating the Node-RED tabs
 
-*New in v1.4.* The buttons are on the *Setup* view, under *Software versions*. They only work with the Node-RED app (add-on) in Home Assistant. With Node-RED in Docker or on another machine, replace the tabs [by hand](installation.en.md#updating-hbc).
+*New in v1.4.* The buttons are on the *Setup* view, under *Software versions*, as soon as the v1.4 packages and the v1.4 dashboard are in. They also replace the tabs of v1.3 and older. Before the packages are in, that place says what is missing. They only work with the Node-RED app (add-on) in Home Assistant. With Node-RED in Docker or on another machine, replace the tabs [by hand](installation.en.md#updating-hbc).
 
 1. Deploy or close open changes in the Node-RED editor. HBC+ only sees what is deployed.
 2. Press **Check Node-RED tabs**. It only reads, and shows the versions, extra copies and anything that stands in the way.
-3. Press **Update Node-RED tabs** and confirm. It takes up to 5 minutes, usually about one.
+3. Press **Update Node-RED tabs** and confirm. Without a check, this button does the check first and changes nothing; press it again when the check says *Ready*. It takes up to 5 minutes, usually about one.
 
 | Part | What happens |
 | --- | --- |
@@ -636,7 +636,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 - **Batteries.** They keep their last command while the tabs restart, as with a deploy by hand.
 - **When it does not work.** The new tabs must report themselves within 2.5 minutes, and the control loop must run if it ran before. Otherwise HBC+ stops the batteries, puts the previous tabs back and sends a notification. If that fails too, the heartbeat fallback hands the batteries to their firmware.
-- **Going back.** *Put the previous tabs back* restores the HBC+ tabs of the last backup. Other tabs stay as they are now. The packages keep their new version, so HBC+ then reports a version mismatch.
+- **Going back.** *Put the previous tabs back* shows once there is a backup. It restores the HBC+ tabs of the last backup. Other tabs stay as they are now. The packages keep their new version, so HBC+ then reports a version mismatch.
 - **Backups.** The last five are in `/config/hbc_plus_backup`. They hold all your flows as text, so do not share them without looking.
 
 ### Updating from v1.3
