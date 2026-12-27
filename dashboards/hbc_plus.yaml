@@ -2906,7 +2906,7 @@ views:
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.neg === 'export' ? -1.5 : null]);
                   - entity: sensor.hbc_energy_prices_data
-                    name: Sell price below 0
+                    name: Sell price outside the bars
                     type: line
                     color: var(--primary-text-color)
                     stroke_width: 2
@@ -2915,12 +2915,14 @@ views:
                     show:
                       legend_value: false
                     data_generator: |
-                      // HBC+ v1.4: the sell line again where it is below 0, in the theme's text colour (white on a dark theme);
-                      // it ends at 0 in the quarter after, so a single quarter shows too
+                      // HBC+ v1.4: the sell line again where it is not over a bar (below 0, or above the buy price), in the theme's text
+                      // colour (white on a dark theme); it ends at 0 or at the bar in the quarter after, so a single quarter shows too
                       const marks = entity.attributes.marks || [];
-                      if (!marks.some(iv => iv.sell < 0 && iv.sell !== iv.price)) return [];
+                      const out = iv => iv.sell < 0 || iv.sell > iv.price;
+                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price)) return [];
                       return marks.map((iv, i) => [new Date(iv.start).getTime(),
-                        iv.sell < 0 ? iv.sell : (i > 0 && marks[i - 1].sell < 0 ? 0 : null)]);
+                        out(iv) ? iv.sell : !(i > 0 && out(marks[i - 1])) ? null
+                          : marks[i - 1].sell < 0 ? 0 : Math.min(marks[i - 1].sell, iv.price)]);
             card_mod:
               style: |
                 {#- Framed while the Controller badge says HBC+ steers -#}
@@ -3319,7 +3321,7 @@ views:
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.sell]);
                   - entity: sensor.hbc_energy_prices_data
-                    name: Sell price below 0
+                    name: Sell price outside the bars
                     type: line
                     color: var(--primary-text-color)
                     stroke_width: 2
@@ -3328,12 +3330,14 @@ views:
                     show:
                       legend_value: false
                     data_generator: |
-                      // HBC+ v1.4: the sell line again where it is below 0, in the theme's text colour (white on a dark theme);
-                      // it ends at 0 in the quarter after, so a single quarter shows too
+                      // HBC+ v1.4: the sell line again where it is not over a bar (below 0, or above the buy price), in the theme's text
+                      // colour (white on a dark theme); it ends at 0 or at the bar in the quarter after, so a single quarter shows too
                       const marks = entity.attributes.marks || [];
-                      if (!marks.some(iv => iv.sell < 0 && iv.sell !== iv.price)) return [];
+                      const out = iv => iv.sell < 0 || iv.sell > iv.price;
+                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price)) return [];
                       return marks.map((iv, i) => [new Date(iv.start).getTime(),
-                        iv.sell < 0 ? iv.sell : (i > 0 && marks[i - 1].sell < 0 ? 0 : null)]);
+                        out(iv) ? iv.sell : !(i > 0 && out(marks[i - 1])) ? null
+                          : marks[i - 1].sell < 0 ? 0 : Math.min(marks[i - 1].sell, iv.price)]);
             card_mod:
               style: >
                 {#- Framed while the Controller badge says Batterijplan or
@@ -6256,7 +6260,7 @@ views:
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.sell]);
                   - entity: sensor.hbc_energy_prices_data
-                    name: Sell price below 0
+                    name: Sell price outside the bars
                     type: line
                     color: var(--primary-text-color)
                     stroke_width: 2
@@ -6265,12 +6269,14 @@ views:
                     show:
                       legend_value: false
                     data_generator: |
-                      // HBC+ v1.4: the sell line again where it is below 0, in the theme's text colour (white on a dark theme);
-                      // it ends at 0 in the quarter after, so a single quarter shows too
+                      // HBC+ v1.4: the sell line again where it is not over a bar (below 0, or above the buy price), in the theme's text
+                      // colour (white on a dark theme); it ends at 0 or at the bar in the quarter after, so a single quarter shows too
                       const marks = entity.attributes.marks || [];
-                      if (!marks.some(iv => iv.sell < 0 && iv.sell !== iv.price)) return [];
+                      const out = iv => iv.sell < 0 || iv.sell > iv.price;
+                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price)) return [];
                       return marks.map((iv, i) => [new Date(iv.start).getTime(),
-                        iv.sell < 0 ? iv.sell : (i > 0 && marks[i - 1].sell < 0 ? 0 : null)]);
+                        out(iv) ? iv.sell : !(i > 0 && out(marks[i - 1])) ? null
+                          : marks[i - 1].sell < 0 ? 0 : Math.min(marks[i - 1].sell, iv.price)]);
             card_mod:
               style: >
                 {#- Framed while the Controller badge says Batterijplan or
@@ -16933,11 +16939,11 @@ views:
 
               {%- elif st == 'updating' -%}
 
-              <ha-alert alert-type="info" title="Update running, please wait"><br>HBC+ replaces its tabs in Node-RED{{ ' with those of v' ~ r.to_version if r.to_version }} and then checks that they work.<br><br>{{ busy }}<br><br><b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>The result appears here by itself.</ha-alert>
+              <ha-alert alert-type="info" title="Update running, please wait"><br>HBC+ replaces its tabs in Node-RED{{ ' with those of v' ~ r.to_version if r.to_version }} and then checks that they work.<br><br>{{ busy }}<br><br>{{ '<b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>' if not is_state('input_select.marstek_master_battery_mode', 'Full control') }}The result appears here by itself.</ha-alert>
 
               {%- elif st == 'restoring' -%}
 
-              <ha-alert alert-type="info" title="Putting the previous tabs back, please wait"><br>HBC+ puts its previous tabs back in Node-RED and then checks that they work.<br><br>{{ busy }}<br><br><b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>The result appears here by itself.</ha-alert>
+              <ha-alert alert-type="info" title="Putting the previous tabs back, please wait"><br>HBC+ puts its previous tabs back in Node-RED and then checks that they work.<br><br>{{ busy }}<br><br>{{ '<b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>' if not is_state('input_select.marstek_master_battery_mode', 'Full control') }}The result appears here by itself.</ha-alert>
 
               {%- elif st == 'ready' and r.differs | default([]) and not r.hbc_tabs and not r.duplicates -%}
 

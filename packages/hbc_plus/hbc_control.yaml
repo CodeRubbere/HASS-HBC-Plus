@@ -2927,8 +2927,12 @@ shell_command:
   # ---- hbc_flows (v1.4) ----
   # Reads or replaces the HBC+ tabs in Node-RED: see hbc_update_flows.py. Used by the scripts hbc_flows_* below.
   # Only the known commands get through, of the revision only letters and digits, of the version only digits and dots.
+  # Is the script not there (packages in another folder)? Then 'files', which runs every 5 minutes, ends without an error
+  # in the log; the buttons still report it.
   hbc_flows: >-
-    python3 /config/packages/hbc_plus/hbc_update_flows.py
+    sh -c 'f=/config/packages/hbc_plus/hbc_update_flows.py;
+    if [ -f "$f" ]; then exec python3 "$f" "$@"; fi;
+    echo "$f not found" >&2; [ "$1" = files ]' hbc_flows
     {{ 'update --rev ' ~ (rev | default('') | string | regex_replace('[^A-Za-z0-9]', '') or 'none')
          ~ ' --to ' ~ (to | default('') | string | regex_replace('[^0-9.]', '') or 'none') if command | default('') == 'update'
        else 'files' if command | default('') == 'files'
@@ -3007,7 +3011,8 @@ script:
           # only ask for a running control loop when it ran before the update
           beat: &hbc_flows_beat >-
             {{ is_state('input_select.marstek_master_battery_mode', 'Full control') and is_state('binary_sensor.hbc_heartbeat_stale', 'off') }}
-      - if: "{{ is_state('script.hbc_selftest_run', 'on') }}"
+      - &hbc_flows_selftest
+        if: "{{ is_state('script.hbc_selftest_run', 'on') }}"
         then:
           - event: hbc_flows_status
             event_data:
@@ -3135,6 +3140,7 @@ script:
     sequence:
       - condition: template
         value_template: "{{ is_state('script.hbc_flows_update', 'off') }}"
+      - *hbc_flows_selftest
       - variables:
           answer: {}
           beat: *hbc_flows_beat
