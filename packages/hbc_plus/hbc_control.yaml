@@ -1957,13 +1957,13 @@ template:
           message: "{{ trigger.event.data.result.message | default('') if trigger.platform == 'event' else (this.attributes.message | default('')) }}"
           result: "{{ trigger.event.data.result | default({}) if trigger.platform == 'event' else (this.attributes.result | default({})) }}"
           time: "{{ now().isoformat() if trigger.platform == 'event' else (this.attributes.time | default(none)) }}"
-      # version of the backup that 'Put the previous tabs back' would use, or 'no'
+      # what 'Put the previous tabs back' would put back: a version, 'HBC v4.15.1' for the original HBC, or 'no'
       - name: "HBC Node-RED tabs previous"
         unique_id: hbc_node_red_tabs_previous
         icon: mdi:backup-restore
         state: >-
           {%- set r = (trigger.event.data.result | default({})) if trigger.platform == 'event' else {} -%}
-          {{ 'v' ~ r.previous if r.previous | default(none) else 'no' if 'previous' in r else this.state | default('no') }}
+          {{ ('' if (r.previous | string)[:3] == 'HBC' else 'v') ~ r.previous if r.previous | default(none) else 'no' if 'previous' in r else this.state | default('no') }}
 
   # Versions of the files in packages/hbc_plus, read from the folder. Home Assistant loads package files only when it
   # starts: after copying a new release this sensor is ahead of sensor.hbc_package_version until the restart.
@@ -2918,7 +2918,7 @@ script:
 
   hbc_flows_update:
     alias: "HBC+: update the Node-RED tabs"
-    description: "Replaces the HBC+ tabs in Node-RED with those of this release, after script.hbc_flows_check. Makes a backup first, checks the result and puts the previous tabs back when it does not work."
+    description: "Replaces the HBC+ tabs in Node-RED, and those of the original HBC, with those of this release, after script.hbc_flows_check. Makes a backup first, checks the result and puts the previous tabs back when it does not work."
     icon: mdi:sitemap
     mode: single
     sequence:
@@ -2976,11 +2976,11 @@ script:
           - event: hbc_flows_status
             event_data:
               state: updated
-              result: "{{ dict(dict(plan, previous=plan.from_version), **out) }}"
+              result: "{{ dict(dict(plan, previous=plan.from_name), **out) }}"
           - action: logbook.log
             data:
               name: HBC+ Node-RED tabs
-              message: "updated from v{{ plan.from_version }} to v{{ plan.to_version }}"
+              message: "updated from {{ 'v' if plan.from_version }}{{ plan.from_name }} to v{{ plan.to_version }}{{ ', tabs of the original HBC removed' if plan.hbc_tabs }}"
           - stop: "Updated"
       # it did not work: stop the batteries (they keep their last command otherwise) and put the previous tabs back
       - event: hbc_flows_status
@@ -3062,6 +3062,8 @@ script:
       - variables:
           out: *hbc_flows_out
           t0: "{{ now().timestamp() }}"   # a heartbeat after this comes from the tabs just sent
+          # tabs of the original HBC send no heartbeat: with only those back there is nothing to wait for
+          beat: "{{ beat and out.expect | default([]) | count > 0 }}"
       - if: "{{ not out.ok and out.changed == 'no' }}"
         then:
           - event: hbc_flows_status

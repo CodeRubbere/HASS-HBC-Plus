@@ -150,7 +150,7 @@ Draai je al House Battery Control (HBC) van CodeBob? Dan kun je overstappen op H
 - **Packages:** verwijder `house_battery_control.yaml`, hernoem je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml` en voeg de sensoren per fase eraan toe, en kopieer daarna de map `packages/hbc_plus/` ernaast (de `hbc_config.yaml` in deze repository is voor nieuwe installaties; kopieer hem niet over de jouwe). Kopieer `www/hbc-plus/` naar de map `www/` van HA.
 - **Netmeter:** HBC+ heeft ook het vermogen per fase nodig (`sensor.p1_meter_power_phase_1` … `_3`).
 - **Nieuwe vereisten:** MQTT, `UI eXtension`, `fold-entity-row` en `browser_mod`; `node-red-node-smooth` is niet meer nodig.
-- **Flows:** alle HBC-tabbladen worden verwijderd en vervangen door de HBC+-tabbladen; draai nooit beide.
+- **Flows:** alle HBC-tabbladen worden verwijderd en vervangen door de HBC+-tabbladen, met de Node-RED-app via een knop; draai nooit beide.
 - **Dashboard:** een nieuw dashboard met de URL `home-battery-control-plus`.
 
 De overstap duurt ongeveer 45 minuten, en de batterijen blijven op hun eigen firmware tot je weer *Full control* kiest. Stap voor stap: **[Overstappen van HBC](docs/installatie.nl.md#overstappen-van-hbc)** · 🇬🇧 [Migrating from HBC](docs/installation.en.md#migrating-from-hbc).

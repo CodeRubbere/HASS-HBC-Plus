@@ -625,18 +625,20 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 1. Deploy or close open changes in the Node-RED editor. HBC+ only sees what is deployed.
 2. Press **Check Node-RED tabs**. It only reads, and shows the versions, extra copies and anything that stands in the way.
-3. Press **Update Node-RED tabs** and confirm. Without a check, this button does the check first and changes nothing; press it again when the check says *Ready*. It takes up to 5 minutes, usually about one.
+3. Press **Update Node-RED tabs** and confirm. Without a check, this button does the check first and changes nothing; press it again when the check says *Ready*. The button is not there while the tabs are up to date; *Check Node-RED tabs* brings it back when there is something to update. It takes up to 5 minutes, usually about one. *Update running, please wait* and a moving bar stay until it is done; do not restart Home Assistant or Node-RED before that.
 
 | Part | What happens |
 | --- | --- |
 | Your other tabs | Stay, and are not restarted |
+| Tabs of the original HBC (CodeBob) | Go, also when they are disabled. The backup has them |
 | *HA System* server node, passwords and tokens | Stay. Passwords and tokens are not in the backup |
 | Environment variables of an HBC+ tab, a disabled tab | Stay as you set them |
 | Changes you made inside HBC+ tabs | Are replaced. The backup has them, and from the second update with the button on, the check names them |
 
 - **Batteries.** They keep their last command while the tabs restart, as with a deploy by hand.
 - **When it does not work.** The new tabs must report themselves within 2.5 minutes, and the control loop must run if it ran before. Otherwise HBC+ stops the batteries, puts the previous tabs back and sends a notification. If that fails too, the heartbeat fallback hands the batteries to their firmware.
-- **Going back.** *Put the previous tabs back* shows once there is a backup. It restores the HBC+ tabs of the last backup. Other tabs stay as they are now. The packages keep their new version, so HBC+ then reports a version mismatch.
+- **Coming from HBC.** The check names the tabs of the original HBC, and the update replaces them with the HBC+ tabs, also when there are no HBC+ tabs yet. HBC+ recognises them by their name in HBC v4.15.1, with any version number (*Home Battery Master Switch*, *Home Battery PID presets*, *Home Battery Start*, *Strategy Charge*, *Dynamic*, *Full stop*, *Partials*, *Self-consumption*, *Sell* and *Timed*), and by what is in them. A tab of your own with such a name stays. Did you rename an HBC tab? HBC+ does not recognise it then: delete it by hand. Follow [Migrating from HBC](installation.en.md#migrating-from-hbc) for the other steps.
+- **Going back.** *Put the previous tabs back* shows once there is a backup. It restores the HBC+ tabs of the last backup, and the tabs of the original HBC if they were in it. For a full return to HBC, see *Way back to HBC* in [Migrating from HBC](installation.en.md#migrating-from-hbc). Other tabs stay as they are now. The packages keep their new version, so HBC+ then reports a version mismatch.
 - **Backups.** The last five are in `/config/hbc_plus_backup`. They hold all your flows as text, so do not share them without looking.
 
 ### Updating from v1.3

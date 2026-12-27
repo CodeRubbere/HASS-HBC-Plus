@@ -87,6 +87,20 @@ OWN = [{'id': 'owntab', 'type': 'tab', 'label': 'My lights', 'disabled': False, 
        {'id': 'owncfg', 'type': 'mqtt-broker', 'name': 'Broker'}]
 
 
+HBC_LABELS = ['Home Battery Master Switch', 'Home Battery PID presets', 'Home Battery Start - deprecated ',
+              'Home Battery Start v4.15.1'] + [f'Strategy {n} v4.15.1' for n in (
+                  'Partials', 'Charge', 'Dynamic', 'Full stop', 'Self-consumption', 'Sell', 'Timed')]
+
+
+def original_hbc():
+    """The tabs of HBC v4.15.1 (the names of its all-flows-in-one-file.json), each with one node."""
+    out = [{'id': f'hbc{i}', 'type': 'tab', 'label': n, 'disabled': 'deprecated' in n, 'info': '', 'env': []}
+           for i, n in enumerate(HBC_LABELS)]
+    return out + [{'id': f'hbcn{i}', 'type': 'api-current-state', 'z': f'hbc{i}', 'name': 'Read', 'server': 'hbcserver',
+                   'entity_id': 'input_select.house_battery_strategy', 'wires': [[]]} for i in range(len(HBC_LABELS))
+                  ] + [{'id': 'hbcserver', 'type': 'server', 'name': 'Home Assistant', 'enableGlobalContextStore': True}]
+
+
 def second_copy(flows):
     """What a second import in Node-RED adds: every HBC+ tab again, with ids of its own."""
     part = [n for n in flows if n['type'] == 'tab' or n.get('z')]
@@ -265,12 +279,44 @@ class Test(unittest.TestCase):
         self.refused(self.update(), 'backup')
         self.assertEqual(self.nr.posts, [])
 
-    def test_original_hbc(self):
+    def test_renamed_tab(self):
         for n in self.nr.flows:
             if n['type'] == 'tab' and n['label'].startswith('HBC+ Home Battery Start'):
-                n['label'] = 'Home Battery Start v4.2'
+                n['label'] = 'My battery start'
         self.before = copy.deepcopy(self.nr.flows)
         self.refused(self.run_it('check'), 'clash')
+
+    def test_from_the_original_hbc(self):
+        self.nr.flows = start = copy.deepcopy(OWN[:1] + original_hbc() + OWN[1:2])
+        # only the name is like HBC: a tab of the user
+        self.nr.flows += [{'id': 'like', 'type': 'tab', 'label': 'Strategy Charge', 'disabled': False, 'info': '', 'env': []},
+                          {'id': 'like1', 'type': 'inject', 'z': 'like', 'name': 'Car', 'wires': []},
+                          {'id': 'ownlink', 'type': 'link call', 'z': 'owntab', 'name': 'Ask HBC', 'links': ['hbcn5'], 'wires': [[]]}]
+        start = copy.deepcopy(start)
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['from_version'], out['from_name'], out['own_tabs']), ('ready', None, 'HBC v4.15.1', 2), out)
+        self.assertEqual(out['hbc_tabs'], [n.strip() for n in HBC_LABELS])
+        self.assertEqual(out['broken_links'], ['Ask HBC'])
+        out = self.update()
+        self.assertEqual((out['ok'], out['changed'], out['previous'], len(out['expect'])), (True, 'yes', 'HBC v4.15.1', 16), out)
+        self.assertEqual(labels(self.nr.flows), ['My lights'] + labels(REL) + ['Strategy Charge'])
+        self.assertEqual({n['server'] for n in self.nr.flows if n.get('server')}, {'hbcserver'})
+        again = self.run_it('check')
+        self.assertEqual((again['code'], again['hbc_tabs'], again['previous']), ('current', [], 'HBC v4.15.1'))
+        out = self.run_it('restore')
+        self.assertEqual((out['ok'], out['to_version'], out['to_name'], out['expect']), (True, None, 'HBC v4.15.1', []), out)
+        by = lambda f: sorted(f, key=lambda n: n['id'])
+        self.assertEqual(by(self.nr.flows), by(start))
+
+    def test_original_hbc_next_to_hbc_plus(self):
+        self.nr.flows = [n for n in copy.deepcopy(REL)] + original_hbc()
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['from_name'], len(out['hbc_tabs'])), ('ready', VERSION, 11), out)
+        self.assertTrue(self.update()['ok'])
+        self.assertEqual(labels(self.nr.flows), labels(REL))
+        self.assertEqual(self.run_it('check')['code'], 'current')
+        self.assertTrue(self.run_it('restore')['ok'])
+        self.assertEqual(len(labels(self.nr.flows)), 27)
 
     def test_no_tabs_and_newer(self):
         self.nr.flows = self.before = copy.deepcopy(OWN)

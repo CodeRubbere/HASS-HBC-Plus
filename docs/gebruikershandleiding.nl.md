@@ -625,18 +625,20 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 
 1. Deploy of sluit open wijzigingen in de Node-RED-editor. HBC+ ziet alleen wat gedeployd is.
 2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen, en toont de versies, dubbele kopieën en alles wat het bijwerken in de weg staat.
-3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. Zonder controle doet deze knop eerst de controle en wijzigt hij niets; druk er nog een keer op als de controle *Klaar* zegt. Het duurt hooguit 5 minuten, meestal ongeveer één.
+3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. Zonder controle doet deze knop eerst de controle en wijzigt hij niets; druk er nog een keer op als de controle *Klaar* zegt. De knop staat er niet als de tabbladen bij zijn; *Controleer Node-RED-tabbladen* haalt hem terug als er iets bij te werken is. Het duurt hooguit 5 minuten, meestal ongeveer één. *Update bezig, even wachten* en een bewegende balk blijven staan tot het klaar is; herstart Home Assistant en Node-RED niet voor die tijd.
 
 | Onderdeel | Wat er gebeurt |
 | --- | --- |
 | Je andere tabbladen | Blijven staan en starten niet opnieuw |
+| Tabbladen van de oorspronkelijke HBC (CodeBob) | Verdwijnen, ook als ze uitgeschakeld zijn. Ze staan in de back-up |
 | Servernode *HA System*, wachtwoorden en tokens | Blijven. Wachtwoorden en tokens staan niet in de back-up |
 | Omgevingsvariabelen van een HBC+-tabblad, een uitgeschakeld tabblad | Blijven zoals je ze hebt ingesteld |
 | Wijzigingen die je in HBC+-tabbladen maakte | Worden vervangen. Ze staan in de back-up, en vanaf de tweede keer bijwerken met de knop noemt de controle ze |
 
 - **Batterijen.** Ze houden hun laatste commando terwijl de tabbladen herstarten, net als bij een deploy met de hand.
 - **Als het niet lukt.** De nieuwe tabbladen moeten zich binnen 2,5 minuut melden, en de regellus moet draaien als die ervoor ook draaide. Anders stopt HBC+ de batterijen, zet de vorige tabbladen terug en stuurt een melding. Lukt dat ook niet, dan geeft de heartbeat-fallback de batterijen terug aan hun firmware.
-- **Terug.** *Zet de vorige tabbladen terug* verschijnt zodra er een back-up is. Die knop herstelt de HBC+-tabbladen van de laatste back-up. Andere tabbladen blijven zoals ze nu zijn. De packages houden hun nieuwe versie, dus HBC+ meldt dan dat de versies niet bij elkaar passen.
+- **Overstappen van HBC.** De controle noemt de tabbladen van de oorspronkelijke HBC, en het bijwerken vervangt ze door de HBC+-tabbladen, ook als er nog geen HBC+-tabbladen zijn. HBC+ herkent ze aan hun naam in HBC v4.15.1, met elk versienummer (*Home Battery Master Switch*, *Home Battery PID presets*, *Home Battery Start*, *Strategy Charge*, *Dynamic*, *Full stop*, *Partials*, *Self-consumption*, *Sell* en *Timed*), en aan wat erin staat. Een eigen tabblad met zo'n naam blijft staan. Heb je een HBC-tabblad hernoemd? Dan herkent HBC+ het niet: verwijder het met de hand. Volg [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc) voor de andere stappen.
+- **Terug.** *Zet de vorige tabbladen terug* verschijnt zodra er een back-up is. Die knop herstelt de HBC+-tabbladen van de laatste back-up, en de tabbladen van de oorspronkelijke HBC als die erin stonden. Helemaal terug naar HBC? Zie *Terug naar HBC* in [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc). Andere tabbladen blijven zoals ze nu zijn. De packages houden hun nieuwe versie, dus HBC+ meldt dan dat de versies niet bij elkaar passen.
 - **Back-ups.** De laatste vijf staan in `/config/hbc_plus_backup`. Ze bevatten al je flows als leesbare tekst, dus deel ze niet zonder ernaar te kijken.
 
 ### Bijwerken vanaf v1.3

@@ -150,7 +150,7 @@ Already running House Battery Control (HBC) by CodeBob? You can switch to HBC+ w
 - **Packages:** delete `house_battery_control.yaml`, rename your own `house_battery_control_config.yaml` to `hbc_config.yaml` and add the per-phase sensors to it, then copy the folder `packages/hbc_plus/` next to it (the `hbc_config.yaml` in this repository is for new installations; do not copy it over yours). Copy `www/hbc-plus/` into your HA `www/` folder.
 - **Grid meter:** HBC+ also needs per-phase power (`sensor.p1_meter_power_phase_1` … `_3`).
 - **New requirements:** MQTT, `UI eXtension`, `fold-entity-row` and `browser_mod`; `node-red-node-smooth` is no longer needed.
-- **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs; never run both.
+- **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs, with the Node-RED app by a button; never run both.
 - **Dashboard:** a new dashboard with the URL `home-battery-control-plus`.
 
 The switch takes about 45 minutes and the batteries stay on their own firmware until you set *Full control* again. Step by step: **[Migrating from HBC](docs/installation.en.md#migrating-from-hbc)** · 🇳🇱 [Overstappen van HBC](docs/installatie.nl.md#overstappen-van-hbc).

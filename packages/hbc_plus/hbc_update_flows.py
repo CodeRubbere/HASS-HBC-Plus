@@ -19,6 +19,9 @@ What stays: tabs that are not HBC+, the Home Assistant server node, credentials 
 of every HBC+ tab its environment variables and whether it is disabled. Changes inside HBC+ tabs are replaced;
 the backup has them.
 
+The tabs of the original HBC (CodeBob) go as well, also when there are no HBC+ tabs yet: with both, two control loops
+write to the same batteries. A tab counts as such by its exact name and by what is in it (see hbc_tabs).
+
 Only for the Node-RED app (add-on): that one listens on 127.0.0.1:46836 without a login of its own, because
 Home Assistant guards the way in. The address is not documented by the app; when it changes, the script changes
 nothing and says so. Only the Python standard library is used.
@@ -46,6 +49,10 @@ WRITE_TIMEOUT = 30
 OLD_NAMES = {'HBC+ Strategy Dynamic': 'HBC+ Strategy Price',
              'HBC+ Strategy Timed': 'HBC+ Strategy Schedule',
              'HBC+ Strategy Helios (placeholder)': 'HBC+ Strategy Helios'}
+# the tabs of the original HBC, as in the node-red folder of HBC v4.15.1; there with a version or '- deprecated' behind it
+HBC_TAB = re.compile(r'(Home Battery (Master Switch|PID presets|Start)|Strategy (Charge|Dynamic|Full stop|Partials|'
+                     r'Self-consumption|Sell|Timed))(\s+-\s+deprecated)?(\s+v\d+(\.\d+)*)?')
+HBC_INSIDE = ('house_battery_', 'marstek_', 'solution_array')        # each of those tabs has at least one of these
 NO_NODE = {'tab', 'group', 'subflow', 'junction', 'global-config'}   # types that are no installed node
 LAYOUT = {'x', 'y', 'w', 'h'}                                        # moving a node is not a change
 MANUAL = 'Replace the tabs by hand as in the installation guide, Updating HBC+.'
@@ -122,6 +129,21 @@ def tabs_of(nodes):
     return [n for n in nodes if n.get('type') == 'tab']
 
 
+def hbc_tabs(nodes):
+    """The tabs of the original HBC. A tab of the user that only has such a name stays."""
+    tabs = {t['id']: t for t in tabs_of(nodes) if HBC_TAB.fullmatch(str(t.get('label') or '').strip())}
+    text = dict.fromkeys(tabs, '')
+    for n in nodes:
+        if n.get('z') in tabs:
+            text[n['z']] += json.dumps(n)
+    return [t for i, t in tabs.items() if any(s in text[i] for s in HBC_INSIDE)]
+
+
+def named(version, hbc):
+    """What a set of tabs is called: '1.3.2', or 'HBC v4.15.1' when there are only tabs of the original HBC."""
+    return version or (f'HBC v{newest(hbc)}' if newest(hbc) else 'HBC' if hbc else None)
+
+
 def valid(nodes):
     return (isinstance(nodes, list) and nodes and all(isinstance(n, dict) and n.get('id') and n.get('type') for n in nodes)
             and len({n['id'] for n in nodes}) == len(nodes))
@@ -177,12 +199,15 @@ def inside(nodes, tab_ids):
 def swap(live, source, exact=False, names=()):
     """live with its HBC+ tabs replaced by those of source. exact (restore): source as it was, also with copies;
     otherwise each tab takes over the environment variables and the disabled state of the live one. names: more HBC+
-    tabs to take out, for a restore of a release that did not have them."""
-    known = {tab_name(t.get('label')) for t in tabs_of(source)} | set(names)
-    src = {t['id'] for t in tabs_of(source) if tab_name(t.get('label')) in known}
+    tabs to take out, for a restore of a release that did not have them. The tabs of the original HBC in live go; exact
+    puts back those of source."""
+    theirs = {t['id'] for t in hbc_tabs(source)}
+    known = {tab_name(t.get('label')) for t in tabs_of(source) if t['id'] not in theirs} | set(names)
+    src = {t['id'] for t in tabs_of(source) if tab_name(t.get('label')) in known} | theirs
     old_tabs = [t for t in tabs_of(live) if tab_name(t.get('label')) in known]
-    old = {t['id'] for t in old_tabs}
-    if not old_tabs and not exact:
+    plus = {t['id'] for t in old_tabs}
+    old = plus | {t['id'] for t in hbc_tabs(live)}
+    if not old and not exact:
         raise Stop('no_tabs', 'There are no HBC+ tabs in Node-RED yet. Import them once by hand as in the installation '
                               'guide, step 3.')
     keep = [n for n in live if n['id'] not in old and n.get('z') not in old]
@@ -192,8 +217,8 @@ def swap(live, source, exact=False, names=()):
     clash = sorted({have[n['id']].get('label') or have.get(have[n['id']].get('z'), {}).get('label') or n['id']
                     for n in new if n['id'] in have})
     if clash:
-        raise Stop('clash', f'These tabs use the same node ids as HBC+: {", ".join(clash[:5])}. They are of the original '
-                            'HBC, or a renamed HBC+ tab. Follow Migrating from HBC in the installation guide, or give '
+        raise Stop('clash', f'These tabs use the same node ids as HBC+: {", ".join(clash[:5])}. They are renamed '
+                            'tabs of the original HBC or of HBC+. Follow Migrating from HBC in the installation guide, or give '
                             'the tab its HBC+ name back.', detail=', '.join(clash[:5]))
 
     if not exact:
@@ -211,22 +236,23 @@ def swap(live, source, exact=False, names=()):
             merged = [env.get(e['name'], e) for e in t.get('env') or []] + [e for k, e in env.items() if k not in names]
             if merged:
                 t['env'] = copy.deepcopy(merged)
-        # the Home Assistant server the live HBC+ tabs use; without one, the only one there is
+        # the Home Assistant server the live HBC+ tabs use, or those of the original HBC; without one, the only one there is
         servers = [n['id'] for n in keep if n['type'] == 'server']
-        used = [n['server'] for n in inside(live, old) if n.get('server') in servers]
+        used = ([n['server'] for n in inside(live, plus) if n.get('server') in servers]
+                or [n['server'] for n in inside(live, old) if n.get('server') in servers])
         server = max(sorted(set(used)), key=used.count) if used else servers[0] if len(servers) == 1 else None
         if not server:
             raise Stop('server', 'The HBC+ tabs have no working Home Assistant server node, and it is not clear which '
                                  f'one to use ({len(servers)} found). {MANUAL}')
-        theirs = {n['id'] for n in source if n['type'] == 'server'}
+        release_servers = {n['id'] for n in source if n['type'] == 'server'}
         for n in new:
-            if n.get('server') in theirs:
+            if n.get('server') in release_servers:
                 n['server'] = server
         # other config nodes of the release that Node-RED does not have yet (global-config: only export information)
         new += [copy.deepcopy(n) for n in source if not n.get('z') and n['id'] not in have
                 and n['type'] not in ('tab', 'server', 'global-config')]
 
-    # the new tabs take the place of the first HBC+ tab
+    # the new tabs take the place of the first tab that goes
     at = next((i for i, n in enumerate(live) if n['id'] in old), None)
     at = len(keep) if at is None else len([n for n in live[:at] if n['id'] in have])
     return keep[:at] + new + keep[at:], old_tabs
@@ -271,13 +297,14 @@ def backups(folder, kind):
 
 
 def previous(folder, live, names):
-    """Version of the newest backup when its HBC+ tabs differ from the live ones: there is something to go back to."""
+    """What the newest backup has (see named) when its tabs differ from the live ones: there is something to go back to."""
     try:
         with open(os.path.join(folder, backups(folder, 'before')[0]), encoding='utf-8') as f:
             old = json.load(f)
-        a, b = ({n['id']: content(n) for n in inside(x, {t['id'] for t in tabs_of(x) if tab_name(t.get('label')) in names})}
+        a, b = ({n['id']: content(n) for n in inside(x, {t['id'] for t in tabs_of(x) if tab_name(t.get('label')) in names}
+                                                     | {t['id'] for t in hbc_tabs(x)})}
                 for x in (old['flows'], live))
-        return old.get('hbc_version') if a != b else None
+        return named(old.get('hbc_version'), hbc_tabs(old['flows'])) if a != b else None
     except (IndexError, OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
 
@@ -350,6 +377,7 @@ def plan(a):
         raise Stop('unreachable', f'Node-RED returned flows that cannot be read. {MANUAL}')
     names = {tab_name(t.get('label')) for t in tabs_of(release)}
     new, old_tabs = swap(live, release)
+    hbc = hbc_tabs(live)
     to, frm = newest(tabs_of(release)), newest(old_tabs)
     if frm and ver(frm) > ver(to):
         raise Stop('older', f'Node-RED has HBC+ v{frm}, which is newer than the v{to} in packages/hbc_plus. Copy the '
@@ -374,9 +402,10 @@ def plan(a):
     mine = {n['id']: n for n in new if n['id'] in was and n['type'] in ('link out', 'link call')}
     broken = sorted({n.get('name') or n['type'] for n in mine.values() if set(n.get('links') or []) & gone
                      and tab_name(next((t.get('label') for t in tabs_of(new) if t['id'] == n.get('z')), '')) not in names})
-    info = dict(rev=rev, from_version=frm, to_version=to, current=current,
+    info = dict(rev=rev, from_version=frm, from_name=named(frm, hbc), to_version=to, current=current,
+                hbc_tabs=[str(t['label']).strip() for t in hbc],
                 duplicates=[{'name': k, 'count': c} for k, c in sorted(count.items()) if c > 1],
-                added=sorted(names - set(count)), tabs=len(names), own_tabs=len(tabs_of(live)) - len(old_tabs),
+                added=sorted(names - set(count)), tabs=len(names), own_tabs=len(tabs_of(live)) - len(old_tabs) - len(hbc),
                 own_changes=(changes or [])[:20],
                 own_changes_known=changes is not None,
                 expect=expected(new, names), no_global=no_global, broken_links=broken[:5],
@@ -387,6 +416,8 @@ def plan(a):
 def check(a):
     _, _, _, info = plan(a)
     msg = (f'The HBC+ tabs in Node-RED are up to date (v{info["to_version"]}).' if info['current']
+           else f'Ready to install the HBC+ tabs v{info["to_version"]}. The tabs of the original HBC go: '
+                f'{", ".join(info["hbc_tabs"])}.' if info['hbc_tabs']
            else f'The tabs are v{info["to_version"]} already, but not the same as in the release. Replacing puts them back.'
            if info['from_version'] == info['to_version']
            else f'Ready to replace the HBC+ tabs: v{info["from_version"] or "?"} to v{info["to_version"]}.')
@@ -409,7 +440,7 @@ def update(a):
     if info['current']:
         return dict(ok=True, code='current', message='The HBC+ tabs were up to date already.', changed='no', **info)
     path = save(a.backups, 'before', live, info['from_version'])
-    info.update(backup=os.path.basename(path), previous=info['from_version'])
+    info.update(backup=os.path.basename(path), previous=info['from_name'])
     if send(a.url, new, info['rev']) is None:
         raise Stop('unconfirmed', 'Node-RED did not confirm the new tabs.', 'unknown', **info)
     remember(a.backups, new, names)
@@ -431,7 +462,9 @@ def restore(a):
     live, rev = get_flows(a.url)
     names = {tab_name(t.get('label')) for t in tabs_of(load_release(a.release))}
     hbc = {t['id'] for t in tabs_of(nodes) if tab_name(t.get('label')) in names}
-    # only the HBC+ tabs of the backup: changes to other tabs since then stay
+    theirs = hbc_tabs(nodes)
+    hbc |= {t['id'] for t in theirs}
+    # only the tabs of HBC+ and the original HBC in the backup: changes to other tabs since then stay
     new, old_tabs = swap(live, inside(nodes, hbc), exact=True, names=names)
     servers = {n['id'] for n in new if n['type'] == 'server'}
     if any(n.get('server') and n['server'] not in servers for n in inside(new, hbc)):
@@ -441,13 +474,15 @@ def restore(a):
         raise Stop('types', f'Node-RED does not have these node types any more: {", ".join(lacking)}. Nothing was changed.',
                    detail=', '.join(lacking))
     info = dict(from_version=newest(old_tabs), to_version=old.get('hbc_version'), backup=files[0],
+                to_name=named(old.get('hbc_version'), theirs), hbc_tabs=[str(t['label']).strip() for t in theirs],
                 expect=expected(new, names), previous=None)
     if not a.failed:
         save(a.backups, 'replaced', live, info['from_version'])
     if send(a.url, new, rev) is None:
         raise Stop('unconfirmed', 'Node-RED did not confirm the previous tabs.', 'unknown', **info)
     remember(a.backups, new, names)
-    return dict(ok=True, code='sent', message=f'Node-RED has the previous tabs again (v{info["to_version"]}).',
+    return dict(ok=True, code='sent', message=f'Node-RED has the previous tabs again '
+                f'({"v" if info["to_version"] else ""}{info["to_name"] or "?"}).',
                 changed='yes', **info)
 
 

@@ -10,7 +10,8 @@ A minor release: every part has the new version.
 ### Added
 - **Update the Node-RED tabs with a button** — *Check Node-RED tabs*, *Update Node-RED tabs* and *Put the previous tabs back* on the
   *Setup* view. The update makes a backup, replaces every HBC+ tab in one request, removes extra copies, checks that the new tabs
-  work and otherwise puts the previous ones back. Other tabs, the server node, credentials and the environment variables of the
+  work and otherwise puts the previous ones back. It also removes the tabs of the original HBC (CodeBob), so it can do the Node-RED
+  part of a migration. Other tabs, the server node, credentials and the environment variables of the
   HBC+ tabs stay. Only with the Node-RED app in Home Assistant. New `hbc_update_flows.py` and a copy of `hbc-plus-all-flows.json` in
   `packages/hbc_plus/`; scripts `hbc_flows_check`, `hbc_flows_update` and `hbc_flows_restore`, `shell_command.hbc_flows` and two
   sensors in `hbc_control.yaml`. The hints of *HBC+ health* name the button.

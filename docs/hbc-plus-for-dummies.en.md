@@ -152,7 +152,7 @@ Already using HBC by CodeBob? You do not start over: your settings carry over. I
 1. **Back up**, write down your PID values, and set *Master Battery Mode* to *Marstek control* so the batteries run on their own while you switch.
 2. In `packages/`: **delete** `house_battery_control.yaml`, **rename** your own `house_battery_control_config.yaml` to `hbc_config.yaml`, and add the three per-phase sensors to it (copy them from option A in the `hbc_config.yaml` of the zip). Do *not* copy the zip's `hbc_config.yaml` over yours.
 3. Copy the folder `hbc_plus/` into `packages/` and `www/hbc-plus/` into `www/`, as in step 3 above.
-4. In Node-RED, **delete every HBC tab**, then import the HBC+ flows as in step 4. Never run HBC and HBC+ together.
+4. In Node-RED, **delete every HBC tab**, then import the HBC+ flows as in step 4. With the Node-RED app a button does both: make the dashboard first (step 5), then press *Check Node-RED tabs* and *Update Node-RED tabs* on the *Setup* view. Never run HBC and HBC+ together.
 5. Make the new dashboard as in step 5 (keep the old HBC dashboard until the new one works).
 6. Do step 6, then press **HBC+**.
 

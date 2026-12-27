@@ -16597,6 +16597,12 @@ views:
 
               {%- set todo = want != '' and (old or state_attr('sensor.hbc_health', 'duplicate_tabs')) -%}
 
+              {#- running: since when. An update that puts the previous tabs back is still the update script. -#}
+
+              {%- set t0 = as_timestamp(state_attr('script.hbc_flows_update' if is_state('script.hbc_flows_update', 'on') else 'script.hbc_flows_restore', 'last_triggered'), as_timestamp(now())) -%}
+
+              {%- set busy = '<b>Gestart:</b> <font color="grey">' ~ (t0 | timestamp_custom('%H:%M')) ~ ' · duurt meestal ongeveer 1 minuut, hooguit 5</font>' -%}
+
               {%- set dash = '1.4.0' -%}
 
               {%- set run = files.hbc_control | default('?', true) -%}
@@ -16613,19 +16619,23 @@ views:
 
               {%- elif st == 'checking' -%}
 
-              <ha-alert alert-type="info" title="Node-RED-tabbladen worden gecontroleerd…"></ha-alert>
+              <ha-alert alert-type="info" title="Controle bezig, even wachten"><br>HBC+ leest de Node-RED-tabbladen. Er verandert niets. De uitslag verschijnt hier vanzelf.</ha-alert>
 
               {%- elif st == 'updating' -%}
 
-              <ha-alert alert-type="info" title="Node-RED-tabbladen worden bijgewerkt…"><br>Dit duurt hooguit 5 minuten. Laat Home Assistant en Node-RED aan staan.</ha-alert>
+              <ha-alert alert-type="info" title="Update bezig, even wachten"><br>HBC+ vervangt zijn tabbladen in Node-RED{{ ' door die van v' ~ r.to_version if r.to_version }} en controleert daarna of ze werken.<br>{{ busy }}<br><b>Tot het klaar is:</b> herstart Home Assistant en Node-RED niet en doe geen deploy in Node-RED.<br>De uitslag verschijnt hier vanzelf.</ha-alert>
 
               {%- elif st == 'restoring' -%}
 
-              <ha-alert alert-type="info" title="De vorige tabbladen worden teruggezet…"><br>Dit duurt hooguit 5 minuten. Laat Home Assistant en Node-RED aan staan.</ha-alert>
+              <ha-alert alert-type="info" title="Vorige tabbladen worden teruggezet, even wachten"><br>HBC+ zet zijn vorige tabbladen terug in Node-RED en controleert daarna of ze werken.<br>{{ busy }}<br><b>Tot het klaar is:</b> herstart Home Assistant en Node-RED niet en doe geen deploy in Node-RED.<br>De uitslag verschijnt hier vanzelf.</ha-alert>
 
               {%- elif st == 'ready' -%}
 
-              <ha-alert alert-type="info" title="Klaar om de Node-RED-tabbladen bij te werken"><br><b>Versie:</b> <font color="grey">{{ r.from_version | default('?', true) }} → {{ r.to_version }}</font><br><b>Blijft:</b> <font color="grey">je andere tabbladen ({{ r.own_tabs }}), de servernode en de instellingen van de HBC+-tabbladen</font>
+              <ha-alert alert-type="info" title="Klaar om de Node-RED-tabbladen bij te werken"><br><b>Versie:</b> <font color="grey">{{ r.from_name | default(r.from_version, true) | default('?', true) }} → {{ 'HBC+ v' if r.hbc_tabs and not r.from_version }}{{ r.to_version }}</font><br><b>Blijft:</b> <font color="grey">je andere tabbladen ({{ r.own_tabs }}), de servernode en de instellingen van de HBC+-tabbladen</font>
+
+              {%- if r.hbc_tabs %}<br><b>Tabbladen van de oorspronkelijke HBC die verdwijnen:</b> <font color="grey">{{ r.hbc_tabs | join(', ') | e }}. Ze staan in de back-up.</font>{% endif -%}
+
+              {%- if r.hbc_tabs and not r.from_version and is_state('input_select.marstek_master_battery_mode', 'Full control') %}<br>⚠️ Druk eerst op <b>Batterij</b> onder <i>Controller</i> op het Overzicht, en rond de stappen van <i>Overstappen van HBC</i> af voordat je teruggaat naar <b>HBC+</b>{% endif -%}
 
               {%- if r.duplicates %}<br><b>Dubbele kopieën die verdwijnen:</b> <font color="grey">{{ r.duplicates | map(attribute='name') | map('replace', 'HBC+ ', '') | join(', ') }}</font>{% endif -%}
 
@@ -16639,7 +16649,7 @@ views:
 
               {%- elif st in ['blocked', 'failed', 'interrupted'] or code == 'rolled_back' -%}
 
-              {%- set text = {'unreachable': 'Home Assistant kan de Node-RED-app niet bereiken (' ~ d ~ '). Draait die? Deze knop werkt alleen met de Node-RED-app in Home Assistant. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'no_release': 'hbc-plus-all-flows.json ontbreekt of is beschadigd. Kopieer de hele map packages/hbc_plus van de release opnieuw.', 'no_script': 'hbc_update_flows.py gaf geen antwoord. Staat de hele map packages/hbc_plus van deze release in /config/packages? Zie het logboek van Home Assistant.', 'no_tabs': 'Er staan nog geen HBC+-tabbladen in Node-RED. Importeer ze één keer met de hand, zie stap 3 van de installatiehandleiding.', 'older': 'Node-RED heeft nieuwere tabbladen dan packages/hbc_plus (' ~ d ~ '). Kopieer eerst de map packages/hbc_plus van de nieuwste release.', 'types': 'Node-RED mist deze soorten nodes: ' ~ d ~ '. Installeer ze eerst, anders start Node-RED geen enkele flow.', 'clash': 'Deze tabbladen gebruiken dezelfde node-ids als HBC+: ' ~ d ~ '. Ze zijn van de oorspronkelijke HBC, of het zijn hernoemde HBC+-tabbladen. Zie Overstappen van HBC in de installatiehandleiding, of geef het tabblad zijn HBC+-naam terug.', 'server': 'Het is niet duidelijk welke Home Assistant-servernode de HBC+-tabbladen moeten gebruiken. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'backup': 'De back-up in /config/hbc_plus_backup lukte niet (' ~ d ~ ').', 'no_backup': 'Er is geen bruikbare back-up in /config/hbc_plus_backup.', 'changed': 'De flows in Node-RED zijn intussen gewijzigd. Druk opnieuw op <b>Controleer Node-RED-tabbladen</b>.', 'files_changed': 'De bestanden in packages/hbc_plus zijn gewijzigd sinds de controle. Druk opnieuw op <b>Controleer Node-RED-tabbladen</b>.', 'restart': 'De nieuwe packagebestanden staan in de map, maar Home Assistant heeft ze nog niet geladen. Herstart eerst Home Assistant.', 'refused': 'Node-RED weigerde de nieuwe tabbladen. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'selftest': 'De zelftest loopt. Probeer het opnieuw als die klaar is.', 'rolled_back': 'De nieuwe tabbladen kwamen niet binnen 2,5 minuut op gang. De vorige tabbladen staan terug en werken.', 'failed': 'De tabbladen kwamen niet binnen 2,5 minuut op gang. De batterijen kregen het commando om te stoppen. Open Node-RED en bekijk het logboek. De back-ups staan in /config/hbc_plus_backup.'} -%}
+              {%- set text = {'unreachable': 'Home Assistant kan de Node-RED-app niet bereiken (' ~ d ~ '). Draait die? Deze knop werkt alleen met de Node-RED-app in Home Assistant. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'no_release': 'hbc-plus-all-flows.json ontbreekt of is beschadigd. Kopieer de hele map packages/hbc_plus van de release opnieuw.', 'no_script': 'hbc_update_flows.py gaf geen antwoord. Staat de hele map packages/hbc_plus van deze release in /config/packages? Zie het logboek van Home Assistant.', 'no_tabs': 'Er staan nog geen HBC+-tabbladen in Node-RED. Importeer ze één keer met de hand, zie stap 3 van de installatiehandleiding.', 'older': 'Node-RED heeft nieuwere tabbladen dan packages/hbc_plus (' ~ d ~ '). Kopieer eerst de map packages/hbc_plus van de nieuwste release.', 'types': 'Node-RED mist deze soorten nodes: ' ~ d ~ '. Installeer ze eerst, anders start Node-RED geen enkele flow.', 'clash': 'Deze tabbladen gebruiken dezelfde node-ids als HBC+: ' ~ d ~ '. Het zijn hernoemde tabbladen van de oorspronkelijke HBC of van HBC+. Zie Overstappen van HBC in de installatiehandleiding, of geef het tabblad zijn HBC+-naam terug.', 'server': 'Het is niet duidelijk welke Home Assistant-servernode de HBC+-tabbladen moeten gebruiken. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'backup': 'De back-up in /config/hbc_plus_backup lukte niet (' ~ d ~ ').', 'no_backup': 'Er is geen bruikbare back-up in /config/hbc_plus_backup.', 'changed': 'De flows in Node-RED zijn intussen gewijzigd. Druk opnieuw op <b>Controleer Node-RED-tabbladen</b>.', 'files_changed': 'De bestanden in packages/hbc_plus zijn gewijzigd sinds de controle. Druk opnieuw op <b>Controleer Node-RED-tabbladen</b>.', 'restart': 'De nieuwe packagebestanden staan in de map, maar Home Assistant heeft ze nog niet geladen. Herstart eerst Home Assistant.', 'refused': 'Node-RED weigerde de nieuwe tabbladen. Vervang de tabbladen met de hand, zie HBC+ bijwerken in de installatiehandleiding.', 'selftest': 'De zelftest loopt. Probeer het opnieuw als die klaar is.', 'rolled_back': 'De nieuwe tabbladen kwamen niet binnen 2,5 minuut op gang. De vorige tabbladen staan terug en werken.', 'failed': 'De tabbladen kwamen niet binnen 2,5 minuut op gang. De batterijen kregen het commando om te stoppen. Open Node-RED en bekijk het logboek. De back-ups staan in /config/hbc_plus_backup.'} -%}
 
               <ha-alert alert-type="{{ 'error' if st == 'failed' else 'warning' }}" title="{{ 'Bijwerken onderbroken' if st == 'interrupted' else 'Niet bijgewerkt: de vorige tabbladen staan terug' if code == 'rolled_back' else 'De Node-RED-tabbladen vragen je aandacht' if st == 'failed' else 'Er is niets gewijzigd' }}"><br>{{ 'Home Assistant startte opnieuw tijdens het bijwerken. Druk op <b>Controleer Node-RED-tabbladen</b> om te zien welke tabbladen Node-RED heeft.' if st == 'interrupted' else text.get(code, r.message | default('') | e) }}<br><small>{{ when }}</small></ha-alert>
 
@@ -16653,13 +16663,34 @@ views:
 
               {%- elif st == 'restored' -%}
 
-              <ha-alert alert-type="success" title="De vorige Node-RED-tabbladen staan terug (v{{ r.to_version }})"><br><small>{{ when }}</small></ha-alert>
+              <ha-alert alert-type="success" title="De vorige Node-RED-tabbladen staan terug ({{ r.to_name if r.to_name and not r.to_version else 'v' ~ r.to_version }})"><br><small>{{ when }}</small></ha-alert>
 
               {%- elif st == 'current' -%}
 
               <ha-alert alert-type="success" title="De Node-RED-tabbladen zijn actueel"><br><small>{{ when }}</small></ha-alert>
 
               {%- endif -%}
+            # while a check, an update or a restore runs: a moving bar under the message
+            card_mod:
+              style: |
+                {% if states('sensor.hbc_node_red_tabs_update') in ['checking', 'updating', 'restoring'] %}
+                ha-card::after {
+                  content: '';
+                  display: block;
+                  height: 6px;
+                  margin: 0 3px 4px;
+                  border-radius: 3px;
+                  background: linear-gradient(90deg, transparent, var(--info-color), transparent) no-repeat 0 0 / 40% 100%,
+                    rgba(var(--rgb-primary-text-color), 0.12);
+                  animation: hbc-busy 1.6s ease-in-out infinite alternate;
+                }
+                @keyframes hbc-busy {
+                  to { background-position: 100% 0, 0 0; }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                  ha-card::after { animation-duration: 8s; }
+                }
+                {% endif %}
           - type: tile
             entity: sensor.hbc_package_version
             name: Herstart Home Assistant
@@ -16740,16 +16771,16 @@ views:
               perform_action: script.hbc_flows_update
               confirmation:
                 text: >-
-                  Alle HBC+-tabbladen in Node-RED vervangen? Deploy of sluit eerst open
-                  wijzigingen in de Node-RED-editor. HBC+ maakt een back-up en stuurt de
+                  Alle HBC+-tabbladen in Node-RED vervangen, en die van de oorspronkelijke
+                  HBC verwijderen als die er zijn? Deploy of sluit eerst open wijzigingen in de Node-RED-editor. HBC+ maakt een back-up en stuurt de
                   batterijen even niet aan.
             icon_tap_action:
               action: perform-action
               perform_action: script.hbc_flows_update
               confirmation:
                 text: >-
-                  Alle HBC+-tabbladen in Node-RED vervangen? Deploy of sluit eerst open
-                  wijzigingen in de Node-RED-editor. HBC+ maakt een back-up en stuurt de
+                  Alle HBC+-tabbladen in Node-RED vervangen, en die van de oorspronkelijke
+                  HBC verwijderen als die er zijn? Deploy of sluit eerst open wijzigingen in de Node-RED-editor. HBC+ maakt een back-up en stuurt de
                   batterijen even niet aan.
             visibility:
               - condition: state
@@ -16770,7 +16801,8 @@ views:
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
           # Update without a check: does the check first, which changes nothing. When there is something to update,
-          # the tile above takes its place.
+          # the tile above takes its place. Hidden when the last check or update found the tabs up to date: 'Check' stays, and
+          # brings the update back when there is one.
           - type: tile
             entity: script.hbc_flows_update
             name: Werk Node-RED-tabbladen bij
@@ -16798,7 +16830,10 @@ views:
                 state: 'off'
               - condition: state
                 entity: sensor.hbc_node_red_tabs_update
-                state_not: ready
+                state_not:
+                  - ready
+                  - current
+                  - updated
             card_mod:
               style: |
                 ha-card {
@@ -16818,15 +16853,15 @@ views:
               perform_action: script.hbc_flows_restore
               confirmation:
                 text: >-
-                  De HBC+-tabbladen van de laatste back-up terugzetten in Node-RED? Je
-                  andere tabbladen blijven zoals ze nu zijn.
+                  De tabbladen van HBC+ en de oorspronkelijke HBC uit de laatste back-up
+                  terugzetten in Node-RED? Je andere tabbladen blijven zoals ze nu zijn.
             icon_tap_action:
               action: perform-action
               perform_action: script.hbc_flows_restore
               confirmation:
                 text: >-
-                  De HBC+-tabbladen van de laatste back-up terugzetten in Node-RED? Je
-                  andere tabbladen blijven zoals ze nu zijn.
+                  De tabbladen van HBC+ en de oorspronkelijke HBC uit de laatste back-up
+                  terugzetten in Node-RED? Je andere tabbladen blijven zoals ze nu zijn.
             visibility:
               - condition: state
                 entity: script.hbc_flows_check

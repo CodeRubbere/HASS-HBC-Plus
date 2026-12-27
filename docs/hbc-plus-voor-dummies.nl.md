@@ -152,7 +152,7 @@ Gebruik je al HBC van CodeBob? Dan begin je niet opnieuw: je instellingen gaan m
 1. **Maak een back-up**, schrijf je PID-waarden op en zet *Master Battery Mode* op *Marstek control*, zodat de batterijen zelfstandig draaien terwijl je overstapt.
 2. In `packages/`: **verwijder** `house_battery_control.yaml`, **hernoem** je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml` en zet de drie sensors per fase erin (kopieer ze uit optie A van de `hbc_config.yaml` in de zip). Kopieer de `hbc_config.yaml` uit de zip *niet* over de jouwe heen.
 3. Kopieer de map `hbc_plus/` naar `packages/` en `www/hbc-plus/` naar `www/`, zoals in stap 3 hierboven.
-4. **Verwijder in Node-RED elk HBC-tabblad** en importeer daarna de HBC+-flows zoals in stap 4. Laat HBC en HBC+ nooit tegelijk draaien.
+4. **Verwijder in Node-RED elk HBC-tabblad** en importeer daarna de HBC+-flows zoals in stap 4. Met de Node-RED-app doet een knop allebei: maak eerst het dashboard (stap 5) en druk dan op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en *Werk Node-RED-tabbladen bij*. Laat HBC en HBC+ nooit tegelijk draaien.
 5. Maak het nieuwe dashboard zoals in stap 5 (houd het oude HBC-dashboard tot het nieuwe werkt).
 6. Doe stap 6 en druk dan op **HBC+**.
 
