@@ -2681,6 +2681,8 @@ views:
                   style: >
                     ha-card { background: none !important; border: none
                     !important; box-shadow: none !important; }
+
+                    .apexcharts-tooltip-series-group-3 { display: none !important; }
                 header:
                   show: false
                 graph_span: 48h
@@ -2701,11 +2703,13 @@ views:
                         }
                       - '#000000'
                       - '#9c27b0'
+                      - var(--primary-text-color)
                   markers:
                     size:
                       - 0
                       - 0
                       - 2.5
+                      - 0
                     strokeWidth: 0
                     hover:
                       sizeOffset: 0
@@ -2901,6 +2905,22 @@ views:
 
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.neg === 'export' ? -1.5 : null]);
+                  - entity: sensor.hbc_energy_prices_data
+                    name: Sell price below 0
+                    type: line
+                    color: var(--primary-text-color)
+                    stroke_width: 2
+                    curve: stepline
+                    float_precision: 1
+                    show:
+                      legend_value: false
+                    data_generator: |
+                      // HBC+ v1.4: the sell line again where it is below 0, in the theme's text colour (white on a dark theme);
+                      // it ends at 0 in the quarter after, so a single quarter shows too
+                      const marks = entity.attributes.marks || [];
+                      if (!marks.some(iv => iv.sell < 0 && iv.sell !== iv.price)) return [];
+                      return marks.map((iv, i) => [new Date(iv.start).getTime(),
+                        iv.sell < 0 ? iv.sell : (i > 0 && marks[i - 1].sell < 0 ? 0 : null)]);
             card_mod:
               style: |
                 {#- Framed while the Controller badge says HBC+ steers -#}
@@ -3037,6 +3057,8 @@ views:
                   style: >
                     ha-card { background: none !important; border: none
                     !important; box-shadow: none !important; }
+
+                    .apexcharts-tooltip-series-group-2 { display: none !important; }
                 header:
                   show: false
                 graph_span: 48h
@@ -3056,6 +3078,7 @@ views:
                           return ((window.hbcBarColours || {}).ext || {})[x] || '#9e9e9e';
                         }
                       - '#000000'
+                      - var(--primary-text-color)
                   noData:
                     text: No Data Available
                     align: center
@@ -3077,7 +3100,7 @@ views:
                     formatter: |
                       EVAL:function (name) {
                         const i = String(name).indexOf(':');
-                        return i < 0 ? name : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
+                        return i < 0 ? '' : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
                       }
                   xaxis:
                     type: datetime
@@ -3295,6 +3318,22 @@ views:
 
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.sell]);
+                  - entity: sensor.hbc_energy_prices_data
+                    name: Sell price below 0
+                    type: line
+                    color: var(--primary-text-color)
+                    stroke_width: 2
+                    curve: stepline
+                    float_precision: 1
+                    show:
+                      legend_value: false
+                    data_generator: |
+                      // HBC+ v1.4: the sell line again where it is below 0, in the theme's text colour (white on a dark theme);
+                      // it ends at 0 in the quarter after, so a single quarter shows too
+                      const marks = entity.attributes.marks || [];
+                      if (!marks.some(iv => iv.sell < 0 && iv.sell !== iv.price)) return [];
+                      return marks.map((iv, i) => [new Date(iv.start).getTime(),
+                        iv.sell < 0 ? iv.sell : (i > 0 && marks[i - 1].sell < 0 ? 0 : null)]);
             card_mod:
               style: >
                 {#- Framed while the Controller badge says Batterijplan or
@@ -5955,6 +5994,8 @@ views:
                   style: >
                     ha-card { background: none !important; border: none
                     !important; box-shadow: none !important; }
+
+                    .apexcharts-tooltip-series-group-2 { display: none !important; }
                 header:
                   show: false
                 graph_span: 48h
@@ -5974,6 +6015,7 @@ views:
                           return ((window.hbcBarColours || {}).ext || {})[x] || '#9e9e9e';
                         }
                       - '#000000'
+                      - var(--primary-text-color)
                   noData:
                     text: No Data Available
                     align: center
@@ -5995,7 +6037,7 @@ views:
                     formatter: |
                       EVAL:function (name) {
                         const i = String(name).indexOf(':');
-                        return i < 0 ? name : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
+                        return i < 0 ? '' : '<b>' + name.slice(0, i + 1) + '</b>' + name.slice(i + 1);
                       }
                   xaxis:
                     type: datetime
@@ -6213,6 +6255,22 @@ views:
 
                       return marks.map(iv => [new Date(iv.start).getTime(),
                       iv.sell]);
+                  - entity: sensor.hbc_energy_prices_data
+                    name: Sell price below 0
+                    type: line
+                    color: var(--primary-text-color)
+                    stroke_width: 2
+                    curve: stepline
+                    float_precision: 1
+                    show:
+                      legend_value: false
+                    data_generator: |
+                      // HBC+ v1.4: the sell line again where it is below 0, in the theme's text colour (white on a dark theme);
+                      // it ends at 0 in the quarter after, so a single quarter shows too
+                      const marks = entity.attributes.marks || [];
+                      if (!marks.some(iv => iv.sell < 0 && iv.sell !== iv.price)) return [];
+                      return marks.map((iv, i) => [new Date(iv.start).getTime(),
+                        iv.sell < 0 ? iv.sell : (i > 0 && marks[i - 1].sell < 0 ? 0 : null)]);
             card_mod:
               style: >
                 {#- Framed while the Controller badge says Batterijplan or
