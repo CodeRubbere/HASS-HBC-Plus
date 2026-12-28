@@ -2620,6 +2620,19 @@ views:
           - type: heading
             heading: Strategie
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_control_state
+                show_state: true
+                show_icon: true
+                state_content: state
+                color: primary
+                visibility:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state: Full control
+                tap_action:
+                  action: none
             tap_action:
               action: fire-dom-event
               browser_mod:
@@ -2635,9 +2648,9 @@ views:
                       **Wat er nu actief is.**
 
 
-                      De badge **Strategie** bovenaan toont de strategie die nu
-                      actief is. Met Schedule of Price is dat de strategie van
-                      de huidige periode.
+                      De badge **Strategie** bovenaan en de naam rechts van deze
+                      kop tonen de strategie die nu actief is. Met Schedule of
+                      Price is dat de strategie van de huidige periode.
 
 
                       Daaronder toont de prijsgrafiek de prijzen van vandaag en

@@ -73,6 +73,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   prijsbewaking.
 - **Dashboard: externe controller naast *Control mode*** — met control mode *External* staat de gekozen controller (*HELIOS* of
   *Batterijplan*) rechts van de kop *Control mode*.
+- **Dashboard: actieve strategie naast *Strategie*** — bij *Full control* staat de strategie die nu draait rechts van de kop
+  *Strategie*, met dezelfde naam als de badge *Strategie* bovenaan.
 - **Batterijrendement: eenvoudiger onderdeel** — één statusvak en één kaart. De tabel per batterij is weg: de kaart van elke batterij
   toont haar rendement met de energie erin en eruit, en het statusvak toont het totaal en legt een ⚠️ uit. *Voorgesteld minimaal
   prijsverschil* met *Overnemen* verschijnt alleen als het voorstel afwijkt van je instelling.

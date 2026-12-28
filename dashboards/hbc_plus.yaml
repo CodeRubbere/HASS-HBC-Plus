@@ -2608,6 +2608,19 @@ views:
           - type: heading
             heading: Strategy
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.hbc_control_state
+                show_state: true
+                show_icon: true
+                state_content: state
+                color: primary
+                visibility:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state: Full control
+                tap_action:
+                  action: none
             tap_action:
               action: fire-dom-event
               browser_mod:
@@ -2623,9 +2636,10 @@ views:
                       **What runs now.**
 
 
-                      The **Strategy** badge at the top shows the mode the
-                      batteries run right now. With Schedule or Price, that is
-                      the mode of the current period.
+                      The **Strategy** badge at the top and the name on the
+                      right of this heading show the mode the batteries run
+                      right now. With Schedule or Price, that is the mode of the
+                      current period.
 
 
                       Below, the price chart shows today's and tomorrow's prices

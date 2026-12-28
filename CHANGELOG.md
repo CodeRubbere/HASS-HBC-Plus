@@ -71,6 +71,8 @@ A minor release: every part has the new version.
   Overview that opens the view is called *Tariff Source* and shows the chosen source; its icon color follows the price guard.
 - **Dashboard: external controller next to *Control mode*** — with control mode *External*, the chosen controller (*HELIOS* or
   *Batterijplan*) shows on the right of the *Control mode* heading.
+- **Dashboard: active strategy next to *Strategy*** — with *Full control*, the strategy that runs now shows on the right of the
+  *Strategy* heading, with the same name as the *Strategy* badge at the top.
 - **Round-trip efficiency: simpler section** — one status box and one card. The table per battery is gone: each battery's card shows its
   efficiency with the energy in and out, and the status box shows the total and explains a ⚠️. *Suggested Minimum spread* with
   *Use* only shows when the suggestion differs from your setting.
