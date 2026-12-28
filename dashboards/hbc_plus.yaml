@@ -2232,6 +2232,22 @@ views:
           - type: heading
             heading: Control mode
             heading_style: subtitle
+            badges:
+              - type: entity
+                entity: input_select.hbc_external_controller
+                show_state: true
+                show_icon: true
+                state_content: state
+                color: primary
+                visibility:
+                  - condition: state
+                    entity: input_select.marstek_master_battery_mode
+                    state: Full control
+                  - condition: state
+                    entity: input_select.hbc_control_mode
+                    state: External
+                tap_action:
+                  action: none
             tap_action:
               action: fire-dom-event
               browser_mod:

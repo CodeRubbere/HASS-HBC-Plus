@@ -69,6 +69,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   kolom van de weergave *Tarief & prijsbewaking*, met de instellingen van de prijsbewaking ernaast. Ze is nu ook te zien in *Dashboard mode*.
   De tegel op het Overzicht die de weergave opent, heet *Tariefbron* en toont de gekozen bron; de kleur van het icoon volgt de
   prijsbewaking.
+- **Dashboard: externe controller naast *Control mode*** — met control mode *External* staat de gekozen controller (*HELIOS* of
+  *Batterijplan*) rechts van de kop *Control mode*.
 - **Batterijrendement: eenvoudiger onderdeel** — één statusvak en één kaart. De tabel per batterij is weg: de kaart van elke batterij
   toont haar rendement met de energie erin en eruit, en het statusvak toont het totaal en legt een ⚠️ uit. *Voorgesteld minimaal
   prijsverschil* met *Overnemen* verschijnt alleen als het voorstel afwijkt van je instelling.
