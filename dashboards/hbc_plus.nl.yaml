@@ -12142,6 +12142,13 @@ views:
             card_mod:
               style:
                 ha-markdown$: >
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 138px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
                   font[color="grey"] { color: var(--secondary-text-color)
                   !important; }
           - type: entities
@@ -12230,6 +12237,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 138px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set n = [states('input_number.house_battery_count') | int(0),
               6] | min -%}
@@ -12469,6 +12486,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 138px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set n = [states('input_number.house_battery_count') | int(0),
               6] | min -%}
@@ -14178,6 +14205,16 @@ views:
                 state: 'on'
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    p:first-child > ha-alert { display: flex !important; flex-direction: column; min-height: {{ 178 if is_state('input_select.house_battery_phase_guard_mode', 'Monitor') else 162 }}px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    p:first-child > ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    p:first-child > ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    p:first-child > ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    p:first-child > ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for
               a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no
@@ -14402,6 +14439,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    p:first-child > ha-alert { display: flex !important; flex-direction: column; min-height: {{ 178 if is_state('input_select.house_battery_phase_guard_mode', 'Monitor') else 162 }}px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    p:first-child > ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    p:first-child > ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    p:first-child > ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    p:first-child > ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {#- v1.3.1: phase test, part 2 of the self-test; keeps its own
               result and date -#}
@@ -15038,6 +15085,16 @@ views:
               columns: 12
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: {{ 178 if is_state('input_boolean.house_battery_control_has_power_limit_import', 'on') and is_state('input_select.hbc_captar_limit_type', 'Quarter budget') else 114 }}px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set on =
               is_state('input_boolean.house_battery_control_has_power_limit_import',
@@ -15263,6 +15320,16 @@ views:
               columns: 12
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: {{ 178 if is_state('input_boolean.house_battery_control_has_power_limit_import', 'on') and is_state('input_select.hbc_captar_limit_type', 'Quarter budget') else 114 }}px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set on =
               is_state('input_boolean.house_battery_control_has_power_limit_export',
@@ -16996,6 +17063,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 152px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set c = [
 
@@ -17107,6 +17184,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 152px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {#- v1.3.1: setup check, part 1 of the self-test -#}
 
@@ -17325,6 +17412,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 152px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set dash = '1.4.0' -%}
 
@@ -18440,6 +18537,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 114px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set id =
               states('input_text.house_battery_strategy_ev_sensor_entity_id') |
@@ -18542,6 +18649,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 114px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- if is_state('input_boolean.hbc_allow_mqtt_requests', 'on') -%}
 
@@ -18623,6 +18740,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 114px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set t = states('input_text.house_battery_notify_targets') |
               trim -%}
@@ -18677,7 +18804,7 @@ views:
                 }
     max_columns: 3
   - type: sections
-    title: Prijsbewaking
+    title: Tarief & prijsbewaking
     path: advanced-settings
     icon: mdi:cash-lock
     subview: true
@@ -18949,11 +19076,12 @@ views:
         type: markdown
         text_only: true
         content: >
-          ### Prijsbewaking
+          ### Tarief & prijsbewaking
 
 
-          De **prijsbewaking** past aan wat de batterijen doen bij negatieve
-          prijzen, _bijv. zonnestroom opslaan als terugleveren geld kost_.
+          Kies waar HBC+ de **prijzen** vandaan haalt, en wat de
+          **prijsbewaking** doet bij negatieve prijzen, _bijv. zonnestroom
+          opslaan als terugleveren geld kost_.
     sections:
       - type: grid
         cards:
@@ -19013,6 +19141,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 114px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set src =
               states('input_select.house_battery_strategy_dynamic_data_source')
@@ -19206,6 +19344,16 @@ views:
                 }
           - type: markdown
             text_only: true
+            card_mod:
+              style:
+                ha-markdown$: |
+                  @media (min-width: 736px) {
+                    ha-alert { display: flex !important; flex-direction: column; min-height: 114px; border-radius: 4px; overflow: hidden; --ha-border-radius-sm: 0; }
+                    ha-alert::after { content: ''; flex: 1; opacity: 0.12; background: var(--info-color); }
+                    ha-alert[alert-type="success"]::after { background: var(--success-color); }
+                    ha-alert[alert-type="warning"]::after { background: var(--warning-color); }
+                    ha-alert[alert-type="error"]::after { background: var(--error-color); }
+                  }
             content: >-
               {%- set mode =
               states('input_select.house_battery_price_guard_mode') -%}

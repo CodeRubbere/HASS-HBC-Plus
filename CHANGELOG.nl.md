@@ -51,7 +51,7 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   veranderen mee.
 
 ### Gewijzigd
-- **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Prijsbewaking*,
+- **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Tarief & prijsbewaking*,
   *Koppelingen*, *PID-regeling*, *Node-RED log* en *Installatie* zijn subweergaven. Je opent ze met drie rijen tegels onder
   *Instellingen & details* op het Overzicht, en elke tegel toont een status, zoals de SoC, de modus van de fasebewaking of de besparing van
   deze maand. De pijl terug brengt je naar waar je was. De adressen van de bestaande weergaven blijven gelijk, dus links blijven werken.
@@ -61,12 +61,12 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   waarschuwingen en rood bij fouten of *draait niet*, *Installatie* groen als alles klaar en ok is, geel bij waarschuwingen en rood bij fouten.
 - **Dashboard: nieuwe en hernoemde weergaven** — *Peak shaving* hoorde bij *Fasebewaking*. *Installatie* (installatiestappen,
   installatiecontrole, softwareversies) en *Koppelingen* (EV-stoptrigger, MQTT-aanvragen, meldingen) hoorden bij *Instellingen*. Wat er van
-  *Instellingen* overbleef heet nu *Prijsbewaking*, en *Logging* heet nu *Node-RED log*.
+  *Instellingen* overbleef heet nu *Tarief & prijsbewaking*, en *Logging* heet nu *Node-RED log*.
 - **Dashboard: verplaatste onderdelen** — *Batterijrendement*, met het voorgestelde *Minimaal prijsverschil* en *Slijtagekosten*, ging van
   *Besparing* naar *Batterijen*. *Fasetest batterijen* ging van *Batterijen* naar *Fasebewaking*; de meldingen die ernaar verwijzen
   (`hbc_battery.yaml`) zijn aangepast. *Nu kalibreren* staat nu onder *Instellingen batterijkalibratie*.
-- **Dashboard: tariefbron op de weergave *Prijsbewaking*** — de sectie *Tariefbron* staat niet meer op het Overzicht maar in de 1e
-  kolom van de weergave *Prijsbewaking*, met de instellingen van de prijsbewaking ernaast. Ze is nu ook te zien in *Dashboard mode*.
+- **Dashboard: tariefbron op de weergave *Tarief & prijsbewaking*** — de sectie *Tariefbron* staat niet meer op het Overzicht maar in de 1e
+  kolom van de weergave *Tarief & prijsbewaking*, met de instellingen van de prijsbewaking ernaast. Ze is nu ook te zien in *Dashboard mode*.
   De tegel op het Overzicht die de weergave opent, heet *Tariefbron* en toont de gekozen bron; de kleur van het icoon volgt de
   prijsbewaking.
 - **Batterijrendement: eenvoudiger onderdeel** — één statusvak en één kaart. De tabel per batterij is weg: de kaart van elke batterij

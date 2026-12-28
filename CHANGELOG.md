@@ -49,7 +49,7 @@ A minor release: every part has the new version.
   flows change with it.
 
 ### Changed
-- **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Price guard*, *Connections*,
+- **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Tariff & price guard*, *Connections*,
   *PID Control*, *Node-RED log* and *Setup* are sub-views. You open them with three rows of tiles under *Settings & details* on the
   Overview, and each tile shows a status, such as the SoC, the guard mode or the savings this month. The back arrow returns to where
   you were. The addresses of the existing views stay the same, so links keep working.
@@ -60,12 +60,12 @@ A minor release: every part has the new version.
   everything is done and ok, yellow with warnings and red with errors.
 - **Dashboard: new and renamed views** — *Peak shaving* was part of *Phase guard*. *Setup* (setup steps, setup check, software versions)
   and *Connections* (EV stop trigger, MQTT requests, notifications) were part of *Settings*. What was left of *Settings* is now
-  *Price guard*, and *Logging* is now *Node-RED log*.
+  *Tariff & price guard*, and *Logging* is now *Node-RED log*.
 - **Dashboard: moved sections** — *Round-trip efficiency*, with the suggested *Minimum spread* and *Wear cost*, moved from *Savings* to
   *Batteries*. *Battery phase test* moved from *Batteries* to *Phase guard*; the messages that point to it (`hbc_battery.yaml`) follow.
   *Calibrate now* is now under *Battery calibration settings*.
-- **Dashboard: tariff data source on the *Price guard* view** — the section *Tariff data source* moved from the Overview to the 1st
-  column of the *Price guard* view, with the price guard settings next to it. It now also shows in *Dashboard mode*. The tile on the
+- **Dashboard: tariff data source on the *Tariff & price guard* view** — the section *Tariff data source* moved from the Overview to the 1st
+  column of the *Tariff & price guard* view, with the price guard settings next to it. It now also shows in *Dashboard mode*. The tile on the
   Overview that opens the view is called *Tariff Source* and shows the chosen source; its icon color follows the price guard.
 - **Round-trip efficiency: simpler section** — one status box and one card. The table per battery is gone: each battery's card shows its
   efficiency with the energy in and out, and the status box shows the total and explains a ⚠️. *Suggested Minimum spread* with

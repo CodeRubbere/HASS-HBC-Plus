@@ -240,7 +240,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | **Savings** | What the batteries saved you: today, this month, this year, and what the energy in them cost |
 | **Setup** | The setup checklist, versions and the setup check |
 | **Connections** | EV stop trigger, MQTT requests and notifications |
-| **Price guard** (the *Tariff Source* tile) | Where HBC+ gets its prices, and what the batteries do while prices are negative |
+| **Tariff & price guard** (the *Tariff Source* tile) | Where HBC+ gets its prices, and what the batteries do while prices are negative |
 | **Node-RED log** (on the Overview, under *Settings & details*) | For troubleshooting: what HBC+ decided and why |
 
 ---

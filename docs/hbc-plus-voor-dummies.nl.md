@@ -240,7 +240,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar, en wat de energie erin heeft gekost |
 | **Installatie** | De installatiechecklist, versies en de installatiecontrole |
 | **Koppelingen** | EV-stoptrigger, MQTT-aanvragen en meldingen |
-| **Prijsbewaking** (de tegel *Tariefbron*) | Waar HBC+ zijn prijzen vandaan haalt, en wat de batterijen doen bij negatieve prijzen |
+| **Tarief & prijsbewaking** (de tegel *Tariefbron*) | Waar HBC+ zijn prijzen vandaan haalt, en wat de batterijen doen bij negatieve prijzen |
 | **Node-RED log** (op het Overzicht, onder *Instellingen & details*) | Om problemen op te lossen: wat HBC+ besliste en waarom |
 
 ---
