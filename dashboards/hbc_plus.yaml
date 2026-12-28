@@ -820,12 +820,11 @@ views:
             text_only: true
             content: >-
               <ha-alert alert-type="error">The batteries draw more than their
-              breaker allows on {%
-              for i in [1, 2, 3] %}{% set e = 'sensor.hbc_phase_l' ~ i ~
-              '_circuit_power' %}{% set m = state_attr(e, 'limit_w') |
-              float(3680) %}{% if states(e) | float(0) | abs > m %}L{{ i }} ({{
-              states(e) | float(0) | abs | int }} W, limit {{ m | int }} W) {%
-              endif %}{% endfor %}. Check that
+              breaker allows on {% for i in [1, 2, 3] %}{% set e =
+              'sensor.hbc_phase_l' ~ i ~ '_circuit_power' %}{% set m =
+              state_attr(e, 'limit_w') | float(3680) %}{% if states(e) |
+              float(0) | abs > m %}L{{ i }} ({{ states(e) | float(0) | abs | int
+              }} W, limit {{ m | int }} W) {% endif %}{% endfor %}. Check that
               <b>Guard mode</b> is on Enforce.</ha-alert>
 
 
@@ -1004,9 +1003,11 @@ views:
               -%} <ha-alert alert-type="warning">{% if newer %}Paste
               dashboards/hbc_plus.yaml of v{{ inst }} again in the raw
               configuration editor of this dashboard.{% else %}This dashboard is
-              v{{ dash }}, but Home Assistant still runs v{{ inst }}. Copy the folder packages/hbc_plus
-              of v{{ dash }} if you did not do that yet, restart Home Assistant, and then install the
-              Node-RED flows. The [Setup view](/home-battery-control-plus/setup) shows the next step.{% endif %}</ha-alert>
+              v{{ dash }}, but Home Assistant still runs v{{ inst }}. Copy the
+              folder packages/hbc_plus of v{{ dash }} if you did not do that
+              yet, restart Home Assistant, and then install the Node-RED flows.
+              The [Setup view](/home-battery-control-plus/setup) shows the next
+              step.{% endif %}</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -1088,11 +1089,11 @@ views:
               prices have expired and Node-RED sends no new ones. Check that
               Node-RED is running and connected to Home Assistant, and restart
               it if needed.</ha-alert>{% else %}<ha-alert
-              alert-type="warning">HBC+ has no prices for the current
-              quarter, so Price runs its <i>Regular period</i> mode. Tap the
-              tile <b>Tariff Source</b> below: with Grid Clock the feed line
-              shows the reason; with another source, check that its integration
-              has today's prices.</ha-alert>{% endif %}
+              alert-type="warning">HBC+ has no prices for the current quarter,
+              so Price runs its <i>Regular period</i> mode. Tap the tile
+              <b>Tariff Source</b> below: with Grid Clock the feed line shows
+              the reason; with another source, check that its integration has
+              today's prices.</ha-alert>{% endif %}
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -1385,8 +1386,8 @@ views:
               own breaker, the battery circuit limit ({{
               states('input_number.house_battery_phase_circuit_limit_w') |
               int(0) }} W) or the grid fuse ({{
-              states('input_number.house_battery_phase_limit_w') |
-              int(0) }} W). The phase guard is on <b>{{
+              states('input_number.house_battery_phase_limit_w') | int(0) }} W).
+              The phase guard is on <b>{{
               states('input_select.house_battery_phase_guard_mode') }}</b>, so
               nothing keeps them within it.<br><br>Set <b>Guard mode</b> to
               <b>Enforce</b>, or lower the max power of these
@@ -2684,7 +2685,8 @@ views:
                     ha-card { background: none !important; border: none
                     !important; box-shadow: none !important; }
 
-                    .apexcharts-tooltip-series-group-3 { display: none !important; }
+                    .apexcharts-tooltip-series-group-3 { display: none
+                    !important; }
                 header:
                   show: false
                 graph_span: 48h
@@ -2916,12 +2918,20 @@ views:
                     float_precision: 1
                     show:
                       legend_value: false
-                    data_generator: |
-                      // HBC+ v1.4: the sell line again where it is not over a bar (below 0, or above the buy price), in the theme's text
-                      // colour (white on a dark theme); it ends at 0 or at the bar in the quarter after, so a single quarter shows too
+                    data_generator: >
+                      // HBC+ v1.4: the sell line again where it is not over a
+                      bar (below 0, or above the buy price), in the theme's text
+
+                      // colour (white on a dark theme); it ends at 0 or at the
+                      bar in the quarter after, so a single quarter shows too
+
                       const marks = entity.attributes.marks || [];
+
                       const out = iv => iv.sell < 0 || iv.sell > iv.price;
-                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price)) return [];
+
+                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price))
+                      return [];
+
                       return marks.map((iv, i) => [new Date(iv.start).getTime(),
                         out(iv) ? iv.sell : !(i > 0 && out(marks[i - 1])) ? null
                           : marks[i - 1].sell < 0 ? 0 : Math.min(marks[i - 1].sell, iv.price)]);
@@ -3062,7 +3072,8 @@ views:
                     ha-card { background: none !important; border: none
                     !important; box-shadow: none !important; }
 
-                    .apexcharts-tooltip-series-group-2 { display: none !important; }
+                    .apexcharts-tooltip-series-group-2 { display: none
+                    !important; }
                 header:
                   show: false
                 graph_span: 48h
@@ -3331,12 +3342,20 @@ views:
                     float_precision: 1
                     show:
                       legend_value: false
-                    data_generator: |
-                      // HBC+ v1.4: the sell line again where it is not over a bar (below 0, or above the buy price), in the theme's text
-                      // colour (white on a dark theme); it ends at 0 or at the bar in the quarter after, so a single quarter shows too
+                    data_generator: >
+                      // HBC+ v1.4: the sell line again where it is not over a
+                      bar (below 0, or above the buy price), in the theme's text
+
+                      // colour (white on a dark theme); it ends at 0 or at the
+                      bar in the quarter after, so a single quarter shows too
+
                       const marks = entity.attributes.marks || [];
+
                       const out = iv => iv.sell < 0 || iv.sell > iv.price;
-                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price)) return [];
+
+                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price))
+                      return [];
+
                       return marks.map((iv, i) => [new Date(iv.start).getTime(),
                         out(iv) ? iv.sell : !(i > 0 && out(marks[i - 1])) ? null
                           : marks[i - 1].sell < 0 ? 0 : Math.min(marks[i - 1].sell, iv.price)]);
@@ -3377,6 +3396,8 @@ views:
             heading: Settings & details
             heading_style: title
             icon: mdi:view-grid-outline
+            grid_options:
+              rows: 1
           - type: heading
             icon: mdi:information
             heading: About these tiles
@@ -3392,23 +3413,64 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
-                      **What the nine tiles open.** The second line on a tile shows how it stands now, and so does the color of most icons: green is good, yellow asks for a look, red is a problem or a low value. Blue is neutral or off. The arrow at the top left brings you back to where you were, usually these tiles.
+                    content: >-
+                      **What the nine tiles open.** The second line on a tile
+                      shows how it stands now, and so does the color of most
+                      icons: green is good, yellow asks for a look, red is a
+                      problem or a low value. Blue is neutral or off. The arrow
+                      at the top left brings you back to where you were, usually
+                      these tiles.
 
-                      - **Batteries**: each battery, the round-trip efficiency, calibration and the charging order. *Shows the charge level of all batteries together: green from 70%, yellow from 30%, red below that.*
-                      - **Phase guard**: keeps each phase below its grid fuse and battery circuit, and the phase test, which measures the phase of each battery. *Shows the mode: Off, Monitor (yellow) or Enforce (green).*
-                      - **Peak shaving**: the limits for grid import and export. *Shows which limits are on. Green when at least one is on.*
-                      - **Savings**: what the batteries saved you, the average price of the energy in them (with Grid Clock), the energy charged per month and the load forecast. *Shows the amount this month: green when positive, red when negative.*
-                      - **Tariff Source**: where HBC+ gets its prices, and the price guard: what the batteries do while prices are negative. *Shows the chosen source. The color is the price guard: yellow on Monitor, green on On.*
-                      - **Connections**: EV stop trigger, MQTT requests and notifications.
-                      - **PID Control**: how fast HBC+ reacts to changes in grid power. *Shows the preset in use. Green while PID control is running, within a few minutes.*
-                      - **Node-RED log**: errors, warnings and the steps HBC+ took. *Shows ok (green), the number of errors (red) or warnings (yellow) in the last 10 minutes, or not running (red).*
-                      - **Setup**: the setup steps, the setup check and the software versions. *Shows the result of the last setup check. Green when every setup step is done and the check is ok, yellow with warnings, red with errors.*
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
+                      - **Batteries**: each battery, the round-trip efficiency,
+                      calibration and the charging order. *Shows the charge
+                      level of all batteries together: green from 70%, yellow
+                      from 30%, red below that.*
+
+                      - **Phase guard**: keeps each phase below its grid fuse
+                      and battery circuit, and the phase test, which measures
+                      the phase of each battery. *Shows the mode: Off, Monitor
+                      (yellow) or Enforce (green).*
+
+                      - **Peak shaving**: the limits for grid import and export.
+                      *Shows which limits are on. Green when at least one is
+                      on.*
+
+                      - **Savings**: what the batteries saved you, the average
+                      price of the energy in them (with Grid Clock), the energy
+                      charged per month and the load forecast. *Shows the amount
+                      this month: green when positive, red when negative.*
+
+                      - **Tariff Source**: where HBC+ gets its prices, and the
+                      price guard: what the batteries do while prices are
+                      negative. *Shows the chosen source. The color is the price
+                      guard: yellow on Monitor, green on On.*
+
+                      - **Connections**: EV stop trigger, MQTT requests and
+                      notifications.
+
+                      - **PID Control**: how fast HBC+ reacts to changes in grid
+                      power. *Shows the preset in use. Green while PID control
+                      is running, within a few minutes.*
+
+                      - **Node-RED log**: errors, warnings and the steps HBC+
+                      took. *Shows ok (green), the number of errors (red) or
+                      warnings (yellow) in the last 10 minutes, or not running
+                      (red).*
+
+                      - **Setup**: the setup steps, the setup check and the
+                      software versions. *Shows the result of the last setup
+                      check. Green when every setup step is done and the check
+                      is ok, yellow with warnings, red with errors.*
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#dashboard)
             card_mod:
-              style: |
-                .container:focus, .container:focus-visible, [role="button"]:focus,
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
                 [role="button"]:focus-visible, ha-card:focus-visible {
                   outline: none !important;
                   box-shadow: none !important;
@@ -3433,22 +3495,32 @@ views:
                   action: navigate
                   navigation_path: batteries
                 card_mod:
-                  style: |
+                  style: >
                     ha-card {
                       border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                       --row-height: 48px;
                     }
+
                     ha-tile-icon {
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
-                    {%- set soc = states('sensor.hbc_battery_fleet_soc') | float(-1) %}
+
+                    {%- set soc = states('sensor.hbc_battery_fleet_soc') |
+                    float(-1) %}
+
                     {%- if soc >= 70 %}
+
                     ha-card { --tile-color: var(--success-color) !important; }
+
                     {%- elif soc >= 30 %}
+
                     ha-card { --tile-color: var(--amber-color) !important; }
+
                     {%- elif soc >= 0 %}
+
                     ha-card { --tile-color: var(--error-color) !important; }
+
                     {%- endif %}
               - type: tile
                 entity: input_select.house_battery_phase_guard_mode
@@ -3464,20 +3536,28 @@ views:
                   action: navigate
                   navigation_path: phases
                 card_mod:
-                  style: |
+                  style: >
                     ha-card {
                       border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                       --row-height: 48px;
                     }
+
                     ha-tile-icon {
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
-                    {%- set m = states('input_select.house_battery_phase_guard_mode') %}
+
+                    {%- set m =
+                    states('input_select.house_battery_phase_guard_mode') %}
+
                     {%- if m == 'Enforce' %}
+
                     ha-card { --tile-color: var(--success-color) !important; }
+
                     {%- elif m == 'Monitor' %}
+
                     ha-card { --tile-color: var(--amber-color) !important; }
+
                     {%- endif %}
               - type: tile
                 entity: input_boolean.house_battery_control_has_power_limit_import
@@ -3545,20 +3625,28 @@ views:
                   action: navigate
                   navigation_path: savings
                 card_mod:
-                  style: |
+                  style: >
                     ha-card {
                       border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                       --row-height: 48px;
                     }
+
                     ha-tile-icon {
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
-                    {%- set v = states('sensor.hbc_savings_month') | float(0) | round(2) %}
+
+                    {%- set v = states('sensor.hbc_savings_month') | float(0) |
+                    round(2) %}
+
                     {%- if v > 0 %}
+
                     ha-card { --tile-color: var(--success-color) !important; }
+
                     {%- elif v < 0 %}
+
                     ha-card { --tile-color: var(--error-color) !important; }
+
                     {%- endif %}
               - type: tile
                 entity: input_select.house_battery_strategy_dynamic_data_source
@@ -3574,20 +3662,28 @@ views:
                   action: navigate
                   navigation_path: advanced-settings
                 card_mod:
-                  style: |
+                  style: >
                     ha-card {
                       border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                       --row-height: 48px;
                     }
+
                     ha-tile-icon {
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
-                    {%- set m = states('input_select.house_battery_price_guard_mode') %}
+
+                    {%- set m =
+                    states('input_select.house_battery_price_guard_mode') %}
+
                     {%- if m == 'On' %}
+
                     ha-card { --tile-color: var(--success-color) !important; }
+
                     {%- elif m == 'Monitor' %}
+
                     ha-card { --tile-color: var(--amber-color) !important; }
+
                     {%- endif %}
               - type: tile
                 entity: sensor.hbc_package_version
@@ -3633,20 +3729,34 @@ views:
                   action: navigate
                   navigation_path: self-consumption
                 card_mod:
-                  style: |
+                  style: >
                     ha-card {
                       border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                       --row-height: 48px;
                     }
+
                     ha-tile-icon {
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
-                    {#- the PID writes its error signal at most every 10 s while it runs: a write in the last 3 minutes = active -#}
-                    {%- set e = states.input_number.house_battery_control_error_signal %}
-                    {%- set at = none if e is none else (e.last_reported if e.last_reported is defined and e.last_reported else e.last_updated) %}
-                    {%- if at is not none and (now() - at).total_seconds() < 180 and is_state('input_select.marstek_master_battery_mode', 'Full control') and is_state('binary_sensor.hbc_heartbeat_stale', 'off') %}
+
+                    {#- the PID writes its error signal at most every 10 s while
+                    it runs: a write in the last 3 minutes = active -#}
+
+                    {%- set e =
+                    states.input_number.house_battery_control_error_signal %}
+
+                    {%- set at = none if e is none else (e.last_reported if
+                    e.last_reported is defined and e.last_reported else
+                    e.last_updated) %}
+
+                    {%- if at is not none and (now() - at).total_seconds() < 180
+                    and is_state('input_select.marstek_master_battery_mode',
+                    'Full control') and
+                    is_state('binary_sensor.hbc_heartbeat_stale', 'off') %}
+
                     ha-card { --tile-color: var(--success-color) !important; }
+
                     {%- endif %}
               - type: tile
                 entity: sensor.hbc_health
@@ -3662,40 +3772,59 @@ views:
                   action: navigate
                   navigation_path: problem-solver
                 card_mod:
-                  style: |
+                  style: >
                     ha-card {
                       border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                       --row-height: 48px;
                     }
+
                     ha-tile-icon {
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
+
                     {%- set h = 'sensor.hbc_health' -%}
+
                     {%- set e = state_attr(h, 'errors_10m') | int(0) -%}
+
                     {%- set w = state_attr(h, 'warnings_10m') | int(0) -%}
+
                     {%- if states(h) in ['unavailable', 'unknown'] %}
+
                     ha-tile-info [slot="secondary"] state-display {
                       display: none;
                     }
+
                     ha-tile-info [slot="secondary"]::after {
                       content: "not running";
                       color: var(--error-color);
                     }
+
                     {%- elif states(h) in ['warning', 'error'] and e + w > 0 %}
+
                     ha-tile-info [slot="secondary"] state-display {
                       display: none;
                     }
+
                     ha-tile-info [slot="secondary"]::after {
                       content: "{{ e ~ (' error' if e == 1 else ' errors') if e > 0 else w ~ (' warning' if w == 1 else ' warnings') }}";
                     }
+
                     {%- endif %}
-                    {%- if states(h) in ['unavailable', 'unknown'] or (states(h) in ['warning', 'error'] and e > 0) %}
+
+                    {%- if states(h) in ['unavailable', 'unknown'] or (states(h)
+                    in ['warning', 'error'] and e > 0) %}
+
                     ha-card { --tile-color: var(--error-color) !important; }
+
                     {%- elif states(h) in ['warning', 'error'] and w > 0 %}
+
                     ha-card { --tile-color: var(--amber-color) !important; }
+
                     {%- elif states(h) == 'ok' %}
+
                     ha-card { --tile-color: var(--success-color) !important; }
+
                     {%- endif %}
               - type: tile
                 entity: sensor.hbc_self_test_status
@@ -3712,34 +3841,48 @@ views:
                   action: navigate
                   navigation_path: setup
                 card_mod:
-                  style: |
+                  style: >
                     ha-card {
                       border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                       --row-height: 48px;
                     }
+
                     ha-tile-icon {
                       --tile-icon-size: 28px;
                       --mdc-icon-size: 18px;
                     }
+
                     {%- set t = states('sensor.hbc_self_test_status') %}
+
                     ha-tile-info [slot="secondary"] state-display {
                       display: none;
                     }
+
                     ha-tile-info [slot="secondary"]::after {
                       content: "{{ {'ok': 'ok', 'warnings': 'warnings', 'errors': 'errors', 'running': 'checking'}.get(t, 'not checked') }}";
                     }
-                    {#- done = the same steps as 'Setup is finished' on the Setup view -#}
-                    {%- set done = states('input_number.house_battery_count') | int(0) > 0
+
+                    {#- done = the same steps as 'Setup is finished' on the
+                    Setup view -#}
+
+                    {%- set done = states('input_number.house_battery_count') |
+                    int(0) > 0
                        and states('sensor.p1_meter_power') not in ['unknown', 'unavailable']
                        and is_state('input_boolean.house_battery_control_has_node_red', 'on')
                        and states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable']
                        and is_state('input_select.marstek_master_battery_mode', 'Full control') %}
                     {%- if t == 'errors' %}
+
                     ha-card { --tile-color: var(--error-color) !important; }
+
                     {%- elif t == 'warnings' %}
+
                     ha-card { --tile-color: var(--amber-color) !important; }
+
                     {%- elif t == 'ok' and done %}
+
                     ha-card { --tile-color: var(--success-color) !important; }
+
                     {%- endif %}
       - type: grid
         visibility:
@@ -4746,12 +4889,12 @@ views:
               -%}
 
               {%- set sv = '' if not son else ('not used, ' ~ se.reason if
-              se.get('reason') else ('not calculated yet' if not
-              se.get('used') else ('keeping ' ~ '%.1f' % ([se.get('reserve_kwh', 0), se.get('stored_kwh', 0)]
-              | min | float(0)) ~
-              ' kWh' ~ (' until ' ~ t(as_timestamp(se.until)) if se.get('until')
-              else '') ~ ' for more expensive quarters' if
-              se.get('saving') else 'not needed now'))) -%}
+              se.get('reason') else ('not calculated yet' if not se.get('used')
+              else ('keeping ' ~ '%.1f' % ([se.get('reserve_kwh', 0),
+              se.get('stored_kwh', 0)] | min | float(0)) ~ ' kWh' ~ (' until ' ~
+              t(as_timestamp(se.until)) if se.get('until') else '') ~ ' for more
+              expensive quarters' if se.get('saving') else 'not needed now')))
+              -%}
 
               {%- set run_t = nm.get(se.run, se.run) if son and se.get('saving')
               else none -%}
@@ -4764,8 +4907,8 @@ views:
 
               {%- else -%}
 
-              <ha-alert alert-type="info" title="Now: {{ now_t[0] }} · {{
-              run_t or now_t[1] }}"><br><b>Next cheap:</b> <font color="grey">{{
+              <ha-alert alert-type="info" title="Now: {{ now_t[0] }} · {{ run_t
+              or now_t[1] }}"><br><b>Next cheap:</b> <font color="grey">{{
               (t(ns.low) ~ '–' ~ (ns.lowe | timestamp_custom('%H:%M')) ~ ' (' ~
               chp ~ ')') if ns.low is not none else 'none in the price list'
               }}</font><br><b>Next expensive:</b> <font color="grey">{{
@@ -4999,8 +5142,8 @@ views:
                       in quarters that cost at least 1 ct more. Solar still
                       charges them. *Sell* then only sells what is left over. It
                       uses the *Load forecast* on the Savings view, which first
-                      learns your use for 7 working days and 4 weekend days. With
-                      solar panels, set up the solar forecasts of today and
+                      learns your use for 7 working days and 4 weekend days.
+                      With solar panels, set up the solar forecasts of today and
                       tomorrow first.
 
 
@@ -5798,7 +5941,8 @@ views:
                     ha-card { background: none !important; border: none
                     !important; box-shadow: none !important; }
 
-                    .apexcharts-tooltip-series-group-2 { display: none !important; }
+                    .apexcharts-tooltip-series-group-2 { display: none
+                    !important; }
                 header:
                   show: false
                 graph_span: 48h
@@ -6067,12 +6211,20 @@ views:
                     float_precision: 1
                     show:
                       legend_value: false
-                    data_generator: |
-                      // HBC+ v1.4: the sell line again where it is not over a bar (below 0, or above the buy price), in the theme's text
-                      // colour (white on a dark theme); it ends at 0 or at the bar in the quarter after, so a single quarter shows too
+                    data_generator: >
+                      // HBC+ v1.4: the sell line again where it is not over a
+                      bar (below 0, or above the buy price), in the theme's text
+
+                      // colour (white on a dark theme); it ends at 0 or at the
+                      bar in the quarter after, so a single quarter shows too
+
                       const marks = entity.attributes.marks || [];
+
                       const out = iv => iv.sell < 0 || iv.sell > iv.price;
-                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price)) return [];
+
+                      if (!marks.some(iv => out(iv) && iv.sell !== iv.price))
+                      return [];
+
                       return marks.map((iv, i) => [new Date(iv.start).getTime(),
                         out(iv) ? iv.sell : !(i > 0 && out(marks[i - 1])) ? null
                           : marks[i - 1].sell < 0 ? 0 : Math.min(marks[i - 1].sell, iv.price)]);
@@ -6139,9 +6291,9 @@ views:
                       last at the current discharge power (or *Charging*), the
                       usable energy in them and the usable SoC: 0 % at the
                       discharge cutoff, 100 % at the charging cutoff, negative
-                      below the cutoff. With tariff data source Grid Clock also the
-                      average price of that energy. Example: *02:10 hours (2.25 kWh ·
-                      50% · 11.0 ct/kWh)*.
+                      below the cutoff. With tariff data source Grid Clock also
+                      the average price of that energy. Example: *02:10 hours
+                      (2.25 kWh · 50% · 11.0 ct/kWh)*.
 
                       - **Battery power**: all batteries together, measured at
                       the battery's AC side (what it draws from the house);
@@ -7051,23 +7203,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_problem_reports') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: heading
             visibility:
@@ -7090,23 +7257,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_feature_requests') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: markdown
             visibility:
@@ -7162,12 +7344,17 @@ views:
                 state: 'on'
             show_empty: false
             text_only: true
-            content: |-
+            content: >-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+
               {%- if names and names is not string -%}
+
               **Thanks to our supporters:**
 
-              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
+
+              - {{ names | map('string') | map('regex_replace', '[^\w
+              .,&()+\'-]', '') | join('\n- ') }}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -7653,23 +7840,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_problem_reports') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: heading
             visibility:
@@ -7703,23 +7905,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_feature_requests') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: markdown
             visibility:
@@ -7841,12 +8058,17 @@ views:
                     state: HELIOS
             show_empty: false
             text_only: true
-            content: |-
+            content: >-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+
               {%- if names and names is not string -%}
+
               **Thanks to our supporters:**
 
-              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
+
+              - {{ names | map('string') | map('regex_replace', '[^\w
+              .,&()+\'-]', '') | join('\n- ') }}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -8062,25 +8284,46 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
-                      **Charges the batteries from the grid until the goal you choose.**
+                    content: >-
+                      **Charges the batteries from the grid until the goal you
+                      choose.**
+
 
                       - **Charge until**: when charging stops.
                         - *batteries are full*: every battery is at its charging cutoff.
                         - *state of charge*: all batteries together reach **Charge until SoC**. This is usable SoC: 0 % at the discharge cutoff, 100 % at the charging cutoff.
                         - *energy reserve*: the batteries hold the usable energy in **Charge until reserve is**, in kWh.
                         - *solar forecast*: leaves room for today's sun. **Solar reserved for house** is what your home uses of it on a normal day; the rest of the forecast stays free in the batteries. **Grid charge up to** shows the result.
-                      - **Then switch to**: the strategy that runs once the goal is reached. Charge stays selected, so if the batteries drop below the goal, they charge again.
-                      - **Stop after reaching the goal** (with *Manual*): when on, the strategy after the goal becomes your choice and Charge does not start again. To charge again, choose Charge again. It switches half a minute after the goal is reached.
+                      - **Then switch to**: the strategy that runs once the goal
+                      is reached. Charge stays selected, so if the batteries
+                      drop below the goal, they charge again.
 
-                      **Power**: every battery charges at its maximum. With the import limit of *Peak shaving* on, HBC+ keeps your grid import at that limit instead. The phase guard and price guard can also change what the batteries do.
+                      - **Stop after reaching the goal** (with *Manual*): when
+                      on, the strategy after the goal becomes your choice and
+                      Charge does not start again. To charge again, choose
+                      Charge again. It switches half a minute after the goal is
+                      reached.
 
-                      Example for *solar forecast*: the batteries hold 14 kWh, the forecast is 10 kWh and 4 kWh is reserved for the house. That leaves 6 kWh of sun, so the grid charges them up to 8 kWh.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-and-sell)
+                      **Power**: every battery charges at its maximum. With the
+                      import limit of *Peak shaving* on, HBC+ keeps your grid
+                      import at that limit instead. The phase guard and price
+                      guard can also change what the batteries do.
+
+
+                      Example for *solar forecast*: the batteries hold 14 kWh,
+                      the forecast is 10 kWh and 4 kWh is reserved for the
+                      house. That leaves 6 kWh of sun, so the grid charges them
+                      up to 8 kWh.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-and-sell)
             card_mod:
-              style: |
-                .container:focus, .container:focus-visible, [role="button"]:focus,
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
                 [role="button"]:focus-visible, ha-card:focus-visible {
                   outline: none !important;
                   box-shadow: none !important;
@@ -9291,24 +9534,44 @@ views:
                     card_mod:
                       style: |
                         ha-card { color: var(--secondary-text-color); }
-                    content: |-
-                      **Discharges the batteries to the grid until the goal you choose.**
+                    content: >-
+                      **Discharges the batteries to the grid until the goal you
+                      choose.**
+
 
                       - **Sell until**: when selling stops.
                         - *batteries are empty*: no usable energy is left. The batteries stop at their discharge cutoff, not at 0 % on the battery itself.
                         - *state of charge*: all batteries together drop to **Sell until SoC**. This is usable SoC: 0 % at the discharge cutoff, 100 % at the charging cutoff.
                         - *energy reserve*: the usable energy in **Keep energy in reserve**, in kWh, stays in the batteries.
-                      - **Then switch to**: the strategy that runs once the goal is reached. Sell stays selected, so if the batteries rise above the goal, they sell again.
-                      - **Stop after reaching the goal** (with *Manual*): when on, the strategy after the goal becomes your choice and Sell does not start again. To sell again, choose Sell again. It switches half a minute after the goal is reached.
+                      - **Then switch to**: the strategy that runs once the goal
+                      is reached. Sell stays selected, so if the batteries rise
+                      above the goal, they sell again.
 
-                      **Power**: every battery discharges at its maximum; your home uses its share first and the rest goes to the grid. With the export limit of *Peak shaving* on, HBC+ keeps your export at that limit instead. The phase guard and price guard can also change what the batteries do.
+                      - **Stop after reaching the goal** (with *Manual*): when
+                      on, the strategy after the goal becomes your choice and
+                      Sell does not start again. To sell again, choose Sell
+                      again. It switches half a minute after the goal is
+                      reached.
 
-                      Example: with cutoffs 11–100 %, *Sell until SoC* 20 % stops at about 29 % on the battery itself.
 
-                      [More in the user guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-and-sell)
+                      **Power**: every battery discharges at its maximum; your
+                      home uses its share first and the rest goes to the grid.
+                      With the export limit of *Peak shaving* on, HBC+ keeps
+                      your export at that limit instead. The phase guard and
+                      price guard can also change what the batteries do.
+
+
+                      Example: with cutoffs 11–100 %, *Sell until SoC* 20 %
+                      stops at about 29 % on the battery itself.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#charge-and-sell)
             card_mod:
-              style: |
-                .container:focus, .container:focus-visible, [role="button"]:focus,
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
                 [role="button"]:focus-visible, ha-card:focus-visible {
                   outline: none !important;
                   box-shadow: none !important;
@@ -9655,23 +9918,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_problem_reports') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: heading
             visibility:
@@ -9694,23 +9972,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_feature_requests') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: markdown
             visibility:
@@ -9766,12 +10059,17 @@ views:
                 state: 'on'
             show_empty: false
             text_only: true
-            content: |-
+            content: >-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+
               {%- if names and names is not string -%}
+
               **Thanks to our supporters:**
 
-              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
+
+              - {{ names | map('string') | map('regex_replace', '[^\w
+              .,&()+\'-]', '') | join('\n- ') }}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -9836,23 +10134,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_problem_reports') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: heading
             icon: mdi:lightbulb-on-outline
@@ -9871,23 +10184,38 @@ views:
               action: url
               url_path: https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml
             card_mod:
-              style: |
+              style: >
                 {% set n = states('sensor.hbc_open_feature_requests') %}
+
                 {% if n | is_number %}
-                .container { justify-content: flex-start !important; gap: 0 !important; }
+
+                .container { justify-content: flex-start !important; gap: 0
+                !important; }
+
                 .container .content { flex: 0 1 auto !important; }
+
                 .badges {
                   position: relative; flex: none !important; overflow: visible !important; mask-image: none !important;
                   font-size: var(--ha-heading-badge-font-size, var(--ha-font-size-m, 14px));
                   color: var(--secondary-text-color); line-height: 32px; margin: -6px 0;
                   --ha-heading-badge-line-height: 32px;
                 }
-                .badges hui-heading-badge { min-width: calc({{ n | length }}ch + 24px); text-indent: 12px; }
-                .badges::before, .badges::after { position: absolute; top: 0; pointer-events: none; }
+
+                .badges hui-heading-badge { min-width: calc({{ n | length }}ch +
+                24px); text-indent: 12px; }
+
+                .badges::before, .badges::after { position: absolute; top: 0;
+                pointer-events: none; }
+
                 .badges::before { content: "("; right: calc(100% - 12px); }
-                .badges::after { content: ")"; left: calc({{ n | length }}ch + 12px); }
+
+                .badges::after { content: ")"; left: calc({{ n | length }}ch +
+                12px); }
+
                 {% else %}
+
                 .badges { display: none !important; }
+
                 {% endif %}
           - type: markdown
             content: -----
@@ -9919,12 +10247,17 @@ views:
           - type: markdown
             show_empty: false
             text_only: true
-            content: |-
+            content: >-
               {%- set names = state_attr('sensor.hbc_supporters', 'names') -%}
+
               {%- if names and names is not string -%}
+
               **Thanks to our supporters:**
 
-              - {{ names | map('string') | map('regex_replace', '[^\w .,&()+\'-]', '') | join('\n- ') }}
+
+              - {{ names | map('string') | map('regex_replace', '[^\w
+              .,&()+\'-]', '') | join('\n- ') }}
+
               {%- endif -%}
             card_mod:
               style: |
@@ -10746,13 +11079,16 @@ views:
 
               {%- set rd = state_attr(re, 'discharged_kwh') -%}
 
-              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd |
+              round(1)) ~ ' kWh out' if rc is number and rd is number else ''
+              -%}
 
               {{- '<br>' }}<font color="grey">
 
               {%- if states(re) | float(none) is not none -%}
 
-              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }}
+              %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
               {%- elif not states[re] -%}
 
@@ -10768,7 +11104,9 @@ views:
 
               {%- else -%}
 
-              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re,
+              'first_value')).strftime('%-d %b') if state_attr(re,
+              'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
 
@@ -10786,7 +11124,7 @@ views:
                 head:
                   type: text
                   name: Marstek M1 settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -10896,13 +11234,16 @@ views:
 
               {%- set rd = state_attr(re, 'discharged_kwh') -%}
 
-              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd |
+              round(1)) ~ ' kWh out' if rc is number and rd is number else ''
+              -%}
 
               {{- '<br>' }}<font color="grey">
 
               {%- if states(re) | float(none) is not none -%}
 
-              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }}
+              %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
               {%- elif not states[re] -%}
 
@@ -10918,7 +11259,9 @@ views:
 
               {%- else -%}
 
-              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re,
+              'first_value')).strftime('%-d %b') if state_attr(re,
+              'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
 
@@ -10936,7 +11279,7 @@ views:
                 head:
                   type: text
                   name: Marstek M2 settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -11050,13 +11393,16 @@ views:
 
               {%- set rd = state_attr(re, 'discharged_kwh') -%}
 
-              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd |
+              round(1)) ~ ' kWh out' if rc is number and rd is number else ''
+              -%}
 
               {{- '<br>' }}<font color="grey">
 
               {%- if states(re) | float(none) is not none -%}
 
-              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }}
+              %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
               {%- elif not states[re] -%}
 
@@ -11072,7 +11418,9 @@ views:
 
               {%- else -%}
 
-              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re,
+              'first_value')).strftime('%-d %b') if state_attr(re,
+              'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
 
@@ -11090,7 +11438,7 @@ views:
                 head:
                   type: text
                   name: Marstek M3 settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -11204,13 +11552,16 @@ views:
 
               {%- set rd = state_attr(re, 'discharged_kwh') -%}
 
-              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd |
+              round(1)) ~ ' kWh out' if rc is number and rd is number else ''
+              -%}
 
               {{- '<br>' }}<font color="grey">
 
               {%- if states(re) | float(none) is not none -%}
 
-              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }}
+              %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
               {%- elif not states[re] -%}
 
@@ -11226,7 +11577,9 @@ views:
 
               {%- else -%}
 
-              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re,
+              'first_value')).strftime('%-d %b') if state_attr(re,
+              'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
 
@@ -11244,7 +11597,7 @@ views:
                 head:
                   type: text
                   name: Marstek M4 settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -11358,13 +11711,16 @@ views:
 
               {%- set rd = state_attr(re, 'discharged_kwh') -%}
 
-              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd |
+              round(1)) ~ ' kWh out' if rc is number and rd is number else ''
+              -%}
 
               {{- '<br>' }}<font color="grey">
 
               {%- if states(re) | float(none) is not none -%}
 
-              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }}
+              %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
               {%- elif not states[re] -%}
 
@@ -11380,7 +11736,9 @@ views:
 
               {%- else -%}
 
-              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re,
+              'first_value')).strftime('%-d %b') if state_attr(re,
+              'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
 
@@ -11398,7 +11756,7 @@ views:
                 head:
                   type: text
                   name: Marstek M5 settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -11512,13 +11870,16 @@ views:
 
               {%- set rd = state_attr(re, 'discharged_kwh') -%}
 
-              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd | round(1)) ~ ' kWh out' if rc is number and rd is number else '' -%}
+              {%- set kwh = ' · ' ~ (rc | round(1)) ~ ' kWh in, ' ~ (rd |
+              round(1)) ~ ' kWh out' if rc is number and rd is number else ''
+              -%}
 
               {{- '<br>' }}<font color="grey">
 
               {%- if states(re) | float(none) is not none -%}
 
-              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }} %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
+              Efficiency (7 days): {{ states(re) | float(0) | round(0) | int }}
+              %{{ ' ⚠️' if rs in ['low', 'check'] else '' }}{{ kwh }}
 
               {%- elif not states[re] -%}
 
@@ -11534,7 +11895,9 @@ views:
 
               {%- else -%}
 
-              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re, 'first_value')).strftime('%-d %b') if state_attr(re, 'first_value') else 'measuring starts at 00:05' }}
+              Efficiency: {{ 'first value ' ~ as_datetime(state_attr(re,
+              'first_value')).strftime('%-d %b') if state_attr(re,
+              'first_value') else 'measuring starts at 00:05' }}
 
               {%- endif -%}
 
@@ -11552,7 +11915,7 @@ views:
                 head:
                   type: text
                   name: Marstek M6 settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -11628,9 +11991,9 @@ views:
 
 
                       The card of each battery shows its own efficiency, and the
-                      energy in and out. ⚠️ means 5 points or more below the others. A
-                      battery needs 5 kWh charged in the week. HBC+ does not
-                      change anything because of it.
+                      energy in and out. ⚠️ means 5 points or more below the
+                      others. A battery needs 5 kWh charged in the week. HBC+
+                      does not change anything because of it.
 
 
                       From the efficiency HBC+ suggests a *Minimum spread*: the
@@ -11676,7 +12039,8 @@ views:
 
               {%- set dis = state_attr(e, 'discharged_kwh') -%}
 
-              {%- set count = [states('input_number.house_battery_count') | int(0), 6] | min -%}
+              {%- set count = [states('input_number.house_battery_count') |
+              int(0), 6] | min -%}
 
               {%- set ns = namespace(w='') -%}
 
@@ -11745,11 +12109,18 @@ views:
                   action: perform-action
                   perform_action: script.hbc_apply_suggested_spread
                 card_mod:
-                  style: |
-                    {%- set sug = states('sensor.hbc_suggested_minimum_spread') | float(none) %}
-                    {%- set cur = states('input_number.house_battery_strategy_dynamic_threshold_delta') | float(0) %}
+                  style: >
+                    {%- set sug = states('sensor.hbc_suggested_minimum_spread')
+                    | float(none) %}
+
+                    {%- set cur =
+                    states('input_number.house_battery_strategy_dynamic_threshold_delta')
+                    | float(0) %}
+
                     {%- if sug is none or sug | int == cur | int %}
+
                     :host { display: none !important; }
+
                     {%- endif %}
             card_mod:
               style: |
@@ -11959,7 +12330,7 @@ views:
                 head:
                   type: text
                   name: Battery calibration settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -11984,10 +12355,10 @@ views:
                         perform_action: script.hbc_calibration_now
                         confirmation:
                           text: >-
-                            Charge to 100 % now, from the grid at today's prices? HBC+
-                            takes every battery that is due, or else the one that has gone
-                            longest without a full charge. Your settings go back
-                            afterwards.
+                            Charge to 100 % now, from the grid at today's
+                            prices? HBC+ takes every battery that is due, or
+                            else the one that has gone longest without a full
+                            charge. Your settings go back afterwards.
             card_mod:
               style:
                 .: |
@@ -13538,12 +13909,11 @@ views:
             text_only: true
             content: >-
               <ha-alert alert-type="error">The batteries draw more than their
-              breaker allows on {%
-              for i in [1, 2, 3] %}{% set e = 'sensor.hbc_phase_l' ~ i ~
-              '_circuit_power' %}{% set m = state_attr(e, 'limit_w') |
-              float(3680) %}{% if states(e) | float(0) | abs > m %}L{{ i }} ({{
-              states(e) | float(0) | abs | int }} W, limit {{ m | int }} W) {%
-              endif %}{% endfor %}. Check that
+              breaker allows on {% for i in [1, 2, 3] %}{% set e =
+              'sensor.hbc_phase_l' ~ i ~ '_circuit_power' %}{% set m =
+              state_attr(e, 'limit_w') | float(3680) %}{% if states(e) |
+              float(0) | abs > m %}L{{ i }} ({{ states(e) | float(0) | abs | int
+              }} W, limit {{ m | int }} W) {% endif %}{% endfor %}. Check that
               <b>Guard mode</b> is on Enforce.</ha-alert>
             visibility:
               - condition: state
@@ -14776,9 +15146,10 @@ views:
               [states('input_number.house_battery_total_available_energy') |
               float(0), 0] | max -%}
 
-              {%- if bp is not none and bs is number %}<br>In the batteries: <b>{{
-              f(be) }} kWh</b> at <b>{{ f(bp) }} ct/kWh</b>, solar
-              <b>{{ f(be * bs / 100) }} kWh</b> ({{ bs | round(0) | int }}%){% endif %}
+              {%- if bp is not none and bs is number %}<br>In the batteries:
+              <b>{{ f(be) }} kWh</b> at <b>{{ f(bp) }} ct/kWh</b>, solar <b>{{
+              f(be * bs / 100) }} kWh</b> ({{ bs | round(0) | int }}%){% endif
+              %}
             card_mod:
               style:
                 .: |
@@ -15289,7 +15660,7 @@ views:
                 head:
                   type: text
                   name: Settings
-                  text: ' '
+                  text: " "
                   icon: mdi:cog-outline
                 open: false
                 padding: 0
@@ -16304,9 +16675,10 @@ views:
                       the self-test. A few steps are optional.
 
 
-                      Once they are done, the checklist folds away. *Show onboarding details* brings it back here, and the setup banner on
-                      the Overview, for example after adding a battery or moving
-                      to another price source.
+                      Once they are done, the checklist folds away. *Show
+                      onboarding details* brings it back here, and the setup
+                      banner on the Overview, for example after adding a battery
+                      or moving to another price source.
 
 
                       [More in the user
@@ -16351,8 +16723,8 @@ views:
               step{{ 's' if todo | count != 1 }} to check"><br>{% for n, ok, v
               in todo %}<b>{{ n }}:</b> <font color="grey">{{ v if v not in ['',
               'unknown', 'unavailable', 0] else 'not done' }}</font>{{ '<br>' if
-              not loop.last }}{% endfor %}<br>Press <b>Show onboarding details</b>
-              for the checklist.</ha-alert>
+              not loop.last }}{% endfor %}<br>Press <b>Show onboarding
+              details</b> for the checklist.</ha-alert>
 
               {%- endif -%}
           - type: tile
@@ -16624,12 +16996,12 @@ views:
                       1.2.2 next to 1.3.0 is not.
 
 
-                      In *Show software version details*, an entry in red is of another release
-                      or missing; a Marketplace item or app in orange has a
-                      newer version. Home Assistant checks GitHub for a new HBC+
-                      release at start and every 6 hours. A newer Marketplace
-                      item, app or external controller also shows as a blue line
-                      under *Status & control* on the Overview.
+                      In *Show software version details*, an entry in red is of
+                      another release or missing; a Marketplace item or app in
+                      orange has a newer version. Home Assistant checks GitHub
+                      for a new HBC+ release at start and every 6 hours. A newer
+                      Marketplace item, app or external controller also shows as
+                      a blue line under *Status & control* on the Overview.
 
 
                       [More in the user
@@ -16701,16 +17073,22 @@ views:
               {%- if mk > 0 -%}{%- set ns.i = ns.i + [mk ~ ' Marketplace item' ~
               ('s' if mk != 1) ~ ' not found'] -%}{%- endif -%}
 
-              {#- the original HBC reports no versions: what the last check or 'put back' found -#}
+              {#- the original HBC reports no versions: what the last check or
+              'put back' found -#}
 
-              {%- set orig = (state_attr('sensor.hbc_node_red_tabs_update', 'original') or {}) if not tabs else {} -%}
+              {%- set orig = (state_attr('sensor.hbc_node_red_tabs_update',
+              'original') or {}) if not tabs else {} -%}
 
-              {%- if orig -%}{%- set ns.i = ns.i + ['Node-RED has the tabs of the original HBC (' ~ orig.name ~ '), not those of HBC+'] -%}{%- endif -%}
+              {%- if orig -%}{%- set ns.i = ns.i + ['Node-RED has the tabs of
+              the original HBC (' ~ orig.name ~ '), not those of HBC+'] -%}{%-
+              endif -%}
 
-              {%- set nrquiet = orig and (state_attr('sensor.hbc_apps', 'items') or []) | selectattr('status', 'in', ['not set up', 'not connected']) | list | count == 0 -%}
+              {%- set nrquiet = orig and (state_attr('sensor.hbc_apps', 'items')
+              or []) | selectattr('status', 'in', ['not set up', 'not
+              connected']) | list | count == 0 -%}
 
-              {%- if ap > 0 and not nrquiet -%}{%- set ns.i = ns.i + ['MQTT or Node-RED not
-              working'] -%}{%- endif -%}
+              {%- if ap > 0 and not nrquiet -%}{%- set ns.i = ns.i + ['MQTT or
+              Node-RED not working'] -%}{%- endif -%}
 
               {%- set new = is_state('binary_sensor.hbc_update_available', 'on')
               -%}
@@ -16719,7 +17097,8 @@ views:
 
               <ha-alert alert-type="warning" title="{{ ns.i | count }} thing{{
               's' if ns.i | count != 1 }} to check"><br>{{ ns.i | join('<br>')
-              }}<br>Press <b>Show software version details</b> for the full list.</ha-alert>
+              }}<br>Press <b>Show software version details</b> for the full
+              list.</ha-alert>
 
               {%- else -%}
 
@@ -16742,35 +17121,52 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {#- v1.4: check or update of the HBC+ tabs in Node-RED (script.hbc_flows_*) -#}
+              {#- v1.4: check or update of the HBC+ tabs in Node-RED
+              (script.hbc_flows_*) -#}
 
               {%- set st = states('sensor.hbc_node_red_tabs_update') -%}
 
-              {%- set r = state_attr('sensor.hbc_node_red_tabs_update', 'result') or {} -%}
+              {%- set r = state_attr('sensor.hbc_node_red_tabs_update',
+              'result') or {} -%}
 
               {%- set code = r.code | default('') -%}
 
               {%- set d = r.detail | default('') | e -%}
 
-              {%- set ts = as_timestamp(state_attr('sensor.hbc_node_red_tabs_update', 'time'), none) -%}
+              {%- set ts =
+              as_timestamp(state_attr('sensor.hbc_node_red_tabs_update',
+              'time'), none) -%}
 
-              {%- set when = '' if ts is none else ts | timestamp_custom('%d-%m %H:%M') -%}
+              {%- set when = '' if ts is none else ts | timestamp_custom('%d-%m
+              %H:%M') -%}
 
-              {%- set files = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+              {%- set files = state_attr('sensor.hbc_package_version', 'files')
+              or {} -%}
 
-              {%- set tabs = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+              {%- set tabs = state_attr('sensor.hbc_health', 'flow_versions') or
+              {} -%}
 
-              {%- set want = (files.hbc_control | default('') | string).split('.')[:2] | join('.') -%}
+              {%- set want = (files.hbc_control | default('') |
+              string).split('.')[:2] | join('.') -%}
 
-              {%- set old = tabs.values() | select('string') | map('regex_replace', '^(\d+\.\d+).*$', '\\1') | reject('eq', want) | list | count > 0 -%}
+              {%- set old = tabs.values() | select('string') |
+              map('regex_replace', '^(\d+\.\d+).*$', '\\1') | reject('eq', want)
+              | list | count > 0 -%}
 
-              {%- set todo = want != '' and (old or state_attr('sensor.hbc_health', 'duplicate_tabs')) -%}
+              {%- set todo = want != '' and (old or
+              state_attr('sensor.hbc_health', 'duplicate_tabs')) -%}
 
-              {#- running: since when. An update that puts the previous tabs back is still the update script. -#}
+              {#- running: since when. An update that puts the previous tabs
+              back is still the update script. -#}
 
-              {%- set t0 = as_timestamp(state_attr('script.hbc_flows_update' if is_state('script.hbc_flows_update', 'on') else 'script.hbc_flows_restore', 'last_triggered'), as_timestamp(now())) -%}
+              {%- set t0 = as_timestamp(state_attr('script.hbc_flows_update' if
+              is_state('script.hbc_flows_update', 'on') else
+              'script.hbc_flows_restore', 'last_triggered'),
+              as_timestamp(now())) -%}
 
-              {%- set busy = '<b>Started:</b> <font color="grey">' ~ (t0 | timestamp_custom('%H:%M')) ~ ' · usually takes about 1 minute, 5 at most</font>' -%}
+              {%- set busy = '<b>Started:</b> <font color="grey">' ~ (t0 |
+              timestamp_custom('%H:%M')) ~ ' · usually takes about 1 minute, 5
+              at most</font>' -%}
 
               {%- set dash = '1.4.0' -%}
 
@@ -16780,71 +17176,156 @@ views:
 
               {%- if is_state('binary_sensor.hbc_restart_needed', 'on') -%}
 
-              <ha-alert alert-type="warning" title="The new package files{{ ' (v' ~ inbox ~ ')' if inbox != run }} are in the folder"><br>Home Assistant still runs {{ 'v' ~ run if inbox != run else 'another version of these files:<br>• ' ~ (state_attr('binary_sensor.hbc_restart_needed', 'parts') or []) | join('<br>• ') ~ '<br>' }}{{ '. ' if inbox != run }}It loads new files only when it starts: press <b>Restart Home Assistant</b>. After that, install the Node-RED flows here.</ha-alert>
+              <ha-alert alert-type="warning" title="The new package files{{ '
+              (v' ~ inbox ~ ')' if inbox != run }} are in the folder"><br>Home
+              Assistant still runs {{ 'v' ~ run if inbox != run else 'another
+              version of these files:<br>• ' ~
+              (state_attr('binary_sensor.hbc_restart_needed', 'parts') or []) |
+              join('<br>• ') ~ '<br>' }}{{ '. ' if inbox != run }}It loads new
+              files only when it starts: press <b>Restart Home Assistant</b>.
+              After that, install the Node-RED flows here.</ha-alert>
 
-              {%- elif states('script.hbc_flows_check') not in ['on', 'off'] or want != dash.split('.')[:2] | join('.') and states('sensor.hbc_release_number') | int(0) < (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
+              {%- elif states('script.hbc_flows_check') not in ['on', 'off'] or
+              want != dash.split('.')[:2] | join('.') and
+              states('sensor.hbc_release_number') | int(0) < (dash.split('.')[0]
+              | int) * 100 + (dash.split('.')[1] | int) -%}
 
-              <ha-alert alert-type="warning" title="Step 1 of 2: load the v{{ dash }} package files"><br>Home Assistant still runs the package files of v{{ run }}.<br><b>Not copied yet?</b> Replace the folder <b>packages/hbc_plus</b> with the one of v{{ dash }}.<br><b>Copied already?</b> Press <b>Restart Home Assistant</b>: it loads new files only when it starts.<br>Step 2 is installing the Node-RED flows. The buttons for that appear here after the restart.<br><small>Still v{{ run }} after a restart? Then the files are in another folder than the one Home Assistant reads.</small></ha-alert>
+              <ha-alert alert-type="warning" title="Step 1 of 2: load the v{{
+              dash }} package files"><br>Home Assistant still runs the package
+              files of v{{ run }}.<br><b>Not copied yet?</b> Replace the folder
+              <b>packages/hbc_plus</b> with the one of v{{ dash }}.<br><b>Copied
+              already?</b> Press <b>Restart Home Assistant</b>: it loads new
+              files only when it starts.<br>Step 2 is installing the Node-RED
+              flows. The buttons for that appear here after the
+              restart.<br><small>Still v{{ run }} after a restart? Then the
+              files are in another folder than the one Home Assistant
+              reads.</small></ha-alert>
 
               {%- elif st == 'checking' -%}
 
-              <ha-alert alert-type="info" title="Check running, please wait"><br>HBC+ reads the Node-RED tabs. Nothing changes. The result appears here by itself.</ha-alert>
+              <ha-alert alert-type="info" title="Check running, please
+              wait"><br>HBC+ reads the Node-RED tabs. Nothing changes. The
+              result appears here by itself.</ha-alert>
 
               {%- elif st == 'updating' -%}
 
-              <ha-alert alert-type="info" title="Update running, please wait"><br>HBC+ replaces its tabs in Node-RED{{ ' with those of v' ~ r.to_version if r.to_version }} and then checks that they work.<br><br>{{ busy }}<br><br>{{ '<b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>' if not is_state('input_select.marstek_master_battery_mode', 'Full control') }}The result appears here by itself.</ha-alert>
+              <ha-alert alert-type="info" title="Update running, please
+              wait"><br>HBC+ replaces its tabs in Node-RED{{ ' with those of v'
+              ~ r.to_version if r.to_version }} and then checks that they
+              work.<br><br>{{ busy }}<br><br>{{ '<b>When it is done:</b> set the
+              controller back to HBC+ to start Node-RED.<br>' if not
+              is_state('input_select.marstek_master_battery_mode', 'Full
+              control') }}The result appears here by itself.</ha-alert>
 
               {%- elif st == 'restoring' -%}
 
-              <ha-alert alert-type="info" title="Putting the previous tabs back, please wait"><br>HBC+ puts its previous tabs back in Node-RED and then checks that they work.<br><br>{{ busy }}<br><br>{{ '<b>When it is done:</b> set the controller back to HBC+ to start Node-RED.<br>' if not is_state('input_select.marstek_master_battery_mode', 'Full control') }}The result appears here by itself.</ha-alert>
+              <ha-alert alert-type="info" title="Putting the previous tabs back,
+              please wait"><br>HBC+ puts its previous tabs back in Node-RED and
+              then checks that they work.<br><br>{{ busy }}<br><br>{{ '<b>When
+              it is done:</b> set the controller back to HBC+ to start
+              Node-RED.<br>' if not
+              is_state('input_select.marstek_master_battery_mode', 'Full
+              control') }}The result appears here by itself.</ha-alert>
 
-              {%- elif st == 'ready' and r.differs | default([]) and not r.hbc_tabs and not r.duplicates -%}
+              {%- elif st == 'ready' and r.differs | default([]) and not
+              r.hbc_tabs and not r.duplicates -%}
 
-              <ha-alert alert-type="info" title="Node-RED v{{ r.to_version }} tabs differ from the release"><br>The version is right, but these parts are not the same as in the release:<font color="grey"><br>• {{ r.differs | map('replace', 'HBC+ ', '') | map('e') | join('<br>• ') }}{% if r.differs_count > r.differs | count %}<br>• and {{ r.differs_count - r.differs | count }} more{% endif %}</font><br><br><b>Did you change them yourself?</b> Then you can leave it like this.<br><b>Otherwise:</b> press <b>Update Node-RED tabs</b> to install the tabs of the release. HBC+ makes a backup first.</ha-alert>
+              <ha-alert alert-type="info" title="Node-RED v{{ r.to_version }}
+              tabs differ from the release"><br>The version is right, but these
+              parts are not the same as in the release:<font color="grey"><br>•
+              {{ r.differs | map('replace', 'HBC+ ', '') | map('e') |
+              join('<br>• ') }}{% if r.differs_count > r.differs | count %}<br>•
+              and {{ r.differs_count - r.differs | count }} more{% endif
+              %}</font><br><br><b>Did you change them yourself?</b> Then you can
+              leave it like this.<br><b>Otherwise:</b> press <b>Update Node-RED
+              tabs</b> to install the tabs of the release. HBC+ makes a backup
+              first.</ha-alert>
 
               {%- elif st == 'ready' -%}
 
-              <ha-alert alert-type="info" title="Ready to update the Node-RED tabs"><br>{% if r.hbc_tabs and not r.from_version and is_state('input_select.marstek_master_battery_mode', 'Full control') %}⚠️ First press <b>Battery</b> under <i>Controller</i> on the Overview, and finish the steps of <i>Migrating from HBC</i> before you go back to <b>HBC+</b>.<br><br>{% endif %}<b>Version:</b> <font color="grey">{{ r.from_name | default(r.from_version, true) | default('?', true) }} → {{ 'HBC+ v' if r.hbc_tabs and not r.from_version }}{{ r.to_version }}</font><br><b>Stays:</b><font color="grey"><br>• Your other tabs ({{ r.own_tabs }})<br>• The server node<br>• The settings of the HBC+ tabs</font>
+              <ha-alert alert-type="info" title="Ready to update the Node-RED
+              tabs"><br>{% if r.hbc_tabs and not r.from_version and
+              is_state('input_select.marstek_master_battery_mode', 'Full
+              control') %}⚠️ First press <b>Battery</b> under <i>Controller</i>
+              on the Overview, and finish the steps of <i>Migrating from HBC</i>
+              before you go back to <b>HBC+</b>.<br><br>{% endif
+              %}<b>Version:</b> <font color="grey">{{ r.from_name |
+              default(r.from_version, true) | default('?', true) }} → {{ 'HBC+
+              v' if r.hbc_tabs and not r.from_version }}{{ r.to_version
+              }}</font><br><b>Stays:</b><font color="grey"><br>• Your other tabs
+              ({{ r.own_tabs }})<br>• The server node<br>• The settings of the
+              HBC+ tabs</font>
 
-              {%- if r.hbc_tabs %}<br><b>Tabs of the original HBC that go:</b> <font color="grey">(the backup has them)<br>• {{ r.hbc_tabs | map('e') | join('<br>• ') }}</font>{% endif -%}
+              {%- if r.hbc_tabs %}<br><b>Tabs of the original HBC that go:</b>
+              <font color="grey">(the backup has them)<br>• {{ r.hbc_tabs |
+              map('e') | join('<br>• ') }}</font>{% endif -%}
 
-              {%- if r.duplicates %}<br><b>Extra copies that go:</b><font color="grey"><br>• {{ r.duplicates | map(attribute='name') | map('replace', 'HBC+ ', '') | map('e') | join('<br>• ') }}</font>{% endif -%}
+              {%- if r.duplicates %}<br><b>Extra copies that go:</b><font
+              color="grey"><br>• {{ r.duplicates | map(attribute='name') |
+              map('replace', 'HBC+ ', '') | map('e') | join('<br>• ')
+              }}</font>{% endif -%}
 
-              {%- if r.own_changes %}<br><b>Your own changes that go:</b> <font color="grey">{{ r.own_changes | join('; ') | e }}</font>{% endif -%}
+              {%- if r.own_changes %}<br><b>Your own changes that go:</b> <font
+              color="grey">{{ r.own_changes | join('; ') | e }}</font>{% endif
+              -%}
 
-              {%- if r.no_global %}<br>⚠️ Switch on <i>Expose to global context</i> on the Home Assistant server node in Node-RED{% endif -%}
+              {%- if r.no_global %}<br>⚠️ Switch on <i>Expose to global
+              context</i> on the Home Assistant server node in Node-RED{% endif
+              -%}
 
-              {%- if r.broken_links %}<br>⚠️ Your own link nodes that need a new target afterwards: {{ r.broken_links | join(', ') | e }}{% endif -%}
+              {%- if r.broken_links %}<br>⚠️ Your own link nodes that need a new
+              target afterwards: {{ r.broken_links | join(', ') | e }}{% endif
+              -%}
 
-              <br><br>Press <b>Update Node-RED tabs</b> to complete the upgrade.</ha-alert>
+              <br><br>Press <b>Update Node-RED tabs</b> to complete the
+              upgrade.</ha-alert>
 
-              {%- elif st in ['blocked', 'failed', 'interrupted'] or code == 'rolled_back' -%}
+              {%- elif st in ['blocked', 'failed', 'interrupted'] or code ==
+              'rolled_back' -%}
 
               {%- set text = {} -%}
 
-              <ha-alert alert-type="{{ 'error' if st == 'failed' else 'warning' }}" title="{{ 'Update interrupted' if st == 'interrupted' else 'Not updated: the previous tabs are back' if code == 'rolled_back' else 'The Node-RED tabs need your attention' if st == 'failed' else 'Nothing was changed' }}"><br>{{ 'Home Assistant restarted during the update. Press <b>Check Node-RED tabs</b> to see which tabs Node-RED has.' if st == 'interrupted' else text.get(code, r.message | default('') | e) }}<br><small>{{ when }}</small></ha-alert>
+              <ha-alert alert-type="{{ 'error' if st == 'failed' else 'warning'
+              }}" title="{{ 'Update interrupted' if st == 'interrupted' else
+              'Not updated: the previous tabs are back' if code == 'rolled_back'
+              else 'The Node-RED tabs need your attention' if st == 'failed'
+              else 'Nothing was changed' }}"><br>{{ 'Home Assistant restarted
+              during the update. Press <b>Check Node-RED tabs</b> to see which
+              tabs Node-RED has.' if st == 'interrupted' else text.get(code,
+              r.message | default('') | e) }}<br><small>{{ when
+              }}</small></ha-alert>
 
               {%- elif todo -%}
 
-              <ha-alert alert-type="info" title="Now install the Node-RED flows of v{{ run }}"><br>The package files of v{{ run }} are loaded. Node-RED still has {{ 'v' ~ (state_attr('sensor.hbc_health', 'flows_version') or '?') if old else 'extra copies of HBC+ tabs' }}.<br>Press <b>Check Node-RED tabs</b> first. That changes nothing yet.</ha-alert>
+              <ha-alert alert-type="info" title="Now install the Node-RED flows
+              of v{{ run }}"><br>The package files of v{{ run }} are loaded.
+              Node-RED still has {{ 'v' ~ (state_attr('sensor.hbc_health',
+              'flows_version') or '?') if old else 'extra copies of HBC+ tabs'
+              }}.<br>Press <b>Check Node-RED tabs</b> first. That changes
+              nothing yet.</ha-alert>
 
               {%- elif st == 'updated' -%}
 
-              <ha-alert alert-type="success" title="Node-RED tabs updated to v{{ r.to_version }}"><br><small>{{ when }}</small></ha-alert>
+              <ha-alert alert-type="success" title="Node-RED tabs updated to v{{
+              r.to_version }}"><br><small>{{ when }}</small></ha-alert>
 
               {%- elif st == 'restored' -%}
 
-              <ha-alert alert-type="success" title="The previous Node-RED tabs are back ({{ r.to_name if r.to_name and not r.to_version else 'v' ~ r.to_version }})"><br><small>{{ when }}</small></ha-alert>
+              <ha-alert alert-type="success" title="The previous Node-RED tabs
+              are back ({{ r.to_name if r.to_name and not r.to_version else 'v'
+              ~ r.to_version }})"><br><small>{{ when }}</small></ha-alert>
 
               {%- elif st == 'current' -%}
 
-              <ha-alert alert-type="success" title="Node-RED v{{ r.to_version }} tabs up-to-date"><br><small>{{ when }}</small></ha-alert>
+              <ha-alert alert-type="success" title="Node-RED v{{ r.to_version }}
+              tabs up-to-date"><br><small>{{ when }}</small></ha-alert>
 
               {%- endif -%}
-            # while a check, an update or a restore runs: a moving bar under the message
             card_mod:
-              style: |
-                {% if states('sensor.hbc_node_red_tabs_update') in ['checking', 'updating', 'restoring'] %}
+              style: >
+                {% if states('sensor.hbc_node_red_tabs_update') in ['checking',
+                'updating', 'restoring'] %}
+
                 ha-card::after {
                   content: '';
                   display: block;
@@ -16855,12 +17336,15 @@ views:
                     rgba(var(--rgb-primary-text-color), 0.12);
                   animation: hbc-busy 1.6s ease-in-out infinite alternate;
                 }
+
                 @keyframes hbc-busy {
                   to { background-position: 100% 0, 0 0; }
                 }
+
                 @media (prefers-reduced-motion: reduce) {
                   ha-card::after { animation-duration: 8s; }
                 }
+
                 {% endif %}
           - type: tile
             entity: sensor.hbc_package_version
@@ -16876,14 +17360,17 @@ views:
               perform_action: homeassistant.restart
               confirmation:
                 text: >-
-                  Restart Home Assistant? It checks the configuration first and does not restart when that has an error. HBC+ does not steer the batteries until Home Assistant is back.
+                  Restart Home Assistant? It checks the configuration first and
+                  does not restart when that has an error. HBC+ does not steer
+                  the batteries until Home Assistant is back.
             icon_tap_action:
               action: perform-action
               perform_action: homeassistant.restart
               confirmation:
                 text: >-
-                  Restart Home Assistant? It checks the configuration first and does not restart when that has an error. HBC+ does not steer the batteries until Home Assistant is back.
-            # the 1.4 packages are not loaded (their scripts do not exist yet), or newer files wait in the folder
+                  Restart Home Assistant? It checks the configuration first and
+                  does not restart when that has an error. HBC+ does not steer
+                  the batteries until Home Assistant is back.
             visibility:
               - condition: or
                 conditions:
@@ -16942,17 +17429,19 @@ views:
               perform_action: script.hbc_flows_update
               confirmation:
                 text: >-
-                  You are going to replace all existing HBC/HBC+ tabs in Node-RED, if there are any.
-                  Deploy or close open changes in the Node-RED editor before you continue. HBC+ makes
-                  a backup and stops steering the batteries for a moment.
+                  You are going to replace all existing HBC/HBC+ tabs in
+                  Node-RED, if there are any. Deploy or close open changes in
+                  the Node-RED editor before you continue. HBC+ makes a backup
+                  and stops steering the batteries for a moment.
             icon_tap_action:
               action: perform-action
               perform_action: script.hbc_flows_update
               confirmation:
                 text: >-
-                  You are going to replace all existing HBC/HBC+ tabs in Node-RED, if there are any.
-                  Deploy or close open changes in the Node-RED editor before you continue. HBC+ makes
-                  a backup and stops steering the batteries for a moment.
+                  You are going to replace all existing HBC/HBC+ tabs in
+                  Node-RED, if there are any. Deploy or close open changes in
+                  the Node-RED editor before you continue. HBC+ makes a backup
+                  and stops steering the batteries for a moment.
             visibility:
               - condition: state
                 entity: script.hbc_flows_check
@@ -16971,9 +17460,6 @@ views:
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
-          # Update without a check: does the check first, which changes nothing. When there is something to update,
-          # the tile above takes its place. Hidden when the last check or update found the tabs up to date: 'Check' stays, and
-          # brings the update back when there is one.
           - type: tile
             entity: script.hbc_flows_update
             name: Update Node-RED tabs
@@ -17024,15 +17510,15 @@ views:
               perform_action: script.hbc_flows_restore
               confirmation:
                 text: >-
-                  Put the tabs of HBC+ and the original HBC from the last backup back in
-                  Node-RED? Your other tabs stay as they are now.
+                  Put the tabs of HBC+ and the original HBC from the last backup
+                  back in Node-RED? Your other tabs stay as they are now.
             icon_tap_action:
               action: perform-action
               perform_action: script.hbc_flows_restore
               confirmation:
                 text: >-
-                  Put the tabs of HBC+ and the original HBC from the last backup back in
-                  Node-RED? Your other tabs stay as they are now.
+                  Put the tabs of HBC+ and the original HBC from the last backup
+                  back in Node-RED? Your other tabs stay as they are now.
             visibility:
               - condition: state
                 entity: script.hbc_flows_check
@@ -17119,11 +17605,14 @@ views:
               {%- set market = state_attr('sensor.hbc_marketplace', 'items') or
               [] -%}
 
-              {%- set inbox = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+              {%- set inbox = state_attr('sensor.hbc_package_files', 'files') or
+              {} -%}
 
-              {#- the original HBC reports no versions: what the last check or 'put back' found -#}
+              {#- the original HBC reports no versions: what the last check or
+              'put back' found -#}
 
-              {%- set orig = (state_attr('sensor.hbc_node_red_tabs_update', 'original') or {}) if not tabs else {} -%}
+              {%- set orig = (state_attr('sensor.hbc_node_red_tabs_update',
+              'original') or {}) if not tabs else {} -%}
 
               {%- macro row(n, v) -%}{%- if v and (v | string).split('.')[:2] |
               join('.') == mm -%}{{ n }} · {{ v }}{%- else -%}<font color=red>{{
@@ -17136,7 +17625,9 @@ views:
 
               - {{ row('**Dashboard**', dash) }}
 
-              - {% if orig %}**Node-RED flows** · <font color=orange>{{ orig.name | e }} (original HBC)</font>{% else %}{{ row('**Node-RED flows**', fl) }}{% endif %}
+              - {% if orig %}**Node-RED flows** · <font color=orange>{{
+              orig.name | e }} (original HBC)</font>{% else %}{{ row('**Node-RED
+              flows**', fl) }}{% endif %}
 
               {%- for k in orig.tabs | default([]) %}
                 - {{ k | e }}
@@ -17211,9 +17702,9 @@ views:
 
               {{ d.name }} is in Node-RED {{ d.count }} times<br>
 
-              {%- endfor %}<small>Press <b>Check Node-RED tabs</b>, or delete every
-              tab whose name starts with HBC+, import hbc-plus-all-flows.json once and
-              deploy.</small></ha-alert>
+              {%- endfor %}<small>Press <b>Check Node-RED tabs</b>, or delete
+              every tab whose name starts with HBC+, import
+              hbc-plus-all-flows.json once and deploy.</small></ha-alert>
 
               {%- endif -%}
 
@@ -18185,10 +18676,11 @@ views:
 
               {%- elif last and last <= as_timestamp(now()) -%}
 
-              <ha-alert alert-type="warning" title="Prices expired"><br><b>Prices until:</b>
-              <font color="grey">{{ last | timestamp_custom('%d-%m %H:%M')
-              }}</font><br>Node-RED sends no new prices. Check that
-              Node-RED is running and connected to Home Assistant.</ha-alert>
+              <ha-alert alert-type="warning" title="Prices
+              expired"><br><b>Prices until:</b> <font color="grey">{{ last |
+              timestamp_custom('%d-%m %H:%M') }}</font><br>Node-RED sends no new
+              prices. Check that Node-RED is running and connected to Home
+              Assistant.</ha-alert>
 
               {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
 

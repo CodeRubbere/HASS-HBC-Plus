@@ -79,6 +79,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   Start-flow en `hbc_control.yaml` samen bij: met een oudere Start-flow zegt de tegel tussendoor *draait niet*.
 - **Prijsgrafiek: prijsklasse altijd zichtbaar** — een kwartier waarin terugleveren geld kost heeft een paarse stip onder de
   staaf in plaats van een paarse staaf, zodat je ziet of het goedkoop, gewoon of duur is. Extra kwartieren zijn lichtgroen.
+- **Prijsgrafiek: terugleverprijs zichtbaar buiten de staven** — waar achter de terugleverlijn geen staaf staat (onder 0 ct of boven de
+  inkoopprijs), heeft ze de tekstkleur van je thema, dus wit op een donker thema. Eerst was ze overal zwart. Over de staven blijft ze zwart.
 - **Volgend kwartier toont de prijs** — onder Price geeft de tegel na de prijsklasse de koopprijs van dat kwartier, bijvoorbeeld
   *normale prijs (23.4 ct/kWh)* (`hbc_dashboard.yaml`).
 - **Overzicht: *Charge gebruiken* en *Sell gebruiken*** — een inforegel onder beide koppen opent een popup met elke instelling, het
@@ -109,8 +111,12 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   HBC+ gebruikt de terugleverprijs van de feed zoals hij is. In België komen de kosten van je *Netbeheerder* daardoor alleen bij de
   inkoopprijs: eerst kwamen ze bij de marktprijs zonder leverancier ook bij de terugleverprijs. Een leverancier zonder terugleverprijs
   toont er nu geen; Price en *Besparing* rekenen dan met de inkoopprijs, net als bij andere bronnen. In Nederland veranderen de prijzen niet.
-- **Documentatie** — alle handleidingen beschrijven v1.4. Nieuw in de installatiehandleiding: *Van card-mod naar UI eXtension*, met hoe je
-  controleert op een regel `extra_module_url`, en wat je doet als het dashboard geen kleuren of kaders toont.
+- **Meldingen over overbelasting noemen de automaat** — de melding dat de batterijgroep overbelast is, toont per fase het vermogen en de
+  limiet van de automaat die erboven zit, en *Gedeelde fase zonder bescherming* kijkt ook naar de hoofdzekering en de eigen automaat van een batterij.
+- **Documentatie** — alle handleidingen beschrijven v1.4. Nieuw in de installatiehandleiding: de flows installeren met de knop of met de
+  hand, waarbij het dashboard nu bij elke update vóór de flows komt, en *Van card-mod naar UI eXtension*, met hoe je
+  controleert op een regel `extra_module_url`, en wat je doet als het dashboard geen kleuren of kaders toont. De gebruikershandleiding
+  zegt welke instellingen van HBC+ Batterijplan vanaf 2.0 kan wijzigen.
 
 ### Opgelost
 - **Waarschuwing bij verlopen prijzen** — stopte Node-RED, dan bleef de tariefkaart groen met de prijzen van gisteren en een lege

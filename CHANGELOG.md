@@ -77,6 +77,8 @@ A minor release: every part has the new version.
   `hbc_control.yaml` together: with an older Start flow the tile says *not running* in between.
 - **Price chart: price class always visible** — a quarter in which feeding in costs money has a purple dot below its bar
   instead of a purple bar, so you see whether it is cheap, regular or expensive. Additional quarters are light green.
+- **Price chart: sell price visible outside the bars** — where the sell line has no bar behind it (below 0 ct or above the buy price), it has
+  the text color of your theme, so it is white on a dark theme. It was black everywhere. Over the bars it stays black.
 - **Next quarter shows the price** — under Price the tile gives the buy price of that quarter after the price class, for example
   *regular price (23.4 ct/kWh)* (`hbc_dashboard.yaml`).
 - **Overview: *Using Charge* and *Using Sell*** — an info row under both headings opens a popup with every setting, the power used and an
@@ -107,8 +109,12 @@ A minor release: every part has the new version.
   uses the sell price of the feed as it is. In Belgium the costs of your *Grid operator* are therefore added to the buy price only: before,
   the market price without a supplier also got them on the sell price. A supplier without a sell price now shows none; Price and
   *Savings* then use the buy price, as with other sources. Prices in the Netherlands do not change.
-- **Docs** — all guides describe v1.4. New in the installation guide: *From card-mod to UI eXtension*, with how to check for an
-  `extra_module_url` line, and what to do when the dashboard shows no colours or frames.
+- **Overload messages name the breaker** — *Battery circuit overloaded* shows per phase the power and the limit of the breaker that is
+  over it, and *Shared phase without protection* also looks at the grid fuse and at a battery's own breaker.
+- **Docs** — all guides describe v1.4. New in the installation guide: *Installing the flows with the button* and *Installing the flows by
+  hand*, with the dashboard now before the flows in every update, and *From card-mod to UI eXtension*, with how to check for an
+  `extra_module_url` line, and what to do when the dashboard shows no colours or frames. The user guide says which HBC+ settings
+  Batterijplan 2.0 and newer can change.
 
 ### Fixed
 - **Warning when the prices have expired** — when Node-RED stopped, the tariff card stayed green with yesterday's prices and an empty
