@@ -4971,9 +4971,23 @@ views:
 
 
                       *Select strategy* is the mode for every quarter HBC+ did
-                      not mark cheap or expensive: Solar only, Self-consumption,
-                      Zero import, Standby or Stop. It is also what runs when
+                      not mark cheap or expensive. It is also what runs when
                       there are no prices.
+
+
+                      - **Charge PV** (*Solar only* elsewhere on the dashboard):
+                      charges from PV surplus only, never discharges.
+
+                      - **Self-consumption**: charges from PV surplus and
+                      discharges into the house.
+
+                      - **Zero import**: only discharges; PV surplus goes to the
+                      grid.
+
+                      - **Standby / peak shave**: the batteries rest; PV surplus
+                      goes to the grid. Peak shaving keeps working.
+
+                      - **Full stop** (*Stop*): everything off.
 
 
                       [More in the user
@@ -5042,8 +5056,9 @@ views:
                       **What runs in the cheap quarters.**
 
 
-                      *Select strategy*: Charge, Solar only, Charge deadline or
-                      Standby.
+                      *Select strategy*: Charge, Charge PV (*Solar only*
+                      elsewhere on the dashboard: charges from PV surplus
+                      only), Charge Deadline or Standby / peak shave.
 
 
                       *Max # cheap hrs* caps how many hours per day are marked

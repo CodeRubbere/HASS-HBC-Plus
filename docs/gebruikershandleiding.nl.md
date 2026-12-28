@@ -405,6 +405,8 @@ Kiest een strategie op basis van de energieprijzen van vandaag en morgen. Op het
 | Duur | `…_dynamic_expensive` | Self-consumption, Sell, Zero import, Standby / peak shave |
 | Normaal | `…_dynamic_default` (*Regular period*) | Charge PV, Self-consumption, Zero import, Standby / peak shave, Full stop |
 
+*Charge PV* in deze keuzelijsten is dezelfde strategie als *Solar only* elders op het dashboard: laden met zonne-overschot, nooit ontladen. Wil je dat de batterijen in de normale periode alleen zonne-overschot opslaan, kies dan *Charge PV*. Bij *Standby / peak shave* gaat dat overschot naar het net.
+
 **Hoeveel goedkope uren?** *Max. # goedkope uren* (`input_number.house_battery_strategy_dynamic_cheapest_hrs`) staat standaard op 0, geen grens. Price laadt dan ook in uren die maar matig goedkoop zijn, en dat bespaart vaak minder. Zijn je batterijen op *Max. charge power* binnen 2 tot 3 uur vol, dan is 3 een goede waarde om mee te beginnen. Laden ze langzamer, begin dan met ongeveer het aantal uren dat een volle lading duurt. Met zonnepanelen kan het minder zijn.
 
 In een simulatie bespaarde 3 uur in plaats van geen grens ongeveer € 40 tot € 100 per jaar extra. Zie dat als een indicatie, niet als een belofte: er is gerekend met Nederlandse uurprijzen van december 2025 tot december 2026, nagebootst huisverbruik (3.500 kWh per jaar) en nagebootste zon, en *Self-consumption* in zowel de normale als de dure periodes.

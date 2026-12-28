@@ -405,6 +405,8 @@ Picks a strategy from the energy prices of today and tomorrow. On the dashboard:
 | Expensive | `…_dynamic_expensive` | Self-consumption, Sell, Zero import, Standby / peak shave |
 | Normal | `…_dynamic_default` (*Regular period*) | Charge PV, Self-consumption, Zero import, Standby / peak shave, Full stop |
 
+*Charge PV* in these lists is the same strategy as *Solar only* elsewhere on the dashboard: charge from PV surplus, never discharge. If you want the batteries to only store PV surplus in the normal period, choose *Charge PV*. With *Standby / peak shave* that surplus goes to the grid.
+
 **How many cheap hours?** The default for *Max # cheap hrs* (`input_number.house_battery_strategy_dynamic_cheapest_hrs`) is 0, no cap. Price then also charges in hours that are only moderately cheap, and that often saves less. If your batteries are full within 2 to 3 hours at *Max. charge power*, 3 is a good value to start with. If they charge more slowly, start with about the number of hours a full charge takes. With solar panels it can be fewer.
 
 In a simulation, 3 hours instead of no cap saved about €40 to €100 more per year. Take that as an indication, not a promise: it used Dutch hourly prices from December 2025 to December 2026, simulated house use (3,500 kWh a year) and solar, and *Self-consumption* in both the regular and the expensive periods.

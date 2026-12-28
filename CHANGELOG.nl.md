@@ -51,6 +51,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   veranderen mee.
 
 ### Gewijzigd
+- **Price: uitleg bij *Kies strategie* gebruikt de namen uit de keuzelijst** — *Charge PV* is wat elders op het dashboard *Solar only*
+  heet, en de uitleg zegt nu per strategie wat er met zonne-overschot gebeurt.
 - **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Tarief & prijsbewaking*,
   *Koppelingen*, *PID-regeling*, *Node-RED log* en *Installatie* zijn subweergaven. Je opent ze met drie rijen tegels onder
   *Instellingen & details* op het Overzicht, en elke tegel toont een status, zoals de SoC, de modus van de fasebewaking of de besparing van

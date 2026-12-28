@@ -49,6 +49,8 @@ A minor release: every part has the new version.
   flows change with it.
 
 ### Changed
+- **Price: the help for *Select strategy* uses the names from the list** — *Charge PV* is what the rest of the dashboard calls
+  *Solar only*, and the help now says per strategy what happens to PV surplus.
 - **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Tariff & price guard*, *Connections*,
   *PID Control*, *Node-RED log* and *Setup* are sub-views. You open them with three rows of tiles under *Settings & details* on the
   Overview, and each tile shows a status, such as the SoC, the guard mode or the savings this month. The back arrow returns to where

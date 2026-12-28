@@ -5011,9 +5011,24 @@ views:
 
 
                       *Kies strategie* is de strategie voor elk kwartier dat
-                      HBC+ niet als goedkoop of duur markeerde: Solar only,
-                      Self-consumption, Zero import, Standby of Stop. HBC+
+                      HBC+ niet als goedkoop of duur markeerde. HBC+
                       gebruikt die ook als er geen prijzen zijn.
+
+
+                      - **Charge PV** (elders op het dashboard *Solar only*):
+                      laadt alleen met zonne-overschot, ontlaadt nooit.
+
+                      - **Self-consumption**: laadt met zonne-overschot en
+                      ontlaadt naar het huis.
+
+                      - **Zero import**: ontlaadt alleen; zonne-overschot gaat
+                      naar het net.
+
+                      - **Standby / peak shave**: de batterijen rusten;
+                      zonne-overschot gaat naar het net. Peak shaving blijft
+                      werken.
+
+                      - **Full stop** (*Stop*): alles uit.
 
 
                       [Meer in de
@@ -5082,8 +5097,10 @@ views:
                       **Wat de batterijen doen in de goedkope kwartieren.**
 
 
-                      *Kies strategie*: Charge, Solar only, Charge deadline of
-                      Standby.
+                      *Kies strategie*: Charge, Charge PV (elders op het
+                      dashboard *Solar only*: laadt alleen met
+                      zonne-overschot), Charge Deadline of Standby / peak
+                      shave.
 
 
                       *Max. # goedkope uren* begrenst hoeveel uur per dag als
