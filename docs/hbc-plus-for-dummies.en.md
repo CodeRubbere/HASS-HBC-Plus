@@ -240,19 +240,19 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | **Savings** | What the batteries saved you: today, this month, this year, and what the energy in them cost |
 | **Setup** | The setup checklist, versions and the setup check |
 | **Connections** | EV stop trigger, MQTT requests and notifications |
-| **Price guard** | What the batteries do while prices are negative |
+| **Price guard** (the *Tariff Source* tile) | Where HBC+ gets its prices, and what the batteries do while prices are negative |
 | **Node-RED log** (on the Overview, under *Settings & details*) | For troubleshooting: what HBC+ decided and why |
 
 ---
 
 ## 6. Good to know
 
-- **Prices.** By default HBC+ gets your real buy and sell prices per quarter from **Grid Clock**, free, without an account. Choose your country zone and your supplier on the Overview under *Tariff data source*. Another price source (Frank Energie, Nordpool, Tibber, …) gives no sell price; HBC+ then values selling at the buy price. Choose Grid Clock for correct sell prices.
+- **Prices.** By default HBC+ gets your real buy and sell prices per quarter from **Grid Clock**, free, without an account. Tap the *Tariff Source* tile on the Overview and choose your country zone and your supplier under *Tariff data source*. Another price source (Frank Energie, Nordpool, Tibber, …) gives no sell price; HBC+ then values selling at the buy price. Choose Grid Clock for correct sell prices.
 - **Add additional quarters when needed.** Are the cheap quarters too few to fill the batteries? Then Price also charges in the regular quarters between them that cost at most 1 ct more. Off by default; the switch is under *Cheap periods*.
 - **Save energy for expensive hours.** Are your batteries empty before the most expensive hours start? With this switch HBC+ keeps the energy the house will need then. HBC+ first has to learn your use for 7 working days and 4 weekend days. With solar panels, set up the solar forecasts first. Off by default; the switch is under *Expensive periods*.
 - **Stop after reaching the goal.** With *Manual*, Charge and Sell start again when the batteries drop below or rise above the goal. Do you want them to run once? Turn on this switch under *Then switch to*. Off by default.
 - **Battery calibration.** A battery that has not been full for 14 days is charged to 100 % once, in the cheapest night hours, so its charge reading stays honest. Automatic; you get a notification.
-- **Negative prices.** The *price guard* can store your solar instead of paying to export it. Off by default; turn it on under *Price guard settings*.
+- **Negative prices.** The *price guard* can store your solar instead of paying to export it. Off by default; turn it on under *Price guard settings* (the *Tariff Source* tile).
 - **Electric car.** Set the *EV stop trigger* on the Connections view, so the batteries do not empty themselves into your car.
 - **Capacity tariff (Belgium).** On the *Peak shaving* view you can cap what you take from the grid, and let the cap *follow the month peak* once that peak is already on your bill.
 - **Savings.** The *Savings* view compares your energy bill with and without the batteries. Fixed costs are left out, because they are the same either way.
@@ -266,7 +266,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | --- | --- |
 | *HBC+ is not steering the batteries* | Check that Node-RED runs and that your P1 meter still sends values. The batteries went back to their own firmware to be safe |
 | *HBC+ logged a problem* | Tap it: it says what went wrong and, for known problems, how to fix it |
-| *No energy prices* | Check *Tariff data source* on the Overview; with Grid Clock the box says why |
+| *No energy prices* | Tap the *Tariff Source* tile on the Overview and check *Tariff data source*; with Grid Clock the box says why |
 | The supplier list only shows *Market price (no supplier)* | Wait a few minutes: HBC+ loads the list again by itself. Still empty? Check that Home Assistant has internet |
 | *No connection to Home Assistant* | Usually Home Assistant is restarting or updating: wait a few minutes. Does it last? Restart the Node-RED app and check in Node-RED that the Home Assistant nodes say *connected* |
 | Tapping a grey ⓘ line does nothing | browser_mod is missing: install it, restart, add the *Browser Mod* integration, reload the browser |

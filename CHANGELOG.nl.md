@@ -43,6 +43,12 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   informatie, HBC+ stuurt er niet op.
 - **Waarschuwing bij dubbele Node-RED-tabbladen** — *HBC+ health* noemt elk HBC+-tabblad dat meer dan één keer in Node-RED staat en
   zegt hoe je het oplost, ook op de weergave *Installatie*. Een tweede kopie legt de aansturing stil. Nieuw attribuut `duplicate_tabs` op `sensor.hbc_health`.
+- **Eigen automaat per batterij** — voor twee of meer batterijen op één fase die elk een eigen automaat hebben. Met de schakelaar aan
+  telt de batterij niet meer mee op *Batterijgroep* maar krijgt ze een eigen limiet in *Waarde automaat* (W; 0 = de waarde van
+  *Batterijgroep*). De hoofdzekering telt nog steeds alle batterijen plus het huis. Standaard uit. Kies *Shared headroom* om de
+  batterijen tegelijk te laten draaien. Nieuw: `input_boolean.marstek_m1_separate_breaker` … `m6`, `input_number.marstek_m1_breaker_w` … `m6`
+  en `sensor.hbc_phase_l1_circuit_power` … `l3` in `hbc_battery.yaml`; de flows Start, Charge, Sell, Self-consumption en Phase monitor
+  veranderen mee.
 
 ### Gewijzigd
 - **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Prijsbewaking*,
@@ -50,7 +56,7 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   *Instellingen & details* op het Overzicht, en elke tegel toont een status, zoals de SoC, de modus van de fasebewaking of de besparing van
   deze maand. De pijl terug brengt je naar waar je was. De adressen van de bestaande weergaven blijven gelijk, dus links blijven werken.
 - **Dashboard: tegeliconen tonen de status in kleur** — *Batterijen* naar laadniveau (groen vanaf 70 %, geel vanaf 30 %, daaronder rood),
-  *Besparing* groen als het bedrag positief is en rood als het negatief is, *Fasebewaking* en *Prijsbewaking* geel op *Monitor* en groen op
+  *Besparing* groen als het bedrag positief is en rood als het negatief is, *Fasebewaking* en *Tariefbron* (de prijsbewaking) geel op *Monitor* en groen op
   *Enforce* of *On*, *Peak shaving* groen als er een grens aan staat, *PID-regeling* groen zolang de PID draait, *Node-RED log* groen als het ok is, geel bij
   waarschuwingen en rood bij fouten of *draait niet*, *Installatie* groen als alles klaar en ok is, geel bij waarschuwingen en rood bij fouten.
 - **Dashboard: nieuwe en hernoemde weergaven** — *Peak shaving* hoorde bij *Fasebewaking*. *Installatie* (installatiestappen,
@@ -59,6 +65,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 - **Dashboard: verplaatste onderdelen** — *Batterijrendement*, met het voorgestelde *Minimaal prijsverschil* en *Slijtagekosten*, ging van
   *Besparing* naar *Batterijen*. *Fasetest batterijen* ging van *Batterijen* naar *Fasebewaking*; de meldingen die ernaar verwijzen
   (`hbc_battery.yaml`) zijn aangepast. *Nu kalibreren* staat nu onder *Instellingen batterijkalibratie*.
+- **Dashboard: tariefbron op de weergave *Prijsbewaking*** — de sectie *Tariefbron* staat niet meer op het Overzicht maar in de 1e
+  kolom van de weergave *Prijsbewaking*, met de instellingen van de prijsbewaking ernaast. Ze is nu ook te zien in *Dashboard mode*.
+  De tegel op het Overzicht die de weergave opent, heet *Tariefbron* en toont de gekozen bron; de kleur van het icoon volgt de
+  prijsbewaking.
 - **Batterijrendement: eenvoudiger onderdeel** — één statusvak en één kaart. De tabel per batterij is weg: de kaart van elke batterij
   toont haar rendement met de energie erin en eruit, en het statusvak toont het totaal en legt een ⚠️ uit. *Voorgesteld minimaal
   prijsverschil* met *Overnemen* verschijnt alleen als het voorstel afwijkt van je instelling.

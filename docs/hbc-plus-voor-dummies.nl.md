@@ -240,19 +240,19 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar, en wat de energie erin heeft gekost |
 | **Installatie** | De installatiechecklist, versies en de installatiecontrole |
 | **Koppelingen** | EV-stoptrigger, MQTT-aanvragen en meldingen |
-| **Prijsbewaking** | Wat de batterijen doen bij negatieve prijzen |
+| **Prijsbewaking** (de tegel *Tariefbron*) | Waar HBC+ zijn prijzen vandaan haalt, en wat de batterijen doen bij negatieve prijzen |
 | **Node-RED log** (op het Overzicht, onder *Instellingen & details*) | Om problemen op te lossen: wat HBC+ besliste en waarom |
 
 ---
 
 ## 6. Goed om te weten
 
-- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Kies op het Overzicht onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ rekent bij terugleveren dan met de inkoopprijs. Kies Grid Clock voor de juiste terugleverprijzen.
+- **Prijzen.** Standaard haalt HBC+ je echte inkoop- en terugleverprijzen per kwartier gratis op bij **Grid Clock**, zonder account. Tik op het Overzicht op de tegel *Tariefbron* en kies daar onder *Tariefbron* je land (zone) en je leverancier. Een andere prijsbron (Frank Energie, Nordpool, Tibber, …) geeft geen terugleverprijs; HBC+ rekent bij terugleveren dan met de inkoopprijs. Kies Grid Clock voor de juiste terugleverprijzen.
 - **Extra kwartieren toevoegen indien nodig.** Zijn er te weinig goedkope kwartieren om de batterijen vol te krijgen? Dan laadt Price ook in de gewone kwartieren ertussen die hoogstens 1 ct meer kosten. Standaard uit; de schakelaar staat onder *Goedkope periodes*.
 - **Energie bewaren voor dure uren.** Zijn je batterijen leeg voordat de duurste uren beginnen? Met deze schakelaar houdt HBC+ de energie achter die het huis dan nodig heeft. HBC+ moet eerst 7 werkdagen en 4 weekenddagen je verbruik leren. Heb je zonnepanelen, stel dan eerst de zonvoorspellingen in. Standaard uit; de schakelaar staat onder *Dure periodes*.
 - **Stoppen als het doel is bereikt.** Bij *Manual* beginnen Charge en Sell opnieuw als de batterijen onder of boven het doel komen. Wil je dat ze maar één keer draaien? Zet dan deze schakelaar aan onder *Daarna overschakelen naar*. Standaard uit.
 - **Batterijkalibratie.** Een batterij die 14 dagen niet vol is geweest, wordt één keer tot 100 % geladen in de goedkoopste nachturen, zodat zijn laadtoestand klopt. Gaat vanzelf; je krijgt een melding.
-- **Negatieve prijzen.** De *prijsbewaking* kan je zonnestroom opslaan in plaats van te betalen om hem terug te leveren. Staat standaard uit; zet hem aan onder *Instellingen prijsbewaking*.
+- **Negatieve prijzen.** De *prijsbewaking* kan je zonnestroom opslaan in plaats van te betalen om hem terug te leveren. Staat standaard uit; zet hem aan onder *Instellingen prijsbewaking* (de tegel *Tariefbron*).
 - **Elektrische auto.** Stel op de subweergave Koppelingen de *EV-stoptrigger* in, zodat de batterijen zich niet in je auto leegladen.
 - **Capaciteitstarief (België).** Op de subweergave *Peak shaving* kun je begrenzen wat je van het net haalt, en die grens de *maandpiek laten volgen* zodra die piek toch al op je factuur staat.
 - **Besparing.** De subweergave *Besparing* vergelijkt je energierekening met en zonder batterijen. Vaste kosten tellen niet mee, want die zijn in beide gevallen gelijk.
@@ -266,7 +266,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | --- | --- |
 | *HBC+ stuurt de batterijen niet aan* | Controleer of Node-RED draait en of je P1-meter nog waarden stuurt. De batterijen zijn voor de veiligheid terug op hun eigen firmware |
 | *HBC+ heeft een probleem gelogd* | Tik erop: je ziet wat er misging en, bij bekende problemen, hoe je het oplost |
-| *Geen energieprijzen* | Kijk op het Overzicht bij *Tariefbron*; met Grid Clock vertelt het vak waarom |
+| *Geen energieprijzen* | Tik op het Overzicht op de tegel *Tariefbron*; met Grid Clock vertelt het vak waarom |
 | De leverancierslijst toont alleen *Market price (no supplier)* | Wacht een paar minuten: HBC+ laadt de lijst vanzelf opnieuw. Nog steeds leeg? Controleer of Home Assistant internet heeft |
 | *No connection to Home Assistant* | Meestal wordt Home Assistant herstart of bijgewerkt: wacht een paar minuten. Duurt het langer? Herstart de Node-RED-app en controleer in Node-RED of de Home Assistant-nodes *connected* tonen |
 | Tikken op een grijze ⓘ-regel doet niets | browser_mod ontbreekt: installeer hem, herstart, voeg de integratie *Browser Mod* toe, herlaad de browser |

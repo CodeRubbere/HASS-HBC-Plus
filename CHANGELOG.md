@@ -41,6 +41,12 @@ A minor release: every part has the new version.
   not steer by it.
 - **Warning for duplicate Node-RED tabs** — *HBC+ health* names every HBC+ tab that is in Node-RED more than once and says how to fix
   it, also on the *Setup* view. A second copy stops the battery control. New attribute `duplicate_tabs` on `sensor.hbc_health`.
+- **Separate breaker per battery** — for two or more batteries on one phase that each have a breaker of their own. With the switch
+  on, the battery no longer counts on *Battery circuit* but gets its own limit in *Breaker value* (W; 0 = the value of
+  *Battery circuit*). The grid fuse still counts every battery plus the house. Off by default. Choose *Shared headroom* to let the
+  batteries run at the same time. New: `input_boolean.marstek_m1_separate_breaker` … `m6`, `input_number.marstek_m1_breaker_w` … `m6`
+  and `sensor.hbc_phase_l1_circuit_power` … `l3` in `hbc_battery.yaml`; the Start, Charge, Sell, Self-consumption and Phase monitor
+  flows change with it.
 
 ### Changed
 - **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Price guard*, *Connections*,
@@ -48,7 +54,7 @@ A minor release: every part has the new version.
   Overview, and each tile shows a status, such as the SoC, the guard mode or the savings this month. The back arrow returns to where
   you were. The addresses of the existing views stay the same, so links keep working.
 - **Dashboard: tile icons show the status in color** — *Batteries* by charge level (green from 70 %, yellow from 30 %, red below), *Savings*
-  green when positive and red when negative, *Phase guard* and *Price guard* yellow on *Monitor* and green on *Enforce* or *On*,
+  green when positive and red when negative, *Phase guard* and *Tariff Source* (the price guard) yellow on *Monitor* and green on *Enforce* or *On*,
   *Peak shaving* green with a limit on, *PID Control* green while the PID runs, *Node-RED log* green when ok, yellow with warnings
   and red with errors or *not running*, *Setup* green when
   everything is done and ok, yellow with warnings and red with errors.
@@ -58,6 +64,9 @@ A minor release: every part has the new version.
 - **Dashboard: moved sections** — *Round-trip efficiency*, with the suggested *Minimum spread* and *Wear cost*, moved from *Savings* to
   *Batteries*. *Battery phase test* moved from *Batteries* to *Phase guard*; the messages that point to it (`hbc_battery.yaml`) follow.
   *Calibrate now* is now under *Battery calibration settings*.
+- **Dashboard: tariff data source on the *Price guard* view** — the section *Tariff data source* moved from the Overview to the 1st
+  column of the *Price guard* view, with the price guard settings next to it. It now also shows in *Dashboard mode*. The tile on the
+  Overview that opens the view is called *Tariff Source* and shows the chosen source; its icon color follows the price guard.
 - **Round-trip efficiency: simpler section** — one status box and one card. The table per battery is gone: each battery's card shows its
   efficiency with the energy in and out, and the status box shows the total and explains a ⚠️. *Suggested Minimum spread* with
   *Use* only shows when the suggestion differs from your setting.

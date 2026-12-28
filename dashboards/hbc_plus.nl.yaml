@@ -824,14 +824,14 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {% set circ =
-              states('input_number.house_battery_phase_circuit_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">De batterijen op {%
-              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
-              trekken meer dan {{ ('{:,}'.format(circ | int) | replace(',',
-              '.')) }} W. Controleer dat er maar één batterij per fase draait
-              (Enforce).</ha-alert>
+              <ha-alert alert-type="error">De batterijen trekken meer dan hun
+              automaat toelaat op {%
+              for i in [1, 2, 3] %}{% set e = 'sensor.hbc_phase_l' ~ i ~
+              '_circuit_power' %}{% set m = state_attr(e, 'limit_w') |
+              float(3680) %}{% if states(e) | float(0) | abs > m %}L{{ i }} ({{
+              states(e) | float(0) | abs | int }} W, limiet {{ m | int }} W) {%
+              endif %}{% endfor %}. Controleer
+              dat <b>Bewakingsmodus</b> op Enforce staat.</ha-alert>
 
 
               [Open Fasebewaking](phases)
@@ -1095,7 +1095,7 @@ views:
               het zo nodig.</ha-alert>{% else %}<ha-alert
               alert-type="warning">HBC+ heeft geen prijzen voor het
               huidige kwartier, dus Price gebruikt nu de strategie van de
-              <i>gewone periode</i>. Controleer hieronder de <b>Tariefbron</b>: met Grid
+              <i>gewone periode</i>. Tik hieronder op de tegel <b>Tariefbron</b>: met Grid
               Clock toont de feedregel de reden; met een andere bron controleer
               je of die integratie de prijzen van vandaag heeft.</ha-alert>{% endif %}
             visibility:
@@ -1153,8 +1153,8 @@ views:
             content: >-
               <ha-alert alert-type="warning">Price heeft prijzen nodig, en de
               <b>Tariefbron</b> is <i>None</i>, dus elke batterij stopt. Kies
-              hieronder bij <b>Tariefbron</b> <i>Grid Clock</i> (standaard) of
-              je prijsintegratie.</ha-alert>
+              <i>Grid Clock</i> (standaard) of je prijsintegratie: tik hieronder
+              op de tegel <b>Tariefbron</b>.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -1388,10 +1388,12 @@ views:
               <ha-alert alert-type="warning" title="Gedeelde fase zonder
               bescherming"><br>{% for p in
               state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or []
-              %}<b>{{ p }}</b><br>{% endfor %}Samen kunnen deze batterijen boven
-              de batterijgroep-limiet komen ({{
+              %}<b>{{ p }}</b><br>{% endfor %}Deze batterijen kunnen boven hun
+              eigen automaat, de batterijgroep-limiet ({{
               states('input_number.house_battery_phase_circuit_limit_w') |
-              int(0) }} W). De fasebewaking staat op <b>{{
+              int(0) }} W) of de hoofdzekering ({{
+              states('input_number.house_battery_phase_limit_w') |
+              int(0) }} W) komen. De fasebewaking staat op <b>{{
               states('input_select.house_battery_phase_guard_mode') }}</b>, dus
               niets houdt ze eronder.<br><br>Zet de fasebewaking op
               <b>Enforce</b>, of verlaag het maximale vermogen van deze
@@ -3376,214 +3378,6 @@ views:
                   - HELIOS
                   - Batterijplan
           - type: heading
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-            heading: Tariefbron
-            heading_style: title
-            icon: mdi:file-document-edit-outline
-          - type: heading
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-            icon: mdi:information
-            heading: Tariefbronnen gebruiken
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: Tariefbronnen gebruiken
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **Waar HBC+ zijn energieprijzen vandaan haalt.** Control
-                      mode Price, Charge deadline en de prijsgrafiek gebruiken
-                      ze.
-
-
-                      - **Grid Clock** (standaard): all-in inkoop- en
-                      terugleverprijzen per kwartier voor je eigen leverancier.
-                      Kies je *Zone* (NL of BE) en *Leverancier*; in België ook
-                      je *Netbeheerder*. Tot je een leverancier kiest, gebruikt
-                      HBC+ de marktprijs.
-
-                      - **Andere bronnen**: een prijsintegratie in Home
-                      Assistant. Die geven geen terugleverprijs: HBC+ rekent bij
-                      Sell dan met de inkoopprijs en de prijsbewaking kijkt
-                      alleen naar de inkoopprijs. Kies Grid Clock voor de juiste
-                      terugleverprijzen.
-
-
-                      De regel *Grid Clock-feed* hoort `ok` of `not modified` te
-                      tonen; `error` geeft de reden. Valt de bron uit, dan houdt
-                      HBC+ de laatste geldige prijzen.
-
-
-                      [Meer in de
-                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#grid-clock-feed)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set src =
-              states('input_select.house_battery_strategy_dynamic_data_source')
-              -%}
-
-              {%- set f = 'sensor.hbc_grid_clock_feed' -%}
-
-              {%- set marks = state_attr('sensor.hbc_energy_prices_data',
-              'marks') or [] -%}
-
-              {%- set last = as_timestamp(marks[-1].end, none) if marks else
-              none -%}
-
-              {%- set until = '<b>Prijzen tot:</b> <font color="grey">' ~
-              (((('vandaag ' if last | timestamp_custom('%Y-%m-%d') ==
-              now().strftime('%Y-%m-%d') else 'morgen ') ~ last |
-              timestamp_custom('%H:%M'))) if last else 'nog geen prijzen') ~
-              '</font>' -%}
-
-              {%- if src in ['None', 'unknown', 'unavailable'] -%}
-
-              <ha-alert alert-type="error" title="Geen tariefbron"><br>Price en
-              Charge deadline hebben geen prijzen.<br>Kies Grid Clock
-              (standaard) of je prijsintegratie.</ha-alert>
-
-              {%- elif last and last <= as_timestamp(now()) -%}
-
-              <ha-alert alert-type="warning" title="Prijzen verlopen"><br><b>Prijzen tot:</b>
-              <font color="grey">{{ last | timestamp_custom('%d-%m %H:%M')
-              }}</font><br>Node-RED stuurt geen nieuwe prijzen.
-              Controleer of Node-RED draait en verbonden is met Home Assistant.</ha-alert>
-
-              {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
-
-              <ha-alert alert-type="warning" title="Grid Clock-feed:
-              fout"><br>{{ state_attr(f, 'reason') or 'Geen reden opgegeven'
-              }}<br>HBC+ houdt de laatste geldige prijzen.<br>{{ until
-              }}</ha-alert>
-
-              {%- elif src.startswith('Grid Clock') -%}
-
-              <ha-alert alert-type="success" title="Grid Clock · {{
-              state_attr(f, 'supplier') or 'marktprijs (geen leverancier)'
-              }}"><br><b>Zone:</b> <font color="grey">{{ state_attr(f, 'zone')
-              or states('input_select.house_battery_gridclock_zone') }}</font>{{
-              ('<br><b>Netbeheerder:</b> <font color="grey">' ~ state_attr(f,
-              'grid_operator') ~ '</font>') if state_attr(f, 'grid_operator')
-              }}<br>{{ until }}</ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="{{ 'success' if marks else 'warning' }}"
-              title="{{ src }}"><br>{{ until }}<br>Deze bron geeft geen
-              terugleverprijs, dus HBC+ toont geen terugleverprijs en rekent bij
-              Sell met de inkoopprijs. Kies <b>Grid Clock</b> als bron voor
-              tariefgegevens voor de juiste terugleverprijzen.</ha-alert>
-
-              {%- endif -%}
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-          - type: entities
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-            entities:
-              - entity: input_select.house_battery_strategy_dynamic_data_source
-                name: Tariefbron
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Details
-                open: false
-                padding: 0
-                entities:
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                    row:
-                      entity: input_select.house_battery_gridclock_zone
-                      name: Zone
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                    row:
-                      entity: input_select.house_battery_gridclock_provider
-                      name: Leverancier
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                      - entity: input_select.house_battery_gridclock_zone
-                        state: BE
-                    row:
-                      entity: input_select.house_battery_gridclock_grid_operator
-                      name: Netbeheerder
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                    row:
-                      entity: sensor.hbc_grid_clock_feed
-                      name: Grid Clock-feed
-                      secondary_info: last-updated
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                      - entity: sensor.hbc_grid_clock_feed
-                        state: error
-                    row:
-                      type: attribute
-                      entity: sensor.hbc_grid_clock_feed
-                      attribute: reason
-                      name: Probleem met de feed
-                      icon: mdi:alert-circle-outline
-                  - type: conditional
-                    conditions:
-                      - entity: binary_sensor.hbc_price_data_missing
-                        state_not: 'on'
-                    row:
-                      entity: binary_sensor.hbc_price_data_missing
-                      name: Prijsgegevens beschikbaar
-                      icon: mdi:cash-check
-                  - type: conditional
-                    conditions:
-                      - entity: binary_sensor.hbc_price_data_missing
-                        state: 'on'
-                    row:
-                      entity: binary_sensor.hbc_price_data_missing
-                      name: Prijsgegevens ontbreken
-                      icon: mdi:cash-remove
-            grid_options:
-              columns: 12
-              rows: auto
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: heading
             heading: Instellingen & details
             heading_style: title
             icon: mdi:view-grid-outline
@@ -3609,7 +3403,7 @@ views:
                       - **Fasebewaking**: houdt elke fase onder de hoofdzekering en batterijgroep, en de fasetest, die de fase van elke batterij meet. *Toont de modus: Off, Monitor (geel) of Enforce (groen).*
                       - **Peak shaving**: de grenzen voor afname en teruglevering. *Toont welke grenzen aan staan. Groen als er minstens één aan staat.*
                       - **Besparing**: wat de batterijen je opleverden, de gemiddelde prijs van de energie erin (met Grid Clock), de geladen energie per maand en de verbruiksvoorspelling. *Toont het bedrag van deze maand: groen als het positief is, rood als het negatief is.*
-                      - **Prijsbewaking**: wat de batterijen doen bij negatieve prijzen. *Toont de modus: Off, Monitor (geel) of On (groen).*
+                      - **Tariefbron**: waar HBC+ zijn prijzen vandaan haalt, en de prijsbewaking: wat de batterijen doen bij negatieve prijzen. *Toont de gekozen bron. De kleur is de prijsbewaking: geel op Monitor, groen op On.*
                       - **Koppelingen**: EV-stoptrigger, MQTT-aanvragen en meldingen.
                       - **PID-regeling**: hoe snel HBC+ reageert op veranderingen in het netvermogen. *Toont de gekozen preset. Groen zolang de PID-regeling draait, op een paar minuten na.*
                       - **Node-RED log**: fouten, waarschuwingen en de stappen die HBC+ nam. *Toont ok (groen), het aantal fouten (rood) of waarschuwingen (geel) van de laatste 10 minuten, of draait niet (rood).*
@@ -3762,8 +3556,8 @@ views:
                     ha-card { --tile-color: var(--error-color) !important; }
                     {%- endif %}
               - type: tile
-                entity: input_select.house_battery_price_guard_mode
-                name: Prijsbewaking
+                entity: input_select.house_battery_strategy_dynamic_data_source
+                name: Tariefbron
                 icon: mdi:cash-lock
                 show_entity_picture: false
                 vertical: false
@@ -4845,8 +4639,8 @@ views:
                       Het kwartier waarin je zit, bepaalt dan de strategie: zie
                       *Gewone periode*, *Goedkope periodes* en *Dure periodes*
                       hieronder. De klasse van het huidige kwartier heeft een
-                      blauw kader. De prijzen komen van de *Tariefbron* onder
-                      Status & bediening.
+                      blauw kader. De prijzen komen van de *Tariefbron*: tik
+                      op het Overzicht op de tegel *Tariefbron*.
 
 
                       Voorbeeld: *Minimaal prijsverschil* 5 ct. Een kwartier van 22 ct
@@ -11014,6 +10808,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m1_phase
                     name: Aangesloten op fase
+                  - entity: input_boolean.marstek_m1_separate_breaker
+                    name: Eigen automaat
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m1_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m1_breaker_w
+                      name: Waarde automaat (0 = Batterijgroep)
                   - entity: input_number.marstek_m1_discharging_cutoff_capacity
                     name: Stoppen met ontladen bij
                   - entity: input_number.marstek_m1_charging_cutoff_capacity
@@ -11155,6 +10958,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m2_phase
                     name: Aangesloten op fase
+                  - entity: input_boolean.marstek_m2_separate_breaker
+                    name: Eigen automaat
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m2_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m2_breaker_w
+                      name: Waarde automaat (0 = Batterijgroep)
                   - entity: input_number.marstek_m2_discharging_cutoff_capacity
                     name: Stoppen met ontladen bij
                   - entity: input_number.marstek_m2_charging_cutoff_capacity
@@ -11300,6 +11112,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m3_phase
                     name: Aangesloten op fase
+                  - entity: input_boolean.marstek_m3_separate_breaker
+                    name: Eigen automaat
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m3_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m3_breaker_w
+                      name: Waarde automaat (0 = Batterijgroep)
                   - entity: input_number.marstek_m3_discharging_cutoff_capacity
                     name: Stoppen met ontladen bij
                   - entity: input_number.marstek_m3_charging_cutoff_capacity
@@ -11445,6 +11266,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m4_phase
                     name: Aangesloten op fase
+                  - entity: input_boolean.marstek_m4_separate_breaker
+                    name: Eigen automaat
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m4_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m4_breaker_w
+                      name: Waarde automaat (0 = Batterijgroep)
                   - entity: input_number.marstek_m4_discharging_cutoff_capacity
                     name: Stoppen met ontladen bij
                   - entity: input_number.marstek_m4_charging_cutoff_capacity
@@ -11590,6 +11420,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m5_phase
                     name: Aangesloten op fase
+                  - entity: input_boolean.marstek_m5_separate_breaker
+                    name: Eigen automaat
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m5_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m5_breaker_w
+                      name: Waarde automaat (0 = Batterijgroep)
                   - entity: input_number.marstek_m5_discharging_cutoff_capacity
                     name: Stoppen met ontladen bij
                   - entity: input_number.marstek_m5_charging_cutoff_capacity
@@ -11735,6 +11574,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m6_phase
                     name: Aangesloten op fase
+                  - entity: input_boolean.marstek_m6_separate_breaker
+                    name: Eigen automaat
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m6_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m6_breaker_w
+                      name: Waarde automaat (0 = Batterijgroep)
                   - entity: input_number.marstek_m6_discharging_cutoff_capacity
                     name: Stoppen met ontladen bij
                   - entity: input_number.marstek_m6_charging_cutoff_capacity
@@ -12861,7 +12709,7 @@ views:
 
                       {%- set dr = state_attr(e, 'discharge_room') -%}
 
-                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit ([LM\\d+]+) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
                       **Waarom deze batterij:** {{ nl(state_attr(e, 'reason') or '—') }}<br>
 
@@ -12923,7 +12771,7 @@ views:
 
               {%- set dr = state_attr(e, 'discharge_room') -%}
 
-              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit ([LM\\d+]+) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
               {%- set would = (state_attr(e, 'would') or 'ok') | string -%}
 
@@ -13110,7 +12958,7 @@ views:
 
                       {%- set dr = state_attr(e, 'discharge_room') -%}
 
-                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit ([LM\\d+]+) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
                       **Waarom deze batterij:** {{ nl(state_attr(e, 'reason') or '—') }}<br>
 
@@ -13172,7 +13020,7 @@ views:
 
               {%- set dr = state_attr(e, 'discharge_room') -%}
 
-              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit ([LM\\d+]+) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
               {%- set would = (state_attr(e, 'would') or 'ok') | string -%}
 
@@ -13359,7 +13207,7 @@ views:
 
                       {%- set dr = state_attr(e, 'discharge_room') -%}
 
-                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+                      {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit ([LM\\d+]+) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
                       **Waarom deze batterij:** {{ nl(state_attr(e, 'reason') or '—') }}<br>
 
@@ -13421,7 +13269,7 @@ views:
 
               {%- set dr = state_attr(e, 'discharge_room') -%}
 
-              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit ([LM\\d+]+) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
               {%- set would = (state_attr(e, 'would') or 'ok') | string -%}
 
@@ -13722,14 +13570,14 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {% set circ =
-              states('input_number.house_battery_phase_circuit_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">De batterijen op {%
-              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
-              trekken meer dan {{ ('{:,}'.format(circ | int) | replace(',',
-              '.')) }} W. Controleer dat er maar één batterij per fase draait
-              (Enforce).</ha-alert>
+              <ha-alert alert-type="error">De batterijen trekken meer dan hun
+              automaat toelaat op {%
+              for i in [1, 2, 3] %}{% set e = 'sensor.hbc_phase_l' ~ i ~
+              '_circuit_power' %}{% set m = state_attr(e, 'limit_w') |
+              float(3680) %}{% if states(e) | float(0) | abs > m %}L{{ i }} ({{
+              states(e) | float(0) | abs | int }} W, limiet {{ m | int }} W) {%
+              endif %}{% endfor %}. Controleer
+              dat <b>Bewakingsmodus</b> op Enforce staat.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -13740,7 +13588,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit (L\\d) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
+              {%- macro nl(x) -%}{%- set n = namespace(t=x | string) -%}{%- for a, b in [('^phase guard is Off$', 'fasebewaking staat uit'), ('no battery is working on this phase', 'geen batterij actief op deze fase'), ('no battery on', 'geen batterij op'), ('no battery can charge \\(.*\\)', 'geen batterij kan laden (SoC-grens, RS485 of geen gegevens)'), ('no battery can discharge \\(.*\\)', 'geen batterij kan ontladen (SoC-grens, RS485 of geen gegevens)'), ('shared headroom, emptiest first', 'gedeelde ruimte, leegste eerst'), ('shared headroom, fullest first', 'gedeelde ruimte, volste eerst'), ('fixed order', 'vaste volgorde'), ('primary of the day', 'de batterij van vandaag'), ('primary (M\\d) unavailable', '\\1 is niet beschikbaar'), ('kept: minimum dwell time', 'blijft actief: minimale tijd nog niet om'), ('kept: dwell (\\d+) min left', 'blijft actief: nog minstens \\1 min'), ('kept: SoC gap', 'blijft actief: SoC-verschil'), ('SoC gap', 'SoC-verschil'), ('lowest SoC', 'laagste SoC'), ('highest SoC', 'hoogste SoC'), ('cannot charge', 'kan niet laden'), ('cannot discharge', 'kan niet ontladen'), ('limit ([LM\\d+]+) to (\\d+) W \\(now (\\d+) W\\)', '\\1 begrenzen op \\2 W (nu \\3 W)'), ('move (L\\d) from (M\\d) to (M\\d)', '\\1 van \\2 naar \\3 overzetten'), ('idle ([M\\d, ]+) \\(only (\\S+) may run\\)', '\\1 stilzetten (alleen \\2 mag werken)'), ('idle (M\\d) \\(full or not controllable\\)', '\\1 stilzetten (vol of niet aan te sturen)'), ('idle (M\\d) \\(empty or not controllable\\)', '\\1 stilzetten (leeg of niet aan te sturen)'), ('no data for (.*?): counted at (\\S+) W, the others get at most (\\S+) W', 'geen gegevens van \\1: telt als \\2 W, de andere krijgen hooguit \\3 W'), ('no data for', 'geen gegevens van'), ('no P1 data for', 'geen P1-gegevens voor')] -%}{%- set n.t = n.t | regex_replace(a, b) -%}{%- endfor -%}{{ n.t }}{%- endmacro -%}
 
               {%- set mode =
               states('input_select.house_battery_phase_guard_mode') -%}
@@ -16260,7 +16108,7 @@ views:
             icon: mdi:pen
             tap_action:
               action: navigate
-              navigation_path: home-battery-control-plus
+              navigation_path: advanced-settings
           - type: markdown
             content: '### Stap 6'
             text_only: true
@@ -18312,6 +18160,200 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: Tariefbron
+            heading_style: title
+            icon: mdi:file-document-edit-outline
+          - type: heading
+            icon: mdi:information
+            heading: Tariefbronnen gebruiken
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Tariefbronnen gebruiken
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Waar HBC+ zijn energieprijzen vandaan haalt.** Control
+                      mode Price, Charge deadline en de prijsgrafiek gebruiken
+                      ze.
+
+
+                      - **Grid Clock** (standaard): all-in inkoop- en
+                      terugleverprijzen per kwartier voor je eigen leverancier.
+                      Kies je *Zone* (NL of BE) en *Leverancier*; in België ook
+                      je *Netbeheerder*. Tot je een leverancier kiest, gebruikt
+                      HBC+ de marktprijs.
+
+                      - **Andere bronnen**: een prijsintegratie in Home
+                      Assistant. Die geven geen terugleverprijs: HBC+ rekent bij
+                      Sell dan met de inkoopprijs en de prijsbewaking kijkt
+                      alleen naar de inkoopprijs. Kies Grid Clock voor de juiste
+                      terugleverprijzen.
+
+
+                      De regel *Grid Clock-feed* hoort `ok` of `not modified` te
+                      tonen; `error` geeft de reden. Valt de bron uit, dan houdt
+                      HBC+ de laatste geldige prijzen.
+
+
+                      [Meer in de
+                      gebruikershandleiding](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/gebruikershandleiding.nl.md#grid-clock-feed)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set src =
+              states('input_select.house_battery_strategy_dynamic_data_source')
+              -%}
+
+              {%- set f = 'sensor.hbc_grid_clock_feed' -%}
+
+              {%- set marks = state_attr('sensor.hbc_energy_prices_data',
+              'marks') or [] -%}
+
+              {%- set last = as_timestamp(marks[-1].end, none) if marks else
+              none -%}
+
+              {%- set until = '<b>Prijzen tot:</b> <font color="grey">' ~
+              (((('vandaag ' if last | timestamp_custom('%Y-%m-%d') ==
+              now().strftime('%Y-%m-%d') else 'morgen ') ~ last |
+              timestamp_custom('%H:%M'))) if last else 'nog geen prijzen') ~
+              '</font>' -%}
+
+              {%- if src in ['None', 'unknown', 'unavailable'] -%}
+
+              <ha-alert alert-type="error" title="Geen tariefbron"><br>Price en
+              Charge deadline hebben geen prijzen.<br>Kies Grid Clock
+              (standaard) of je prijsintegratie.</ha-alert>
+
+              {%- elif last and last <= as_timestamp(now()) -%}
+
+              <ha-alert alert-type="warning" title="Prijzen verlopen"><br><b>Prijzen tot:</b>
+              <font color="grey">{{ last | timestamp_custom('%d-%m %H:%M')
+              }}</font><br>Node-RED stuurt geen nieuwe prijzen.
+              Controleer of Node-RED draait en verbonden is met Home Assistant.</ha-alert>
+
+              {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
+
+              <ha-alert alert-type="warning" title="Grid Clock-feed:
+              fout"><br>{{ state_attr(f, 'reason') or 'Geen reden opgegeven'
+              }}<br>HBC+ houdt de laatste geldige prijzen.<br>{{ until
+              }}</ha-alert>
+
+              {%- elif src.startswith('Grid Clock') -%}
+
+              <ha-alert alert-type="success" title="Grid Clock · {{
+              state_attr(f, 'supplier') or 'marktprijs (geen leverancier)'
+              }}"><br><b>Zone:</b> <font color="grey">{{ state_attr(f, 'zone')
+              or states('input_select.house_battery_gridclock_zone') }}</font>{{
+              ('<br><b>Netbeheerder:</b> <font color="grey">' ~ state_attr(f,
+              'grid_operator') ~ '</font>') if state_attr(f, 'grid_operator')
+              }}<br>{{ until }}</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="{{ 'success' if marks else 'warning' }}"
+              title="{{ src }}"><br>{{ until }}<br>Deze bron geeft geen
+              terugleverprijs, dus HBC+ toont geen terugleverprijs en rekent bij
+              Sell met de inkoopprijs. Kies <b>Grid Clock</b> als bron voor
+              tariefgegevens voor de juiste terugleverprijzen.</ha-alert>
+
+              {%- endif -%}
+          - type: entities
+            entities:
+              - entity: input_select.house_battery_strategy_dynamic_data_source
+                name: Tariefbron
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Details
+                open: false
+                padding: 0
+                entities:
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_select.house_battery_gridclock_zone
+                      name: Zone
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_select.house_battery_gridclock_provider
+                      name: Leverancier
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_select.house_battery_gridclock_zone
+                        state: BE
+                    row:
+                      entity: input_select.house_battery_gridclock_grid_operator
+                      name: Netbeheerder
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: sensor.hbc_grid_clock_feed
+                      name: Grid Clock-feed
+                      secondary_info: last-updated
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: sensor.hbc_grid_clock_feed
+                        state: error
+                    row:
+                      type: attribute
+                      entity: sensor.hbc_grid_clock_feed
+                      attribute: reason
+                      name: Probleem met de feed
+                      icon: mdi:alert-circle-outline
+                  - type: conditional
+                    conditions:
+                      - entity: binary_sensor.hbc_price_data_missing
+                        state_not: 'on'
+                    row:
+                      entity: binary_sensor.hbc_price_data_missing
+                      name: Prijsgegevens beschikbaar
+                      icon: mdi:cash-check
+                  - type: conditional
+                    conditions:
+                      - entity: binary_sensor.hbc_price_data_missing
+                        state: 'on'
+                    row:
+                      entity: binary_sensor.hbc_price_data_missing
+                      name: Prijsgegevens ontbreken
+                      icon: mdi:cash-remove
+            grid_options:
+              columns: 12
+              rows: auto
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
             heading: Instellingen prijsbewaking
             heading_style: title
             icon: mdi:cash-lock
@@ -18381,7 +18423,7 @@ views:
               {%- if mode == 'On' and src != 'Grid Clock' -%}
               <ha-alert alert-type="error" title="Prijsbewaking kan niet ingrijpen"><br>On heeft de tariefbron Grid Clock nodig; met {{ src }} laat de prijsbewaking alleen zien wat er zou gebeuren.</ha-alert>
               {%- elif not prices -%}
-              <ha-alert alert-type="{{ 'info' if mode == 'Off' else 'warning' }}" title="{{ 'Prijsbewaking staat uit' if mode == 'Off' else mode ~ ' · nog geen prijzen' }}"><br>Zonder prijzen verandert de prijsbewaking niets. Controleer de tariefbron op het Overzicht.</ha-alert>
+              <ha-alert alert-type="{{ 'info' if mode == 'Off' else 'warning' }}" title="{{ 'Prijsbewaking staat uit' if mode == 'Off' else mode ~ ' · nog geen prijzen' }}"><br>Zonder prijzen verandert de prijsbewaking niets. Controleer de tariefbron op deze pagina.</ha-alert>
               {%- elif mode == 'Off' -%}
               <ha-alert alert-type="info" title="Prijsbewaking staat uit"><br><b>Volgende negatieve prijs:</b> <font color="grey">{{ nxt }}</font></ha-alert>
               {%- elif st == 'normal' -%}

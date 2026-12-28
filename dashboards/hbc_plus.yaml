@@ -819,14 +819,14 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {% set circ =
-              states('input_number.house_battery_phase_circuit_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">The batteries on {%
-              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
-              draw more than {{ ('{:,}'.format(circ | int) | replace(',', '.'))
-              }} W. Check that only one battery per phase runs
-              (Enforce).</ha-alert>
+              <ha-alert alert-type="error">The batteries draw more than their
+              breaker allows on {%
+              for i in [1, 2, 3] %}{% set e = 'sensor.hbc_phase_l' ~ i ~
+              '_circuit_power' %}{% set m = state_attr(e, 'limit_w') |
+              float(3680) %}{% if states(e) | float(0) | abs > m %}L{{ i }} ({{
+              states(e) | float(0) | abs | int }} W, limit {{ m | int }} W) {%
+              endif %}{% endfor %}. Check that
+              <b>Guard mode</b> is on Enforce.</ha-alert>
 
 
               [Open Phase guard](phases)
@@ -1089,8 +1089,8 @@ views:
               Node-RED is running and connected to Home Assistant, and restart
               it if needed.</ha-alert>{% else %}<ha-alert
               alert-type="warning">HBC+ has no prices for the current
-              quarter, so Price runs its <i>Regular period</i> mode. Check
-              <b>Tariff data source</b> below: with Grid Clock the feed line
+              quarter, so Price runs its <i>Regular period</i> mode. Tap the
+              tile <b>Tariff Source</b> below: with Grid Clock the feed line
               shows the reason; with another source, check that its integration
               has today's prices.</ha-alert>{% endif %}
             visibility:
@@ -1148,8 +1148,8 @@ views:
             content: >-
               <ha-alert alert-type="warning">Price needs prices, and <b>Tariff
               data source</b> is <i>None</i>, so every battery stops. Choose
-              <i>Grid Clock</i> (default) or your price integration under
-              <b>Tariff data source</b> below.</ha-alert>
+              <i>Grid Clock</i> (default) or your price integration: tap the
+              tile <b>Tariff Source</b> below.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -1381,9 +1381,11 @@ views:
               <ha-alert alert-type="warning" title="Shared phase without
               protection"><br>{% for p in
               state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or []
-              %}<b>{{ p }}</b><br>{% endfor %}Together these batteries can go
-              above the battery circuit limit ({{
+              %}<b>{{ p }}</b><br>{% endfor %}These batteries can go above their
+              own breaker, the battery circuit limit ({{
               states('input_number.house_battery_phase_circuit_limit_w') |
+              int(0) }} W) or the grid fuse ({{
+              states('input_number.house_battery_phase_limit_w') |
               int(0) }} W). The phase guard is on <b>{{
               states('input_select.house_battery_phase_guard_mode') }}</b>, so
               nothing keeps them within it.<br><br>Set <b>Guard mode</b> to
@@ -3372,210 +3374,6 @@ views:
                   - HELIOS
                   - Batterijplan
           - type: heading
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-            heading: Tariff data source
-            heading_style: title
-            icon: mdi:file-document-edit-outline
-          - type: heading
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-            icon: mdi:information
-            heading: Using tariff data sources
-            heading_style: subtitle
-            tap_action:
-              action: fire-dom-event
-              browser_mod:
-                service: browser_mod.popup
-                data:
-                  title: Using tariff data sources
-                  content:
-                    type: markdown
-                    card_mod:
-                      style: |
-                        ha-card { color: var(--secondary-text-color); }
-                    content: >-
-                      **Where HBC+ gets its energy prices.** Price control mode,
-                      Charge deadline and the price chart use them.
-
-
-                      - **Grid Clock** (default): all-in buy and sell prices per
-                      quarter for your own supplier. Choose your *Zone* (NL or
-                      BE) and *Supplier*; in Belgium also your *Grid operator*.
-                      Until you choose a supplier, HBC+ uses the market price.
-
-                      - **Other sources**: a price integration in Home
-                      Assistant. These give no sell price: HBC+ values Sell at
-                      the buy price and the price guard only checks the buy
-                      price. Choose Grid Clock for correct sell prices.
-
-
-                      The *Grid Clock feed* line should say `ok` or `not
-                      modified`; `error` shows the reason. If the source fails,
-                      HBC+ keeps the last valid prices.
-
-
-                      [More in the user
-                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#grid-clock-feed)
-            card_mod:
-              style: >
-                .container:focus, .container:focus-visible,
-                [role="button"]:focus,
-
-                [role="button"]:focus-visible, ha-card:focus-visible {
-                  outline: none !important;
-                  box-shadow: none !important;
-                }
-          - type: markdown
-            text_only: true
-            content: >-
-              {%- set src =
-              states('input_select.house_battery_strategy_dynamic_data_source')
-              -%}
-
-              {%- set f = 'sensor.hbc_grid_clock_feed' -%}
-
-              {%- set marks = state_attr('sensor.hbc_energy_prices_data',
-              'marks') or [] -%}
-
-              {%- set last = as_timestamp(marks[-1].end, none) if marks else
-              none -%}
-
-              {%- set until = '<b>Prices until:</b> <font color="grey">' ~
-              (((('today ' if last | timestamp_custom('%Y-%m-%d') ==
-              now().strftime('%Y-%m-%d') else 'tomorrow ') ~ last |
-              timestamp_custom('%H:%M'))) if last else 'no prices yet') ~
-              '</font>' -%}
-
-              {%- if src in ['None', 'unknown', 'unavailable'] -%}
-
-              <ha-alert alert-type="error" title="No tariff source"><br>Price
-              and Charge deadline have no prices.<br>Choose Grid Clock (default)
-              or your price integration.</ha-alert>
-
-              {%- elif last and last <= as_timestamp(now()) -%}
-
-              <ha-alert alert-type="warning" title="Prices expired"><br><b>Prices until:</b>
-              <font color="grey">{{ last | timestamp_custom('%d-%m %H:%M')
-              }}</font><br>Node-RED sends no new prices. Check that
-              Node-RED is running and connected to Home Assistant.</ha-alert>
-
-              {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
-
-              <ha-alert alert-type="warning" title="Grid Clock feed:
-              error"><br>{{ state_attr(f, 'reason') or 'No reason given'
-              }}<br>HBC+ keeps the last valid prices.<br>{{ until }}</ha-alert>
-
-              {%- elif src.startswith('Grid Clock') -%}
-
-              <ha-alert alert-type="success" title="Grid Clock · {{
-              state_attr(f, 'supplier') or 'market price (no supplier)'
-              }}"><br><b>Zone:</b> <font color="grey">{{ state_attr(f, 'zone')
-              or states('input_select.house_battery_gridclock_zone') }}</font>{{
-              ('<br><b>Grid operator:</b> <font color="grey">' ~ state_attr(f,
-              'grid_operator') ~ '</font>') if state_attr(f, 'grid_operator')
-              }}<br>{{ until }}</ha-alert>
-
-              {%- else -%}
-
-              <ha-alert alert-type="{{ 'success' if marks else 'warning' }}"
-              title="{{ src }}"><br>{{ until }}<br>This source gives no sell
-              price, so HBC+ shows no export price and values Sell at the buy
-              price. Choose <b>Grid Clock</b> as tariff data source for correct
-              sell prices.</ha-alert>
-
-              {%- endif -%}
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-          - type: entities
-            visibility:
-              - condition: state
-                entity: input_boolean.hbc_dashboard_mode
-                state: 'off'
-            entities:
-              - entity: input_select.house_battery_strategy_dynamic_data_source
-                name: Tariff source
-              - type: custom:fold-entity-row
-                head:
-                  type: section
-                  label: Details
-                open: false
-                padding: 0
-                entities:
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                    row:
-                      entity: input_select.house_battery_gridclock_zone
-                      name: Zone
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                    row:
-                      entity: input_select.house_battery_gridclock_provider
-                      name: Supplier
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                      - entity: input_select.house_battery_gridclock_zone
-                        state: BE
-                    row:
-                      entity: input_select.house_battery_gridclock_grid_operator
-                      name: Grid operator
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                    row:
-                      entity: sensor.hbc_grid_clock_feed
-                      name: Grid Clock feed
-                      secondary_info: last-updated
-                  - type: conditional
-                    conditions:
-                      - entity: input_select.house_battery_strategy_dynamic_data_source
-                        state: Grid Clock
-                      - entity: sensor.hbc_grid_clock_feed
-                        state: error
-                    row:
-                      type: attribute
-                      entity: sensor.hbc_grid_clock_feed
-                      attribute: reason
-                      name: Feed problem
-                      icon: mdi:alert-circle-outline
-                  - type: conditional
-                    conditions:
-                      - entity: binary_sensor.hbc_price_data_missing
-                        state_not: 'on'
-                    row:
-                      entity: binary_sensor.hbc_price_data_missing
-                      name: Price data available
-                      icon: mdi:cash-check
-                  - type: conditional
-                    conditions:
-                      - entity: binary_sensor.hbc_price_data_missing
-                        state: 'on'
-                    row:
-                      entity: binary_sensor.hbc_price_data_missing
-                      name: Price data missing
-                      icon: mdi:cash-remove
-            grid_options:
-              columns: 12
-              rows: auto
-            card_mod:
-              style: |
-                ha-card {
-                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
-                }
-          - type: heading
             heading: Settings & details
             heading_style: title
             icon: mdi:view-grid-outline
@@ -3601,7 +3399,7 @@ views:
                       - **Phase guard**: keeps each phase below its grid fuse and battery circuit, and the phase test, which measures the phase of each battery. *Shows the mode: Off, Monitor (yellow) or Enforce (green).*
                       - **Peak shaving**: the limits for grid import and export. *Shows which limits are on. Green when at least one is on.*
                       - **Savings**: what the batteries saved you, the average price of the energy in them (with Grid Clock), the energy charged per month and the load forecast. *Shows the amount this month: green when positive, red when negative.*
-                      - **Price guard**: what the batteries do while prices are negative. *Shows the mode: Off, Monitor (yellow) or On (green).*
+                      - **Tariff Source**: where HBC+ gets its prices, and the price guard: what the batteries do while prices are negative. *Shows the chosen source. The color is the price guard: yellow on Monitor, green on On.*
                       - **Connections**: EV stop trigger, MQTT requests and notifications.
                       - **PID Control**: how fast HBC+ reacts to changes in grid power. *Shows the preset in use. Green while PID control is running, within a few minutes.*
                       - **Node-RED log**: errors, warnings and the steps HBC+ took. *Shows ok (green), the number of errors (red) or warnings (yellow) in the last 10 minutes, or not running (red).*
@@ -3763,8 +3561,8 @@ views:
                     ha-card { --tile-color: var(--error-color) !important; }
                     {%- endif %}
               - type: tile
-                entity: input_select.house_battery_price_guard_mode
-                name: Price guard
+                entity: input_select.house_battery_strategy_dynamic_data_source
+                name: Tariff Source
                 icon: mdi:cash-lock
                 show_entity_picture: false
                 vertical: false
@@ -4844,7 +4642,8 @@ views:
                       The quarter you are in then decides the mode: see *Regular
                       period*, *Cheap periods* and *Expensive periods* below.
                       The class of the current quarter has a blue frame. Prices
-                      come from the *Tariff data source* under Status & control.
+                      come from the *Tariff data source*: tap the tile *Tariff
+                      Source* on the Overview.
 
 
                       Example: *Minimum spread* 5 ct. A 22 ct and a 30 ct
@@ -10994,6 +10793,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m1_phase
                     name: Connected to phase
+                  - entity: input_boolean.marstek_m1_separate_breaker
+                    name: Separate breaker
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m1_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m1_breaker_w
+                      name: Breaker value (0 = Battery circuit)
                   - entity: input_number.marstek_m1_discharging_cutoff_capacity
                     name: Stop discharging at
                   - entity: input_number.marstek_m1_charging_cutoff_capacity
@@ -11135,6 +10943,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m2_phase
                     name: Connected to phase
+                  - entity: input_boolean.marstek_m2_separate_breaker
+                    name: Separate breaker
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m2_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m2_breaker_w
+                      name: Breaker value (0 = Battery circuit)
                   - entity: input_number.marstek_m2_discharging_cutoff_capacity
                     name: Stop discharging at
                   - entity: input_number.marstek_m2_charging_cutoff_capacity
@@ -11280,6 +11097,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m3_phase
                     name: Connected to phase
+                  - entity: input_boolean.marstek_m3_separate_breaker
+                    name: Separate breaker
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m3_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m3_breaker_w
+                      name: Breaker value (0 = Battery circuit)
                   - entity: input_number.marstek_m3_discharging_cutoff_capacity
                     name: Stop discharging at
                   - entity: input_number.marstek_m3_charging_cutoff_capacity
@@ -11425,6 +11251,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m4_phase
                     name: Connected to phase
+                  - entity: input_boolean.marstek_m4_separate_breaker
+                    name: Separate breaker
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m4_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m4_breaker_w
+                      name: Breaker value (0 = Battery circuit)
                   - entity: input_number.marstek_m4_discharging_cutoff_capacity
                     name: Stop discharging at
                   - entity: input_number.marstek_m4_charging_cutoff_capacity
@@ -11570,6 +11405,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m5_phase
                     name: Connected to phase
+                  - entity: input_boolean.marstek_m5_separate_breaker
+                    name: Separate breaker
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m5_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m5_breaker_w
+                      name: Breaker value (0 = Battery circuit)
                   - entity: input_number.marstek_m5_discharging_cutoff_capacity
                     name: Stop discharging at
                   - entity: input_number.marstek_m5_charging_cutoff_capacity
@@ -11715,6 +11559,15 @@ views:
                 entities:
                   - entity: input_select.marstek_m6_phase
                     name: Connected to phase
+                  - entity: input_boolean.marstek_m6_separate_breaker
+                    name: Separate breaker
+                  - type: conditional
+                    conditions:
+                      - entity: input_boolean.marstek_m6_separate_breaker
+                        state: 'on'
+                    row:
+                      entity: input_number.marstek_m6_breaker_w
+                      name: Breaker value (0 = Battery circuit)
                   - entity: input_number.marstek_m6_discharging_cutoff_capacity
                     name: Stop discharging at
                   - entity: input_number.marstek_m6_charging_cutoff_capacity
@@ -13684,14 +13537,14 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {% set circ =
-              states('input_number.house_battery_phase_circuit_limit_w') |
-              float(3680) %} <ha-alert alert-type="error">The batteries on {%
-              for i in [1, 2, 3] if states('sensor.hbc_phase_l' ~ i ~
-              '_battery_power') | float(0) | abs > circ %}L{{ i }} {% endfor %}
-              draw more than {{ ('{:,}'.format(circ | int) | replace(',', '.'))
-              }} W. Check that only one battery per phase runs
-              (Enforce).</ha-alert>
+              <ha-alert alert-type="error">The batteries draw more than their
+              breaker allows on {%
+              for i in [1, 2, 3] %}{% set e = 'sensor.hbc_phase_l' ~ i ~
+              '_circuit_power' %}{% set m = state_attr(e, 'limit_w') |
+              float(3680) %}{% if states(e) | float(0) | abs > m %}L{{ i }} ({{
+              states(e) | float(0) | abs | int }} W, limit {{ m | int }} W) {%
+              endif %}{% endfor %}. Check that
+              <b>Guard mode</b> is on Enforce.</ha-alert>
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -16213,7 +16066,7 @@ views:
             icon: mdi:pen
             tap_action:
               action: navigate
-              navigation_path: home-battery-control-plus
+              navigation_path: advanced-settings
           - type: markdown
             content: '### Step 6'
             text_only: true
@@ -18253,6 +18106,196 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: Tariff data source
+            heading_style: title
+            icon: mdi:file-document-edit-outline
+          - type: heading
+            icon: mdi:information
+            heading: Using tariff data sources
+            heading_style: subtitle
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: Using tariff data sources
+                  content:
+                    type: markdown
+                    card_mod:
+                      style: |
+                        ha-card { color: var(--secondary-text-color); }
+                    content: >-
+                      **Where HBC+ gets its energy prices.** Price control mode,
+                      Charge deadline and the price chart use them.
+
+
+                      - **Grid Clock** (default): all-in buy and sell prices per
+                      quarter for your own supplier. Choose your *Zone* (NL or
+                      BE) and *Supplier*; in Belgium also your *Grid operator*.
+                      Until you choose a supplier, HBC+ uses the market price.
+
+                      - **Other sources**: a price integration in Home
+                      Assistant. These give no sell price: HBC+ values Sell at
+                      the buy price and the price guard only checks the buy
+                      price. Choose Grid Clock for correct sell prices.
+
+
+                      The *Grid Clock feed* line should say `ok` or `not
+                      modified`; `error` shows the reason. If the source fails,
+                      HBC+ keeps the last valid prices.
+
+
+                      [More in the user
+                      guide](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/user-guide.en.md#grid-clock-feed)
+            card_mod:
+              style: >
+                .container:focus, .container:focus-visible,
+                [role="button"]:focus,
+
+                [role="button"]:focus-visible, ha-card:focus-visible {
+                  outline: none !important;
+                  box-shadow: none !important;
+                }
+          - type: markdown
+            text_only: true
+            content: >-
+              {%- set src =
+              states('input_select.house_battery_strategy_dynamic_data_source')
+              -%}
+
+              {%- set f = 'sensor.hbc_grid_clock_feed' -%}
+
+              {%- set marks = state_attr('sensor.hbc_energy_prices_data',
+              'marks') or [] -%}
+
+              {%- set last = as_timestamp(marks[-1].end, none) if marks else
+              none -%}
+
+              {%- set until = '<b>Prices until:</b> <font color="grey">' ~
+              (((('today ' if last | timestamp_custom('%Y-%m-%d') ==
+              now().strftime('%Y-%m-%d') else 'tomorrow ') ~ last |
+              timestamp_custom('%H:%M'))) if last else 'no prices yet') ~
+              '</font>' -%}
+
+              {%- if src in ['None', 'unknown', 'unavailable'] -%}
+
+              <ha-alert alert-type="error" title="No tariff source"><br>Price
+              and Charge deadline have no prices.<br>Choose Grid Clock (default)
+              or your price integration.</ha-alert>
+
+              {%- elif last and last <= as_timestamp(now()) -%}
+
+              <ha-alert alert-type="warning" title="Prices expired"><br><b>Prices until:</b>
+              <font color="grey">{{ last | timestamp_custom('%d-%m %H:%M')
+              }}</font><br>Node-RED sends no new prices. Check that
+              Node-RED is running and connected to Home Assistant.</ha-alert>
+
+              {%- elif src.startswith('Grid Clock') and is_state(f, 'error') -%}
+
+              <ha-alert alert-type="warning" title="Grid Clock feed:
+              error"><br>{{ state_attr(f, 'reason') or 'No reason given'
+              }}<br>HBC+ keeps the last valid prices.<br>{{ until }}</ha-alert>
+
+              {%- elif src.startswith('Grid Clock') -%}
+
+              <ha-alert alert-type="success" title="Grid Clock · {{
+              state_attr(f, 'supplier') or 'market price (no supplier)'
+              }}"><br><b>Zone:</b> <font color="grey">{{ state_attr(f, 'zone')
+              or states('input_select.house_battery_gridclock_zone') }}</font>{{
+              ('<br><b>Grid operator:</b> <font color="grey">' ~ state_attr(f,
+              'grid_operator') ~ '</font>') if state_attr(f, 'grid_operator')
+              }}<br>{{ until }}</ha-alert>
+
+              {%- else -%}
+
+              <ha-alert alert-type="{{ 'success' if marks else 'warning' }}"
+              title="{{ src }}"><br>{{ until }}<br>This source gives no sell
+              price, so HBC+ shows no export price and values Sell at the buy
+              price. Choose <b>Grid Clock</b> as tariff data source for correct
+              sell prices.</ha-alert>
+
+              {%- endif -%}
+          - type: entities
+            entities:
+              - entity: input_select.house_battery_strategy_dynamic_data_source
+                name: Tariff source
+              - type: custom:fold-entity-row
+                head:
+                  type: section
+                  label: Details
+                open: false
+                padding: 0
+                entities:
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_select.house_battery_gridclock_zone
+                      name: Zone
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_select.house_battery_gridclock_provider
+                      name: Supplier
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_select.house_battery_gridclock_zone
+                        state: BE
+                    row:
+                      entity: input_select.house_battery_gridclock_grid_operator
+                      name: Grid operator
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: sensor.hbc_grid_clock_feed
+                      name: Grid Clock feed
+                      secondary_info: last-updated
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: sensor.hbc_grid_clock_feed
+                        state: error
+                    row:
+                      type: attribute
+                      entity: sensor.hbc_grid_clock_feed
+                      attribute: reason
+                      name: Feed problem
+                      icon: mdi:alert-circle-outline
+                  - type: conditional
+                    conditions:
+                      - entity: binary_sensor.hbc_price_data_missing
+                        state_not: 'on'
+                    row:
+                      entity: binary_sensor.hbc_price_data_missing
+                      name: Price data available
+                      icon: mdi:cash-check
+                  - type: conditional
+                    conditions:
+                      - entity: binary_sensor.hbc_price_data_missing
+                        state: 'on'
+                    row:
+                      entity: binary_sensor.hbc_price_data_missing
+                      name: Price data missing
+                      icon: mdi:cash-remove
+            grid_options:
+              columns: 12
+              rows: auto
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+      - type: grid
+        cards:
+          - type: heading
             heading: Price guard settings
             heading_style: title
             icon: mdi:cash-lock
@@ -18352,7 +18395,7 @@ views:
               <ha-alert alert-type="{{ 'info' if mode == 'Off' else 'warning'
               }}" title="{{ 'Price guard is off' if mode == 'Off' else mode ~ '
               · no prices yet' }}"><br>Without prices the price guard changes
-              nothing. Check the tariff data source on the Overview.</ha-alert>
+              nothing. Check the tariff data source on this page.</ha-alert>
 
               {%- elif mode == 'Off' -%}
 

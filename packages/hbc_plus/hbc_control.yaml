@@ -2855,6 +2855,9 @@ recorder:
       - sensor.hbc_phase_l1_grid_load
       - sensor.hbc_phase_l2_grid_load
       - sensor.hbc_phase_l3_grid_load
+      - sensor.hbc_phase_l1_circuit_power
+      - sensor.hbc_phase_l2_circuit_power
+      - sensor.hbc_phase_l3_circuit_power
       - sensor.hbc_phase_l1_circuit_load
       - sensor.hbc_phase_l2_circuit_load
       - sensor.hbc_phase_l3_circuit_load
