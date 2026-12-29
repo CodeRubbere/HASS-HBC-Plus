@@ -34,6 +34,8 @@ jobs:
           else
             python3 tools/check-versions.py
           fi
+      - name: Update of the Node-RED tabs (hbc_update_flows.py)
+        run: python3 tools/test-update-flows.py
       - name: English and Dutch guides, CHANGELOG
         run: python3 tools/check-docs.py
       - name: Every changed part has a new version

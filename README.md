@@ -12,11 +12,11 @@ This project is designed for hobbyists who want full control over their home bat
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Current version: v1.3.2** (24 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.3](docs/user-guide.en.md#whats-new-in-hbc-v13) · [Release notes](docs/release-notes/v1.3.md) · [Changelog](CHANGELOG.md)
+**Current version: v1.4.0** (30 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
 
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
-> 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.3](docs/release-notes/v1.3.nl.md) · [changelog](CHANGELOG.nl.md)
+> 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.4](docs/release-notes/v1.4.nl.md) · [changelog](CHANGELOG.nl.md)
 
 ## Credits
 
@@ -35,7 +35,7 @@ Battery packages contributed by the community:
 - **Correct planner ceiling** — Charge Deadline plans with the max power per phase, not the sum of all batteries.
 - **Charge Deadline strategy** — charges to a target (full, SoC or energy reserve) before a deadline, in the cheapest quarter-hours, with optional PV reserve and a follow-up strategy once the deadline has passed.
 - **Grid Clock prices** — the tariff source *Grid Clock* reads all-in buy and sell prices per quarter for your own supplier from the public [Grid Clock](https://gridclock.eu) feed: no account, token or registration. Prices refresh automatically after a change of zone or supplier.
-- **Buy and sell prices** — Price values *Sell* at what an exported kWh really earns, ready for the end of Dutch net metering on 1 January 2027.
+- **Buy and sell prices** — Price values *Sell* at what an exported kWh really earns.
 - **Price guard** — while prices are negative, stop exporting and charge instead; signals for a PV limiter. Off by default.
 - **Phase guard view** on the dashboard and an overload alarm in Home Assistant that works even when Node-RED is down.
 - **Shared price fetch** — the *API call to Data Source* group in *HBC+ Strategy Price* is a link-call subroutine: any flow can fetch the current price list with one **link call** to *Dynamic Fetch from Data Source* (timeout ≥ 30 s), optionally for another source (`msg.dynamic.data_source`) or from the cache (`msg.dynamic_use_cache`). The caller always gets a reply in `msg.dynamic`: fresh prices, the last valid prices (`stale`) when the source fails, or `no_data`. Errors inside the group are caught, so a caller never waits for a timeout.
@@ -43,19 +43,31 @@ Battery packages contributed by the community:
 
 With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without phase rules. Only *Enforce* applies them.
 
+**New in v1.4**:
+
+- **Add additional quarters when needed** — Price can also charge in regular quarters between cheap ones when the cheap quarters cannot fill the batteries. Off by default.
+- **Save energy for expensive hours** — Price can keep the stored energy for the most expensive hours, and sell only what is left over. Off by default.
+- **Stop after reaching the goal** — with *Manual*, Charge and Sell can stop for good once their goal is reached. Off by default.
+- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, with solar at 0 ct, and how much of the stored energy is solar. Only with Grid Clock.
+- **Separate breaker per battery** — batteries on the same phase that each have a breaker of their own can each get their own limit; the main fuse still counts everything. Off by default.
+- **Update the Node-RED tabs with a button** — no more deleting and importing tabs by hand, with a backup and a way back. Only with the Node-RED app in Home Assistant.
+- **One Overview instead of tabs** — tiles under *Settings & details* show the status of every other view and open it.
+- **Clearer warnings** — HBC+ names duplicate Node-RED tabs, and the *Node-RED log* tile says when Node-RED is not running.
+- **UI eXtension replaces card-mod** for the dashboard styling; card-mod still works.
+
 **New in v1.3**:
 
 - **Savings** — what your energy cost with the batteries compared with without them, per day, month and year, and the measured round-trip efficiency with a suggested *Minimum spread*.
 - **Battery calibration** — a battery that has not been full for 14 days is charged to 100 % once, in the cheapest block of the night.
 - **Setup self-test** — one button checks the setup and measures on which phase each battery is connected.
 - **Load forecast** — HBC+ learns how much the house uses per quarter; optionally Price charges only what the expensive quarters need.
-- **One notification setting** — *Notify targets* on the Settings view, with a test button.
+- **One notification setting** — *Notify targets* on the Connections view, with a test button.
 - **Strategy requests from Home Assistant** — hold a strategy from an automation or over MQTT, with a time-out, without Node-RED.
 - **Power setpoint for Charge and Sell** — a flow such as HELIOS can run Charge or Sell at a planned power instead of the maximum.
 - **New dashboard** — choose in two steps (*Control mode*: Manual, Schedule, Price or External; then the mode), with badges on every view for who decides (*Controller*), the control mode and what runs now (*Strategy*). A calm *Dashboard mode* after every restart, one-line alerts you tap for details, info popups behind the grey headings with a link to the matching section of the user guide, and seven views instead of nine.
 - **Market, buy and sell price for other flows** — with Grid Clock, every quarter in `sensor.hbc_energy_prices_data` carries the bare market price next to the buy and sell price, for flows such as HELIOS.
 - **Batterijplan and HELIOS on the dashboard** — choose either with control mode *External*; HBC+ switches Batterijplan *Live* on and off for you. The *Control mode* badge, a *Managed by* line and the price chart show who decides and what they plan.
-- **Update and version check** — the Overview says when a newer release is out, and which part of your installation is of another version; the Settings view also checks the Marketplace items HBC+ needs, and whether MQTT and Node-RED work.
+- **Update and version check** — the Overview says when a newer release is out, and which part of your installation is of another version; the Setup view also checks the Marketplace items HBC+ needs, and whether MQTT and Node-RED work.
 - **Follow month peak** — for a capacity tariff: once this month's 15-minute import peak is billed anyway, the import limit follows it for the rest of the month, so the batteries keep their energy; your own limit comes back on the 1st. Off by default.
 - **Newer versions of what HBC+ uses** — a blue line under *Status & control* says when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version.
 - **Charge Deadline follows Price and Schedule** — the window is the cheap hours or the Schedule period, also past midnight (23:00–03:00); *Window from* and *Ready by* fill themselves and are hidden.
@@ -73,7 +85,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 | Path | Contents |
 | --- | --- |
 | `packages/` | Home Assistant packages: the folder `hbc_plus/` with six files — `hbc_control.yaml` (core helpers, Strategy arbiter, the phase-aware heartbeat fallback, notifications), `hbc_prices.yaml` (Grid Clock feed, price guard, Batterijplan indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, setup self-test, battery calibration), `hbc_savings.yaml` (savings, load forecast) and `hbc_dashboard.yaml` (dashboard helpers) — and your own `hbc_config.yaml` |
-| `dashboards/hbc_plus.yaml` | The *Home Battery Control Plus* dashboard: Overview, Batteries, PID Control, **Phase guard**, Savings, Settings and Logging |
+| `dashboards/hbc_plus.yaml` | The *Home Battery Control Plus* dashboard: the Overview, with the sub-views Batteries, **Phase guard**, Savings, PID Control, Node-RED log, Price guard, Peak shaving, Setup and Connections |
 | `dashboards/hbc_plus.nl.yaml` | The same dashboard in Dutch (use one of the two) |
 | `www/hbc-plus/` | The dashboard logo; copy it into your HA `www/` folder |
 | `assets/logo/` | The HBC+ logo as SVG and PNG: on light, on dark, one colour, app icon, GitHub social preview |
@@ -92,9 +104,9 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Node-RED palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: the MQTT integration in HA with a broker.
 - **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP).
-- **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import.
-- **Dashboard URL**: `home-battery-control-plus`, so the buttons that open other views work. The name does not matter; the URL cannot be changed later.
-- **Dashboard**: `apexcharts-card` (2.3 or newer), `card-mod`, `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
+- **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import. Single-phase connection: only the total and phase 1.
+- **Dashboard URL**: `home-battery-control-plus`, as the guides use. Since v1.4 the buttons also work with another URL; the URL cannot be changed later.
+- **Dashboard**: `apexcharts-card` (2.3 or newer), `UI eXtension` (replaces `card-mod`), `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
 - **Prices**: the [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours) macro (Marketplace) and a price integration, for Price and Charge Deadline.
 - **Optional**: a solar forecast (for example Forecast.Solar or Solcast) for the Charge goal *solar forecast* and the sun check of the battery calibration; the Workday integration (`binary_sensor.workday_sensor`), so the load forecast counts a public holiday as a weekend day; a month-peak sensor (`sensor.p1_meter_peak_demand_current_month`, a HomeWizard P1 has it) for *Follow month peak*.
 
@@ -115,36 +127,38 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 
 1. Download the [latest release](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) (*Assets* → **hbc-plus-vX.Y.Z.zip**; before v1.3: *Source code (zip)*) and unzip it.
 2. Make sure Home Assistant (with packages and MQTT) and Node-RED (see *Requirements*) are running.
-   From Marketplace, install **Cheapest Energy Hours**, **card-mod**, **apexcharts-card**, **fold-entity-row** and **browser_mod**, then restart HA, add *Browser Mod* under *Settings* → *Devices & services* → *Add integration*, and reload the browser.
+   From Marketplace, install **Cheapest Energy Hours**, **UI eXtension**, **apexcharts-card**, **fold-entity-row** and **browser_mod**, then restart HA, add *Browser Mod* under *Settings* → *Devices & services* → *Add integration*, and reload the browser.
 3. **Back up** Node-RED (*Export → All flows*) and Home Assistant.
 4. Check that `configuration.yaml` has `packages: !include_dir_named packages` under `homeassistant:`. Copy the folder `packages/hbc_plus/` and `packages/hbc_config.yaml` to your HA `packages/` folder, and `www/hbc-plus/` to your HA `www/` folder. Different P1 sensor names? Set them in `hbc_config.yaml` (option A or B). Check the configuration, restart HA, and run the script **HBC+ phase guard: apply defaults** once.
 5. Import `node-red/hbc-plus-all-flows.json` in Node-RED, check that the *HA System* server node has **Expose to global context** on, and Deploy.
-6. Add a dashboard named *Home Battery Control Plus* (**the URL must be `home-battery-control-plus`**) with the contents of `dashboards/hbc_plus.yaml` (Dutch: `dashboards/hbc_plus.nl.yaml`), make it *Admin only* (anyone who can open it can steer the batteries), set the phase of each battery on the **Batteries** view (*Settings* under each battery), and grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*).
-7. Set *Notify targets* on the **Settings** view and press *Send a test notification*; run the self-test once on the **Batteries** view (*Battery phase test* → *Measure phases*).
+6. Add a dashboard named *Home Battery Control Plus* (URL `home-battery-control-plus`) with the contents of `dashboards/hbc_plus.yaml` (Dutch: `dashboards/hbc_plus.nl.yaml`), make it *Admin only* (anyone who can open it can steer the batteries), set the phase of each battery on the **Batteries** view (*Settings* under each battery), and grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*).
+7. Set *Notify targets* on the **Connections** view and press *Send a test notification*; run the self-test once on the **Phase guard** view (*Battery phase test* → *Measure phases*).
 8. Press **HBC+** under *Controller* on the Overview to let HBC+ steer, and pick a *Control mode* (*Manual* → *Self-consumption* is a safe start).
 9. Run the phase guard in **Monitor** for a few days, then switch to **Enforce**.
 
 Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for dummies](docs/hbc-plus-for-dummies.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md).
 
-**Updating?** From v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
+**Updating?** To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
-Questions or bugs: open an issue at [github.com/CodeRubbere/HASS-HBC-Plus/issues](https://github.com/CodeRubbere/HASS-HBC-Plus/issues).
+Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Questions: ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080).
+
+Ideas: see the [feature requests](https://github.com/CodeRubbere/HASS-HBC-Plus/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc) and give a 👍 to the ones you want, or [send in your own](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=feature_request.yml).
 
 ## Coming from HBC?
 
 Already running House Battery Control (HBC) by CodeBob? You can switch to HBC+ without starting over: HBC+ uses the same helper names, so your strategy, Timed, Price, Charge, Sell and PID settings carry over. What changes:
 
 - **Packages:** delete `house_battery_control.yaml`, rename your own `house_battery_control_config.yaml` to `hbc_config.yaml` and add the per-phase sensors to it, then copy the folder `packages/hbc_plus/` next to it (the `hbc_config.yaml` in this repository is for new installations; do not copy it over yours). Copy `www/hbc-plus/` into your HA `www/` folder.
-- **Grid meter:** HBC+ also needs per-phase power (`sensor.p1_meter_power_phase_1` … `_3`).
-- **New requirements:** MQTT, `card-mod`, `fold-entity-row` and `browser_mod`; `node-red-node-smooth` is no longer needed.
-- **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs; never run both.
+- **Grid meter:** HBC+ also needs per-phase power (`sensor.p1_meter_power_phase_1` … `_3`). Single-phase connection: only phase 1.
+- **New requirements:** MQTT, `UI eXtension`, `fold-entity-row` and `browser_mod`; `node-red-node-smooth` is no longer needed.
+- **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs, with the Node-RED app by a button; never run both.
 - **Dashboard:** a new dashboard with the URL `home-battery-control-plus`.
 
 The switch takes about 45 minutes and the batteries stay on their own firmware until you set *Full control* again. Step by step: **[Migrating from HBC](docs/installation.en.md#migrating-from-hbc)** · 🇳🇱 [Overstappen van HBC](docs/installatie.nl.md#overstappen-van-hbc).
 
 ## Before you use it
 
-- All HBC+ notifications (Battery Oscillation Guard, heartbeat fallback, error alert, missing prices, phase guard) go through `script.hbc_notify` in `packages/hbc_plus/hbc_control.yaml`. Set where they go once, in *Notify targets* on the *Settings* view (e.g. `notify.mobile_app_<phone>`; empty = `notify.notify`), and press *Send a test notification*.
+- All HBC+ notifications (Battery Oscillation Guard, heartbeat fallback, error alert, missing prices, phase guard) go through `script.hbc_notify` in `packages/hbc_plus/hbc_control.yaml`. Set where they go once, in *Notify targets* on the *Connections* view (e.g. `notify.mobile_app_<phone>`; empty = `notify.notify`), and press *Send a test notification*.
 - A Marstek over Modbus TCP works as well, as long as its entities follow the `marstek_mN_*` pattern.
 - Always consult a qualified electrician about your installation and fuse ratings.
 
@@ -173,9 +187,15 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
    conflicts in favour of the branch's own version, then `python3 tools/set-version.py <branch version>` and
    `python3 tools/check-versions.py`.
 
+**Supporters on Ko-fi:** after a new donation, change the number `supporters` in
+[`assets/ko-fi.json`](https://github.com/CodeRubbere/HASS-HBC-Plus/edit/main/assets/ko-fi.json) on `main` (through a pull request).
+Add a name to `names` only when that person agreed to be listed, for example `"names": ["First name", "Nickname"]`; a name stays
+in the Git history after you remove it. Every dashboard reads the file there, so no release is needed: the number follows within
+minutes, the names within 6 hours.
+
 **Testing the update check before a release:** push the branch with its `versions.json`, then in Home Assistant
 set `sensor.hbc_latest_version` to the branch name (*Developer tools* → *States*, for example `feature/v1.3`).
-HBC+ fetches the manifest from that branch, and the Overview and the *Software versions* box on the Settings view show
+HBC+ fetches the manifest from that branch, and the Overview and the *Software versions* box on the Setup view show
 what differs. The next release check (at most 6 hours, or a restart) puts the sensor back.
 
 ## License

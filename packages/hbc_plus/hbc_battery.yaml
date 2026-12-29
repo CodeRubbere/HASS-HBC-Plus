@@ -15,10 +15,12 @@
 # Only creates entities; nothing in HBC reads them yet, so loading this changes no behaviour.
 #   - settings: guard mode, sharing, grid fuse, battery circuit, margin, selection, swap delta, dwell
 #   - battery -> phase map for M1..M6 (input_select.marstek_mN_phase)
+#   - per battery: on a breaker of its own (input_boolean.marstek_mN_separate_breaker, v1.4)
+#     and the value of that breaker (input_number.marstek_mN_breaker_w, 0 = the battery circuit limit)
 #   - per phase: battery power, charge/discharge headroom (same formula as Node-RED):
 #       room = min(grid fuse - margin -/+ house net, battery circuit - margin)
 #   - binary_sensor.hbc_phase_limit_exceeded: grid power on a phase above the grid fuse for 10 s
-#   - binary_sensor.hbc_phase_circuit_limit_exceeded: the batteries on a phase above the battery circuit for 10 s
+#   - binary_sensor.hbc_phase_circuit_limit_exceeded: the batteries on one breaker above the battery circuit for 10 s
 #   - binary_sensor.hbc_phase_l1_battery_overload .. l3: the batteries overload that phase for 10 s (v1.3.2)
 #   - binary_sensor.hbc_phase_unprotected: a shared phase that can exceed the battery circuit, guard not on Enforce (v1.3.2)
 #   - MQTT sensors for the Node-RED phase planner status (hbc/phase/L1..L3 + summary, retained JSON),
@@ -42,8 +44,8 @@
 ###########################################################################################################
 # HBC+ v1.3 - setup self-test (F8)
 #
-# Two parts: the setup check (Settings view, Run setup check) checks that everything HBC+ needs is there and
-# working; the battery phase test (Batteries view, Measure phases) runs that check first and then measures per
+# Two parts: the setup check (Setup view, Run setup check) checks that everything HBC+ needs is there and
+# working; the battery phase test (Phase guard view, Measure phases) runs that check first and then measures per
 # battery which phase it is connected to.
 #
 #   script.hbc_selftest_run             run the test (field phase_detection, default true)
@@ -51,13 +53,13 @@
 #   script.hbc_selftest_apply_phase_map copy the measured phases into input_select.marstek_mN_phase
 #   sensor.hbc_self_test_status         ok / warnings / errors / aborted / running, attribute checks
 #   sensor.hbc_self_test_phases         ok / mismatch / uncertain / skipped / not_started / timeout /
-#                                       aborted / error, attribute batteries (measured, current, delta per phase)
+#                                       aborted / error / single_phase (nothing to measure), attribute batteries (measured, current, delta per phase)
 #   sensor.hbc_self_test_phase_changes  number of batteries whose measured phase differs from the phase map now
 #   sensor.hbc_self_test_open_errors    number of errors of the last test to show on the Overview, attribute items
 #   sensor.hbc_self_test_open_warnings  the same for the warnings
 #
 # Part 1, the checks, runs in HA and does not move the batteries. Part 2, phase detection, needs Node-RED:
-# the tab 'HBC+ Self-test v1.3.2' (node-red/03 self-test (HBC+).json). The script holds the strategy
+# the tab 'HBC+ Self-test v1.4.0' (node-red/03 self-test (HBC+).json). The script holds the strategy
 # 'Self-test' through the Strategy arbiter (requester selftest, priority 90); Node-RED then lets one battery
 # at a time charge at 800 W for about 35 s and looks on which P1 phase the import rises. About 1 minute per
 # battery, up to 3 minutes when the house load changes during a measurement. Each battery takes about 9 Wh.
@@ -137,6 +139,29 @@ input_select:
       - Notify
       - Auto
 
+input_boolean:
+  # ---- hbc_phase_guard ----
+  # HBC+ v1.4: this battery is on a breaker of its own, with its own value (marstek_mN_breaker_w below).
+  # Off = it shares the breaker with the other batteries on its phase, as before. The grid fuse counts every battery.
+  marstek_m1_separate_breaker:
+    name: Marstek M1 separate breaker
+    icon: mdi:electric-switch
+  marstek_m2_separate_breaker:
+    name: Marstek M2 separate breaker
+    icon: mdi:electric-switch
+  marstek_m3_separate_breaker:
+    name: Marstek M3 separate breaker
+    icon: mdi:electric-switch
+  marstek_m4_separate_breaker:
+    name: Marstek M4 separate breaker
+    icon: mdi:electric-switch
+  marstek_m5_separate_breaker:
+    name: Marstek M5 separate breaker
+    icon: mdi:electric-switch
+  marstek_m6_separate_breaker:
+    name: Marstek M6 separate breaker
+    icon: mdi:electric-switch
+
 input_number:
   # ---- hbc_phase_guard ----
   # Main (grid) fuse per phase: house and batteries draw through it together.
@@ -149,6 +174,7 @@ input_number:
     mode: box
     icon: mdi:fuse
   # Group (circuit breaker) the batteries of one phase share. Only the batteries are counted on it.
+  # A battery with 'Separate breaker' on (v1.4) does not count on it.
   # No separate battery group? Set it to the grid fuse value.
   house_battery_phase_circuit_limit_w:
     name: Battery circuit per phase
@@ -158,6 +184,56 @@ input_number:
     unit_of_measurement: W
     mode: box
     icon: mdi:home-lightning-bolt-outline
+  # HBC+ v1.4: value of the battery's separate breaker (A x 230 V); only used while 'Separate breaker' is on.
+  # 0 = same as 'Battery circuit per phase', also right after an update (a new helper starts at its minimum).
+  marstek_m1_breaker_w:
+    name: Marstek M1 breaker value
+    min: 0
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fuse
+  marstek_m2_breaker_w:
+    name: Marstek M2 breaker value
+    min: 0
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fuse
+  marstek_m3_breaker_w:
+    name: Marstek M3 breaker value
+    min: 0
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fuse
+  marstek_m4_breaker_w:
+    name: Marstek M4 breaker value
+    min: 0
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fuse
+  marstek_m5_breaker_w:
+    name: Marstek M5 breaker value
+    min: 0
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fuse
+  marstek_m6_breaker_w:
+    name: Marstek M6 breaker value
+    min: 0
+    max: 17250
+    step: 10
+    unit_of_measurement: W
+    mode: box
+    icon: mdi:fuse
   # Margin kept free under BOTH limits (grid fuse and battery circuit) for meter error and load steps.
   house_battery_phase_margin_w:
     name: Phase limit margin
@@ -230,7 +306,7 @@ template:
       - name: "HBC version hbc_battery"
         unique_id: hbc_version_hbc_battery
         icon: mdi:tag-outline
-        state: "1.3.2"
+        state: "1.4.0"
 
   # HBC+ v1.3 (2026-12-17): power per battery, + = discharging (delivering to the house or the grid), - = charging.
   # Size from the AC side (|ac_power|), sign from DC battery_power (> 0 = charging), whatever sign the battery's
@@ -357,7 +433,8 @@ template:
           {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
           {% set house = states('sensor.p1_meter_power_phase_1') | float(0)
                          - states('sensor.hbc_phase_l1_battery_power') | float(0) %}
-          {{ [[lim - mar - house, circ - mar] | min, 0] | max | round(0) }}
+          {% set room = state_attr('sensor.hbc_phase_l1_circuit_power', 'room_w') | float(circ - mar) %}
+          {{ [[lim - mar - house, room] | min, 0] | max | round(0) }}
       - name: "HBC+ phase L1 discharge headroom"
         unique_id: hbc_phase_l1_discharge_headroom
         unit_of_measurement: W
@@ -371,7 +448,8 @@ template:
           {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
           {% set house = states('sensor.p1_meter_power_phase_1') | float(0)
                          - states('sensor.hbc_phase_l1_battery_power') | float(0) %}
-          {{ [[lim - mar + house, circ - mar] | min, 0] | max | round(0) }}
+          {% set room = state_attr('sensor.hbc_phase_l1_circuit_power', 'room_w') | float(circ - mar) %}
+          {{ [[lim - mar + house, room] | min, 0] | max | round(0) }}
       - name: "HBC+ phase L2 battery power"
         unique_id: hbc_phase_l2_battery_power
         unit_of_measurement: W
@@ -401,7 +479,8 @@ template:
           {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
           {% set house = states('sensor.p1_meter_power_phase_2') | float(0)
                          - states('sensor.hbc_phase_l2_battery_power') | float(0) %}
-          {{ [[lim - mar - house, circ - mar] | min, 0] | max | round(0) }}
+          {% set room = state_attr('sensor.hbc_phase_l2_circuit_power', 'room_w') | float(circ - mar) %}
+          {{ [[lim - mar - house, room] | min, 0] | max | round(0) }}
       - name: "HBC+ phase L2 discharge headroom"
         unique_id: hbc_phase_l2_discharge_headroom
         unit_of_measurement: W
@@ -415,7 +494,8 @@ template:
           {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
           {% set house = states('sensor.p1_meter_power_phase_2') | float(0)
                          - states('sensor.hbc_phase_l2_battery_power') | float(0) %}
-          {{ [[lim - mar + house, circ - mar] | min, 0] | max | round(0) }}
+          {% set room = state_attr('sensor.hbc_phase_l2_circuit_power', 'room_w') | float(circ - mar) %}
+          {{ [[lim - mar + house, room] | min, 0] | max | round(0) }}
       - name: "HBC+ phase L3 battery power"
         unique_id: hbc_phase_l3_battery_power
         unit_of_measurement: W
@@ -445,7 +525,8 @@ template:
           {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
           {% set house = states('sensor.p1_meter_power_phase_3') | float(0)
                          - states('sensor.hbc_phase_l3_battery_power') | float(0) %}
-          {{ [[lim - mar - house, circ - mar] | min, 0] | max | round(0) }}
+          {% set room = state_attr('sensor.hbc_phase_l3_circuit_power', 'room_w') | float(circ - mar) %}
+          {{ [[lim - mar - house, room] | min, 0] | max | round(0) }}
       - name: "HBC+ phase L3 discharge headroom"
         unique_id: hbc_phase_l3_discharge_headroom
         unit_of_measurement: W
@@ -459,7 +540,8 @@ template:
           {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
           {% set house = states('sensor.p1_meter_power_phase_3') | float(0)
                          - states('sensor.hbc_phase_l3_battery_power') | float(0) %}
-          {{ [[lim - mar + house, circ - mar] | min, 0] | max | round(0) }}
+          {% set room = state_attr('sensor.hbc_phase_l3_circuit_power', 'room_w') | float(circ - mar) %}
+          {{ [[lim - mar + house, room] | min, 0] | max | round(0) }}
       # Plain sum of all batteries' max charge power, for comparison with what HBC reports to planners
       - name: "House battery installed max charge power"
         unique_id: house_battery_installed_max_charge_power
@@ -490,18 +572,61 @@ template:
           guard_w: >-
             {{ (states('input_number.house_battery_phase_limit_w') | float(3680)
                 - states('input_number.house_battery_phase_margin_w') | float(200)) | round(0) | int }}
+      # HBC+ v1.4: battery power on the breaker of the phase that is closest to its limit: the battery circuit the phase
+      # shares, or a battery's separate breaker. limit_w = the value of that breaker. room_w = what the breakers with a
+      # battery can carry, minus the margin: all together with Shared headroom, else the largest one.
+      - name: "HBC+ phase L1 circuit power"
+        unique_id: hbc_phase_l1_circuit_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-lightning-bolt-outline
+        state: >-
+          {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+          {%- set ns = namespace(shared=0, w=0, lim=circ, top=0) -%}
+          {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L1') -%}
+            {%- set w = 0 - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) -%}
+            {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+              {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}
+              {%- if w | abs / v > ns.top -%}{%- set ns.top = w | abs / v -%}{%- set ns.w = w -%}{%- set ns.lim = v -%}{%- endif -%}
+            {%- else -%}{%- set ns.shared = ns.shared + w -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if ns.shared | abs / ([circ, 1] | max) >= ns.top -%}{%- set ns.w = ns.shared -%}{%- set ns.lim = circ -%}{%- endif -%}
+          {{ ns.w | round(0) }}
+        attributes:
+          limit_w: >-
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set ns = namespace(shared=0, w=0, lim=circ, top=0) -%}
+            {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L1') -%}
+              {%- set w = 0 - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) -%}
+              {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+                {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}
+                {%- if w | abs / v > ns.top -%}{%- set ns.top = w | abs / v -%}{%- set ns.w = w -%}{%- set ns.lim = v -%}{%- endif -%}
+              {%- else -%}{%- set ns.shared = ns.shared + w -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.shared | abs / ([circ, 1] | max) >= ns.top -%}{%- set ns.w = ns.shared -%}{%- set ns.lim = circ -%}{%- endif -%}
+            {{ ns.lim | round(0) | int }}
+          room_w: >-
+            {%- set mar = states('input_number.house_battery_phase_margin_w') | float(200) -%}
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set ns = namespace(l=[], shared=false) -%}
+            {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L1') -%}
+              {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+                {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}
+                {%- set ns.l = ns.l + [[(v if v > 0 else circ) - mar, 0] | max] -%}
+              {%- else -%}{%- set ns.shared = true -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.shared or not ns.l -%}{%- set ns.l = ns.l + [[circ - mar, 0] | max] -%}{%- endif -%}
+            {{ (ns.l | sum if is_state('input_select.house_battery_phase_sharing', 'Shared headroom') else ns.l | max) | round(0) | int }}
       - name: "HBC+ phase L1 circuit load"
         unique_id: hbc_phase_l1_circuit_load
         unit_of_measurement: "%"
         icon: mdi:home-lightning-bolt-outline
         state: >
-          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
-                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
-          {{ (states('sensor.hbc_phase_l1_battery_power') | float(0) / [circ, 1] | max * 100) | round(0) | int }}
+          {% set lim = state_attr('sensor.hbc_phase_l1_circuit_power', 'limit_w') | float(3680) %}
+          {{ (states('sensor.hbc_phase_l1_circuit_power') | float(0) / [lim, 1] | max * 100) | round(0) | int }}
         attributes:
-          limit_w: >-
-            {{ states('input_number.house_battery_phase_circuit_limit_w')
-               | float(states('input_number.house_battery_phase_limit_w') | float(3680)) | round(0) | int }}
+          limit_w: "{{ state_attr('sensor.hbc_phase_l1_circuit_power', 'limit_w') | int(3680) }}"
       - name: "HBC+ phase L2 grid load"
         unique_id: hbc_phase_l2_grid_load
         unit_of_measurement: "%"
@@ -515,18 +640,61 @@ template:
           guard_w: >-
             {{ (states('input_number.house_battery_phase_limit_w') | float(3680)
                 - states('input_number.house_battery_phase_margin_w') | float(200)) | round(0) | int }}
+      # HBC+ v1.4: battery power on the breaker of the phase that is closest to its limit: the battery circuit the phase
+      # shares, or a battery's separate breaker. limit_w = the value of that breaker. room_w = what the breakers with a
+      # battery can carry, minus the margin: all together with Shared headroom, else the largest one.
+      - name: "HBC+ phase L2 circuit power"
+        unique_id: hbc_phase_l2_circuit_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-lightning-bolt-outline
+        state: >-
+          {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+          {%- set ns = namespace(shared=0, w=0, lim=circ, top=0) -%}
+          {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L2') -%}
+            {%- set w = 0 - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) -%}
+            {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+              {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}
+              {%- if w | abs / v > ns.top -%}{%- set ns.top = w | abs / v -%}{%- set ns.w = w -%}{%- set ns.lim = v -%}{%- endif -%}
+            {%- else -%}{%- set ns.shared = ns.shared + w -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if ns.shared | abs / ([circ, 1] | max) >= ns.top -%}{%- set ns.w = ns.shared -%}{%- set ns.lim = circ -%}{%- endif -%}
+          {{ ns.w | round(0) }}
+        attributes:
+          limit_w: >-
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set ns = namespace(shared=0, w=0, lim=circ, top=0) -%}
+            {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L2') -%}
+              {%- set w = 0 - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) -%}
+              {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+                {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}
+                {%- if w | abs / v > ns.top -%}{%- set ns.top = w | abs / v -%}{%- set ns.w = w -%}{%- set ns.lim = v -%}{%- endif -%}
+              {%- else -%}{%- set ns.shared = ns.shared + w -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.shared | abs / ([circ, 1] | max) >= ns.top -%}{%- set ns.w = ns.shared -%}{%- set ns.lim = circ -%}{%- endif -%}
+            {{ ns.lim | round(0) | int }}
+          room_w: >-
+            {%- set mar = states('input_number.house_battery_phase_margin_w') | float(200) -%}
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set ns = namespace(l=[], shared=false) -%}
+            {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L2') -%}
+              {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+                {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}
+                {%- set ns.l = ns.l + [[(v if v > 0 else circ) - mar, 0] | max] -%}
+              {%- else -%}{%- set ns.shared = true -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.shared or not ns.l -%}{%- set ns.l = ns.l + [[circ - mar, 0] | max] -%}{%- endif -%}
+            {{ (ns.l | sum if is_state('input_select.house_battery_phase_sharing', 'Shared headroom') else ns.l | max) | round(0) | int }}
       - name: "HBC+ phase L2 circuit load"
         unique_id: hbc_phase_l2_circuit_load
         unit_of_measurement: "%"
         icon: mdi:home-lightning-bolt-outline
         state: >
-          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
-                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
-          {{ (states('sensor.hbc_phase_l2_battery_power') | float(0) / [circ, 1] | max * 100) | round(0) | int }}
+          {% set lim = state_attr('sensor.hbc_phase_l2_circuit_power', 'limit_w') | float(3680) %}
+          {{ (states('sensor.hbc_phase_l2_circuit_power') | float(0) / [lim, 1] | max * 100) | round(0) | int }}
         attributes:
-          limit_w: >-
-            {{ states('input_number.house_battery_phase_circuit_limit_w')
-               | float(states('input_number.house_battery_phase_limit_w') | float(3680)) | round(0) | int }}
+          limit_w: "{{ state_attr('sensor.hbc_phase_l2_circuit_power', 'limit_w') | int(3680) }}"
       - name: "HBC+ phase L3 grid load"
         unique_id: hbc_phase_l3_grid_load
         unit_of_measurement: "%"
@@ -540,18 +708,61 @@ template:
           guard_w: >-
             {{ (states('input_number.house_battery_phase_limit_w') | float(3680)
                 - states('input_number.house_battery_phase_margin_w') | float(200)) | round(0) | int }}
+      # HBC+ v1.4: battery power on the breaker of the phase that is closest to its limit: the battery circuit the phase
+      # shares, or a battery's separate breaker. limit_w = the value of that breaker. room_w = what the breakers with a
+      # battery can carry, minus the margin: all together with Shared headroom, else the largest one.
+      - name: "HBC+ phase L3 circuit power"
+        unique_id: hbc_phase_l3_circuit_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-lightning-bolt-outline
+        state: >-
+          {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+          {%- set ns = namespace(shared=0, w=0, lim=circ, top=0) -%}
+          {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L3') -%}
+            {%- set w = 0 - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) -%}
+            {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+              {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}
+              {%- if w | abs / v > ns.top -%}{%- set ns.top = w | abs / v -%}{%- set ns.w = w -%}{%- set ns.lim = v -%}{%- endif -%}
+            {%- else -%}{%- set ns.shared = ns.shared + w -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if ns.shared | abs / ([circ, 1] | max) >= ns.top -%}{%- set ns.w = ns.shared -%}{%- set ns.lim = circ -%}{%- endif -%}
+          {{ ns.w | round(0) }}
+        attributes:
+          limit_w: >-
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set ns = namespace(shared=0, w=0, lim=circ, top=0) -%}
+            {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L3') -%}
+              {%- set w = 0 - (states('sensor.hbc_m' ~ i ~ '_battery_power') | float(states('sensor.marstek_m' ~ i ~ '_battery_power') | float(0) * -1)) -%}
+              {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+                {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}
+                {%- if w | abs / v > ns.top -%}{%- set ns.top = w | abs / v -%}{%- set ns.w = w -%}{%- set ns.lim = v -%}{%- endif -%}
+              {%- else -%}{%- set ns.shared = ns.shared + w -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.shared | abs / ([circ, 1] | max) >= ns.top -%}{%- set ns.w = ns.shared -%}{%- set ns.lim = circ -%}{%- endif -%}
+            {{ ns.lim | round(0) | int }}
+          room_w: >-
+            {%- set mar = states('input_number.house_battery_phase_margin_w') | float(200) -%}
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set ns = namespace(l=[], shared=false) -%}
+            {%- for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', 'L3') -%}
+              {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}
+                {%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}
+                {%- set ns.l = ns.l + [[(v if v > 0 else circ) - mar, 0] | max] -%}
+              {%- else -%}{%- set ns.shared = true -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ns.shared or not ns.l -%}{%- set ns.l = ns.l + [[circ - mar, 0] | max] -%}{%- endif -%}
+            {{ (ns.l | sum if is_state('input_select.house_battery_phase_sharing', 'Shared headroom') else ns.l | max) | round(0) | int }}
       - name: "HBC+ phase L3 circuit load"
         unique_id: hbc_phase_l3_circuit_load
         unit_of_measurement: "%"
         icon: mdi:home-lightning-bolt-outline
         state: >
-          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
-                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
-          {{ (states('sensor.hbc_phase_l3_battery_power') | float(0) / [circ, 1] | max * 100) | round(0) | int }}
+          {% set lim = state_attr('sensor.hbc_phase_l3_circuit_power', 'limit_w') | float(3680) %}
+          {{ (states('sensor.hbc_phase_l3_circuit_power') | float(0) / [lim, 1] | max * 100) | round(0) | int }}
         attributes:
-          limit_w: >-
-            {{ states('input_number.house_battery_phase_circuit_limit_w')
-               | float(states('input_number.house_battery_phase_limit_w') | float(3680)) | round(0) | int }}
+          limit_w: "{{ state_attr('sensor.hbc_phase_l3_circuit_power', 'limit_w') | int(3680) }}"
 
   - binary_sensor:
       - name: "HBC+ phase limit exceeded"
@@ -571,13 +782,13 @@ template:
         icon: mdi:home-lightning-bolt
         delay_on: "00:00:10"
         state: >
-          {% set circ = states('input_number.house_battery_phase_circuit_limit_w')
-                        | float(states('input_number.house_battery_phase_limit_w') | float(3680)) %}
-          {{ [states('sensor.hbc_phase_l1_battery_power'),
-              states('sensor.hbc_phase_l2_battery_power'),
-              states('sensor.hbc_phase_l3_battery_power')]
-             | map('float', 0) | map('abs') | max > circ }}
-      # HBC+ v1.3.2: one alarm per phase, on when the BATTERIES overload that phase for 10 s: above the battery
+          {% set ns = namespace(over=false) %}
+          {% for n in [1, 2, 3] %}
+            {% set e = 'sensor.hbc_phase_l' ~ n ~ '_circuit_power' %}
+            {% if states(e) | float(0) | abs > state_attr(e, 'limit_w') | float(3680) %}{% set ns.over = true %}{% endif %}
+          {% endfor %}
+          {{ ns.over }}
+      # HBC+ v1.3.2: one alarm per phase, on when the BATTERIES overload that phase for 10 s: one breaker above the battery
       # circuit, or the phase above the grid fuse while the batteries push the same way (> 50 W). Triggers the
       # Full stop automation below. The two alarms above cover all phases together: while one was on for the
       # house load of one phase, batteries that overloaded another phase gave no new trigger.
@@ -588,10 +799,11 @@ template:
         delay_on: "00:00:10"
         state: >
           {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
-          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set circ = state_attr('sensor.hbc_phase_l1_circuit_power', 'limit_w') | float(lim) %}
           {% set p1 = states('sensor.p1_meter_power_phase_1') | float(0) %}
           {% set b = states('sensor.hbc_phase_l1_battery_power') | float(0) %}
-          {{ b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
+          {% set c = states('sensor.hbc_phase_l1_circuit_power') | float(0) %}
+          {{ c | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
       - name: "HBC+ phase L2 battery overload"
         unique_id: hbc_phase_l2_battery_overload
         device_class: problem
@@ -599,10 +811,11 @@ template:
         delay_on: "00:00:10"
         state: >
           {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
-          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set circ = state_attr('sensor.hbc_phase_l2_circuit_power', 'limit_w') | float(lim) %}
           {% set p1 = states('sensor.p1_meter_power_phase_2') | float(0) %}
           {% set b = states('sensor.hbc_phase_l2_battery_power') | float(0) %}
-          {{ b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
+          {% set c = states('sensor.hbc_phase_l2_circuit_power') | float(0) %}
+          {{ c | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
       - name: "HBC+ phase L3 battery overload"
         unique_id: hbc_phase_l3_battery_overload
         device_class: problem
@@ -610,40 +823,49 @@ template:
         delay_on: "00:00:10"
         state: >
           {% set lim = states('input_number.house_battery_phase_limit_w') | float(3680) %}
-          {% set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) %}
+          {% set circ = state_attr('sensor.hbc_phase_l3_circuit_power', 'limit_w') | float(lim) %}
           {% set p1 = states('sensor.p1_meter_power_phase_3') | float(0) %}
           {% set b = states('sensor.hbc_phase_l3_battery_power') | float(0) %}
-          {{ b | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
+          {% set c = states('sensor.hbc_phase_l3_circuit_power') | float(0) %}
+          {{ c | abs > circ or (p1 > lim and b > 50) or (p1 < -lim and b < -50) }}
       # HBC+ v1.3.2: two or more batteries share a phase and could together exceed the battery circuit limit, while the
-      # phase guard is not on Enforce: nothing keeps them within that limit then (Monitor only notifies). Shown on the
+      # phase guard is not on Enforce: nothing keeps them within that limit then (Monitor only notifies). v1.4: batteries on
+      # separate breakers count when all batteries on the phase together could exceed the grid fuse, or
+      # one battery its own breaker. Shown on the
       # Overview and in the setup check. Attribute phases: which batteries, and their max power together.
       - name: "HBC+ phase unprotected"
         unique_id: hbc_phase_unprotected
         device_class: problem
         icon: mdi:shield-alert-outline
         state: >-
-          {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+          {%- set lim = states('input_number.house_battery_phase_limit_w') | float(3680) -%}
+          {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) -%}
           {%- set out = namespace(l=[]) -%}
           {%- for p in ['L1', 'L2', 'L3'] -%}
-            {%- set ns = namespace(n=[], w=0) -%}
+            {%- set ns = namespace(n=[], w=0, sn=0, sw=0, own=0, small=[]) -%}
             {%- for i in range(1, states('input_number.house_battery_count') | int(1) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', p) -%}
               {%- set w = [states('number.marstek_m' ~ i ~ '_max_charge_power') | float(2500), states('number.marstek_m' ~ i ~ '_max_discharge_power') | float(2500)] | max -%}
               {%- set ns.n = ns.n + ['M' ~ i] -%}{%- set ns.w = ns.w + w -%}
+              {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}{%- set ns.own = ns.own + 1 -%}{%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}{%- if w > v -%}{%- set ns.small = ns.small + ['M' ~ i ~ ' (' ~ p ~ ', ' ~ w | int ~ ' W, breaker ' ~ v | int ~ ' W)'] -%}{%- endif -%}{%- else -%}{%- set ns.sn = ns.sn + 1 -%}{%- set ns.sw = ns.sw + w -%}{%- endif -%}
             {%- endfor -%}
-            {%- if ns.n | count > 1 and ns.w > circ -%}{%- set out.l = out.l + [p ~ ' (' ~ ns.n | join(' + ') ~ ', ' ~ ns.w | int ~ ' W)'] -%}{%- endif -%}
+            {%- if (ns.sn > 1 and ns.sw > circ) or (ns.own > 0 and ns.n | count > 1 and ns.w > lim) -%}{%- set out.l = out.l + [p ~ ' (' ~ ns.n | join(' + ') ~ ', ' ~ ns.w | int ~ ' W)'] -%}{%- endif -%}
+            {%- set out.l = out.l + ns.small -%}
           {%- endfor -%}
           {{ out.l | count > 0 and not is_state('input_select.house_battery_phase_guard_mode', 'Enforce') }}
         attributes:
           phases: >-
-            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(states('input_number.house_battery_phase_limit_w') | float(3680)) -%}
+            {%- set lim = states('input_number.house_battery_phase_limit_w') | float(3680) -%}
+            {%- set circ = states('input_number.house_battery_phase_circuit_limit_w') | float(lim) -%}
             {%- set out = namespace(l=[]) -%}
             {%- for p in ['L1', 'L2', 'L3'] -%}
-              {%- set ns = namespace(n=[], w=0) -%}
+              {%- set ns = namespace(n=[], w=0, sn=0, sw=0, own=0, small=[]) -%}
               {%- for i in range(1, states('input_number.house_battery_count') | int(1) + 1) if is_state('input_select.marstek_m' ~ i ~ '_phase', p) -%}
                 {%- set w = [states('number.marstek_m' ~ i ~ '_max_charge_power') | float(2500), states('number.marstek_m' ~ i ~ '_max_discharge_power') | float(2500)] | max -%}
                 {%- set ns.n = ns.n + ['M' ~ i] -%}{%- set ns.w = ns.w + w -%}
+                {%- if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') -%}{%- set ns.own = ns.own + 1 -%}{%- set v = states('input_number.marstek_m' ~ i ~ '_breaker_w') | float(0) -%}{%- set v = v if v > 0 else circ -%}{%- if w > v -%}{%- set ns.small = ns.small + ['M' ~ i ~ ' (' ~ p ~ ', ' ~ w | int ~ ' W, breaker ' ~ v | int ~ ' W)'] -%}{%- endif -%}{%- else -%}{%- set ns.sn = ns.sn + 1 -%}{%- set ns.sw = ns.sw + w -%}{%- endif -%}
               {%- endfor -%}
-              {%- if ns.n | count > 1 and ns.w > circ -%}{%- set out.l = out.l + [p ~ ' (' ~ ns.n | join(' + ') ~ ', ' ~ ns.w | int ~ ' W)'] -%}{%- endif -%}
+              {%- if (ns.sn > 1 and ns.sw > circ) or (ns.own > 0 and ns.n | count > 1 and ns.w > lim) -%}{%- set out.l = out.l + [p ~ ' (' ~ ns.n | join(' + ') ~ ', ' ~ ns.w | int ~ ' W)'] -%}{%- endif -%}
+              {%- set out.l = out.l + ns.small -%}
             {%- endfor -%}
             {{ out.l }}
 
@@ -730,7 +952,7 @@ template:
             {{ (state_attr('sensor.hbc_self_test_status', 'checks') or []) | selectattr('result', 'eq', 'warning')
                | rejectattr('id', 'in', skip) | list
                + ([{'id': 'phase_map', 'label': 'Phase map', 'result': 'warning',
-                    'info': ch ~ (' battery' if ch == 1 else ' batteries') ~ ' measured on another phase than set: check and apply the phase map on the Batteries view'}]
+                    'info': ch ~ (' battery' if ch == 1 else ' batteries') ~ ' measured on another phase than set: check and apply the phase map on the Phase guard view'}]
                   if ch > 0 else []) }}
 
   # ---- hbc_calibration ----
@@ -1182,7 +1404,7 @@ script:
         event_data:
           run_id: "{{ run_id }}"
           step: checks
-      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.3.2', group Flow check)
+      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.4.0', group Flow check)
       - event: hbc_selftest_flow_check
         event_data:
           run_id: "{{ run_id }}"
@@ -1197,6 +1419,22 @@ script:
       - action: shell_command.hbc_find_old_files
         continue_on_error: true
         response_variable: old_files
+      # Single-phase connection (v1.4): the sensors of L2 and L3 do not exist and L1 carries all grid power. A sensor that
+      # exists without a value can be a three-phase meter that dropped out, and a total that differs from L1 means that
+      # there is power on another phase: both keep the warning, because the phase guard cannot protect L2 and L3 then.
+      - variables:
+          one_phase_meter: >-
+            {%- set l1 = states('sensor.p1_meter_power_phase_1') | float(none) -%}
+            {%- set total = states('sensor.p1_meter_power') | float(none) -%}
+            {{ l1 is not none and total is not none and (total - l1) | abs <= 25
+               and states['sensor.p1_meter_power_phase_2'] is none and states['sensor.p1_meter_power_phase_3'] is none }}
+          not_on_l1: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, n | int(0) + 1) -%}
+              {%- if states('input_select.marstek_m' ~ i ~ '_phase') not in ['L1', 'Own circuit'] -%}{%- set ns.l = ns.l + ['M' ~ i] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          single_phase: "{{ one_phase_meter and not_on_l1 | count == 0 }}"
       - variables:
           checks: >-
             {%- set ns = namespace(c=[], miss=[], ph=[]) -%}
@@ -1215,9 +1453,23 @@ script:
             {%- endfor -%}
             {%- if ns.ph | count == 0 -%}
               {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'ok', 'info': 'L1, L2 and L3 available'}] -%}
+            {%- elif single_phase -%}
+              {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'ok', 'info': 'single-phase connection, L1 available'}] -%}
             {%- else -%}
+              {%- set l1_only = ns.ph == ['sensor.p1_meter_power_phase_2', 'sensor.p1_meter_power_phase_3'] -%}
+              {%- if one_phase_meter -%}
+                {%- set hint = 'Single-phase connection? Then set ' ~ not_on_l1 | join(', ') ~ ' to phase L1 on the Batteries view' -%}
+              {%- elif l1_only and (states[ns.ph[0]] is not none or states[ns.ph[1]] is not none) -%}
+                {%- set hint = 'Single-phase connection? Then remove the sensors of phase 2 and 3 (hbc_config.yaml)' -%}
+              {%- elif l1_only -%}
+                {%- set hint = 'The total differs from L1, so this does not look like a single-phase connection' -%}
+              {%- elif ns.ph | count == 3 -%}
+                {%- set hint = 'Single-phase connection? Then only sensor.p1_meter_power_phase_1 is needed' -%}
+              {%- else -%}
+                {%- set hint = '' -%}
+              {%- endif -%}
               {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'warning',
-                   'info': 'missing ' ~ ns.ph | join(', ') ~ ': the phase guard and phase detection need them (single-phase meter: ignore)'}] -%}
+                   'info': 'missing ' ~ ns.ph | join(', ') ~ ': the phase guard and phase detection need them' ~ ('. ' ~ hint if hint else '')}] -%}
             {%- endif -%}
             {#- batteries -#}
             {%- for i in range(1, n + 1) -%}
@@ -1253,9 +1505,9 @@ script:
             {#- Node-RED flow check -#}
             {%- if not flow -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
-                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.3.2' did not answer within 10 s: import the v1.3 flows (node-red/hbc-plus-all-flows.json) and deploy"
+                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.4.0' did not answer within 10 s: import the flows of this release (node-red/hbc-plus-all-flows.json) and deploy"
                             if is_state('binary_sensor.hbc_heartbeat_stale', 'off')
-                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.3.2' imported?")}] -%}
+                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.4.0' imported?")}] -%}
             {%- elif not flow.global_states -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
                    'info': "no HA states in global context: turn on 'Expose to global context' on the HA server node"}] -%}
@@ -1336,7 +1588,7 @@ script:
             {%- set ev_src = state_attr('sensor.ev_is_charging', 'source_status') or 'not_set' -%}
             {%- if ev_src in ['not_found', 'unavailable', 'not_recognised'] and not ev_on -%}
               {%- set ns.c = ns.c + [{'id': 'ev_sensor', 'label': 'EV stop trigger', 'result': 'warning',
-                   'info': {'not_found': ev ~ ' does not exist: check the entity id on the Settings view',
+                   'info': {'not_found': ev ~ ' does not exist: check the entity id on the Connections view',
                             'unavailable': ev ~ ' has no value now, so the batteries do not stop for the car',
                             'not_recognised': ev ~ ' says "' ~ state_attr('sensor.ev_is_charging', 'source_state') ~ '", which HBC+ does not know, so the batteries do not stop for the car. Use a sensor that is on or charging while the car charges'}[ev_src]}] -%}
             {%- else -%}
@@ -1346,8 +1598,8 @@ script:
             {#- Shared phase without protection (v1.3.2) -#}
             {%- set sp = is_state('binary_sensor.hbc_phase_unprotected', 'on') -%}
             {%- set ns.c = ns.c + [{'id': 'shared_phase', 'label': 'Shared phase', 'result': 'warning' if sp else 'ok',
-                 'info': (state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or []) | join('; ') ~ ' can exceed the battery circuit limit: set the phase guard to Enforce' if sp
-                         else ('no phase carries two batteries' if is_state('binary_sensor.hbc_phase_shared', 'off') else 'guard on Enforce, or together within the battery circuit limit')}] -%}
+                 'info': (state_attr('binary_sensor.hbc_phase_unprotected', 'phases') or []) | join('; ') ~ ' can exceed the battery circuit, breaker or grid fuse limit: set the phase guard to Enforce' if sp
+                         else ('no phase carries two batteries' if is_state('binary_sensor.hbc_phase_shared', 'off') else 'guard on Enforce, or together within the limits')}] -%}
             {{ ns.c }}
           errors: "{{ checks | selectattr('result', 'eq', 'error') | list | count }}"
           warnings: "{{ checks | selectattr('result', 'eq', 'warning') | list | count }}"
@@ -1357,13 +1609,13 @@ script:
       # --- phase detection
       - if: "{{ detect }}"
         then:
-          - if: "{{ blockers | count > 0 }}"
+          - if: "{{ single_phase or blockers | count > 0 }}"
             then:
               - event: hbc_selftest_phase_result
                 event_data:
                   run_id: "{{ run_id }}"
-                  status: skipped
-                  reason: "not possible, see: {{ blockers | join(', ') }}"
+                  status: "{{ 'single_phase' if single_phase else 'skipped' }}"
+                  reason: "{{ 'single-phase connection: nothing to measure' if single_phase else 'not possible, see: ' ~ blockers | join(', ') }}"
                   batteries: []
                   changes: 0
                   finished: "{{ now().isoformat() }}"
@@ -1466,8 +1718,9 @@ script:
             {%- elif phases == 'mismatch' %}{{ states('sensor.hbc_self_test_phase_changes') }} battery(ies) measured on another phase than set: check and apply on the dashboard.
             {%- elif phases == 'uncertain' %}Not every phase could be measured; run the test again when the house load is steady.
             {%- elif phases == 'not run' %}Phase detection not run.
+            {%- elif phases == 'single_phase' %}Single-phase connection: no phases to measure.
             {%- else %}Phase detection: {{ phases }}.{% endif %}
-            Details: Settings → Setup check, and Batteries → Battery phase test.
+            Details: Setup → Setup check, and Phase guard → Battery phase test.
 
   hbc_selftest_abort:
     alias: "HBC+: stop the self-test"
@@ -1668,7 +1921,7 @@ automation:
 # non-admin, and every automation can change these helpers. This cannot block that, but it makes every change
 # visible: a persistent notification and a phone notification (script.hbc_notify), naming who made the change. A burst of changes (for
 # example the defaults script) gives one notification, 10 s after the last change.
-# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Connections view.
   - id: hbc_phase_guard_settings_changed
     alias: "HBC+: notify when a phase guard safety setting changes"
     mode: restart
@@ -1686,6 +1939,18 @@ automation:
           - input_select.marstek_m4_phase
           - input_select.marstek_m5_phase
           - input_select.marstek_m6_phase
+          - input_boolean.marstek_m1_separate_breaker
+          - input_boolean.marstek_m2_separate_breaker
+          - input_boolean.marstek_m3_separate_breaker
+          - input_boolean.marstek_m4_separate_breaker
+          - input_boolean.marstek_m5_separate_breaker
+          - input_boolean.marstek_m6_separate_breaker
+          - input_number.marstek_m1_breaker_w
+          - input_number.marstek_m2_breaker_w
+          - input_number.marstek_m3_breaker_w
+          - input_number.marstek_m4_breaker_w
+          - input_number.marstek_m5_breaker_w
+          - input_number.marstek_m6_breaker_w
         not_from: ["unknown", "unavailable"]
         not_to: ["unknown", "unavailable"]
     actions:
@@ -1708,7 +1973,7 @@ automation:
             grid fuse {{ states('input_number.house_battery_phase_limit_w') | int(0) }} W,
             battery circuit {{ states('input_number.house_battery_phase_circuit_limit_w') | int(0) }} W,
             margin {{ states('input_number.house_battery_phase_margin_w') | int(0) }} W,
-            phases {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}M{{ i }} {{ states('input_select.marstek_m' ~ i ~ '_phase') }}{{ ', ' if not loop.last }}{% endfor %}.
+            phases {% for i in range(1, (states('input_number.house_battery_count') | int(0)) + 1) %}M{{ i }} {{ states('input_select.marstek_m' ~ i ~ '_phase') }}{{ ' (separate breaker ' ~ (states('input_number.marstek_m' ~ i ~ '_breaker_w') | int(0) or states('input_number.house_battery_phase_circuit_limit_w') | int(0)) ~ ' W)' if is_state('input_boolean.marstek_m' ~ i ~ '_separate_breaker', 'on') }}{{ ', ' if not loop.last }}{% endfor %}.
       - action: script.hbc_notify
         continue_on_error: true
         data:
@@ -1839,7 +2104,7 @@ automation:
             batteries follow (Phase guard view, Modbus).{% elif enforce %}HBC+ switched from {{ before }} to Full stop.
             Check the Phase guard view, then choose your strategy again.{% else %}The phase guard is on Monitor, so HBC+ changed nothing; on Enforce it would have
             switched from {{ before }} to Full stop. Check the grid fuse and battery circuit under Phase guard settings
-            (Settings view) before you switch to Enforce.{% endif %}
+            (Phase guard view) before you switch to Enforce.{% endif %}
       - action: script.hbc_notify
         continue_on_error: true
         data:

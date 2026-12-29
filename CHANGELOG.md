@@ -3,6 +3,141 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.4.0] – 30 December 2026
+
+A minor release: every part has the new version.
+
+### Added
+- **Update the Node-RED tabs with a button** — *Check Node-RED tabs*, *Update Node-RED tabs* and *Put the previous tabs back* on the
+  *Setup* view. The update makes a backup, replaces every HBC+ tab in one request, removes extra copies, checks that the new tabs
+  work and otherwise puts the previous ones back. It also removes the tabs of the original HBC (CodeBob), so it can do the Node-RED
+  part of a migration. Other tabs, the server node, credentials and the environment variables of the
+  HBC+ tabs stay. Only with the Node-RED app in Home Assistant. New `hbc_update_flows.py` and a copy of `hbc-plus-all-flows.json` in
+  `packages/hbc_plus/`; scripts `hbc_flows_check`, `hbc_flows_update` and `hbc_flows_restore`, `shell_command.hbc_flows` and two
+  sensors in `hbc_control.yaml`. The hints of *HBC+ health* name the button.
+- **Setup view shows the next step of an update** — new package files are in the folder but not loaded yet (with a *Restart Home
+  Assistant* button), the packages are loaded and the Node-RED flows are next, or everything is up to date. New
+  `sensor.hbc_package_files` and `binary_sensor.hbc_restart_needed` in `hbc_control.yaml`.
+- **Price: *Add additional quarters when needed*** — with this switch on, Price also charges in regular quarters that fall between cheap
+  ones, when the cheap quarters cannot fill the batteries within the import limit. The price decides: at most
+  1 ct/kWh above the cheap quarters around it, however long the gap is, cheapest first and no more than needed. Cheap quarters are never removed. Off by
+  default. New `input_boolean.house_battery_dynamic_add_regular` in `hbc_control.yaml`, step 3c in *Determine price
+  strategy*, attribute `regular_added` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
+- **Price: *Save energy for expensive hours*** — with this switch on, the batteries stop supplying the house while HBC+ expects to need
+  the stored energy in quarters that cost at least 1 ct/kWh more, and *Sell* only sells what is left over. Uses the learned load
+  profile. Off by default. New `input_boolean.house_battery_dynamic_save_energy` in `hbc_control.yaml`, step 3d in *Determine
+  price strategy*, attribute `save_energy` on `sensor.hbc_energy_prices_data` and a line in the status box of *Price*.
+  *Next quarter* on the Overview follows it (`hbc_dashboard.yaml`).
+- **Charge and Sell: *Stop after reaching the goal*** — once the goal is reached, the strategy after it becomes your own choice, so
+  Charge or Sell does not start again when the batteries drop below or rise above the goal. Off by default, only with control mode
+  *Manual*. It waits until the goal has been reached for 30 seconds with data from every battery. New
+  `input_boolean.house_battery_strategy_charge_stop_at_goal` and `…_sell_stop_at_goal` and automation
+  `hbc_goal_reached_stop` in `hbc_control.yaml`, HA event `hbc_goal_reached` from the Charge and Sell flows.
+- **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, losses included, and
+  how much of the stored energy is solar: the line *In the batteries* in the first card. *Battery remaining energy* on the
+  Overview shows the price too (`hbc_control.yaml`). Grid energy counts at the buy price,
+  solar at 0 ct. Every charge changes it, discharging does not. Only with *Tariff data source* Grid Clock. New
+  `sensor.hbc_battery_energy_price` and `sensor.hbc_battery_solar_energy` in `hbc_savings.yaml`; information only, HBC+ does
+  not steer by it.
+- **Warning for duplicate Node-RED tabs** — *HBC+ health* names every HBC+ tab that is in Node-RED more than once and says how to fix
+  it, also on the *Setup* view. A second copy stops the battery control. New attribute `duplicate_tabs` on `sensor.hbc_health`.
+- **Separate breaker per battery** — for two or more batteries on one phase that each have a breaker of their own. With the switch
+  on, the battery no longer counts on *Battery circuit* but gets its own limit in *Breaker value* (W; 0 = the value of
+  *Battery circuit*). The grid fuse still counts every battery plus the house. Off by default. Choose *Shared headroom* to let the
+  batteries run at the same time. New: `input_boolean.marstek_m1_separate_breaker` … `m6`, `input_number.marstek_m1_breaker_w` … `m6`
+  and `sensor.hbc_phase_l1_circuit_power` … `l3` in `hbc_battery.yaml`; the Start, Charge, Sell, Self-consumption and Phase monitor
+  flows change with it.
+
+### Changed
+- **Setup check: no warning on a single-phase connection** — *P1 power per phase* is now OK when the sensors of phase 2 and 3 do not
+  exist, L1 equals the total and every battery is on *L1* or *Own circuit*. In other cases the warning stays and says what to do, because on a
+  three-phase connection the phase guard cannot protect a phase without a sensor. *Measure phases* then says *Single-phase
+  connection* instead of *Not measured* (`hbc_battery.yaml` and the dashboard).
+- **Price: the help for *Select strategy* uses the names from the list** — *Charge PV* is what the rest of the dashboard calls
+  *Solar only*, and the help now says per strategy what happens to PV surplus.
+- **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Tariff & price guard*, *Connections*,
+  *PID Control*, *Node-RED log* and *Setup* are sub-views. You open them with three rows of tiles under *Settings & details* on the
+  Overview, and each tile shows a status, such as the SoC, the guard mode or the savings this month. The back arrow returns to where
+  you were. The addresses of the existing views stay the same, so links keep working.
+- **Dashboard: tile icons show the status in color** — *Batteries* by charge level (green from 70 %, yellow from 30 %, red below), *Savings*
+  green when positive and red when negative, *Phase guard* and *Tariff Source* (the price guard) yellow on *Monitor* and green on *Enforce* or *On*,
+  *Peak shaving* green with a limit on, *PID Control* green while the PID runs, *Node-RED log* green when ok, yellow with warnings
+  and red with errors or *not running*, *Setup* green when
+  everything is done and ok, yellow with warnings and red with errors.
+- **Dashboard: new and renamed views** — *Peak shaving* was part of *Phase guard*. *Setup* (setup steps, setup check, software versions)
+  and *Connections* (EV stop trigger, MQTT requests, notifications) were part of *Settings*. What was left of *Settings* is now
+  *Tariff & price guard*, and *Logging* is now *Node-RED log*.
+- **Dashboard: moved sections** — *Round-trip efficiency*, with the suggested *Minimum spread* and *Wear cost*, moved from *Savings* to
+  *Batteries*. *Battery phase test* moved from *Batteries* to *Phase guard*; the messages that point to it (`hbc_battery.yaml`) follow.
+  *Calibrate now* is now under *Battery calibration settings*.
+- **Dashboard: tariff data source on the *Tariff & price guard* view** — the section *Tariff data source* moved from the Overview to the 1st
+  column of the *Tariff & price guard* view, with the price guard settings next to it. It now also shows in *Dashboard mode*. The tile on the
+  Overview that opens the view is called *Tariff Source* and shows the chosen source; its icon color follows the price guard.
+- **Dashboard: external controller next to *Control mode*** — with control mode *External*, the chosen controller (*HELIOS* or
+  *Batterijplan*) shows on the right of the *Control mode* heading.
+- **Dashboard: active strategy next to *Strategy*** — with *Full control*, the strategy that runs now shows on the right of the
+  *Strategy* heading, with the same name as the *Strategy* badge at the top.
+- **Round-trip efficiency: simpler section** — one status box and one card. The table per battery is gone: each battery's card shows its
+  efficiency with the energy in and out, and the status box shows the total and explains a ⚠️. *Suggested Minimum spread* with
+  *Use* only shows when the suggestion differs from your setting.
+- **Node-RED log: errors and warnings listed** — the view lists those of the last 10 minutes, with how often and when, also without
+  *Live*. The tile on the Overview shows how many there are, or *ok*.
+- **Node-RED log tile says *not running*** — within 2.5 minutes after Node-RED stops. HBC+ now sends its health every minute instead
+  of every 5, and `sensor.hbc_health` is unavailable after 2.5 minutes without it instead of 15. Update the Start flow and
+  `hbc_control.yaml` together: with an older Start flow the tile says *not running* in between.
+- **Price chart: price class always visible** — a quarter in which feeding in costs money has a purple dot below its bar
+  instead of a purple bar, so you see whether it is cheap, regular or expensive. Additional quarters are light green.
+- **Price chart: sell price visible outside the bars** — where the sell line has no bar behind it (below 0 ct or above the buy price), it has
+  the text color of your theme, so it is white on a dark theme. It was black everywhere. Over the bars it stays black.
+- **Next quarter shows the price** — under Price the tile gives the buy price of that quarter after the price class, for example
+  *regular price (23.4 ct/kWh)*. With a strategy you chose yourself (Manual) it says *unchanged (23.4 ct/kWh)*
+  (`hbc_dashboard.yaml`).
+- **Overview: *Using Charge* and *Using Sell*** — an info row under both headings opens a popup with every setting, the power used and an
+  example, like *Using Charge Deadline*.
+- **Overview: *Strategies* starts with the strategy itself** — with Dashboard mode off, the *Strategies* heading and *Using Strategies* are
+  hidden; in Dashboard mode they still show.
+- **Clearer names for buttons and rows** — *Show onboarding details*, *Show software version details* and *Show setup details* on *Setup*,
+  *Show phase details* under *Battery phase test*; each changes to *Hide …* while it is open. The folded
+  rows for calibration and load forecast show only their name; tap a row for the values.
+- **Every badge visible on the sub-views** — the badge row goes on to a second line instead of scrolling past the right edge. *PID Control*
+  and *Node-RED log* have the same badges as the other views.
+- **Info & guides without the *Logging* link** — the *Node-RED log* tile opens that view.
+- **Info & guides: *Report a problem* and *Request a feature*** — below *Troubleshooting*, open the forms on GitHub. The form for problems is new; both forms are in English and Dutch.
+  The number in brackets is how many are open on GitHub, asked at start and every 6 hours; without an answer there is no number.
+  Click the number to open that list on GitHub. New
+  `sensor.hbc_open_problem_reports` and `sensor.hbc_open_feature_requests` in `hbc_control.yaml`.
+- **Info & guides: Ko-fi button in the style of the GitHub stars** — the same small button instead of the large green one,
+  with the number of supporters beside it (`assets/ko-fi.json` on GitHub, updated by hand).
+  Supporters who agreed to it are listed by name below the button. New `sensor.hbc_supporters` in `hbc_control.yaml`.
+- **Dashboard links** — the links between views stay in the dashboard you are in, so its URL no longer has to be
+  `home-battery-control-plus`.
+- **UI eXtension replaces card-mod** — the dashboard styling now comes from UI eXtension (UIX), which loads before the cards.
+  With card-mod the dashboard sometimes missed its colours and frames, with an empty round badge next to the clock, until you
+  opened another dashboard. The dashboard keeps its `card_mod:` keys, which UI eXtension reads too, so card-mod still works.
+  `sensor.hbc_marketplace` accepts either one; *Software versions* recommends UI eXtension when it finds card-mod. The
+  installation guide has the steps.
+- **Net metering removed from HBC+** — the texts no longer mention it, and the Grid Clock feed parser has no rule for it any more. HBC+
+  uses the sell price of the feed as it is. In Belgium the costs of your *Grid operator* are therefore added to the buy price only: before,
+  the market price without a supplier also got them on the sell price. A supplier without a sell price now shows none; Price and
+  *Savings* then use the buy price, as with other sources. Prices in the Netherlands do not change.
+- **Overload messages name the breaker** — *Battery circuit overloaded* shows per phase the power and the limit of the breaker that is
+  over it, and *Shared phase without protection* also looks at the grid fuse and at a battery's own breaker.
+- **Docs** — all guides describe v1.4. New in the installation guide: *Installing the flows with the button* and *Installing the flows by
+  hand*, with the dashboard now before the flows in every update, and *From card-mod to UI eXtension*, with how to check for an
+  `extra_module_url` line, and what to do when the dashboard shows no colours or frames. The user guide says which HBC+ settings
+  Batterijplan 2.0 and newer can change.
+
+### Fixed
+- **Warning when the prices have expired** — when Node-RED stopped, the tariff card stayed green with yesterday's prices and an empty
+  chart. `binary_sensor.hbc_price_data_missing` (`hbc_control.yaml`) now also turns on when the last price is over, with `status`
+  *expired*; the tariff card, the warning on the Overview and the notification after 30 minutes then say to check Node-RED.
+- **Price guard status box** — *Next negative price* always said *none in the price list*. The box now also says when there are no
+  prices yet, and why the guard does not act on *On*.
+- **A restart of Home Assistant no longer counts as errors** — *Connection lost*, and an entity that is not found while there is no
+  connection, are treated like other short drops: a warning only when the connection stays away for 3 minutes.
+- **Dashboard version check** — *Software versions* now takes the release to compare with from the dashboard's own version instead of
+  a separate number, so it only says *Dashboard … does not match* when the versions really differ.
+
 ## [1.3.2] – 24 December 2026
 
 Changed parts: the Node-RED flows, `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_dashboard.yaml`, `hbc_deadline_charge.yaml`,

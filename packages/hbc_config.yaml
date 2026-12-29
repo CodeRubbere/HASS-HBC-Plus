@@ -14,7 +14,8 @@
 # Otherwise uncomment ONE option below: remove the leading "# " from every line between BEGIN and END,
 # "template:" included, and replace each sensor marked "<< YOUR". Then Developer tools -> YAML ->
 # Check configuration, and reload Template entities. An alias only gets the name above when no other entity
-# has that ID yet. A single-phase installation needs only the first alias of option A (phase guard Off).
+# has that ID yet. A single-phase installation needs only the first two aliases of option A (total and phase 1):
+# leave out phase 2 and 3 altogether, so the setup check recognises the single-phase connection.
 ###########################################################################################################
 
 # ---- Option A: your meter has net power sensors, only under other names --------------------------------

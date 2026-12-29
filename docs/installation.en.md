@@ -1,6 +1,6 @@
-# HBC+ v1.3 — Installation guide
+# HBC+ v1.4 — Installation guide
 
-*19 December 2026* · 🇳🇱 [Nederlandse versie](installatie.nl.md) · [User guide](user-guide.en.md)
+*30 December 2026* · 🇳🇱 [Nederlandse versie](installatie.nl.md) · [User guide](user-guide.en.md)
 
 This guide sets up HBC+ on your Home Assistant and Node-RED. First sort out everything in [Requirements](#requirements); after that, installing takes about 30 minutes. HBC+ steers your batteries only once you press **HBC+** in [Step 6](#step-6--first-start) (*Full control*); until then they stay on their own firmware.
 
@@ -10,7 +10,7 @@ New to Home Assistant or Node-RED? [HBC+ for dummies](hbc-plus-for-dummies.en.md
 
 - **New installation** (no HBC or HBC+ yet): [Requirements](#requirements), [Download the release](#download-the-release), then [New installation](#new-installation) and [After installing](#after-installing).
 - **Migrating from HBC** (House Battery Control by CodeBob): [Migrating from HBC](#migrating-from-hbc); your settings carry over.
-- **Updating HBC+** (for example v1.2 → v1.3): [Updating HBC+](#updating-hbc) and the release notes of the new version.
+- **Updating HBC+** (for example v1.3 → v1.4): [Updating HBC+](#updating-hbc) and the release notes of the new version. With the Node-RED app, a button now installs the flows: [Installing the flows with the button](#installing-the-flows-with-the-button).
 
 Stuck? See [Installation problems](#installation-problems). Want to remove HBC+ again? See [Removing HBC+](#removing-hbc).
 
@@ -21,7 +21,7 @@ Sort out everything below before [Step 1](#step-1--back-up). Each item says how 
 ### Batteries and grid meter
 
 - **Batteries**: Marstek Venus E, up to 6, with entities `marstek_mN_*` (RS485 or Modbus TCP). HBC+ reads SoC (state of charge), power, limits and RS485 mode per battery. Those entities come from a battery package, for example Fonske's: [Modbus TCP-IP](https://github.com/fonske/MarstekVenusV3-modbus-TCP-IP), RS485 via [Lilygo](https://github.com/fonske/MarstekVenus-LilygoRS485) or [M5Stack](https://github.com/fonske/MarstekVenus-M5stackRS485). Number your batteries M1, M2, … so the entities are named exactly `marstek_m1_*`, `marstek_m2_*`; HBC+ looks for those names. If your package has `sensor.marstek_mN_ac_power` (power on the grid side), HBC+ uses it for the size of the power; without it, it falls back to `battery_power`.
-- **Grid meter**: total power `sensor.p1_meter_power` **and** per-phase power `sensor.p1_meter_power_phase_1` … `_3`, in W, positive on import. A HomeWizard P1 already uses these names; other names are set in [Step 2](#step-2--home-assistant-packages). **Single-phase connection:** leave the sensors of the unused phases empty.
+- **Grid meter**: total power `sensor.p1_meter_power` **and** per-phase power `sensor.p1_meter_power_phase_1` … `_3`, in W, positive on import. A HomeWizard P1 already uses these names; other names are set in [Step 2](#step-2--home-assistant-packages). **Single-phase connection:** you only need the total and phase 1; leave out the sensors of phase 2 and 3.
 - **Signs**: `sensor.marstek_mN_battery_power` is positive while **charging**, `sensor.p1_meter_power_phase_N` positive on **import**. If your meter uses the opposite sign, first make a template sensor that flips it; otherwise HBC+ computes the fuse room wrongly. Note: on the dashboard, battery power is **positive while discharging** (+ = discharging, − = charging); HBC+ flips the sign itself.
 - **Fuses**: look up the value of your main fuse per phase and of the group the batteries of one phase share. You set them in [Step 5](#step-5--set-your-phase-map-and-fuse) (default 16 A per phase = 3680 W; for example a 3 × 32 A connection ≈ 7360 W with the batteries on a 16 A group per phase ≈ 3680 W).
 
@@ -34,7 +34,7 @@ No MQTT yet? Install the **Mosquitto broker** app (*Settings* → *Apps*, search
 
 ### Node-RED
 
-- **Node-RED**: the **Node-RED** app (*Settings* → *Apps*; switch on *Show in sidebar*) or a Node-RED installation of your own.
+- **Node-RED**: the **Node-RED** app (*Settings* → *Apps*; switch on *Show in sidebar*) or a Node-RED installation of your own. Only with the app can HBC+ [update its flows with a button](#installing-the-flows-with-the-button).
 - **Home Assistant nodes**: the palette `node-red-contrib-home-assistant-websocket`, version 0.80 or newer. The app already has it; update it if it is older.
 - **Palette `node-red-contrib-time-range-switch`**: used by the Schedule tab. Without it, Node-RED reports an unknown node type on import.
 
@@ -45,9 +45,9 @@ To install or update a palette: Node-RED menu ☰ → *Manage palette* → *Inst
 Install these five from Marketplace (*Settings* → *Marketplace* → search → *Download*). Marketplace is built into Home Assistant; you do not need to install it separately (it used to be HACS). Without them Price and Charge Deadline get no price periods, the charts stay empty and the info popups do not open.
 
 1. **Cheapest Energy Hours** ([TheFes/cheapest-energy-hours](https://github.com/TheFes/cheapest-energy-hours)), type *Template*: the macro Price and Charge Deadline use to find the cheap and expensive periods. Restart Home Assistant afterwards, so it loads the macro.
-2. **card-mod** ([thomasloven/lovelace-card-mod](https://github.com/thomasloven/lovelace-card-mod)), type *Dashboard*: styles the dashboard, such as the frames around the charts and the green or red border of the *Health* badge.
+2. **UI eXtension** (UIX, [Lint-Free-Technology/uix](https://github.com/Lint-Free-Technology/uix)), type *Integration*: styles the dashboard, such as the frames around the charts and the green or red border of the *Health* badge. Check afterwards that *UI eXtension* is listed under *Settings* → *Devices & services*; if not, restart Home Assistant and add it there with *Add integration*. It replaces **card-mod** since v1.4 and does not work next to it: do you have card-mod, see [From card-mod to UI eXtension](#from-card-mod-to-ui-extension). UI eXtension 9.2 and newer needs Home Assistant 2026.12.
 3. **apexcharts-card** ([RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card)), type *Dashboard*: draws the price and history charts. Version 2.3 or newer is required: on 2.2.x the price charts stay empty.
-4. **fold-entity-row** ([thomasloven/lovelace-fold-entity-row](https://github.com/thomasloven/lovelace-fold-entity-row)), type *Dashboard*: folds the *Details* under *Tariff data source* on the Overview, where you choose the Grid Clock zone, supplier and grid operator.
+4. **fold-entity-row** ([thomasloven/lovelace-fold-entity-row](https://github.com/thomasloven/lovelace-fold-entity-row)), type *Dashboard*: folds the *Details* under *Tariff data source* on the Tariff & price guard view (the *Tariff Source* tile on the Overview), where you choose the Grid Clock zone, supplier and grid operator.
 5. **browser_mod** ([thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)), type *Integration*: opens the info popup when you tap a grey heading on the dashboard (headings that open another view or a link keep doing that). After downloading, restart Home Assistant and add it under *Settings* → *Devices & services* → *Add integration* → *Browser Mod*.
 
 After installing, reload the browser (in the Home Assistant app: close and reopen it), so the dashboard finds the cards.
@@ -88,12 +88,14 @@ Every route ends with the same layout in Home Assistant. Only `hbc_config.yaml` 
 │       ├── hbc_dashboard.yaml        control mode, badges, dashboard helpers
 │       ├── hbc_deadline_charge.yaml  Charge Deadline
 │       ├── hbc_prices.yaml           Grid Clock feed, price guard, Batterijplan
-│       └── hbc_savings.yaml          savings, efficiency, load forecast
+│       ├── hbc_savings.yaml          savings, efficiency, load forecast
+│       ├── hbc_update_flows.py       replaces the HBC+ tabs in Node-RED (v1.4)
+│       └── hbc-plus-all-flows.json   the tabs it installs
 └── www/
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboard logo, served as /local/hbc-plus/…
 
-Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.3.2")
+Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.4.0")
 Dashboard   paste dashboards/hbc_plus.yaml (Dutch: hbc_plus.nl.yaml), URL home-battery-control-plus
 ```
 
@@ -135,7 +137,7 @@ Got everything from [Requirements](#requirements)? The steps at a glance; each l
    How to copy? With the *Studio Code Server* app, drag the folders from the unzipped release into the explorer on the left. With the *Samba share* app, open the config folder as a network folder (Windows: `\\homeassistant.local\config`, Mac: *Go* → *Connect to Server* → `smb://homeassistant.local/config`) and copy as usual.
 
    Coming from HBC by CodeBob? Follow [Migrating from HBC](#migrating-from-hbc) instead: you keep your own config file. Updating HBC+? See [Updating HBC+](#updating-hbc).
-3. Check that your P1 sensor names match (`sensor.p1_meter_power`, `sensor.p1_meter_power_phase_1` … `_3`). If not, uncomment option A or B in `hbc_config.yaml` and replace the sensors marked `<< YOUR` (the comments in the file explain both). Single-phase connection: leave the sensors of the unused phases empty. Want *Follow month peak* and your meter has no `sensor.p1_meter_peak_demand_current_month`? Uncomment option C and point it to your month-peak sensor.
+3. Check that your P1 sensor names match (`sensor.p1_meter_power`, `sensor.p1_meter_power_phase_1` … `_3`). If not, uncomment option A or B in `hbc_config.yaml` and replace the sensors marked `<< YOUR` (the comments in the file explain both). Single-phase connection: uncomment only the total and phase 1 of option A, leave out phase 2 and 3, and set every battery to phase L1 in Step 5. Want *Follow month peak* and your meter has no `sensor.p1_meter_peak_demand_current_month`? Uncomment option C and point it to your month-peak sensor.
 4. *Developer tools* → *Check configuration*, then restart Home Assistant. Any *Setup of package … failed* message names the file; see [Troubleshooting](user-guide.en.md#troubleshooting). A message under *Repairs* that MQTT is not set up correctly means the MQTT integration is missing; see [Home Assistant and MQTT](#home-assistant-and-mqtt).
 5. Run the script **HBC+ phase guard: apply defaults** once (*Settings* → *Automations & scenes* → *Scripts* → the script → *Run*). It sets safe starting values; without it, Self-consumption among others does nothing.
 
@@ -157,7 +159,7 @@ Home Assistant restores these values after every later restart, so your own chan
 
 ### Step 3 — Node-RED flows
 
-1. **Old tabs out first.** New installation without HBC or HBC+? Skip this step. Already have tabs from HBC+ or HBC? Delete them first, as in [Updating HBC+](#updating-hbc) or [Migrating from HBC](#migrating-from-hbc): Node-RED cannot replace a tab on import, it skips it or imports a copy, and then two control loops write to the same batteries.
+1. **Old tabs out first.** New installation without HBC or HBC+? Skip this step. Already have tabs from HBC+ or HBC? Do not follow this step, but [Updating HBC+](#updating-hbc) or [Migrating from HBC](#migrating-from-hbc). By hand, the old tabs must go first: Node-RED cannot replace a tab on import, it skips it or imports a copy, and then two control loops write to the same batteries.
 2. **Import.** Menu ☰ → *Import* → *select a file to import* → choose `node-red/hbc-plus-all-flows.json` → *Import*. If Node-RED reports that the *HA System* server node already exists, leave it unselected, so your own server node and its access token stay.
 3. **Check the server node.** Menu ☰ → *Configuration nodes* → under *server*, double-click *HA System* (or your own server node if you kept it):
    - Node-RED app: *Using the Home Assistant Add-on* is on; no address or token needed.
@@ -169,11 +171,11 @@ Home Assistant restores these values after every later restart, so your own chan
    Click *Update*.
 4. **Deploy.** Click *Deploy* at the top right. The flows now run, but HBC+ does not steer the batteries yet: that only starts in [Step 6](#step-6--first-start).
 
-**Done when** the 16 tabs *HBC+ … v1.3* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
+**Done when** the 16 tabs *HBC+ … v1.4.0* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
 
 ### Step 4 — Dashboard
 
-1. *Settings* → *Dashboards* → *Add dashboard* → *New dashboard from scratch*, name it *Home Battery Control Plus*. **The URL must be `home-battery-control-plus`.** Home Assistant fills it in from the name; with another name, change the URL field to `home-battery-control-plus` before you save. <!-- screenshot: New dashboard dialog with the URL field --> The buttons that open other views link to that address, so with another URL they lead nowhere. You can rename the dashboard later, but not change its URL.
+1. *Settings* → *Dashboards* → *Add dashboard* → *New dashboard from scratch*, name it *Home Battery Control Plus*. **Use the URL `home-battery-control-plus`**, as these guides do. Home Assistant fills it in from the name; with another name, change the URL field to `home-battery-control-plus` before you save. <!-- screenshot: New dashboard dialog with the URL field --> Since v1.4 the buttons that open other views also work with another URL. You can rename the dashboard later, but not change its URL.
 2. Open it → ⋮ → *Edit dashboard* → ⋮ → *Raw configuration editor*, paste the contents of `dashboards/hbc_plus.yaml` (or `dashboards/hbc_plus.nl.yaml` for the Dutch dashboard), save.
 3. Open the **Phase guard** view and check that the grid and battery cards show values. Batteries you have not set up yet (Step 5) may be empty.
 4. **Make it admin only.** *Settings* → *Dashboards* → select *Home Battery Control Plus* → switch on *Admin only*. From this dashboard you can hand the batteries to their firmware, change the control mode, run the self-test (it charges at 800 W) and change the phase map; other users of your Home Assistant (family, a wall tablet) should not.
@@ -182,26 +184,26 @@ Home Assistant restores these values after every later restart, so your own chan
 
 ### Step 5 — Set your phase map and fuse
 
-First, on the **Settings** view, in the *Setup* checklist, set **Number of batteries** (1–6). Then, on the **Batteries** view, open *Marstek M1 settings* (M2, M3 … up to that number) under each battery you have and set *Connected to phase* to the phase the battery is physically connected to. On the **Phase guard** view, under *Phase guard settings*, open *Limits* and set *Grid fuse per phase* to your main fuse and *Battery circuit* to the group the batteries of one phase share (A × 230 V; 16 A → 3680 W, the default for both). No separate battery group? Set both to the main fuse. Not sure which phase a battery is on? Once HBC+ runs (Step 6), the [setup self-test](user-guide.en.md#setup-self-test) measures it. Then continue with [Step 6](#step-6--first-start).
+First, on the **Setup** view (open it with the tile under *Settings & details* on the Overview), in the *Setup* checklist, set **Number of batteries** (1–6). Then, on the **Batteries** view, open *Marstek M1 settings* (M2, M3 … up to that number) under each battery you have and set *Connected to phase* to the phase the battery is physically connected to. Single-phase connection: choose *L1* for every battery (M2 starts on *L2*, M3 on *L3*). On the **Phase guard** view, under *Phase guard settings*, open *Limits* and set *Grid fuse per phase* to your main fuse and *Battery circuit* to the group the batteries of one phase share (A × 230 V; 16 A → 3680 W, the default for both). No separate battery group? Set both to the main fuse. Not sure which phase a battery is on? Once HBC+ runs (Step 6), the [setup self-test](user-guide.en.md#setup-self-test) measures it. Then continue with [Step 6](#step-6--first-start).
 
 **Done when** the **Phase guard** view shows each battery under the right phase, with your values for *Grid fuse per phase* and *Battery circuit*.
 
 ### Step 6 — First start
 
-1. **Setup.** <!-- screenshot: Setup checklist on the Settings view --> The **Settings** view has the *Setup* checklist; until you finish it, the Overview shows how many steps are done, with a link to it. Check **Number of batteries** (`input_number.house_battery_count`, set in Step 5). Check that *Grid Power Sensor* shows *Configured* and *Node-RED* shows *Configured and script deployed* (the Start flow turns `input_boolean.house_battery_control_has_node_red` on). Optionally enter your solar power sensor (step 3 of the checklist) for *Home power*. When all is done, *Show/Hide onboarding* folds the checklist away; *Setup is finished* then lists the steps, and the same button brings the checklist back.
+1. **Setup.** <!-- screenshot: Setup checklist on the Setup view --> The **Setup** view has the *Setup* checklist; until you finish it, the Overview shows how many steps are done, with a link to it. Check **Number of batteries** (`input_number.house_battery_count`, set in Step 5). Check that *Grid Power Sensor* shows *Configured* and *Node-RED* shows *Configured and script deployed* (the Start flow turns `input_boolean.house_battery_control_has_node_red` on). Optionally enter your solar power sensor (step 3 of the checklist) for *Home power*. When all is done, *Hide onboarding details* folds the checklist away; *Setup is finished* then lists the steps, and the same button brings the checklist back.
 2. **Battery entities.** Every battery needs its `marstek_mN_*` entities, from M1 up to the number you set. Check on the Overview, under *Batteries*, that each battery shows SoC and power.
-3. **PID preset.** On the PID Control view, choose *Safe* (see [Self-consumption and PID tuning](user-guide.en.md#self-consumption-and-pid-tuning)).
+3. **PID preset.** On the Overview, tap *PID Control* (under *Settings & details*) and choose *Safe* (see [Self-consumption and PID tuning](user-guide.en.md#self-consumption-and-pid-tuning)).
 4. **Control mode.** On the Overview, choose *Control mode* **Manual** and the mode **Self-consumption** or **Solar only**: a safe start. *Schedule*, *Price* and *External* come later.
 5. **Master mode.** Press **HBC+** under *Controller* on the Overview (*Master Battery Mode* = **Full control**). Only now does HBC+ steer the batteries. To hand them back to their own firmware, press *Battery* (*Marstek control*).
-6. **Notifications.** On the *Settings* view, under *Notifications*, put your notify action in *Notify targets* (e.g. `notify.mobile_app_<phone>`; several comma-separated; empty = `notify.notify`; the notify entity of your phone works too) and press *Send a test notification*. A typo in the name gives no notification, only an error in the HA log. When HBC+ sends a notification is listed in [Notifications](user-guide.en.md#notifications).
-7. **Self-test.** On the *Batteries* view, section *Battery phase test*, press **Measure phases**. It first runs the setup check (its result is on the *Settings* view, section *Setup check*) and then measures which phase each battery is on; each battery charges briefly at 800 W for it. See [Setup self-test](user-guide.en.md#setup-self-test).
+6. **Notifications.** On the *Connections* view, under *Notifications*, put your notify action in *Notify targets* (e.g. `notify.mobile_app_<phone>`; several comma-separated; empty = `notify.notify`; the notify entity of your phone works too) and press *Send a test notification*. A typo in the name gives no notification, only an error in the HA log. When HBC+ sends a notification is listed in [Notifications](user-guide.en.md#notifications).
+7. **Self-test.** On the *Phase guard* view, section *Battery phase test*, press **Measure phases**. It first runs the setup check (its result is on the *Setup* view, section *Setup check*) and then measures which phase each battery is on; each battery charges briefly at 800 W for it. See [Setup self-test](user-guide.en.md#setup-self-test).
 
 **Done when** the *Setup* checklist is complete, **HBC+** is active under *Controller*, the test notification arrived and the self-test shows *All checks passed*.
 
 ## After installing
 
 - **Commissioning:** leave the phase guard on *Monitor* for a few days, then switch to *Enforce*; see [Commissioning](user-guide.en.md#commissioning-from-monitor-to-enforce).
-- **Securing:** shield the Node-RED editor, MQTT and the dashboard; see [Securing your setup](user-guide.en.md#securing-your-setup). Restrict with an ACL in your broker who may write to `hbc/#`, and leave *Allow MQTT requests* on the *Settings* view off unless another device asks HBC+ for strategies.
+- **Securing:** shield the Node-RED editor, MQTT and the dashboard; see [Securing your setup](user-guide.en.md#securing-your-setup). Restrict with an ACL in your broker who may write to `hbc/#`, and leave *Allow MQTT requests* on the *Connections* view off unless another device asks HBC+ for strategies.
 - **Choosing a strategy:** *Schedule*, *Price* and *External*; see [Choosing a strategy](user-guide.en.md#choosing-a-strategy).
 - **Flows or automations of your own** that want to request a strategy: see [Strategy requests](user-guide.en.md#strategy-requests-from-your-own-flows-and-home-assistant).
 
@@ -209,14 +211,78 @@ First, on the **Settings** view, in the *Setup* checklist, set **Number of batte
 
 A new HBC+ version comes as a new release on the [Releases page](https://github.com/CodeRubbere/HASS-HBC-Plus/releases); download it as in [Download the release](#download-the-release). Your settings are kept: they live in the helpers, and Home Assistant restores them after a restart.
 
-**Minor and patch releases.** A minor release (1.3 → 1.4) replaces every part: all packages, all flows and the dashboard. A patch release (1.3.0 → 1.3.1) only replaces the parts it changed; its release notes name the files, and you copy only those. HBC+ checks that every part is of the same release: *HBC+ version mismatch* on the Overview and the *Software versions* status box on the Settings view tell you which part is older (*Show details* lists every part). Patch numbers may differ between parts. The update notice compares GitHub with the newest version you have installed, and after a patch release it lists every part you still have to copy.
+**Minor and patch releases.** A minor release (1.3 → 1.4) replaces every part: all packages, all flows and the dashboard. A patch release (1.3.0 → 1.3.1) only replaces the parts it changed; its release notes name the files, and you copy only those. HBC+ checks that every part is of the same release: *HBC+ version mismatch* on the Overview and the *Software versions* status box on the Setup view tell you which part is older (*Show software version details* lists every part). Patch numbers may differ between parts. The update notice compares GitHub with the newest version you have installed, and after a patch release it lists every part you still have to copy.
 
 1. **Back up** as in Step 1.
-2. **Read the release notes** for files that were renamed or removed, and delete those from your HA `packages/` folder (in v1.3: the seven package files became six in `packages/hbc_plus/`, see [Updating from v1.2](user-guide.en.md#updating-from-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` and `nodered_heartbeat.yaml` became `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` and `hbc_heartbeat.yaml`).
-3. **Packages:** delete the folder `hbc_plus/` in your HA `packages/` folder and copy the new one in its place. Leave `hbc_config.yaml` alone: that one is yours and is never replaced. Replacing the whole folder makes sure no file of an older release stays behind. If you changed a package yourself, carry that change over into the new file. Then *Check configuration* and restart HA.
-4. **Flows:** Node-RED cannot replace a flow tab on import (it skips it or imports a copy), so delete the old tabs first. In the Node-RED editor, double-click each tab whose name starts with *HBC+* and choose *Delete*; leave your own flows alone and do not deploy yet. Then *Import* `node-red/hbc-plus-all-flows.json`; if Node-RED reports that the *HA System* server node already exists, leave it unselected. Then *Deploy*; HBC+ then sets the mode and power of every battery once more, which is normal. The tabs come back with the same node ids; if a flow of your own links to an HBC+ tab, open its link node and check that it still points to the right target. Changes you made inside HBC+ tabs are gone. From v1.3 the notification targets live in *Notify targets* on the Settings view, outside the flows, so they stay (updating from v1.2 or older: see [Updating from v1.2](user-guide.en.md#updating-from-v12), step 5).
-5. **Dashboard:** if the release changed `dashboards/hbc_plus.yaml`, paste it again in the raw configuration editor. Copy `www/hbc-plus/` again as well when the release changed it.
+2. **Read the release notes** for files that were renamed or removed, and delete those from your HA `packages/` folder (v1.4: none; in v1.3: the seven package files became six in `packages/hbc_plus/`, see [Updating from v1.2](user-guide.en.md#updating-from-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` and `nodered_heartbeat.yaml` became `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` and `hbc_heartbeat.yaml`).
+3. **Packages:** delete the folder `hbc_plus/` in your HA `packages/` folder and copy the new one in its place. Leave `hbc_config.yaml` alone: that one is yours and is never replaced. Replacing the whole folder makes sure no file of an older release stays behind. If you changed a package yourself, carry that change over into the new file. Then *Check configuration* and restart HA: it loads new package files only when it starts.
+4. **Dashboard:** if the release changed `dashboards/hbc_plus.yaml`, paste it again in the raw configuration editor. Copy `www/hbc-plus/` again as well when the release changed it.
+5. **Flows:** with the Node-RED app, use the button on the *Setup* view: [Installing the flows with the button](#installing-the-flows-with-the-button). Otherwise: [Installing the flows by hand](#installing-the-flows-by-hand).
 6. **New settings:** a helper that is new in a release starts at its minimum. Set it right after the update; the release notes name it (for example *Battery circuit per phase*). Running *HBC+ phase guard: apply defaults* also sets it, but resets the phase map too.
+
+### Installing the flows with the button
+
+*New in v1.4.* HBC+ replaces its own tabs in Node-RED: you no longer delete and import them. Does it work on your installation?
+
+| Your installation | The button |
+| --- | --- |
+| Home Assistant OS or Supervised, with the **Node-RED app** (add-on) | Works |
+| Node-RED in Docker or on another machine, also next to Home Assistant OS | Does not work: [by hand](#installing-the-flows-by-hand) |
+| Home Assistant Container or Core (these have no apps) | Does not work: [by hand](#installing-the-flows-by-hand) |
+| No HBC or HBC+ tab in Node-RED yet | Does not work the first time: import once, as in [Step 3](#step-3--node-red-flows) |
+
+Pressing it where it does not work does no harm: HBC+ says that nothing was changed.
+
+**Before you start:** the new package files are in and Home Assistant has restarted, the new dashboard is in, and open changes in the Node-RED editor are deployed or closed.
+
+1. Open the **Setup** view (the tile under *Settings & details* on the Overview) and look under *Software versions*. The message there names the next step:
+
+   | Message | What you do |
+   | --- | --- |
+   | *Step 1 of 2: load the … package files* | Copy the folder `packages/hbc_plus/` if you did not do that yet, then press *Restart Home Assistant* |
+   | *The new package files … are in the folder* | Press *Restart Home Assistant* |
+   | *Now install the Node-RED flows of …* | Go on with step 2 below |
+   | *Node-RED … tabs up-to-date* | Nothing: you are done |
+   | *Node-RED … tabs differ from the release* | Changed them yourself? Leave it. Otherwise go on with step 3 below |
+
+2. Press **Check Node-RED tabs**. This only reads. After a moment you see *Ready to update the Node-RED tabs*, with the old and the new version, what stays and what goes. Lines with ⚠️ need your attention.
+3. Press **Update Node-RED tabs** and confirm. HBC+ first makes a backup, then replaces its tabs and checks that they work. This usually takes about 1 minute, 5 at most. Do not restart Home Assistant or Node-RED while you see *Update running, please wait*.
+4. Wait for *Node-RED tabs updated to v1.4.0*. Then look at *Controller* on the Overview: does it not show **HBC+**, press it to let HBC+ steer the batteries again. Are you migrating from HBC, do that only in step 10 of [Migrating from HBC](#migrating-from-hbc).
+
+**Good to know**
+
+- **What stays:** your own tabs, the server node with its token, and the environment variables of the HBC+ tabs. **What goes:** extra copies of HBC+ tabs, the tabs of the original HBC, and changes you made inside HBC+ tabs. The backup has them.
+- **When the new tabs do not work,** HBC+ puts the previous ones back by itself and sends a notification.
+- **Going back yourself:** press *Put the previous tabs back*, in the same place. It restores the last backup of the HBC+ and HBC tabs. The package files keep their new version, so HBC+ then reports a version mismatch.
+- **Backups** are in `/config/hbc_plus_backup`, the last five. They hold all your flows as text: do not share them without looking.
+
+All details are in [Updating the Node-RED tabs](user-guide.en.md#updating-the-node-red-tabs) in the user guide.
+
+**Done when** *Software versions* on the Setup view reports no old tabs and no version mismatch.
+
+### Installing the flows by hand
+
+For Node-RED that is not an app in Home Assistant, or when the button does not work. Node-RED cannot replace a flow tab on import (it skips it or imports a copy), so the old tabs go first.
+
+1. **Delete the old tabs.** In the Node-RED editor, double-click each tab whose name starts with *HBC+* and choose *Delete*, extra copies too. Leave your own flows alone and do not deploy yet.
+2. **Import** `node-red/hbc-plus-all-flows.json` once. If Node-RED reports that the *HA System* server node already exists, leave it unselected.
+3. **Deploy.** HBC+ then sets the mode and power of every battery once more, which is normal.
+4. **Check your own flows.** The tabs come back with the same node ids; if a flow of your own links to an HBC+ tab, open its link node and check that it still points to the right target.
+
+Changes you made inside HBC+ tabs are gone. From v1.3 the notification targets live in *Notify targets* on the Connections view, outside the flows, so they stay (updating from v1.2 or older: see [Updating from v1.2](user-guide.en.md#updating-from-v12), step 5).
+
+**Done when** Node-RED has 16 tabs *HBC+ … v1.4.0*, each only once.
+
+### From card-mod to UI eXtension
+
+Since v1.4 HBC+ uses **UI eXtension** (UIX) for the dashboard styling instead of card-mod. card-mod can load after the cards are drawn; the dashboard then misses its colours and frames, and shows an empty round badge next to the clock. UI eXtension loads before the cards. It reads the same `card_mod:` settings, so the HBC+ dashboard and other dashboards of yours keep their styling.
+
+1. Update HBC+ to v1.4 first. Before v1.4, HBC+ reports card-mod as *not found* once you remove it.
+2. In **Marketplace**, remove *card-mod*. Then open `configuration.yaml` (*File editor* or *Studio Code Server*) and search for `extra_module_url`. Is there a line with `card-mod.js` under it, remove that line, and `extra_module_url:` too when nothing else is under it; leave the rest of `frontend:` alone. Not there? Then you never added it, or it is in a package or included file: search all files for `card-mod.js`. Restart Home Assistant.
+3. In **Marketplace**, download *UI eXtension*. Check that it is listed under *Settings* → *Devices & services*; if not, restart Home Assistant and add it with *Add integration*. If it says that card-mod is still there, delete `card-mod.js` under *Settings* → *Dashboards* → ⋮ → *Resources*.
+4. Reload the browser; in the Home Assistant app: close and reopen it.
+
+Is your Home Assistant older than 2026.12? Choose an older version of UI eXtension when downloading (9.0 needs 2026.11), or keep card-mod for now: HBC+ v1.4 works with either.
 
 ## Migrating from HBC
 
@@ -230,7 +296,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → delete    ├── hbc_config.yaml       ← your house_battery_control_config.yaml, renamed
 └── house_battery_control_config.yaml          └── hbc_plus/             ← copied from the release (six files)
                                                www/hbc-plus/             ← copied from the release (dashboard logo)
-Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.3"
+Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.4.0"
 Dashboard: URL home-battery                         → new dashboard, URL home-battery-control-plus
 ```
 
@@ -244,7 +310,7 @@ Dashboard: URL home-battery                         → new dashboard, URL home-
 | Batteries | `marstek_mN_*` | The same, up to 6, plus a phase per battery (phase map) |
 | Node-RED | Tabs *Home Battery …* and *Strategy … v4.x* | Tabs *HBC+ …*; the HBC tabs are deleted |
 | Palette | `time-range-switch`, `node-red-node-smooth` | `time-range-switch` only |
-| Requirements | apexcharts-card, Cheapest Energy Hours | Also **MQTT**, apexcharts-card **2.3 or newer**, **card-mod**, **fold-entity-row** and **browser_mod** |
+| Requirements | apexcharts-card, Cheapest Energy Hours | Also **MQTT**, apexcharts-card **2.3 or newer**, **UI eXtension**, **fold-entity-row** and **browser_mod** |
 | Dashboard | URL `home-battery` | New dashboard, URL `home-battery-control-plus` |
 | Strategy changes from your own flows | Write `input_select.house_battery_strategy` | Through the *Strategy arbiter* (link call *Strategy request*) |
 
@@ -256,29 +322,29 @@ Dashboard: URL home-battery                         → new dashboard, URL home-
 4. **Check the requirements** (see [Requirements](#requirements)):
    - MQTT: the MQTT integration with a broker (for example the Mosquitto broker app).
    - Grid meter per phase: HBC only needed `sensor.p1_meter_power`; HBC+ also reads `sensor.p1_meter_power_phase_1` … `_3`, in W, positive on import. A HomeWizard P1 provides these names already.
-   - From Marketplace: **card-mod**, **fold-entity-row** and **browser_mod** (new; browser_mod also needs a restart and *Add integration* → *Browser Mod*). apexcharts-card and Cheapest Energy Hours you already have from HBC. Reload the browser afterwards.
+   - From Marketplace: **UI eXtension** (instead of card-mod), **fold-entity-row** and **browser_mod** (new; browser_mod also needs a restart and *Add integration* → *Browser Mod*). apexcharts-card and Cheapest Energy Hours you already have from HBC. Reload the browser afterwards.
 5. **Packages.**
    1. **Rename** your own `house_battery_control_config.yaml` to `hbc_config.yaml`, in your HA `packages/` folder. It keeps your P1 alias with its `unique_id: p1_meter_power`, so the entity id stays `sensor.p1_meter_power`. The `hbc_config.yaml` in this repository is for new HBC+ installations: do not copy it over your renamed file.
-   2. **Add the phase sensors** to your renamed `hbc_config.yaml`. Take the three *phase* aliases (`P1 meter power phase 1` … `3`) from option A (or option B) of the repository's `hbc_config.yaml`, put them under the `- sensor:` list of your existing `template:` block, and fill in your own sensors. Do not take the first alias of option A (`P1 meter power`): you already have it, and a second one would become `sensor.p1_meter_power_2`.
-   3. **Delete** `house_battery_control.yaml` from your HA `packages/` folder. With both HBC and HBC+ packages present, Home Assistant sees duplicate ids and refuses them. Also remove any HBC entities you once copied into `configuration.yaml` or another file (search `/config` for `house_battery_strategy`). Check after the restart: `input_select.house_battery_strategy` (*Developer tools* → *States*) must offer *Self-test* and *Charge Deadline*; does it still show *Charge Dynamic*, the old definition is still active. The setup check (*Settings* view) also looks for the old files: *Old HBC files*.
+   2. **Add the phase sensors** to your renamed `hbc_config.yaml`. Take the three *phase* aliases (`P1 meter power phase 1` … `3`) from option A (or option B) of the repository's `hbc_config.yaml`, put them under the `- sensor:` list of your existing `template:` block, and fill in your own sensors. Single-phase connection: take only phase 1. Do not take the first alias of option A (`P1 meter power`): you already have it, and a second one would become `sensor.p1_meter_power_2`.
+   3. **Delete** `house_battery_control.yaml` from your HA `packages/` folder. With both HBC and HBC+ packages present, Home Assistant sees duplicate ids and refuses them. Also remove any HBC entities you once copied into `configuration.yaml` or another file (search `/config` for `house_battery_strategy`). Check after the restart: `input_select.house_battery_strategy` (*Developer tools* → *States*) must offer *Self-test* and *Charge Deadline*; does it still show *Charge Dynamic*, the old definition is still active. The setup check (*Setup* view) also looks for the old files: *Old HBC files*.
    4. **Copy** the folder `packages/hbc_plus/` (not `hbc_config.yaml`) and the folder `www/hbc-plus/` as in [Step 2](#step-2--home-assistant-packages). *Check configuration* and restart Home Assistant.
-   5. Run the script **HBC+ phase guard: apply defaults** once. Then put back the PID values you wrote down in step 2 (*PID Control* view, preset *Custom*).
-6. **Node-RED.**
+   5. Run the script **HBC+ phase guard: apply defaults** once. Then put back the PID values you wrote down in step 2 (*PID Control* on the Overview, preset *Custom*).
+6. **Node-RED.** With the Node-RED app and v1.4 or newer, a button does steps 1 to 3 below: do step 8 (*Dashboard*) first, then press *Check Node-RED tabs* and *Update Node-RED tabs* on the *Setup* view. It removes the HBC tabs and puts the HBC+ tabs in their place, with a backup (see [Installing the flows with the button](#installing-the-flows-with-the-button)). Leave *Master Battery Mode* on *Marstek control*. Continue with step 4 below. By hand:
    1. Delete **every HBC tab**: *Home Battery Master Switch*, *Home Battery PID presets*, *Home Battery Start v4.x* (and *Home Battery Start - deprecated*, if present), and *Strategy Charge / Dynamic / Full stop / Partials / Self-consumption / Sell / Timed v4.x*. Double-click each tab → *Delete*; do not deploy yet. Disabling is not enough: the HBC and HBC+ Start tabs share node ids, so Node-RED would import copies, and two control loops would write to the same batteries.
    2. *Import* `node-red/hbc-plus-all-flows.json` as in [Step 3](#step-3--node-red-flows). Node-RED reports that the HA server node already exists (HBC uses the same id): leave it unselected, so your own server node and its access token stay. Check that **Expose to global context** is on.
    3. *Deploy*. Then, under *Manage palette*, you can remove `node-red-node-smooth`.
-   4. Set your notify target once, on the *Settings* view under *Notifications*, and send a test notification (see [Step 6](#step-6--first-start)).
+   4. Set your notify target once, on the *Connections* view under *Notifications*, and send a test notification (see [Step 6](#step-6--first-start)).
 7. **Flows of your own.** Did a flow of your own link to an HBC tab, or set `input_select.house_battery_strategy` itself (for example HBC's *super-strategy* or *custom strategy* examples)? Link it to the HBC+ tab again, and let it request strategies through the *Strategy arbiter* (see [Strategy requests](user-guide.en.md#strategy-requests-from-your-own-flows-and-home-assistant)). The arbiter is the only writer of the strategy selection; a flow that writes it directly is overruled.
-8. **Dashboard.** Add a new dashboard named *Home Battery Control Plus* with **URL `home-battery-control-plus`** and paste `dashboards/hbc_plus.yaml`, as in [Step 4](#step-4--dashboard). HBC's dashboard used another URL, so it cannot be reused. Delete the old HBC dashboard once the new one works.
+8. **Dashboard.** Add a new dashboard named *Home Battery Control Plus* with **URL `home-battery-control-plus`** and paste `dashboards/hbc_plus.yaml`, as in [Step 4](#step-4--dashboard). Keep the old HBC dashboard until the new one works, then delete it.
 9. **Phase map and fuses.** Set each battery's phase on the **Batteries** view, and the grid fuse and battery circuit on the **Phase guard** view (*Phase guard settings* → *Limits*), as in [Step 5](#step-5--set-your-phase-map-and-fuse).
-10. **Back to Full control.** Go through the *Setup* checklist on the Settings view, check on the Overview that every battery shows SoC and power, and press **HBC+** under *Controller* (*Full control*). Your strategy is the one you had in HBC.
+10. **Back to Full control.** Go through the *Setup* checklist on the Setup view, check on the Overview that every battery shows SoC and power, and press **HBC+** under *Controller* (*Full control*). Your strategy is the one you had in HBC.
 11. **Commission.** Leave the phase guard on *Monitor* for a few days, then switch to *Enforce* (see [Commissioning](user-guide.en.md#commissioning-from-monitor-to-enforce)).
 
 **Good to know**
 
 - **Tariff source.** Your Price data source stays as it was. *Grid Clock* (buy and sell prices for your own supplier, no extra integration) is optional; see [Grid Clock feed](user-guide.en.md#grid-clock-feed).
 - **New strategies.** *Charge Deadline* is added to the strategy lists; nothing uses it until you choose it.
-- **Way back to HBC.** Set *Marstek control*, delete the HBC+ tabs, the folder `packages/hbc_plus/` and the HBC+ dashboard, rename `hbc_config.yaml` back to `house_battery_control_config.yaml` (the phase sensors may stay), put back `house_battery_control.yaml` and import your exported HBC flows. Your settings survive both ways.
+- **Way back to HBC.** Set *Marstek control*, delete the HBC+ tabs, the folder `packages/hbc_plus/` and the HBC+ dashboard, rename `hbc_config.yaml` back to `house_battery_control_config.yaml` (the phase sensors may stay), put back `house_battery_control.yaml` and import your exported HBC flows. Did the button remove the HBC tabs, and did you not update with it since? Then *Put the previous tabs back* on the *Setup* view does the Node-RED part; press it before you delete the folder and the dashboard. Your settings survive both ways.
 
 ## Removing HBC+
 
@@ -295,7 +361,11 @@ Want to stop using HBC+? Your batteries go back to their own firmware and Home A
 
 - **Repairs: *MQTT is not set up correctly*.** The MQTT integration is missing. Install it as in [Home Assistant and MQTT](#home-assistant-and-mqtt) and restart Home Assistant; you do not need to run *apply defaults* again.
 - **Node-RED reports an unknown node type `time-range-switch`.** Install the palette `node-red-contrib-time-range-switch` (see [Node-RED](#node-red)) and deploy again.
+- **No *Check Node-RED tabs* on the Setup view.** The v1.4 package files are not loaded, or the dashboard is older. Follow the message under *Software versions*; if it still names the old version after a restart, the files are in another folder than the one Home Assistant reads.
+- ***Check Node-RED tabs* says that Home Assistant cannot reach the Node-RED app.** Start the app under *Settings* → *Apps*. Is your Node-RED not an app in Home Assistant, then the button cannot work: [install the flows by hand](#installing-the-flows-by-hand).
+- ***Check Node-RED tabs* names missing node types.** Install that palette (see [Node-RED](#node-red)) and check again.
 - ***Setup of package … failed* after the restart.** The message names the file. Often there is a second copy of an HBC+ file under `packages/`; see [Where the files go](#where-the-files-go).
+- **Dashboard without colours or frames, or with an empty round badge next to the clock.** The styling is not loaded. With card-mod: switch to UI eXtension, see [From card-mod to UI eXtension](#from-card-mod-to-ui-extension). With UI eXtension: check that it is listed under *Settings* → *Devices & services* and reload the browser.
 - **Empty price chart or no info popups.** Check the five items from [Marketplace](#marketplace-dashboard-and-prices) and reload the browser.
 
 More: [Troubleshooting](user-guide.en.md#troubleshooting) in the user guide. Still stuck? Ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080) or open an issue on [GitHub](https://github.com/CodeRubbere/HASS-HBC-Plus/issues), and say what you saw and at which step.

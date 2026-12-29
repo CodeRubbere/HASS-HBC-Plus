@@ -88,12 +88,12 @@ input_boolean:
     name: "HBC+ show phase test details"
     icon: mdi:sine-wave
     initial: false   # collapsed by default: off after every HA restart
-    # on: the Batteries view shows the table of the battery phase test
+    # on: the Phase guard view shows the table of the battery phase test
   hbc_show_selftest_details:
     name: "HBC+ show self-test details"
     icon: mdi:clipboard-text-outline
     initial: false   # collapsed by default: off after every HA restart
-    # on: the Settings view shows every check of the setup check; the Overview shows the self-test alert details
+    # on: the Setup view shows every check of the setup check; the Overview shows the self-test alert details
   hbc_show_phase_details:
     name: "HBC+ show phase details"
     icon: mdi:sine-wave
@@ -235,14 +235,16 @@ template:
             {%- endfor -%}
             {%- set run = states('input_select.house_battery_strategy_timed_strat_' ~ ns.p) -%}
           {%- elif eff == 'Dynamic' -%}
-            {%- set ns = namespace(m=none) -%}
+            {#- v1.4: 'save' is what a quarter runs instead, to save energy for the expensive hours. -#}
+            {%- set ns = namespace(m=none, save=none) -%}
             {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
               {%- if iv.start is defined and iv.end is defined
                      and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
                 {%- set ns.m = iv.get('mark') -%}
+                {%- set ns.save = iv.get('save') -%}
               {%- endif -%}
             {%- endfor -%}
-            {%- set run = states('input_select.house_battery_strategy_dynamic_' ~ {'low': 'cheapest', 'high': 'expensive'}.get(ns.m, 'default')) -%}
+            {%- set run = ns.save or states('input_select.house_battery_strategy_dynamic_' ~ {'low': 'cheapest', 'high': 'expensive'}.get(ns.m, 'default')) -%}
           {%- endif -%}
           {{ names.get(run, run) }}
         attributes:
@@ -267,26 +269,40 @@ template:
               {%- endfor -%}
               {{ ('period ' ~ ns.p | upper) if ns.p else 'outside the periods' }}
             {%- elif eff == 'Dynamic' -%}
-              {#- A regular quarter has mark null, so 'found' (not the mark) tells whether the quarter has a price. -#}
-              {%- set ns = namespace(m=none, found=false) -%}
+              {#- A regular quarter has mark null, so 'found' (not the mark) tells whether the quarter has a price.
+                  v1.4: the buy price of that quarter follows in brackets. -#}
+              {%- set ns = namespace(m=none, found=false, p=none, save=none) -%}
               {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
                 {%- if iv.start is defined and iv.end is defined
                        and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
                   {%- set ns.m = iv.get('mark') -%}
                   {%- set ns.found = true -%}
+                  {%- set ns.p = iv.get('price') -%}
+                  {%- set ns.save = iv.get('save') -%}
                 {%- endif -%}
               {%- endfor -%}
-              {{ {'low': 'cheap price', 'high': 'expensive price'}.get(ns.m, 'regular price' if ns.found else 'no price yet') }}
+              {{ ('saving energy' if ns.save else {'low': 'cheap price', 'high': 'expensive price'}.get(ns.m, 'regular price' if ns.found else 'no price yet'))
+                 ~ (' (%.1f ct/kWh)' | format(ns.p) if ns.p is number else '') }}
             {%- elif eff == 'Helios' -%}
               HELIOS plan
             {%- else -%}
-              unchanged
+              {#- v1.4: a direct strategy (Manual) keeps running; the buy price of that quarter follows in brackets. -#}
+              {%- set ns = namespace(p=none) -%}
+              {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+                {%- if iv.start is defined and iv.end is defined
+                       and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
+                  {%- set ns.p = iv.get('price') -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {{ 'unchanged' ~ (' (%.1f ct/kWh)' | format(ns.p) if ns.p is number else '') }}
             {%- endif -%}
           reason_nl: >-
             {%- set r = state_attr('sensor.hbc_next_quarter_strategy', 'reason') or '' -%}
+            {%- set b = r.split(' (') -%}
             {{ {'outside the periods': 'buiten de perioden', 'cheap price': 'goedkope prijs',
-                'expensive price': 'dure prijs', 'regular price': 'normale prijs', 'no price yet': 'nog geen prijs',
-                'HELIOS plan': 'plan van HELIOS', 'unchanged': 'ongewijzigd'}.get(r, r | replace('period', 'periode')) }}
+                'expensive price': 'dure prijs', 'regular price': 'normale prijs', 'saving energy': 'energie bewaren', 'no price yet': 'nog geen prijs',
+                'HELIOS plan': 'plan van HELIOS', 'unchanged': 'ongewijzigd'}.get(b[0], b[0] | replace('period', 'periode'))
+               ~ (' (' ~ b[1] if b | count > 1 else '') }}
 
   # ---- hbc_dashboard ----
   - sensor:
@@ -361,15 +377,16 @@ template:
                  else 'HELIOS has no plan · batteries stop' }}
             {%- elif p == 'Price' or (p == 'External' and not is_state('sensor.hbc_steered_by', 'HELIOS')) -%}
               {%- set ts = as_timestamp(now()) -%}
-              {%- set ns = namespace(m=none) -%}
+              {%- set ns = namespace(m=none, save=none) -%}
               {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
                 {%- if iv.start is defined and iv.end is defined
                        and as_timestamp(iv.start, 0) <= ts < as_timestamp(iv.end, 0) -%}
                   {%- set ns.m = iv.get('mark') -%}
+                  {%- set ns.save = iv.get('save') -%}
                 {%- endif -%}
               {%- endfor -%}
               {%- if is_state('binary_sensor.hbc_managed_by_batterijplan', 'on') -%}Managed by Batterijplan · {% elif p == 'External' and is_state('input_select.hbc_external_controller', 'Batterijplan') -%}Batterijplan not steering yet · {% elif p == 'External' -%}No external controller, HBC+ decides · {% endif -%}
-              {{ {'low': 'Cheap quarter', 'high': 'Expensive quarter'}.get(ns.m, 'Normal quarter' if (state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | count > 0 else 'No prices yet') }}
+              {{ {'low': 'Cheap quarter', 'high': 'Expensive quarter'}.get(ns.m, 'Normal quarter' if (state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | count > 0 else 'No prices yet') ~ (' · saving energy' if ns.save else '') }}
             {%- else -%}
               Planned by HELIOS
             {%- endif -%}
@@ -476,7 +493,7 @@ template:
       - name: "HBC version hbc_dashboard"
         unique_id: hbc_version_hbc_dashboard
         icon: mdi:tag-outline
-        state: "1.3.2"
+        state: "1.4.0"
 
   # v1.3 2026-11-30, changed 2026-12-05: on when the HELIOS strategy flow is not active in Node-RED. Since 5 Dec 2026
   # 'HBC+ Strategy Helios' is an HBC+ tab (in hbc-plus-all-flows.json, replacing the placeholder): Node-RED reports
