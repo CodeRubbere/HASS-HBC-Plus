@@ -53,7 +53,7 @@
 #   script.hbc_selftest_apply_phase_map copy the measured phases into input_select.marstek_mN_phase
 #   sensor.hbc_self_test_status         ok / warnings / errors / aborted / running, attribute checks
 #   sensor.hbc_self_test_phases         ok / mismatch / uncertain / skipped / not_started / timeout /
-#                                       aborted / error, attribute batteries (measured, current, delta per phase)
+#                                       aborted / error / single_phase (nothing to measure), attribute batteries (measured, current, delta per phase)
 #   sensor.hbc_self_test_phase_changes  number of batteries whose measured phase differs from the phase map now
 #   sensor.hbc_self_test_open_errors    number of errors of the last test to show on the Overview, attribute items
 #   sensor.hbc_self_test_open_warnings  the same for the warnings
@@ -1419,6 +1419,22 @@ script:
       - action: shell_command.hbc_find_old_files
         continue_on_error: true
         response_variable: old_files
+      # Single-phase connection (v1.4): the sensors of L2 and L3 do not exist and L1 carries all grid power. A sensor that
+      # exists without a value can be a three-phase meter that dropped out, and a total that differs from L1 means that
+      # there is power on another phase: both keep the warning, because the phase guard cannot protect L2 and L3 then.
+      - variables:
+          one_phase_meter: >-
+            {%- set l1 = states('sensor.p1_meter_power_phase_1') | float(none) -%}
+            {%- set total = states('sensor.p1_meter_power') | float(none) -%}
+            {{ l1 is not none and total is not none and (total - l1) | abs <= 25
+               and states['sensor.p1_meter_power_phase_2'] is none and states['sensor.p1_meter_power_phase_3'] is none }}
+          not_on_l1: >-
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, n | int(0) + 1) -%}
+              {%- if states('input_select.marstek_m' ~ i ~ '_phase') not in ['L1', 'Own circuit'] -%}{%- set ns.l = ns.l + ['M' ~ i] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          single_phase: "{{ one_phase_meter and not_on_l1 | count == 0 }}"
       - variables:
           checks: >-
             {%- set ns = namespace(c=[], miss=[], ph=[]) -%}
@@ -1437,9 +1453,23 @@ script:
             {%- endfor -%}
             {%- if ns.ph | count == 0 -%}
               {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'ok', 'info': 'L1, L2 and L3 available'}] -%}
+            {%- elif single_phase -%}
+              {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'ok', 'info': 'single-phase connection, L1 available'}] -%}
             {%- else -%}
+              {%- set l1_only = ns.ph == ['sensor.p1_meter_power_phase_2', 'sensor.p1_meter_power_phase_3'] -%}
+              {%- if one_phase_meter -%}
+                {%- set hint = 'Single-phase connection? Then set ' ~ not_on_l1 | join(', ') ~ ' to phase L1 on the Batteries view' -%}
+              {%- elif l1_only and (states[ns.ph[0]] is not none or states[ns.ph[1]] is not none) -%}
+                {%- set hint = 'Single-phase connection? Then remove the sensors of phase 2 and 3 (hbc_config.yaml)' -%}
+              {%- elif l1_only -%}
+                {%- set hint = 'The total differs from L1, so this does not look like a single-phase connection' -%}
+              {%- elif ns.ph | count == 3 -%}
+                {%- set hint = 'Single-phase connection? Then only sensor.p1_meter_power_phase_1 is needed' -%}
+              {%- else -%}
+                {%- set hint = '' -%}
+              {%- endif -%}
               {%- set ns.c = ns.c + [{'id': 'p1_phases', 'label': 'P1 power per phase', 'result': 'warning',
-                   'info': 'missing ' ~ ns.ph | join(', ') ~ ': the phase guard and phase detection need them (single-phase meter: ignore)'}] -%}
+                   'info': 'missing ' ~ ns.ph | join(', ') ~ ': the phase guard and phase detection need them' ~ ('. ' ~ hint if hint else '')}] -%}
             {%- endif -%}
             {#- batteries -#}
             {%- for i in range(1, n + 1) -%}
@@ -1579,13 +1609,13 @@ script:
       # --- phase detection
       - if: "{{ detect }}"
         then:
-          - if: "{{ blockers | count > 0 }}"
+          - if: "{{ single_phase or blockers | count > 0 }}"
             then:
               - event: hbc_selftest_phase_result
                 event_data:
                   run_id: "{{ run_id }}"
-                  status: skipped
-                  reason: "not possible, see: {{ blockers | join(', ') }}"
+                  status: "{{ 'single_phase' if single_phase else 'skipped' }}"
+                  reason: "{{ 'single-phase connection: nothing to measure' if single_phase else 'not possible, see: ' ~ blockers | join(', ') }}"
                   batteries: []
                   changes: 0
                   finished: "{{ now().isoformat() }}"
@@ -1688,6 +1718,7 @@ script:
             {%- elif phases == 'mismatch' %}{{ states('sensor.hbc_self_test_phase_changes') }} battery(ies) measured on another phase than set: check and apply on the dashboard.
             {%- elif phases == 'uncertain' %}Not every phase could be measured; run the test again when the house load is steady.
             {%- elif phases == 'not run' %}Phase detection not run.
+            {%- elif phases == 'single_phase' %}Single-phase connection: no phases to measure.
             {%- else %}Phase detection: {{ phases }}.{% endif %}
             Details: Setup → Setup check, and Phase guard → Battery phase test.
 

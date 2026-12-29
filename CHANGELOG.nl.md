@@ -51,6 +51,10 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   veranderen mee.
 
 ### Gewijzigd
+- **Installatiecontrole: geen waarschuwing bij een eenfasige aansluiting** — *P1 power per phase* is nu OK als de sensoren van fase 2 en 3
+  niet bestaan, L1 gelijk is aan het totaal en elke batterij op *L1* of *Own circuit* staat. In andere gevallen blijft de waarschuwing en
+  zegt ze wat je kunt doen, want bij een driefasige aansluiting kan de fasebewaking een fase zonder sensor niet beschermen. *Fasen
+  meten* zegt dan *1-fase-aansluiting* in plaats van *Niet gemeten* (`hbc_battery.yaml` en het dashboard).
 - **Price: uitleg bij *Kies strategie* gebruikt de namen uit de keuzelijst** — *Charge PV* is wat elders op het dashboard *Solar only*
   heet, en de uitleg zegt nu per strategie wat er met zonne-overschot gebeurt.
 - **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Tarief & prijsbewaking*,

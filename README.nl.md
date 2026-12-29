@@ -104,7 +104,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 - **Node-RED-palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: de MQTT-integratie in HA met een broker.
 - **Batterijen**: Marstek Venus E, maximaal 6, entiteiten met de naam `marstek_mN_*` (RS485 of Modbus TCP).
-- **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname.
+- **Netmeter**: `sensor.p1_meter_power` en vermogen per fase `sensor.p1_meter_power_phase_1` … `_3`, positief bij afname. Eenfasige aansluiting: alleen het totaal en fase 1.
 - **Dashboard-URL**: `home-battery-control-plus`, zoals in de handleidingen. Sinds v1.4 werken de knoppen ook met een andere URL; de URL kun je later niet meer wijzigen.
 - **Dashboard**: `apexcharts-card` (2.3 of nieuwer), `UI eXtension` (vervangt `card-mod`), `fold-entity-row` en `browser_mod` (alle via Marketplace; browser_mod opent de info-pop-ups).
 - **Prijzen**: de [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours)-macro (Marketplace) en een prijsintegratie, voor Price en Charge Deadline.
@@ -149,7 +149,7 @@ Ideeën: bekijk de [functieverzoeken](https://github.com/CodeRubbere/HASS-HBC-Pl
 Draai je al House Battery Control (HBC) van CodeBob? Dan kun je overstappen op HBC+ zonder opnieuw te beginnen: HBC+ gebruikt dezelfde helpernamen, dus je strategie en je instellingen voor Timed, Price, Charge, Sell en PID komen mee. Wat er verandert:
 
 - **Packages:** verwijder `house_battery_control.yaml`, hernoem je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml` en voeg de sensoren per fase eraan toe, en kopieer daarna de map `packages/hbc_plus/` ernaast (de `hbc_config.yaml` in deze repository is voor nieuwe installaties; kopieer hem niet over de jouwe). Kopieer `www/hbc-plus/` naar de map `www/` van HA.
-- **Netmeter:** HBC+ heeft ook het vermogen per fase nodig (`sensor.p1_meter_power_phase_1` … `_3`).
+- **Netmeter:** HBC+ heeft ook het vermogen per fase nodig (`sensor.p1_meter_power_phase_1` … `_3`). Eenfasige aansluiting: alleen fase 1.
 - **Nieuwe vereisten:** MQTT, `UI eXtension`, `fold-entity-row` en `browser_mod`; `node-red-node-smooth` is niet meer nodig.
 - **Flows:** alle HBC-tabbladen worden verwijderd en vervangen door de HBC+-tabbladen, met de Node-RED-app via een knop; draai nooit beide.
 - **Dashboard:** een nieuw dashboard met de URL `home-battery-control-plus`.

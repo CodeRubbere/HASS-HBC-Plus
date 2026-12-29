@@ -49,6 +49,10 @@ A minor release: every part has the new version.
   flows change with it.
 
 ### Changed
+- **Setup check: no warning on a single-phase connection** — *P1 power per phase* is now OK when the sensors of phase 2 and 3 do not
+  exist, L1 equals the total and every battery is on *L1* or *Own circuit*. In other cases the warning stays and says what to do, because on a
+  three-phase connection the phase guard cannot protect a phase without a sensor. *Measure phases* then says *Single-phase
+  connection* instead of *Not measured* (`hbc_battery.yaml` and the dashboard).
 - **Price: the help for *Select strategy* uses the names from the list** — *Charge PV* is what the rest of the dashboard calls
   *Solar only*, and the help now says per strategy what happens to PV surplus.
 - **Dashboard: one Overview instead of seven tabs** — *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Tariff & price guard*, *Connections*,

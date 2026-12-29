@@ -14563,6 +14563,12 @@ views:
               else 'Alle batterijen op de verwachte fase' }}">{{ meas }}{{ last
               }}{% for m in ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
 
+              {%- elif p == 'single_phase' -%}
+
+              <ha-alert alert-type="success"
+              title="1-fase-aansluiting"><br>Met één fase valt er niets te
+              meten.{{ last }}</ha-alert>
+
               {%- else -%}
 
               <ha-alert alert-type="warning" title="{{ {'uncertain': 'Niet elke

@@ -90,7 +90,7 @@ www/
 └── hbc-plus/            ← from the zip: the dashboard logo
 ```
 
-Does your meter use other names than `sensor.p1_meter_power` and `sensor.p1_meter_power_phase_1` … `_3`? Open `hbc_config.yaml`: it explains how to point HBC+ to your own sensors (option A or B).
+Does your meter use other names than `sensor.p1_meter_power` and `sensor.p1_meter_power_phase_1` … `_3`? Open `hbc_config.yaml`: it explains how to point HBC+ to your own sensors (option A or B). Does your house have one phase? Then you only need the total and phase 1; leave out phase 2 and 3.
 
 Then: *Developer tools* → **Check configuration** → **Restart**. After the restart, go to *Settings* → *Automations & scenes* → *Scripts* and run **HBC+ phase guard: apply defaults** once.
 
@@ -128,10 +128,10 @@ Open the dashboard and tap the **Setup** tile (clipboard icon) under *Settings &
 
 Then:
 
-- **Phase of each battery** — on the **Batteries** view, open *Marstek M1 settings* (M2, M3 …) under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it.
+- **Phase of each battery** — on the **Batteries** view, open *Marstek M1 settings* (M2, M3 …) under each battery and choose the phase it is connected to (L1, L2 or L3). Not sure? The self-test below measures it. One phase in your house? Choose L1 for every battery.
 - **Fuses** — on the **Phase guard** view, under *Phase guard settings*, open *Limits*: *Grid fuse per phase* is your main fuse, *Battery circuit* the group your batteries are on. Amps × 230 = watts: 25 A → 5750 W, 16 A → 3680 W.
 - **Notifications** — under *Notifications*, type your phone's notify action (for example `notify.mobile_app_my_phone`; the notify entity `notify.my_phone` works too) and press **Test**. You should get a message.
-- **Self-test** — on the **Phase guard** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All 13 checks passed* under *Setup check* on the **Setup** view.
+- **Self-test** — on the **Phase guard** view, under *Battery phase test*, press **Measure phases**. HBC+ first checks everything, then each battery charges briefly at 800 W, one at a time, to measure the phases. You want green twice: *All batteries on the expected phase* here, and *All 13 checks passed* under *Setup check* on the **Setup** view. With one phase there is nothing to measure: you then see *Single-phase connection* here, also green.
 
 *Exactly how: [Steps 5 and 6 in the installation guide](installation.en.md#step-5--set-your-phase-map-and-fuse).*
 
@@ -150,7 +150,7 @@ Full details: [New installation](installation.en.md#new-installation).
 Already using HBC by CodeBob? You do not start over: your settings carry over. In short:
 
 1. **Back up**, write down your PID values, and set *Master Battery Mode* to *Marstek control* so the batteries run on their own while you switch.
-2. In `packages/`: **delete** `house_battery_control.yaml`, **rename** your own `house_battery_control_config.yaml` to `hbc_config.yaml`, and add the three per-phase sensors to it (copy them from option A in the `hbc_config.yaml` of the zip). Do *not* copy the zip's `hbc_config.yaml` over yours.
+2. In `packages/`: **delete** `house_battery_control.yaml`, **rename** your own `house_battery_control_config.yaml` to `hbc_config.yaml`, and add the three per-phase sensors to it (copy them from option A in the `hbc_config.yaml` of the zip; with one phase in your house, only phase 1). Do *not* copy the zip's `hbc_config.yaml` over yours.
 3. Copy the folder `hbc_plus/` into `packages/` and `www/hbc-plus/` into `www/`, as in step 3 above.
 4. In Node-RED, **delete every HBC tab**, then import the HBC+ flows as in step 4. With the Node-RED app a button does both: make the dashboard first (step 5), then press *Check Node-RED tabs* and *Update Node-RED tabs* on the *Setup* view. Never run HBC and HBC+ together.
 5. Make the new dashboard as in step 5 (keep the old HBC dashboard until the new one works).

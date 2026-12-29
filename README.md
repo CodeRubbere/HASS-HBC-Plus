@@ -104,7 +104,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Node-RED palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: the MQTT integration in HA with a broker.
 - **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP).
-- **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import.
+- **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import. Single-phase connection: only the total and phase 1.
 - **Dashboard URL**: `home-battery-control-plus`, as the guides use. Since v1.4 the buttons also work with another URL; the URL cannot be changed later.
 - **Dashboard**: `apexcharts-card` (2.3 or newer), `UI eXtension` (replaces `card-mod`), `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
 - **Prices**: the [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours) macro (Marketplace) and a price integration, for Price and Charge Deadline.
@@ -149,7 +149,7 @@ Ideas: see the [feature requests](https://github.com/CodeRubbere/HASS-HBC-Plus/i
 Already running House Battery Control (HBC) by CodeBob? You can switch to HBC+ without starting over: HBC+ uses the same helper names, so your strategy, Timed, Price, Charge, Sell and PID settings carry over. What changes:
 
 - **Packages:** delete `house_battery_control.yaml`, rename your own `house_battery_control_config.yaml` to `hbc_config.yaml` and add the per-phase sensors to it, then copy the folder `packages/hbc_plus/` next to it (the `hbc_config.yaml` in this repository is for new installations; do not copy it over yours). Copy `www/hbc-plus/` into your HA `www/` folder.
-- **Grid meter:** HBC+ also needs per-phase power (`sensor.p1_meter_power_phase_1` … `_3`).
+- **Grid meter:** HBC+ also needs per-phase power (`sensor.p1_meter_power_phase_1` … `_3`). Single-phase connection: only phase 1.
 - **New requirements:** MQTT, `UI eXtension`, `fold-entity-row` and `browser_mod`; `node-red-node-smooth` is no longer needed.
 - **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs, with the Node-RED app by a button; never run both.
 - **Dashboard:** a new dashboard with the URL `home-battery-control-plus`.

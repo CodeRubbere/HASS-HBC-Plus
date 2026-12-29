@@ -14275,6 +14275,12 @@ views:
               else 'All batteries on the expected phase' }}">{{ meas }}{{ last
               }}{% for m in ns.lines %}<br>⚠️ {{ m }}{% endfor %}</ha-alert>
 
+              {%- elif p == 'single_phase' -%}
+
+              <ha-alert alert-type="success" title="Single-phase
+              connection"><br>With one phase there is nothing to
+              measure.{{ last }}</ha-alert>
+
               {%- else -%}
 
               <ha-alert alert-type="warning" title="{{ {'uncertain': 'Not every

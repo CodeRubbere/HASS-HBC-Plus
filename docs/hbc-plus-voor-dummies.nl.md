@@ -90,7 +90,7 @@ www/
 └── hbc-plus/            ← uit de zip: het logo van het dashboard
 ```
 
-Heeft je meter andere namen dan `sensor.p1_meter_power` en `sensor.p1_meter_power_phase_1` … `_3`? Open `hbc_config.yaml`: daarin staat hoe je HBC+ naar je eigen sensors laat wijzen (optie A of B).
+Heeft je meter andere namen dan `sensor.p1_meter_power` en `sensor.p1_meter_power_phase_1` … `_3`? Open `hbc_config.yaml`: daarin staat hoe je HBC+ naar je eigen sensors laat wijzen (optie A of B). Heeft je huis één fase? Dan heb je alleen het totaal en fase 1 nodig; laat fase 2 en 3 weg.
 
 Daarna: *Ontwikkelhulpmiddelen* → **Configuratie controleren** → **Herstarten**. Ga na de herstart naar *Instellingen* → *Automatiseringen & scènes* → *Scripts* en start één keer **HBC+ phase guard: apply defaults**.
 
@@ -128,10 +128,10 @@ Open het dashboard en tik op de tegel **Installatie** (klembord) onder *Instelli
 
 Daarna:
 
-- **Fase van elke batterij** — open op de subweergave **Batterijen** *Instellingen Marstek M1* (M2, M3 …) onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het.
+- **Fase van elke batterij** — open op de subweergave **Batterijen** *Instellingen Marstek M1* (M2, M3 …) onder elke batterij en kies de fase waarop hij is aangesloten (L1, L2 of L3). Weet je het niet? De zelftest hieronder meet het. Eén fase in huis? Kies dan L1 voor elke batterij.
 - **Zekeringen** — open op de subweergave **Fasebewaking**, onder *Instellingen fasebewaking*, de *grenzen*: *Hoofdzekering per fase* is de hoofdzekering in je meterkast, *Batterijgroep* is de groep waarop je batterijen zitten. Ampère × 230 = watt: 25 A → 5750 W, 16 A → 3680 W.
 - **Meldingen** — typ onder *Meldingen* de notify-actie van je telefoon (bijvoorbeeld `notify.mobile_app_mijn_telefoon`; de notify-entiteit `notify.mijn_telefoon` werkt ook) en druk op **Test**. Je hoort een bericht te krijgen.
-- **Zelftest** — druk op de subweergave **Fasebewaking**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle 13 controles geslaagd* onder *Installatiecontrole* op de subweergave **Installatie**.
+- **Zelftest** — druk op de subweergave **Fasebewaking**, onder *Fasetest batterijen*, op **Fasen meten**. HBC+ controleert eerst alles, daarna laadt elke batterij kort met 800 W, één voor één, om de fases te meten. Je wilt twee keer groen zien: *Alle batterijen op de verwachte fase* hier, en *Alle 13 controles geslaagd* onder *Installatiecontrole* op de subweergave **Installatie**. Met één fase valt er niets te meten: je ziet hier dan *1-fase-aansluiting*, ook groen.
 
 *Precies hoe: [Stap 5 en 6 in de installatiehandleiding](installatie.nl.md#stap-5--fasekaart-en-zekering-instellen).*
 
@@ -150,7 +150,7 @@ Alle details: [Installatie](installatie.nl.md).
 Gebruik je al HBC van CodeBob? Dan begin je niet opnieuw: je instellingen gaan mee. In het kort:
 
 1. **Maak een back-up**, schrijf je PID-waarden op en zet *Master Battery Mode* op *Marstek control*, zodat de batterijen zelfstandig draaien terwijl je overstapt.
-2. In `packages/`: **verwijder** `house_battery_control.yaml`, **hernoem** je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml` en zet de drie sensors per fase erin (kopieer ze uit optie A van de `hbc_config.yaml` in de zip). Kopieer de `hbc_config.yaml` uit de zip *niet* over de jouwe heen.
+2. In `packages/`: **verwijder** `house_battery_control.yaml`, **hernoem** je eigen `house_battery_control_config.yaml` naar `hbc_config.yaml` en zet de drie sensors per fase erin (kopieer ze uit optie A van de `hbc_config.yaml` in de zip; heeft je huis één fase, dan alleen fase 1). Kopieer de `hbc_config.yaml` uit de zip *niet* over de jouwe heen.
 3. Kopieer de map `hbc_plus/` naar `packages/` en `www/hbc-plus/` naar `www/`, zoals in stap 3 hierboven.
 4. **Verwijder in Node-RED elk HBC-tabblad** en importeer daarna de HBC+-flows zoals in stap 4. Met de Node-RED-app doet een knop allebei: maak eerst het dashboard (stap 5) en druk dan op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en *Werk Node-RED-tabbladen bij*. Laat HBC en HBC+ nooit tegelijk draaien.
 5. Maak het nieuwe dashboard zoals in stap 5 (houd het oude HBC-dashboard tot het nieuwe werkt).
