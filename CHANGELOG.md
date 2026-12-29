@@ -90,7 +90,8 @@ A minor release: every part has the new version.
 - **Price chart: sell price visible outside the bars** — where the sell line has no bar behind it (below 0 ct or above the buy price), it has
   the text color of your theme, so it is white on a dark theme. It was black everywhere. Over the bars it stays black.
 - **Next quarter shows the price** — under Price the tile gives the buy price of that quarter after the price class, for example
-  *regular price (23.4 ct/kWh)* (`hbc_dashboard.yaml`).
+  *regular price (23.4 ct/kWh)*. With a strategy you chose yourself (Manual) it says *unchanged (23.4 ct/kWh)*
+  (`hbc_dashboard.yaml`).
 - **Overview: *Using Charge* and *Using Sell*** — an info row under both headings opens a popup with every setting, the power used and an
   example, like *Using Charge Deadline*.
 - **Overview: *Strategies* starts with the strategy itself** — with Dashboard mode off, the *Strategies* heading and *Using Strategies* are

@@ -92,7 +92,8 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 - **Prijsgrafiek: terugleverprijs zichtbaar buiten de staven** — waar achter de terugleverlijn geen staaf staat (onder 0 ct of boven de
   inkoopprijs), heeft ze de tekstkleur van je thema, dus wit op een donker thema. Eerst was ze overal zwart. Over de staven blijft ze zwart.
 - **Volgend kwartier toont de prijs** — onder Price geeft de tegel na de prijsklasse de koopprijs van dat kwartier, bijvoorbeeld
-  *normale prijs (23.4 ct/kWh)* (`hbc_dashboard.yaml`).
+  *normale prijs (23.4 ct/kWh)*. Bij een strategie die je zelf kiest (Manual) staat er *ongewijzigd (23.4 ct/kWh)*
+  (`hbc_dashboard.yaml`).
 - **Overzicht: *Charge gebruiken* en *Sell gebruiken*** — een inforegel onder beide koppen opent een popup met elke instelling, het
   vermogen en een voorbeeld, net als *Charge Deadline gebruiken*.
 - **Overzicht: *Strategieën* begint met de strategie zelf** — met Dashboard mode uit zijn de kop *Strategieën* en *Strategieën gebruiken*
