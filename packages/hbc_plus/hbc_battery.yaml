@@ -1494,8 +1494,11 @@ script:
                  'info': mm if mm == 'Full control' else mm ~ ': HBC+ only drives the batteries in Full control'}] -%}
             {#- heartbeat and health -#}
             {%- set hb = states('binary_sensor.hbc_heartbeat_stale') -%}
-            {%- set ns.c = ns.c + [{'id': 'heartbeat', 'label': 'Node-RED heartbeat', 'result': 'ok' if hb == 'off' else 'error',
-                 'info': 'fresh' if hb == 'off' else ('no heartbeat for 5 minutes: is Node-RED running with Master battery mode Full control?' if hb == 'on'
+            {#- v1.4.1: the control loop, and so the heartbeat, only runs in Full control: before that, not an error -#}
+            {%- set hb_wait = hb == 'on' and mm != 'Full control' -%}
+            {%- set ns.c = ns.c + [{'id': 'heartbeat', 'label': 'Node-RED heartbeat', 'result': 'ok' if hb == 'off' else ('warning' if hb_wait else 'error'),
+                 'info': 'fresh' if hb == 'off' else 'not checked yet: HBC+ only sends a heartbeat in Full control (Controller on HBC+)' if hb_wait
+                         else ('no heartbeat for 5 minutes: is Node-RED running?' if hb == 'on'
                          else 'no heartbeat received: check MQTT and hbc_control.yaml')}] -%}
             {%- set h = states('sensor.hbc_health') -%}
             {%- set ns.c = ns.c + [{'id': 'health', 'label': 'HBC+ health', 'result': h if h in ['ok', 'warning', 'error'] else 'warning',
@@ -1544,8 +1547,10 @@ script:
                              if dropped | select('match', '^device_tracker\\.') | list else ''))
                          if dropped else ((valid | join(', ')) if valid else 'notify.notify')}] -%}
             {#- Strategy arbiter package (hold/release scripts and saved state) -#}
-            {%- set arb_miss = ['input_text.hbc_strategy_arbiter', 'script.hbc_strategy_hold', 'script.hbc_strategy_release']
-                               | select('is_state', 'unknown') | list -%}
+            {#- v1.4.1: missing = the entity does not exist. The saved state is 'unknown' until the first strategy change,
+                which is normal on a new installation; is_state(..., 'unknown') is false for an entity that does not exist. -#}
+            {%- set arb_need = ['input_text.hbc_strategy_arbiter', 'script.hbc_strategy_hold', 'script.hbc_strategy_release'] -%}
+            {%- set arb_miss = arb_need | reject('in', expand(arb_need) | map(attribute='entity_id') | list) | list -%}
             {%- set ns.c = ns.c + [{'id': 'arbiter', 'label': 'Strategy arbiter', 'result': 'ok' if not arb_miss else 'error',
                  'info': 'hold and release scripts available' if not arb_miss
                          else 'missing ' ~ arb_miss | join(', ') ~ ': copy packages/hbc_plus/hbc_control.yaml (v1.3 or newer) and restart HA'}] -%}

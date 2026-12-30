@@ -14,6 +14,10 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
   dan die marge onder zitten.
 - **Rustiger na een time-out** — geeft een strategie niet binnen 1 seconde antwoord, dan draait de regellus 30 seconden lang hooguit eens
   per 3 seconden, zoals bij hoge belasting. Eerst merkte de begrenzer een time-out niet op.
+- **Valse meldingen bij een nieuwe installatie** — de installatiecontrole meldde *missing input_text.hbc_strategy_arbiter* zolang je nog
+  niet van strategie was gewisseld, en juist niet als de helper echt ontbrak. Buiten *Full control* is een ontbrekende heartbeat nu een
+  waarschuwing (*not checked yet*) in plaats van een fout, en *Softwareversies* zegt alleen nog dat Node-RED niet draait als ook
+  `sensor.hbc_health` geen waarde heeft.
 
 ## [1.4.0] – 30 december 2026
 

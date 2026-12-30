@@ -13,6 +13,10 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
   below it.
 - **Calmer after a time-out** — when a strategy does not answer within 1 second, the control loop runs at most once every 3 seconds for
   30 seconds, as with a high load. Before, the rate limiter did not notice a time-out.
+- **False alarms on a new installation** — the setup check reported *missing input_text.hbc_strategy_arbiter* until you changed the
+  strategy for the first time, and did not report it when the helper really was missing. Outside *Full control*, a missing heartbeat is
+  now a warning (*not checked yet*) instead of an error, and *Software versions* only says that Node-RED is not running when
+  `sensor.hbc_health` has no value either.
 
 ## [1.4.0] – 30 December 2026
 

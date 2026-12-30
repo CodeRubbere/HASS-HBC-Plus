@@ -560,13 +560,13 @@ These settings are on the **Batteries** view, under *Battery life*. *Charging or
 | P1 power per phase | `sensor.p1_meter_power_phase_1..3` have values. Single-phase connection (since v1.4): also OK when the sensors of phase 2 and 3 do not exist, L1 equals the total (within 25 W) and every battery is on *L1* or *Own circuit*. A sensor that exists but has no value keeps the ⚠️, because on a three-phase connection the phase guard cannot protect that phase |
 | Batteries | for M1 up to the number of batteries: battery power, SoC, RS485 control, forcible charge/discharge and phase exist and are available |
 | Master battery mode | *Full control* |
-| Node-RED heartbeat | `binary_sensor.hbc_heartbeat_stale` is off |
+| Node-RED heartbeat | `binary_sensor.hbc_heartbeat_stale` is off. Outside *Full control* HBC+ sends no heartbeat: then a warning *not checked yet*, not an error (since v1.4.1) |
 | HBC+ health | `sensor.hbc_health` is `ok` |
 | Node-RED self-test flow | the tab answers within 10 s and sees the HA states (*Expose to global context* on) |
 | Time zone | Node-RED runs in the same time zone as Home Assistant (since v1.3.2). ⚠️: set the time zone of Node-RED, see [Step 3](installation.en.md#step-3--node-red-flows) |
 | Price sensor | not pinned, or the pinned sensor has a value |
 | Notification targets | every entry looks like `notify.<name>` |
-| Strategy arbiter | the hold and release scripts and `input_text.hbc_strategy_arbiter` exist |
+| Strategy arbiter | the hold and release scripts and `input_text.hbc_strategy_arbiter` exist (the last one may still be empty: it is filled at the first strategy change) |
 | Strategy options | `input_select.house_battery_strategy` has every v1.4 option, including *Self-test*. Options such as *Charge Dynamic*, or no *Charge Deadline* and *Self-test*, mean the old HBC definition is still active: see [Troubleshooting](#troubleshooting) |
 | Old HBC files | no old HBC package file in `/config/packages` or its subfolders. `house_battery_control.yaml` ❌: delete it. `house_battery_control_config.yaml` ⚠️: rename it to `hbc_config.yaml` (it holds your own sensors, so do not delete it). If `hbc_config.yaml` exists too, put your sensors in that one and delete the old file. Restart HA afterwards |
 | EV stop trigger | not active; a warning too when the sensor does not exist, has no value or says something HBC+ does not know |

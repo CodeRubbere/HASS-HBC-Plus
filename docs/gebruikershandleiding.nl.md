@@ -560,13 +560,13 @@ Deze instellingen staan op de subweergave **Batterijen**, onder *Levensduur batt
 | P1 power per phase | `sensor.p1_meter_power_phase_1..3` hebben een waarde. Eenfasige aansluiting (sinds v1.4): ook OK als de sensoren van fase 2 en 3 niet bestaan, L1 gelijk is aan het totaal (binnen 25 W) en elke batterij op *L1* of *Own circuit* staat. Bij een sensor die wel bestaat maar geen waarde heeft blijft de ⚠️, want bij een driefasige aansluiting kan de fasebewaking die fase dan niet beschermen |
 | Batteries | voor M1 tot het aantal batterijen: batterijvermogen, SoC, RS485-besturing, forcible charge/discharge en fase bestaan en zijn beschikbaar |
 | Master battery mode | *Full control* |
-| Node-RED heartbeat | `binary_sensor.hbc_heartbeat_stale` staat uit |
+| Node-RED heartbeat | `binary_sensor.hbc_heartbeat_stale` staat uit. Buiten *Full control* stuurt HBC+ geen heartbeat: dan een waarschuwing *not checked yet*, geen fout (sinds v1.4.1) |
 | HBC+ health | `sensor.hbc_health` is `ok` |
 | Node-RED self-test flow | het tabblad antwoordt binnen 10 s en ziet de HA-states (*Expose to global context* aan) |
 | Time zone | Node-RED draait in dezelfde tijdzone als Home Assistant (sinds v1.3.2). ⚠️: stel de tijdzone van Node-RED in, zie [Stap 3](installatie.nl.md#stap-3--node-red-flows) |
 | Price sensor | niet vastgelegd, of de vastgelegde sensor heeft een waarde |
 | Notification targets | elke invoer ziet eruit als `notify.<naam>` |
-| Strategy arbiter | de scripts voor vasthouden en loslaten en `input_text.hbc_strategy_arbiter` bestaan |
+| Strategy arbiter | de scripts voor vasthouden en loslaten en `input_text.hbc_strategy_arbiter` bestaan (die laatste mag nog leeg zijn: hij wordt gevuld bij de eerste strategiewissel) |
 | Strategy options | `input_select.house_battery_strategy` heeft alle opties van v1.4, ook *Self-test*. Opties als *Charge Dynamic*, of geen *Charge Deadline* en *Self-test*, betekenen dat de oude HBC-definitie nog actief is: zie [Problemen oplossen](#problemen-oplossen) |
 | Old HBC files | geen oud HBC-packagebestand in `/config/packages` of een submap daarvan. `house_battery_control.yaml` ❌: verwijder het. `house_battery_control_config.yaml` ⚠️: hernoem het naar `hbc_config.yaml` (je eigen sensoren staan erin, dus niet verwijderen). Bestaat `hbc_config.yaml` ook al, zet je sensoren dan daarin en verwijder het oude bestand. Herstart HA daarna |
 | EV stop trigger | niet actief; ook een waarschuwing als de sensor niet bestaat, geen waarde heeft of iets zegt dat HBC+ niet kent |
