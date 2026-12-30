@@ -95,7 +95,7 @@ Elke route eindigt met dezelfde indeling in Home Assistant. Alleen `hbc_config.y
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboardlogo, aangeboden als /local/hbc-plus/…
 
-Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.4.0")
+Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.4.1")
 Dashboard   plak dashboards/hbc_plus.nl.yaml (Engels: hbc_plus.yaml), URL home-battery-control-plus
 ```
 
@@ -171,7 +171,7 @@ Home Assistant zet deze waarden na elke volgende herstart terug; je eigen wijzig
    Klik op *Update*.
 4. **Deployen.** Klik rechtsboven op *Deploy*. De flows draaien nu, maar HBC+ stuurt de batterijen nog niet: dat begint pas in [Stap 6](#stap-6--eerste-start).
 
-**Klaar als** de 16 tabbladen *HBC+ … v1.4.0* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
+**Klaar als** de 16 tabbladen *HBC+ … v1.4.1* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
 
 ### Stap 4 — Dashboard
 
@@ -247,7 +247,7 @@ Drukken waar het niet werkt kan geen kwaad: HBC+ zegt dan dat er niets is gewijz
 
 2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen. Even later zie je *Klaar om de Node-RED-tabbladen bij te werken*, met de oude en de nieuwe versie, wat blijft en wat verdwijnt. Regels met ⚠️ vragen je aandacht.
 3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. HBC+ maakt eerst een back-up, vervangt dan zijn tabbladen en controleert of ze werken. Dat duurt meestal ongeveer 1 minuut, hooguit 5. Herstart Home Assistant en Node-RED niet zolang je *Update bezig, even wachten* ziet.
-4. Wacht op *Node-RED-tabbladen bijgewerkt naar v1.4.0*. Kijk daarna bij *Controller* op het Overzicht: staat daar niet **HBC+**, druk er dan op om HBC+ de batterijen weer te laten sturen. Stap je over van HBC, doe dat dan pas in stap 10 van [Overstappen van HBC](#overstappen-van-hbc).
+4. Wacht op *Node-RED-tabbladen bijgewerkt naar v1.4.1*. Kijk daarna bij *Controller* op het Overzicht: staat daar niet **HBC+**, druk er dan op om HBC+ de batterijen weer te laten sturen. Stap je over van HBC, doe dat dan pas in stap 10 van [Overstappen van HBC](#overstappen-van-hbc).
 
 **Goed om te weten**
 
@@ -271,7 +271,7 @@ Voor een Node-RED die geen app in Home Assistant is, of als de knop niet werkt. 
 
 Wijzigingen die je in HBC+-tabbladen maakte zijn weg. Vanaf v1.3 staan de meldingsdoelen in *Meldingsdoelen* op de subweergave Koppelingen, buiten de flows, dus die blijven staan (bijwerken vanaf v1.2 of ouder: zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12), stap 5).
 
-**Klaar als** Node-RED 16 tabbladen *HBC+ … v1.4.0* heeft, elk maar één keer.
+**Klaar als** Node-RED 16 tabbladen *HBC+ … v1.4.1* heeft, elk maar één keer.
 
 ### Van card-mod naar UI eXtension
 
@@ -296,7 +296,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → verwijder ├── hbc_config.yaml       ← je house_battery_control_config.yaml, hernoemd
 └── house_battery_control_config.yaml          └── hbc_plus/             ← gekopieerd uit de release (zes bestanden)
                                                www/hbc-plus/             ← gekopieerd uit de release (dashboardlogo)
-Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.4.0"
+Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.4.1"
 Dashboard: URL home-battery                              → nieuw dashboard, URL home-battery-control-plus
 ```
 

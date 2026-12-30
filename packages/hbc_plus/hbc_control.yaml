@@ -1117,7 +1117,7 @@ template:
       - name: "HBC version hbc_control"
         unique_id: hbc_version_hbc_control
         icon: mdi:tag-outline
-        state: "1.4.0"
+        state: "1.4.1"
 
   # Summary: the NEWEST HBC+ version found in the packages (sensor.hbc_version_*) and the flows
   # (sensor.hbc_health, attribute flows_version). A minor release replaces every part; a patch release only

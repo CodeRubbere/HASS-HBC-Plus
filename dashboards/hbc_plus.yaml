@@ -559,7 +559,7 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Status & control (v1.4.0)
+            heading: Status & control (v1.4.1)
             heading_style: title
             icon: mdi:gamepad-variant-outline
           - type: tile
@@ -996,7 +996,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.4.0' -%} {%- set inst =
+              {%- set dash = '1.4.1' -%} {%- set inst =
               states('sensor.hbc_package_version') -%} {%- set dn =
               (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
               {%- set newer = states('sensor.hbc_release_number') | int(0) > dn
@@ -1174,9 +1174,9 @@ views:
                     state: 'on'
                   - condition: numeric_state
                     entity: sensor.hbc_release_dashboard_number
-                    above: 10400
+                    above: 10401
             content: >-
-              {%- set dash = '1.4.0' -%}
+              {%- set dash = '1.4.1' -%}
 
               {%- set u = 'binary_sensor.hbc_update_available' -%}
 
@@ -10313,7 +10313,7 @@ views:
         type: markdown
         text_only: true
         content: |-
-          {%- set dash = '1.4.0' -%} <center><img
+          {%- set dash = '1.4.1' -%} <center><img
             src="/local/hbc-plus/hbc-plus-dashboard.svg?v=v{{ dash }}" alt="HBC+ Home
             Battery Control Plus" height="72"></center>
     max_columns: 3
@@ -17166,7 +17166,7 @@ views:
                     ha-alert[alert-type="error"]::after { background: var(--error-color); }
                   }
             content: >-
-              {%- set dash = '1.4.0' -%}
+              {%- set dash = '1.4.1' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 
@@ -17316,7 +17316,7 @@ views:
               timestamp_custom('%H:%M')) ~ ' · usually takes about 1 minute, 5
               at most</font>' -%}
 
-              {%- set dash = '1.4.0' -%}
+              {%- set dash = '1.4.1' -%}
 
               {%- set run = files.hbc_control | default('?', true) -%}
 
@@ -17735,7 +17735,7 @@ views:
           - type: markdown
             text_only: true
             content: >-
-              {%- set dash = '1.4.0' -%}
+              {%- set dash = '1.4.1' -%}
 
               {%- set rel = states('sensor.hbc_package_version') -%}
 

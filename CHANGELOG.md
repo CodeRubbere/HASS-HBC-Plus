@@ -3,6 +3,17 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.4.1] – not released
+
+### Fixed
+- **Charge oscillated around its goal** — with *Then switch to* on *Self-consumption* or *Zero import*, the batteries kept flipping
+  between charging and discharging around the goal until the Oscillation Guard stepped in. Charge still stops at the goal, but starts
+  again only when the usable energy of all batteries together is 3 % of their maximum below it. A new charge block, another goal or a goal
+  you raise charges to the full goal again. With *solar forecast*, a higher goal counts once the batteries are more than that margin
+  below it.
+- **Calmer after a time-out** — when a strategy does not answer within 1 second, the control loop runs at most once every 3 seconds for
+  30 seconds, as with a high load. Before, the rate limiter did not notice a time-out.
+
 ## [1.4.0] – 30 December 2026
 
 A minor release: every part has the new version.
