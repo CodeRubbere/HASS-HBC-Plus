@@ -37,7 +37,7 @@ TAB_VER_RE = re.compile(r' v\d+\.\d+(?:\.\d+)?$')
 # files outside node-red/ that quote tab names (history: CHANGELOGs and release notes are left alone)
 TAB_REF_FILES = ['README.md', 'README.nl.md', 'node-red/README.md', 'docs/user-guide.en.md',
                  'docs/gebruikershandleiding.nl.md', 'docs/installation.en.md', 'docs/installatie.nl.md',
-                 'docs/hbc-plus-for-dummies.en.md', 'docs/hbc-plus-voor-dummies.nl.md',
+                 'docs/hbc-plus-for-beginners.en.md', 'docs/hbc-plus-voor-beginners.nl.md',
                  'dashboards/hbc_plus.yaml', 'dashboards/hbc_plus.nl.yaml']
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

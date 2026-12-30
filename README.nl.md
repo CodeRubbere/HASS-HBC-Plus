@@ -136,7 +136,7 @@ Na de installatie ziet je configuratiemap van Home Assistant er zo uit; alleen `
 8. Druk op **HBC+** onder *Controller* op het Overzicht om HBC+ te laten sturen, en kies een *Control mode* (*Manual* → *Self-consumption* is een veilig begin).
 9. Laat de fasebewaking een paar dagen op **Monitor** draaien en zet hem daarna op **Enforce**.
 
-Volledige instructies: **[Nieuwe installatie](docs/installatie.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for dummies](docs/hbc-plus-for-dummies.en.md).
+Volledige instructies: **[Nieuwe installatie](docs/installatie.nl.md#nieuwe-installatie)** in de handleiding. Nieuw met Home Assistant of Node-RED? Begin met **[HBC+ voor beginners](docs/hbc-plus-voor-beginners.nl.md)**: HBC+ installeren, instellen en gebruiken in gewone taal. 🇬🇧 [HBC+ for beginners](docs/hbc-plus-for-beginners.en.md).
 
 **Bijwerken?** Naar v1.4 vanaf v1.3: volg [Bijwerken vanaf v1.3](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v13). Naar v1.3.2 vanaf v1.3.1: volg [Bijwerken vanaf v1.3.1](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v131). Vanaf v1.2: volg [Bijwerken vanaf v1.2](docs/gebruikershandleiding.nl.md#bijwerken-vanaf-v12): verwijder de zeven oude HBC+-packagebestanden uit `packages/` (houd `hbc_config.yaml`) en kopieer de map `hbc_plus/` op hun plaats; verwijder de oude HBC+-tabbladen vóór de import, want Node-RED kan een flow bij import niet vervangen. Controleer daarna je SoC-doelen: die zijn nu netto SoC. De algemene stappen voor elke release: [HBC+ bijwerken](docs/installatie.nl.md#hbc-bijwerken).
 
@@ -172,7 +172,7 @@ Elk onderdeel van HBC+ heeft een eigen versie; `tools/` houdt ze kloppend. Eén 
    `dashboard`, of een packagebestand zoals `hbc_battery`). Het schrijft ook `versions.json`.
 2. **Schrijf de documentatie.** Een regel `## [X.Y.Z]` in `CHANGELOG.md` en `CHANGELOG.nl.md`, en dezelfde wijziging in beide
    handleidingen (Engels en Nederlands); `python3 tools/check-docs.py` controleert of ze gelijk lopen (ook de
-   CHANGELOG-regel, de release notes, de READMEs en de *voor dummies*-handleidingen).
+   CHANGELOG-regel, de release notes, de READMEs en de *voor beginners*-handleidingen).
 3. **Controleer vóór je tagt.** Op de releasedag zet `python3 tools/set-version.py --released JJJJ-MM-DD` elke
    regel met *gepland* / *in ontwikkeling* (READMEs, CHANGELOGs, handleidingen, Node-RED-README) om naar de
    releasedatum. Daarna `python3 tools/check-versions.py --tag vX.Y.Z` (weigert zolang er een *gepland*-regel over

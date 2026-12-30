@@ -1096,8 +1096,8 @@ Tot v1.3 waren dit zeven bestanden direct in `packages/` (plus je eigen `hbc_con
 | --- | --- |
 | `user-guide.en.md` | Deze handleiding in het Engels |
 | `gebruikershandleiding.nl.md` | Deze handleiding in het Nederlands |
-| `hbc-plus-for-dummies.en.md` | *HBC+ for dummies*: HBC+ installeren, instellen en gebruiken in gewone taal, in het Engels (nieuw in v1.3) |
-| `hbc-plus-voor-dummies.nl.md` | *HBC+ voor dummies*: hetzelfde in het Nederlands (nieuw in v1.3) |
+| `hbc-plus-for-beginners.en.md` | *HBC+ for beginners*: HBC+ installeren, instellen en gebruiken in gewone taal, in het Engels (nieuw in v1.3) |
+| `hbc-plus-voor-beginners.nl.md` | *HBC+ voor beginners*: hetzelfde in het Nederlands (nieuw in v1.3) |
 | `release-notes/` | Korte release notes per versie, in het Engels (`v1.3.md`) en het Nederlands (`v1.3.nl.md`) |
 
 ## Configuratiereferentie
