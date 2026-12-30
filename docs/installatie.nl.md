@@ -4,7 +4,7 @@
 
 Deze handleiding zet HBC+ op je Home Assistant en Node-RED. Regel eerst alles uit [Vereisten](#vereisten); daarna duurt de installatie ongeveer 30 minuten. HBC+ stuurt je batterijen pas als je in [Stap 6](#stap-6--eerste-start) op **HBC+** drukt (*Full control*); tot dan blijven ze op hun eigen firmware.
 
-Nieuw met Home Assistant of Node-RED? [HBC+ voor dummies](hbc-plus-voor-dummies.nl.md) loopt dezelfde stappen door in gewone taal. Wat HBC+ doet en hoe je het instelt, staat in de [gebruikershandleiding](gebruikershandleiding.nl.md).
+Nieuw met Home Assistant of Node-RED? [HBC+ voor beginners](hbc-plus-voor-beginners.nl.md) loopt dezelfde stappen door in gewone taal. Wat HBC+ doet en hoe je het instelt, staat in de [gebruikershandleiding](gebruikershandleiding.nl.md).
 
 **Kies je route**
 
