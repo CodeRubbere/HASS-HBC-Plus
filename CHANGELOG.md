@@ -5,6 +5,10 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
 
 ## [1.4.1] – not released
 
+### Added
+- **Link to *HBC+ for beginners*** — in *Info & guides* on the Overview, under *User guide*. The *for dummies* guides are now called
+  *HBC+ for beginners* / *HBC+ voor beginners*.
+
 ### Fixed
 - **Charge oscillated around its goal** — with *Then switch to* on *Self-consumption* or *Zero import*, the batteries kept flipping
   between charging and discharging around the goal until the Oscillation Guard stepped in. Charge still stops at the goal, but starts
