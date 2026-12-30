@@ -136,7 +136,7 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 8. Press **HBC+** under *Controller* on the Overview to let HBC+ steer, and pick a *Control mode* (*Manual* → *Self-consumption* is a safe start).
 9. Run the phase guard in **Monitor** for a few days, then switch to **Enforce**.
 
-Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for dummies](docs/hbc-plus-for-dummies.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md).
+Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for beginners](docs/hbc-plus-for-beginners.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor beginners](docs/hbc-plus-voor-beginners.nl.md).
 
 **Updating?** To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
@@ -172,7 +172,7 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
    package file such as `hbc_battery`). It also writes `versions.json`.
 2. **Write the docs.** A `## [X.Y.Z]` entry in `CHANGELOG.md` and `CHANGELOG.nl.md`, and the same change in both guides
    (English and Dutch); `python3 tools/check-docs.py` checks that they are in step (also the CHANGELOG entry, the
-   release notes, the READMEs and the *for dummies* guides).
+   release notes, the READMEs and the *for beginners* guides).
 3. **Check before you tag.** On release day `python3 tools/set-version.py --released YYYY-MM-DD` turns every
    *planned* / *in development* line (READMEs, CHANGELOGs, guides, Node-RED README) into the release date. Then
    `python3 tools/check-versions.py --tag vX.Y.Z` (refuses while a *planned* line is left) and
