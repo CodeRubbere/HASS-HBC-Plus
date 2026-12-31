@@ -659,7 +659,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 ### New in v1.4.1
 
-*Not released yet*
+*Released 31 December 2026*
 
 - **Charge no longer flips around its goal.** It stops at the goal and starts again only when all batteries together are 3 % of their maximum below it (see [Charge and Sell](#charge-and-sell)).
 - **Calmer after a time-out.** When a strategy does not answer within 1 second, the control loop runs at most once every 3 seconds for 30 seconds (see [The control loop](#the-control-loop)).

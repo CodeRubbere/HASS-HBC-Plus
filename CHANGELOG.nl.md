@@ -4,7 +4,7 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
-## [1.4.1] – nog niet uitgebracht
+## [1.4.1] – 31 december 2026
 
 ### Toegevoegd
 - **Link naar *HBC+ voor beginners*** — in *Info en handleidingen* op het Overzicht, onder *Gebruikershandleiding*. De handleidingen

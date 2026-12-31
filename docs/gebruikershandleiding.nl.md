@@ -659,7 +659,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 
 ### Nieuw in v1.4.1
 
-*Nog niet uitgebracht*
+*Uitgebracht op 31 december 2026*
 
 - **Charge wisselt niet meer rond het laaddoel.** Het laden stopt op het doel en begint pas opnieuw als alle batterijen samen 3 % van hun maximum eronder zitten (zie [Charge en Sell](#charge-en-sell)).
 - **Rustiger na een time-out.** Geeft een strategie niet binnen 1 seconde antwoord, dan draait de regellus 30 seconden lang hooguit eens per 3 seconden (zie [De regellus](#de-regellus)).
