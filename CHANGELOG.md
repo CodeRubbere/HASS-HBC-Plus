@@ -66,11 +66,17 @@ user guide; a migration script copies your settings.
   and the quarters where they differ (`sensor.hbc_replay_day`).
 
 ### Changed
-- **Dashboard: five tabs, five sub-views** — *Info & guides*, *Calibration & phase test* (new view `battery-tests`), *History*, *PID Control*
-  and *Logging* are sub-views with a back arrow, opened from the Overview badge, *Batteries*, *Savings* and *Settings* (*Advanced*).
-  They show only the badges *Health* and *Controller* (Logging also *Live*). *Batteries* has a new status box for calibration
-  and the phase test. The existing addresses stay the same. `input_boolean.hbc_show_info` is gone: *Info & guides* is one view
-  instead of a block in four places.
+- **Dashboard: the layout of v1.4.1** — one Overview; *Batteries*, *Phase guard*, *Peak shaving*, *Savings*, *Setup*, *Connections*,
+  *Tariff & price guard*, *PID Control* and *Node-RED log* are sub-views, opened with the tiles under *Settings & details*. *History*
+  opens from *Savings*. The *Info & guides* badge shows the guides on the Overview again (`input_boolean.hbc_show_info`). The battery
+  cards keep what is new in v2.0: the type in the heading, *Battery type* and *Apply type*, the settings per type and the wear cost.
+- **Taken over from v1.4.0 and v1.4.1** — *Check Node-RED tabs*, *Update Node-RED tabs* and *Put the previous tabs back* on *Setup*
+  (`script.hbc_flows_check` / `_update` / `_restore`, `hbc_update_flows.py`; before an update every battery HBC+ controls gets a
+  stop), with *Restart Home Assistant* when new package files are not loaded yet; Price: *Add additional quarters when needed* and
+  *Save energy for expensive hours* (the replay does not model these two yet); Charge and Sell: *Stop after reaching the goal*;
+  *Separate breaker* per battery (`input_boolean.hbc_bN_separate_breaker`, `input_number.hbc_bN_breaker_w`); the average price of
+  the energy in the batteries; errors and warnings listed on *Node-RED log*; the warning for duplicate Node-RED tabs; UI eXtension
+  next to card-mod; calmer control after a time-out; *Charge* no longer oscillates around its goal.
 - **Dutch texts in plainer language** — labels and explanations on the Dutch dashboard, and the terms in the Dutch guides. The
   phase guard messages and the elapsed time in error messages on the Dutch dashboard are now in Dutch too. The buttons are
   unchanged. Both dashboards now say nine setup steps instead of six. Text only.

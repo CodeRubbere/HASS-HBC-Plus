@@ -84,7 +84,7 @@ Met de fasebewaking op *Off* of *Monitor* stuurt HBC+ de batterijen zonder faser
 | Pad | Inhoud |
 | --- | --- |
 | `packages/` | Home Assistant-packages: de map `hbc_plus/` met zes bestanden — `hbc_control.yaml` (basis-helpers, Strategy arbiter, de fasebewuste heartbeat-fallback, meldingen), `hbc_prices.yaml` (Grid Clock-feed, prijsbewaking, Batterijplan-indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (fasebewaking, zelftest, batterijkalibratie), `hbc_savings.yaml` (besparing, voorspelling huisverbruik) en `hbc_dashboard.yaml` (dashboardhelpers) — en je eigen `hbc_config.yaml` |
-| `dashboards/hbc_plus.yaml` | Het dashboard *Home Battery Control Plus* (Engels): Overview, Batteries, **Phase guard**, Savings en Settings, met subweergaven voor Info & guides, Calibration & phase test, History, PID Control en Logging |
+| `dashboards/hbc_plus.yaml` | Het dashboard *Home Battery Control Plus* (Engels): het Overzicht, met subweergaven voor Batteries, **Phase guard**, Peak shaving, Savings, History, Setup, Connections, Tariff & price guard, PID Control en het Node-RED-log |
 | `dashboards/hbc_plus.nl.yaml` | Hetzelfde dashboard in het Nederlands (gebruik een van de twee) |
 | `custom_components/hbc_plus_drivers/` | v2.0: de integratie HBC+-batterijdrivers (batterijtype *HomePower*) met de drivers van HomePower in `homepower/`; kopieer hem naar de map `custom_components/` van HA als je hem gebruikt |
 | `www/hbc-plus/` | Het dashboardlogo; kopieer het naar de map `www/` van HA |

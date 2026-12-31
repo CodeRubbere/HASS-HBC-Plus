@@ -16,8 +16,7 @@
 #   v1/hbc/{zone}/{slug}/latest.json    all-in buy and sell price per slot, today + tomorrow
 # No token and no registration. HBC+ sends nothing but the zone and the supplier's slug (in the
 # URL); the request passes Cloudflare, like any web request. Grid Clock computes the prices from
-# the supplier's formula, VAT and the country's energy tax, and switches NL to separate sell
-# prices on 1 January 2027 (end of net metering) by itself.
+# the supplier's formula, VAT and the country's energy tax.
 #
 # Node-RED (tab "HBC+ Strategy Price", group "Grid Clock suppliers") fills the supplier and
 # grid-operator selects from index.json and keeps the choice in the two input_texts below:
@@ -148,7 +147,7 @@ template:
       # Same source and same interval as sensor.hbc_energy_price_now (the buy price), from
       # the `sell` field Dynamic adds to every mark. HBC+ v1.3 (2026-12-21): only the Grid Clock
       # feed has sell prices; with any other source `sell` is null and this sensor is unavailable
-      # (before, it showed a copy of the buy price, which is wrong once NL net metering ends).
+      # (before, it showed a copy of the buy price).
       - name: "HBC energy export price now"
         unique_id: hbc_energy_export_price_now
         unit_of_measurement: "ct/kWh"

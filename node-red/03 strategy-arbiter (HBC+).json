@@ -23,9 +23,9 @@
             "hbcp13a000000007",
             "hbcp13a000000008"
         ],
-        "x": 44,
-        "y": 579,
-        "w": 1042,
+        "x": 34,
+        "y": 547,
+        "w": 1032,
         "h": 162
     },
     {
@@ -179,8 +179,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 620,
-        "y": 320,
+        "x": 860,
+        "y": 200,
         "wires": [
             [
                 "d85e544791f40067"
@@ -211,8 +211,8 @@
         "blockInputOverrides": false,
         "domain": "input_text",
         "service": "set_value",
-        "x": 820,
-        "y": 260,
+        "x": 1050,
+        "y": 200,
         "wires": [
             []
         ]
@@ -239,8 +239,8 @@
         "blockInputOverrides": false,
         "domain": "logbook",
         "service": "log",
-        "x": 810,
-        "y": 320,
+        "x": 840,
+        "y": 280,
         "wires": [
             []
         ]
@@ -449,8 +449,8 @@
                 "valueType": "jsonata"
             }
         ],
-        "x": 170,
-        "y": 620,
+        "x": 140,
+        "y": 660,
         "wires": [
             [
                 "hbcp13a000000003"
@@ -470,8 +470,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 360,
-        "y": 620,
+        "x": 340,
+        "y": 660,
         "wires": [
             [
                 "hbcp13a000000004"
@@ -491,7 +491,7 @@
         "linkType": "dynamic",
         "timeout": "30",
         "x": 580,
-        "y": 620,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000005"
@@ -511,8 +511,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 790,
-        "y": 620,
+        "x": 770,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000006"
@@ -530,8 +530,8 @@
         "event": "hbc_arbiter_result",
         "data": "payload",
         "dataType": "jsonata",
-        "x": 990,
-        "y": 620,
+        "x": 970,
+        "y": 668,
         "wires": [
             []
         ]
@@ -554,8 +554,8 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 170,
-        "y": 700,
+        "x": 160,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000008"
@@ -575,8 +575,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 360,
-        "y": 700,
+        "x": 350,
+        "y": 588,
         "wires": [
             [
                 "hbcp13a000000004"
@@ -588,7 +588,7 @@
         "type": "comment",
         "z": "230212c14defbe4a",
         "name": "📖 How this flow works - HBC+ v2.0.0 (open the Info sidebar)",
-        "info": "# HBC+ Strategy arbiter v2.0.0 - how this flow works\n\nPart of **HBC+ v2.0.0** (Home Battery Control Plus), with the phase guard for two batteries per phase. HBC+ settings live in `packages/hbc_plus/hbc_battery.yaml` and on the HBC+ dashboard (**Settings** view; status on the **Phase guard** view).\n\nThe **only writer** of `input_select.house_battery_strategy`. Other flows request a strategy with a link call to **Strategy request**: `msg.arbiter = {requester, action: 'hold' | 'release', strategy, reason}`.\n\n- Priority: Battery Oscillation Guard (100) > any other requester, such as a flow of your own (50) > your own choice (the base). Equal priority: the hold that came first wins.\n- Effective strategy = the highest active hold, otherwise the base.\n- A manual change wins: it becomes the new base and marks running holds as overridden.\n- A release puts back the next hold or the base.\n- State is mirrored to `input_text.hbc_strategy_arbiter` and restored at start; every change goes to the HA logbook.\n- Any requester name works and gets priority 50. To give one another priority, add it to `PRIO` in *Arbitrate*.\n\n## HBC+ v1.0\n\nNo change. The phase guard settings are not strategies and do not go through the arbiter.\n",
+        "info": "# HBC+ Strategy arbiter v2.0.0 - how this flow works\n\nPart of **HBC+ v2.0.0** (Home Battery Control Plus), with the phase guard for two batteries per phase. HBC+ settings live in `packages/hbc_plus/hbc_battery.yaml` and on the HBC+ dashboard (**Phase guard** view).\n\nThe **only writer** of `input_select.house_battery_strategy`. Other flows request a strategy with a link call to **Strategy request**: `msg.arbiter = {requester, action: 'hold' | 'release', strategy, reason}`.\n\n- Priority: Battery Oscillation Guard (100) > any other requester, such as a flow of your own (50) > your own choice (the base). Equal priority: the hold that came first wins.\n- Effective strategy = the highest active hold, otherwise the base.\n- A manual change wins: it becomes the new base and marks running holds as overridden.\n- A release puts back the next hold or the base.\n- State is mirrored to `input_text.hbc_strategy_arbiter` and restored at start; every change goes to the HA logbook.\n- Any requester name works and gets priority 50. To give one another priority, add it to `PRIO` in *Arbitrate*.\n\n## HBC+ v1.0\n\nNo change. The phase guard settings are not strategies and do not go through the arbiter.\n",
         "x": 250,
         "y": 40,
         "wires": []
@@ -608,11 +608,11 @@
         "enableGlobalContextStore": true
     },
     {
-        "id": "fe51d61733288ba6",
+        "id": "fb4b87bde5f1ab39",
         "type": "global-config",
         "env": [],
         "modules": {
-            "node-red-contrib-home-assistant-websocket": "0.83.0"
+            "node-red-contrib-home-assistant-websocket": "0.88.0"
         }
     }
 ]

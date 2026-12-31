@@ -84,7 +84,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 | Path | Contents |
 | --- | --- |
 | `packages/` | Home Assistant packages: the folder `hbc_plus/` with six files — `hbc_control.yaml` (core helpers, Strategy arbiter, the phase-aware heartbeat fallback, notifications), `hbc_prices.yaml` (Grid Clock feed, price guard, Batterijplan indicator), `hbc_deadline_charge.yaml`, `hbc_battery.yaml` (phase guard, setup self-test, battery calibration), `hbc_savings.yaml` (savings, load forecast) and `hbc_dashboard.yaml` (dashboard helpers) — and your own `hbc_config.yaml` |
-| `dashboards/hbc_plus.yaml` | The *Home Battery Control Plus* dashboard: Overview, Batteries, **Phase guard**, Savings and Settings, with sub-views for Info & guides, Calibration & phase test, History, PID Control and Logging |
+| `dashboards/hbc_plus.yaml` | The *Home Battery Control Plus* dashboard: the Overview, with sub-views for Batteries, **Phase guard**, Peak shaving, Savings, History, Setup, Connections, Tariff & price guard, PID Control and the Node-RED log |
 | `dashboards/hbc_plus.nl.yaml` | The same dashboard in Dutch (use one of the two) |
 | `custom_components/hbc_plus_drivers/` | v2.0: the HBC+ battery drivers integration (battery type *HomePower*) with HomePower's drivers in `homepower/`; copy it into your HA `custom_components/` folder when you use it |
 | `www/hbc-plus/` | The dashboard logo; copy it into your HA `www/` folder |

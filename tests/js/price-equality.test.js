@@ -71,11 +71,19 @@ function run(code, sc) {
     return JSON.parse(JSON.stringify({ out: res.out, flowSet: res.rec.flowSet, status: res.rec.status, log: res.rec.log, error: res.rec.error }));
 }
 
+// The options of v1.4.1 the v2.0 fixture does not know: both must say they were not used, then they are left out.
+function dropUnused(x) {
+    if (!x || typeof x !== 'object') return;
+    for (const k of ['regular_added', 'save_energy']) if (k in x) { assert.strictEqual(x[k].used, false); delete x[k]; }
+    Object.values(x).forEach(dropUnused);
+}
+
 test('Determine price strategy: library version equals the v2.0 node on 3000 generated cases', () => {
     let marked = 0;
     for (let seed = 1; seed <= 3000; seed++) {
         const sc = scenario(seed);
         const a = run(OLD, sc), b = run(NEW, sc);
+        dropUnused(b);   // the v1.4.1 options, off here: the node only adds that they were not used
         assert.deepStrictEqual(b, a, `seed ${seed} differs`);
         marked += (a.out && a.out.dynamic && a.out.dynamic.data_all.list_marked || []).filter(x => x.mark).length;
     }
@@ -107,4 +115,30 @@ test('priceMarks: an unknown sell price stays unknown in the marks and counts as
     assert.deepStrictEqual(unknown.intervals.map(iv => iv.mark), copy.intervals.map(iv => iv.mark));
     assert.strictEqual(unknown.avgNetSpread, copy.avgNetSpread);
     assert.ok(unknown.intervals.some(iv => iv.mark === 'high'));
+});
+
+test('Determine price strategy: with "add regular quarters" and "save energy" it equals the v1.4.1 node on 3000 generated cases', () => {
+    const V141 = fs.readFileSync(path.join(__dirname, 'fixtures', 'determine-price-v1.4.1.js'), 'utf8');
+    let added = 0, saved = 0;
+    for (let seed = 1; seed <= 3000; seed++) {
+        const sc = scenario(seed), r = rng(seed + 100000);
+        // v1.4.1 has no null sell prices (Price split leaves the list out): not what is compared here
+        if (sc.msg.dynamic.data_all.sell && sc.msg.dynamic.data_all.sell.some(v => v === null)) delete sc.msg.dynamic.data_all.sell;
+        const on = (id, p) => { sc.states[id] = { state: r() < p ? 'on' : 'off', attributes: {} }; };
+        on('input_boolean.house_battery_dynamic_add_regular', 0.7);
+        on('input_boolean.house_battery_dynamic_save_energy', 0.7);
+        const n = (id, a) => { sc.states[id] = { state: String(a[Math.floor(r() * a.length)]), attributes: {} }; };
+        n('input_number.house_battery_total_max_available_energy', [4.8, 9.6, 14.4]);
+        n('input_number.house_battery_total_max_discharge_power', [800, 2500, 5000]);
+        n('sensor.hbc_home_power', [150, 600, 'unknown']);
+        on('input_boolean.house_battery_control_has_power_limit_import', 0.2);
+        n('input_number.house_battery_control_power_limit_import', [1500, 4000]);
+        if (r() < 0.8) Object.assign(sc.msg.dynamic, { strategy_cheapest: 'Charge', strategy_expensive: 'Self-consumption' });
+        const a = run(V141, sc), b = run(NEW, sc);
+        assert.deepStrictEqual(b, a, `seed ${seed} differs`);
+        const d = a.out && a.out.dynamic && a.out.dynamic.data_all || {};
+        added += d.regular_added && d.regular_added.added_total > 0 ? 1 : 0;
+        saved += d.save_energy && d.save_energy.used ? 1 : 0;
+    }
+    assert.ok(added > 50 && saved > 50, `the generated cases use both options (${added}, ${saved})`);
 });

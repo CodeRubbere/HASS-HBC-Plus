@@ -55,7 +55,7 @@
 #
 # Replaces the earlier nodered_heartbeat.yaml (same sensor and automation ids). DELETE that file from your
 # HA packages folder: with both files present HA sees duplicate ids and drops the fallback.
-# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Connections view.
 ###########################################################################################################
 
 # ==== hbc_notify ==========================================================================================
@@ -64,13 +64,13 @@
 #
 # Every HBC+ notification goes through script.hbc_notify: the automations in hbc_control.yaml,
 # hbc_control.yaml and hbc_battery.yaml, and the "Notify phone" node of the Battery Oscillation Guard.
-# Where they go is set in one place: input_text.house_battery_notify_targets (Settings view).
+# Where they go is set in one place: input_text.house_battery_notify_targets (Connections view).
 #   - one or more notify actions, comma-separated, e.g. "notify.mobile_app_robs_iphone, notify.mobile_app_ipad"
 #   - a notify entity works too, e.g. "notify.robs_iphone": it is sent with notify.send_message
 #   - empty = notify.notify
 #   - an entry that does not look like notify.<name> is skipped, with a warning in the HA log
 #   - a well-formed name that does not exist (a typo in the phone name) gives an error in the HA log and no
-#     notification: use the test button on the Settings view after changing the field
+#     notification: use the test button on the Connections view after changing the field
 # Required: without this file HBC+ sends no notifications at all.
 ###########################################################################################################
 
@@ -121,6 +121,17 @@ input_boolean:
     icon: mdi:battery-check-outline
     initial: false
 
+  # Charge and Sell | HBC+ v1.4: once the goal is reached, the strategy in 'Then switch to' becomes your own choice, so Charge or
+  # Sell does not start again (automation hbc_goal_reached_stop). Only with control mode Manual. No 'initial': off on
+  # first install, and your choice is kept.
+  house_battery_strategy_charge_stop_at_goal:
+    name: "Charge: stop after reaching the goal"
+    icon: mdi:stop-circle-outline
+
+  house_battery_strategy_sell_stop_at_goal:
+    name: "Sell: stop after reaching the goal"
+    icon: mdi:stop-circle-outline
+
   # Strategy Timed
   house_battery_strategy_timed_has_period_b:
     name: Enable additional period B
@@ -168,6 +179,18 @@ input_boolean:
   # Onboarding
   house_battery_control_onboarding_finished:
     name: "Finish onboarding"
+
+  # Strategy dynamic | HBC+ v1.4: also charge in regular quarters between cheap ones (at most 1 ct/kWh more) when the
+  # cheap quarters cannot fill the batteries. No 'initial': off on first install, and your choice is kept.
+  house_battery_dynamic_add_regular:
+    name: Add additional quarters when needed
+    icon: mdi:timeline-plus-outline
+
+  # Strategy dynamic | v1.4: keep the stored energy for the most expensive hours (Determine price strategy, step 3d).
+  # Needs the learned load profile (hbc_savings.yaml). No 'initial': off on first install, and your choice is kept.
+  house_battery_dynamic_save_energy:
+    name: Save energy for expensive hours
+    icon: mdi:battery-lock
 
   # ---- hbc_import_limit_ratchet ----
   house_battery_control_power_limit_import_follow_peak:
@@ -836,7 +859,7 @@ input_number:
     icon: mdi:home-import-outline
 
   # ---- hbc_captar (v1.3, 2026-12-01) ----
-  # CAPTAR quarter budget: the import limit as an energy budget per 15-minute quarter (Phase guard view).
+  # CAPTAR quarter budget: the import limit as an energy budget per 15-minute quarter (Peak shaving view).
   # No `initial:` on purpose: HA restores the user's value. The first start of v1.3 sets the defaults
   # (2500 W, 5 %) once, see automation hbc_captar_default.
   hbc_captar_minimum_peak:
@@ -1414,16 +1437,27 @@ template:
   # each downloaded item: matched by its GitHub repository (attribute release_url) or by its default entity id.
   # State: how many are not found. Attribute items: per item name, type, installed and latest version, and status
   # ok, update (a newer version is out) or not found (not downloaded through the Marketplace, or its update entity
-  # is disabled; HBC+ cannot check it then). Shown in the Software versions details on the Settings view
+  # is disabled; HBC+ cannot check it then). Shown in the Software versions details on the Setup view
   # and, when above 0, as a warning on the Overview under Status & control (v1.3.1).
+  # v1.4: UI eXtension (UIX) replaces card-mod for the dashboard styling; either one is enough. UIX reads the same
+  # card_mod: key and loads before the cards, card-mod sometimes after them (then the styling is missing).
+  # Both installed: UIX counts. Neither: UI eXtension is not found. In the lists, card-mod's place is filled below.
   - sensor:
       - name: "HBC Marketplace"
         unique_id: hbc_marketplace
         icon: mdi:store-outline
         state: >
+          {%- set st = namespace(uix=false, cm=false) -%}
+          {%- for s in states.update if s.state not in ['unavailable', 'unknown'] -%}
+            {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+            {%- if s.entity_id == 'update.uix_update' or 'lint-free-technology/uix' in url -%}{%- set st.uix = true -%}{%- endif -%}
+            {%- if s.entity_id == 'update.card_mod_update' or 'thomasloven/lovelace-card-mod' in url -%}{%- set st.cm = true -%}{%- endif -%}
+          {%- endfor -%}
+          {%- set style = ('card-mod', 'thomasloven/lovelace-card-mod', 'update.card_mod_update') if st.cm and not st.uix
+                else ('UI eXtension', 'lint-free-technology/uix', 'update.uix_update') -%}
           {%- set req = [
                 ('Cheapest Energy Hours', 'thefes/cheapest-energy-hours', 'update.cheapest_energy_hours_update'),
-                ('card-mod', 'thomasloven/lovelace-card-mod', 'update.card_mod_update'),
+                style,
                 ('apexcharts-card', 'romrider/apexcharts-card', 'update.apexcharts_card_update'),
                 ('fold-entity-row', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update'),
                 ('browser_mod', 'thomasloven/hass-browser_mod', 'update.browser_mod_update')] -%}
@@ -1440,9 +1474,17 @@ template:
           {{ ns.n }}
         attributes:
           items: >
+            {%- set st = namespace(uix=false, cm=false) -%}
+            {%- for s in states.update if s.state not in ['unavailable', 'unknown'] -%}
+              {%- set url = (s.attributes.get('release_url') or '') | lower -%}
+              {%- if s.entity_id == 'update.uix_update' or 'lint-free-technology/uix' in url -%}{%- set st.uix = true -%}{%- endif -%}
+              {%- if s.entity_id == 'update.card_mod_update' or 'thomasloven/lovelace-card-mod' in url -%}{%- set st.cm = true -%}{%- endif -%}
+            {%- endfor -%}
+            {%- set style = ('card-mod', 'Dashboard', 'thomasloven/lovelace-card-mod', 'update.card_mod_update') if st.cm and not st.uix
+                  else ('UI eXtension', 'Integration', 'lint-free-technology/uix', 'update.uix_update') -%}
             {%- set req = [
                   ('Cheapest Energy Hours', 'Template', 'thefes/cheapest-energy-hours', 'update.cheapest_energy_hours_update'),
-                  ('card-mod', 'Dashboard', 'thomasloven/lovelace-card-mod', 'update.card_mod_update'),
+                  style,
                   ('apexcharts-card', 'Dashboard', 'romrider/apexcharts-card', 'update.apexcharts_card_update'),
                   ('fold-entity-row', 'Dashboard', 'thomasloven/lovelace-fold-entity-row', 'update.fold_entity_row_update'),
                   ('browser_mod', 'Integration', 'thomasloven/hass-browser_mod', 'update.browser_mod_update')] -%}
@@ -1468,9 +1510,10 @@ template:
 
   # HBC+ v1.3: the apps and services HBC+ needs. MQTT: set up (it owns entities) and connected (HBC+'s own MQTT
   # sensors turn unavailable when the broker connection drops; sensor.hbc_last_run, which never expires). Node-RED: running, judged by the heartbeat
-  # (sensor.hbc_last_run, a new timestamp every run), so no heartbeat for 11 minutes means it stopped. Not by
-  # sensor.hbc_health: HA's MQTT sensor does not write an unchanged payload again, so its last_reported stands
-  # still while Node-RED keeps republishing the same health report. With the Supervisor, the Mosquitto broker
+  # (sensor.hbc_last_run, a new timestamp every run) or, since v1.4.1, by sensor.hbc_health having a value: the
+  # heartbeat only comes in Full control, the health report always, and that sensor turns unavailable 2.5 minutes
+  # after the last one (expire_after). Not by the age of sensor.hbc_health: HA's MQTT sensor does not write an
+  # unchanged payload again, so its last_reported stands still while Node-RED keeps republishing. With the Supervisor, the Mosquitto broker
   # and Node-RED apps also show their version, from their update entity; without one (an external broker or a
   # standalone Node-RED) that is information, not a problem. MQTT is built into Home Assistant and has no version
   # of its own: it shows the Home Assistant Core version (from update.home_assistant_core_update, if present). State: how many required ones do not work.
@@ -1483,8 +1526,9 @@ template:
           {%- set h = states.sensor.hbc_last_run -%}
           {%- set mq_up = mq and h is not none and h.state != 'unavailable' -%}
           {%- set r = states.sensor.hbc_last_run -%}
-          {%- set nr = r is not none and r.state not in ['unknown', 'unavailable', '']
-                       and (now() - r.last_reported).total_seconds() < 660 -%}
+          {%- set nr = (r is not none and r.state not in ['unknown', 'unavailable', '']
+                        and (now() - r.last_reported).total_seconds() < 660)
+                       or states('sensor.hbc_health') in ['ok', 'warning', 'error'] -%}
           {{ (0 if mq_up else 1) + (0 if nr or not mq_up else 1) }}
         attributes:
           items: >
@@ -1494,7 +1538,7 @@ template:
             {%- set r = states.sensor.hbc_last_run -%}
             {%- set age = ((now() - r.last_reported).total_seconds() / 60) | round(0) | int
                           if r is not none and r.state not in ['unknown', 'unavailable', ''] else none -%}
-            {%- set nr = age is not none and age < 11 -%}
+            {%- set nr = (age is not none and age < 11) or states('sensor.hbc_health') in ['ok', 'warning', 'error'] -%}
             {%- set a = namespace(mo=none, no=none, core=none) -%}
             {%- for s in states.update if s.state not in ['unavailable', 'unknown'] -%}
               {%- set t = (s.attributes.get('title') or '') | lower -%}
@@ -1711,14 +1755,18 @@ template:
           {% set max_kwh = states('input_number.house_battery_total_max_available_energy') | float(0) %}
           {% set pct = (' · ' ~ ([100, (capacity_kwh / max_kwh * 100)] | min | round(0) | int) ~ '%')
                        if max_kwh > 0 else '' %}
+          {# HBC+ v1.4: average price of the stored energy (hbc_savings.yaml, only with Grid Clock); left out without
+             a price or without usable energy. #}
+          {% set avg = states('sensor.hbc_battery_energy_price') | float(none) %}
+          {% set price = ' · %.1f ct/kWh' | format(avg) if avg is not none and capacity_kwh > 0 else '' %}
           {# display #}
           {% if power > 0 and capacity_kwh > 0 %}
             {% set time_hrs = (capacity_kwh * 1000) / power %}
             {% set hrs = time_hrs | int %}
             {% set minutes = ((time_hrs - hrs) * 60) | int %}
-            {{ '{:02}:{:02}'.format(hrs, minutes) }} hours ({{capacity_kwh | round(2)}} kWh{{ pct }})
+            {{ '{:02}:{:02}'.format(hrs, minutes) }} hours ({{capacity_kwh | round(2)}} kWh{{ pct }}{{ price }})
           {% else %}
-            Charging ({{capacity_kwh | round(2)}} kWh{{ pct }})
+            Charging ({{capacity_kwh | round(2)}} kWh{{ pct }}{{ price }})
           {% endif %}
 
       # EV stop trigger: always 'on' or 'off', whatever words your sensor uses (v1.3.2). Before, it copied the state and
@@ -1986,6 +2034,13 @@ template:
           # HBC+ v1.3 (F9): what the load forecast did in the last Dynamic run (used, need_kwh, stored_kwh,
           # per_low_kwh, low_kept, low_dropped, or reason when it was skipped). See hbc_savings.yaml.
           load_forecast: "{{ trigger.event.data.load_forecast | default({'used': false}) }}"
+          # HBC+ v1.4: regular quarters added between cheap ones in the last Price run (used, added, added_total,
+          # cheap_short_kwh = what the cheap quarters alone fall short, short_kwh = what is still short, or reason).
+          regular_added: "{{ trigger.event.data.regular_added | default({'used': false}) }}"
+          # HBC+ v1.4: saving energy for the most expensive hours in the last Price run (used, saving = the current quarter
+          # saves, run, count, reserve_kwh, stored_kwh, until, next_use, or reason). Quarters that run something else than their
+          # price class have save: '<strategy>' in marks.
+          save_energy: "{{ trigger.event.data.save_energy | default({'used': false}) }}"
           # 2026-10-23: a fresh value on every update_energy_prices event, so HA always
           # writes a new state object. The 'Price intervals' apexcharts card (no
           # update_interval) then redraws straight away: on a tariff source change and on
@@ -1994,6 +2049,9 @@ template:
           updated: "{{ now().isoformat() }}"
 
   # Strategy dynamic | price data missing (HBC+ v1.0)
+  # v1.4: also on when the price list has run out (status 'expired'). HA keeps the last list and status when Node-RED
+  # stops or loses its connection, so 'ok' alone does not mean that there is a price for now. An empty list without
+  # 'no_data' (new install, Node-RED not set up yet) does not count.
   - binary_sensor:
       - name: "HBC price data missing"
         unique_id: hbc_price_data_missing
@@ -2001,9 +2059,12 @@ template:
         icon: mdi:cash-remove
         state: >
           {{ states('input_select.house_battery_strategy_dynamic_data_source') not in ['None', 'unknown', 'unavailable']
-             and state_attr('sensor.hbc_energy_prices_data', 'status') == 'no_data' }}
+             and (state_attr('sensor.hbc_energy_prices_data', 'status') == 'no_data'
+                  or 0 < as_timestamp(((state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | last | default({})).end | default(none), 0) <= as_timestamp(now())) }}
         attributes:
-          status: "{{ state_attr('sensor.hbc_energy_prices_data', 'status') or 'unknown' }}"
+          status: >-
+            {{ 'expired' if 0 < as_timestamp(((state_attr('sensor.hbc_energy_prices_data', 'marks') or []) | last | default({})).end | default(none), 0) <= as_timestamp(now())
+               else state_attr('sensor.hbc_energy_prices_data', 'status') or 'unknown' }}
           data_source: "{{ states('input_select.house_battery_strategy_dynamic_data_source') }}"
 
   # ---- hbc_strategy_arbiter ----
@@ -2054,6 +2115,96 @@ template:
           {{ e is none or e.state in ['unknown', 'unavailable', '']
              or (now() - e.last_reported).total_seconds() > 300 }}
 
+  # ---- hbc_flows (v1.4) ----
+  # Result of the last check or update of the HBC+ tabs in Node-RED (script.hbc_flows_check, _update, _restore).
+  # State: checking, ready (an update is possible), current, blocked (nothing was changed, 'message' says why),
+  # updating, updated, restoring, restored, failed, interrupted (Home Assistant restarted during an update).
+  - triggers:
+      - trigger: event
+        event_type: hbc_flows_status
+      - trigger: homeassistant
+        event: start
+    sensor:
+      - name: "HBC Node-RED tabs update"
+        unique_id: hbc_node_red_tabs_update
+        icon: mdi:sitemap-outline
+        state: >-
+          {%- set old = this.state | default('unknown') -%}
+          {{ trigger.event.data.state if trigger.platform == 'event'
+             else ('interrupted' if old in ['updating', 'restoring'] else 'unknown' if old in ['checking', 'ready', 'blocked'] else old) }}
+        attributes:
+          code: "{{ trigger.event.data.result.code | default('') if trigger.platform == 'event' else (this.attributes.code | default('')) }}"
+          message: "{{ trigger.event.data.result.message | default('') if trigger.platform == 'event' else (this.attributes.message | default('')) }}"
+          result: "{{ trigger.event.data.result | default({}) if trigger.platform == 'event' else (this.attributes.result | default({})) }}"
+          time: "{{ now().isoformat() if trigger.platform == 'event' else (this.attributes.time | default(none)) }}"
+          # Node-RED has the tabs of the original HBC and none of HBC+: {name: 'HBC v4.15.1', tabs: [...]}, otherwise {}.
+          # Those tabs report no version themselves. The dashboard uses this only while no HBC+ tab reports.
+          original: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- set r = d.result | default({}) if d else {} -%}
+            {%- if d and d.state in ['updated', 'current'] -%}{{ {} }}
+            {%- elif d and d.state in ['ready', 'restored'] -%}
+              {%- set back = d.state == 'restored' -%}
+              {%- set plus = r.to_version | default(none) if back else r.from_version | default(none) -%}
+              {{ {'name': (r.to_name if back else r.from_name) | default('HBC', true), 'tabs': r.hbc_tabs}
+                 if r.hbc_tabs | default([]) and not plus else {} }}
+            {%- else -%}{{ this.attributes.original | default({}) }}{%- endif -%}
+      # what 'Put the previous tabs back' would put back: a version, 'HBC v4.15.1' for the original HBC, or 'no'
+      - name: "HBC Node-RED tabs previous"
+        unique_id: hbc_node_red_tabs_previous
+        icon: mdi:backup-restore
+        state: >-
+          {%- set r = (trigger.event.data.result | default({})) if trigger.platform == 'event' else {} -%}
+          {{ ('' if (r.previous | string)[:3] == 'HBC' else 'v') ~ r.previous if r.previous | default(none) else 'no' if 'previous' in r else this.state | default('no') }}
+
+  # Versions of the files in packages/hbc_plus, read from the folder. Home Assistant loads package files only when it
+  # starts: after copying a new release this sensor is ahead of sensor.hbc_package_version until the restart.
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/5"
+    actions:
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: files
+        response_variable: answer
+      - variables:
+          out: >-
+            {%- set t = (answer.stdout | default('', true) | trim) if answer is defined and answer is mapping else '' -%}
+            {{ t | from_json if t[:1] == '{' else {} }}
+    sensor:
+      - name: "HBC package files"
+        unique_id: hbc_package_files
+        icon: mdi:folder-outline
+        state: "{{ out.version | default('unknown', true) }}"
+        attributes:
+          files: "{{ out.files | default({}) }}"
+          flows: "{{ out.flows | default(none) }}"
+  - binary_sensor:
+      - name: "HBC restart needed"
+        unique_id: hbc_restart_needed
+        icon: mdi:restart-alert
+        # only a package file that both sides know, with another version: a file or a version that is not known (yet),
+        # for example while Home Assistant starts, is no reason to restart
+        state: >-
+          {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+          {%- set new = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+          {%- set ns = namespace(n=0) -%}
+          {%- for k, v in have.items() if new.get(k, v) != v -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
+          {{ ns.n > 0 }}
+        attributes:
+          # the files that differ: 'hbc_prices.yaml v1.3.2 → v1.4.0'
+          parts: >-
+            {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+            {%- set new = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for k, v in have.items() if new.get(k, v) != v -%}
+              {%- set ns.l = ns.l + [k ~ '.yaml v' ~ v ~ ' → v' ~ new[k]] -%}
+            {%- endfor -%}
+            {{ ns.l }}
+
   # ---- hbc_notify ----
 ###########################################################################################################
 # VERSION
@@ -2103,6 +2254,53 @@ rest:
         json_attributes:
           - parts
 
+  # HBC+ v1.4: open problem reports and feature requests on GitHub, by the label that each form sets
+  # (.github/ISSUE_TEMPLATE). Shown in brackets behind the links under Info & guides on the Overview. Asked at Home
+  # Assistant start and every 6 hours; no account, token or personal data is sent. No answer: no number.
+  - resource: https://api.github.com/search/issues
+    params:
+      q: "repo:CodeRubbere/HASS-HBC-Plus is:issue is:open label:bug"
+      per_page: "1"
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC open problem reports"
+        unique_id: hbc_open_problem_reports
+        icon: mdi:bug-outline
+        value_template: "{{ value_json.total_count | default('unknown') if value_json is defined else 'unknown' }}"
+  - resource: https://api.github.com/search/issues
+    params:
+      q: "repo:CodeRubbere/HASS-HBC-Plus is:issue is:open label:enhancement"
+      per_page: "1"
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC open feature requests"
+        unique_id: hbc_open_feature_requests
+        icon: mdi:lightbulb-on-outline
+        value_template: "{{ value_json.total_count | default('unknown') if value_json is defined else 'unknown' }}"
+
+  # HBC+ v1.4: supporters on Ko-fi, from assets/ko-fi.json on GitHub (kept by hand). 'names' holds only the people who
+  # agreed to be listed; they are shown below the Ko-fi button under Info & guides. Asked at start and every 6 hours.
+  - resource: https://raw.githubusercontent.com/CodeRubbere/HASS-HBC-Plus/main/assets/ko-fi.json
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC supporters"
+        unique_id: hbc_supporters
+        icon: mdi:coffee-outline
+        value_template: "{{ value_json.supporters | default('unknown') if value_json is defined else 'unknown' }}"
+        json_attributes:
+          - names
+
 automation:
   # ---- hbc_control ----
 ###########################################################################################################
@@ -2110,7 +2308,7 @@ automation:
 ###########################################################################################################
 # Raised when the selected tariff source has delivered no valid prices for 30 minutes. Price then runs its
 # baseline strategy and Charge Deadline has no cheap windows. Cleared again as soon as prices are back.
-# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Settings view.
+# Notifications go through script.hbc_notify (hbc_control.yaml); set where they go on the Connections view.
   # HBC+ v1.3: fetch the release manifest as soon as a new release is seen (its URL contains the release tag).
   - id: hbc_release_manifest_refresh
     alias: "HBC+: fetch the release manifest after a new release"
@@ -2149,17 +2347,26 @@ automation:
                   notification_id: hbc_price_data
                   title: "HBC+: no energy prices"
                   message: >-
+                    {% if is_state_attr('binary_sensor.hbc_price_data_missing', 'status', 'expired') -%}
+                    The last prices expired more than 30 minutes ago and Node-RED sends no new ones. Check that Node-RED
+                    is running and connected to Home Assistant, and restart it if needed.
+                    {%- else -%}
                     The tariff source '{{ states('input_select.house_battery_strategy_dynamic_data_source') }}'
                     has delivered no valid prices for 30 minutes. Price runs its baseline strategy
                     ({{ states('input_select.house_battery_strategy_dynamic_default') }}) until prices are back.
                     Check the price integration, or pin the sensor in input_text.house_battery_strategy_dynamic_price_sensor.
+                    {%- endif %}
               - action: script.hbc_notify
                 continue_on_error: true
                 data:
                   title: "HBC+: no energy prices"
                   message: >-
+                    {% if is_state_attr('binary_sensor.hbc_price_data_missing', 'status', 'expired') -%}
+                    The last prices have expired and Node-RED sends no new ones. Check Node-RED.
+                    {%- else -%}
                     No valid prices from '{{ states('input_select.house_battery_strategy_dynamic_data_source') }}' for 30 min;
                     Price runs {{ states('input_select.house_battery_strategy_dynamic_default') }}.
+                    {%- endif %}
           - conditions:
               - condition: trigger
                 id: back
@@ -2190,7 +2397,7 @@ automation:
             data:
               level: warning
               logger: hbc.arbiter
-              message: "HBC+ MQTT request refused: Allow MQTT requests is off (Settings view)"
+              message: "HBC+ MQTT request refused: Allow MQTT requests is off (Connections view)"
           - action: mqtt.publish
             data:
               topic: hbc/arbiter/result
@@ -2231,6 +2438,51 @@ automation:
         data:
           topic: hbc/arbiter/result
           payload: "{{ trigger.event.data | to_json }}"
+
+  # ---- hbc_goal_reached (v1.4) ----
+  # 'Stop after reaching the goal' for Charge and Sell. Node-RED (node 'Decided' in both flows) fires hbc_goal_reached once
+  # the goal has been reached for 30 seconds with data from every battery, and again every 10 seconds until the strategy
+  # has changed. The strategy in 'Then switch to' is then written as an ordinary choice: the Strategy arbiter makes it the
+  # new base and the dashboard follows. Not while anything else decides: Price, Schedule, an external controller,
+  # Batterijplan, or a hold (calibration, Oscillation Guard, self-test, a flow of your own).
+  - id: hbc_goal_reached_stop
+    alias: "HBC+: stop Charge or Sell after reaching the goal"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: event
+        event_type: hbc_goal_reached
+    variables:
+      strategy: "{{ trigger.event.data.strategy | default('') }}"
+      next_strategy: >-
+        {{ states('input_select.house_battery_strategy_' ~ (strategy | lower) ~ '_goal_reached')
+           if strategy in ['Charge', 'Sell'] else '' }}
+      # nobody holds a strategy, and Charge or Sell is your own choice (the arbiter's base)
+      own_choice: >-
+        {%- set s = states('input_text.hbc_strategy_arbiter') -%}
+        {%- set j = s | from_json if s.startswith('{') else {} -%}
+        {%- set h = j.get('h') if j.get('h') is mapping else {} -%}
+        {%- set held = h.values() | select('mapping') | selectattr('a', 'eq', true) | list | count > 0 -%}
+        {{ not held and j.get('b') in [none, '', strategy] }}
+    conditions:
+      - "{{ strategy in ['Charge', 'Sell'] }}"
+      - "{{ is_state('input_boolean.house_battery_strategy_' ~ (strategy | lower) ~ '_stop_at_goal', 'on') }}"
+      - "{{ is_state('input_select.house_battery_strategy', strategy) }}"
+      - "{{ is_state('input_select.hbc_control_mode', 'Manual') and not is_state('switch.batterijplan_live', 'on') }}"
+      - "{{ own_choice }}"
+      - "{{ next_strategy in (state_attr('input_select.house_battery_strategy', 'options') or []) }}"
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.house_battery_strategy
+        data:
+          option: "{{ next_strategy }}"
+      - action: logbook.log
+        data:
+          name: HBC+
+          entity_id: input_select.house_battery_strategy
+          domain: input_select
+          message: "{{ strategy }} reached its goal and stopped; now {{ next_strategy }}"
 
   # ---- hbc_heartbeat ----
   - id: hbc_heartbeat_fallback
@@ -2498,6 +2750,7 @@ automation:
   # from the Start flow), and an MQTT message carries no Home Assistant context, so the activity details of the badge
   # always say 'No cause was recorded for this activity'. This entry sits right next to the change in the Activity
   # list: the counts, the last warning or error with its time, a version problem, and the fix hint.
+  # An entry is written once and never updated, so it says 'in the 10 minutes before this entry' (v1.4.1).
   - id: hbc_health_logbook
     alias: "HBC+: explain health changes in the logbook"
     mode: queued
@@ -2525,9 +2778,9 @@ automation:
             {%- set te = as_timestamp(a.get('last_error_at'), 0) -%}
             {%- set tw = as_timestamp(a.get('last_warning_at'), 0) -%}
             {%- if s == 'ok' -%}
-              ok{{ ' again' if was in ['warning', 'error'] }} · no errors or warnings in the last 10 minutes
+              ok{{ ' again' if was in ['warning', 'error'] }} · no errors or warnings in the 10 minutes before this entry
             {%- else -%}
-              {{ s }} · {{ e }} error{{ 's' if e != 1 }}, {{ w }} warning{{ 's' if w != 1 }} in the last 10 minutes
+              {{ s }} · {{ e }} error{{ 's' if e != 1 }}, {{ w }} warning{{ 's' if w != 1 }} in the 10 minutes before this entry
               {%- if e > 0 and a.get('last_error') %} · Last error{{ ' (' ~ te | timestamp_custom('%H:%M') ~ ')' if te }}: {{ a.get('last_error') | string | truncate(200) }}
               {%- elif a.get('last_warning') %} · Last warning{{ ' (' ~ tw | timestamp_custom('%H:%M') ~ ')' if tw }}: {{ a.get('last_warning') | string | truncate(200) }}
               {%- endif %}
@@ -2600,7 +2853,7 @@ automation:
                 Your grid operator is Fluvius, so HBC+ now keeps the import of every 15-minute quarter within
                 {{ states('input_number.house_battery_control_power_limit_import') | int(0) }} W on average
                 (capacity tariff). Short peaks pass when the quarter can absorb them. Switch back on the
-                Phase guard view: Limit type, Instant.
+                Peak shaving view: Limit type, Instant.
       - action: input_text.set_value
         target:
           entity_id: input_text.house_battery_captar_default_for
@@ -2808,6 +3061,9 @@ recorder:
       - sensor.hbc_phase_l1_grid_load
       - sensor.hbc_phase_l2_grid_load
       - sensor.hbc_phase_l3_grid_load
+      - sensor.hbc_phase_l1_circuit_power
+      - sensor.hbc_phase_l2_circuit_power
+      - sensor.hbc_phase_l3_circuit_power
       - sensor.hbc_phase_l1_circuit_load
       - sensor.hbc_phase_l2_circuit_load
       - sensor.hbc_phase_l3_circuit_load
@@ -2839,6 +3095,8 @@ recorder:
       # --- Version check (hbc_control.yaml): display-only; sensor.hbc_apps changes every minute (report age) ---
       - sensor.hbc_marketplace
       - sensor.hbc_apps
+      - sensor.hbc_node_red_tabs_update
+      - sensor.hbc_node_red_tabs_previous
       # CAPTAR quarter budget (hbc_control.yaml): changes every 10 s, only 'last quarter' is kept in history
       - sensor.hbc_captar_allowed_power
       - sensor.hbc_captar_quarter_used
@@ -2874,7 +3132,285 @@ recorder:
       # Recording both would just double the rows.
       - input_number.house_battery_deadline_*_power
 
+shell_command:
+  # ---- hbc_flows (v1.4) ----
+  # Reads or replaces the HBC+ tabs in Node-RED: see hbc_update_flows.py. Used by the scripts hbc_flows_* below.
+  # Only the known commands get through, of the revision only letters and digits, of the version only digits and dots.
+  # Is the script not there (packages in another folder)? Then 'files', which runs every 5 minutes, ends without an error
+  # in the log; the buttons still report it.
+  hbc_flows: >-
+    sh -c 'f=/config/packages/hbc_plus/hbc_update_flows.py;
+    if [ -f "$f" ]; then exec python3 "$f" "$@"; fi;
+    echo "$f not found" >&2; [ "$1" = files ]' hbc_flows
+    {{ 'update --rev ' ~ (rev | default('') | string | regex_replace('[^A-Za-z0-9]', '') or 'none')
+         ~ ' --to ' ~ (to | default('') | string | regex_replace('[^0-9.]', '') or 'none') if command | default('') == 'update'
+       else 'files' if command | default('') == 'files'
+       else 'restore' if command | default('') == 'restore'
+       else 'restore --failed' if command | default('') == 'restore_failed' else 'check' }}
+
 script:
+  # ---- hbc_flows (v1.4) ----
+###########################################################################################################
+# HBC+ v1.4 - replace the HBC+ tabs in Node-RED from Home Assistant (Node-RED app only)
+#
+# The buttons are on the Setup view. hbc_flows_check only reads. hbc_flows_update makes a backup in
+# /config/hbc_plus_backup, replaces the tabs in one request and then waits until the new tabs report themselves
+# (sensor.hbc_health) and the control loop runs (heartbeat). When that does not happen within 2.5 minutes, it stops
+# the batteries and puts the previous tabs back. When that does not work either, the heartbeat fallback above
+# hands the batteries to their firmware, as always when Node-RED stops.
+# The outcome is in sensor.hbc_node_red_tabs_update.
+###########################################################################################################
+  hbc_flows_check:
+    alias: "HBC+: check the Node-RED tabs"
+    description: "Reads the flows of the Node-RED app and says whether the HBC+ tabs can be replaced. Changes nothing."
+    icon: mdi:sitemap-outline
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ is_state('script.hbc_flows_update', 'off') and is_state('script.hbc_flows_restore', 'off') }}"
+      - event: hbc_flows_status
+        event_data:
+          state: checking
+      - variables:
+          answer: {}
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: check
+        response_variable: answer
+      - variables:
+          out: &hbc_flows_out >-
+            {%- set t = (answer.stdout | default('', true) | trim) if answer is defined and answer is mapping else '' -%}
+            {{ t | from_json if t[:1] == '{' else
+               {'ok': false, 'code': 'no_script', 'changed': 'unknown',
+                'message': 'hbc_update_flows.py gave no answer. Is the whole folder packages/hbc_plus of this release in /config/packages? The Home Assistant log has the details.'} }}
+      # new package files in the folder that Home Assistant did not load yet: restart first, then the flows
+      - if: >-
+          {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+          {%- set new = out.files | default({}) -%}
+          {%- set ns = namespace(n=0) -%}
+          {%- for k, v in have.items() if new.get(k, v) != v -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
+          {{ out.ok and ns.n > 0 }}
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result:
+                ok: false
+                code: restart
+                changed: "no"
+                message: "The new package files are in the folder, but Home Assistant did not load them yet. Restart Home Assistant first."
+          - stop: "Restart Home Assistant first"
+      - event: hbc_flows_status
+        event_data:
+          state: "{{ 'blocked' if not out.ok else 'current' if out.code == 'current' else 'ready' }}"
+          result: "{{ out }}"
+
+  hbc_flows_update:
+    alias: "HBC+: update the Node-RED tabs"
+    description: "Replaces the HBC+ tabs in Node-RED, and those of the original HBC, with those of this release, after script.hbc_flows_check. Makes a backup first, checks the result and puts the previous tabs back when it does not work."
+    icon: mdi:sitemap
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ is_state('sensor.hbc_node_red_tabs_update', 'ready') and is_state('script.hbc_flows_restore', 'off') }}"
+      - variables:
+          plan: "{{ state_attr('sensor.hbc_node_red_tabs_update', 'result') }}"
+          answer: {}
+          # only ask for a running control loop when it ran before the update
+          beat: &hbc_flows_beat >-
+            {{ is_state('input_select.hbc_master_mode', 'Full control') and is_state('binary_sensor.hbc_heartbeat_stale', 'off') }}
+      - &hbc_flows_selftest
+        if: "{{ is_state('script.hbc_selftest_run', 'on') }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result:
+                ok: false
+                code: selftest
+                changed: "no"
+                message: "The self-test is running. Nothing was changed. Try again when it is done."
+          - stop: "The self-test is running"
+      - event: hbc_flows_status
+        event_data:
+          state: updating
+          result: "{{ plan }}"
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: update
+          rev: "{{ plan.rev }}"
+          to: "{{ plan.to_version }}"
+        response_variable: answer
+      - variables:
+          out: *hbc_flows_out
+          t0: "{{ now().timestamp() }}"   # a heartbeat after this comes from the tabs just sent
+      - if: "{{ not out.ok and out.changed == 'no' }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result: "{{ out }}"
+          - stop: "Nothing was changed"
+      # the new tabs report their version within 30 seconds, the control loop sends a heartbeat at most once a minute
+      - wait_template: >-
+          {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {%- set run = states.sensor.hbc_last_run -%}
+          {{ h.items() | selectattr('0', 'in', plan.expect) | selectattr('1', 'eq', plan.to_version) | list | count == plan.expect | count
+             and not state_attr('sensor.hbc_health', 'duplicate_tabs')
+             and (not beat or (run is not none and run.last_changed.timestamp() > t0)) }}
+        timeout: "00:02:30"
+        continue_on_timeout: true
+      - if: "{{ wait.completed }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: updated
+              result: "{{ dict(dict(plan, previous=plan.from_name), **out) }}"
+          - action: logbook.log
+            data:
+              name: HBC+ Node-RED tabs
+              message: "updated from {{ 'v' if plan.from_version }}{{ plan.from_name }} to v{{ plan.to_version }}{{ ', tabs of the original HBC removed' if plan.hbc_tabs }}"
+          - stop: "Updated"
+      # it did not work: stop the batteries (they keep their last command otherwise) and put the previous tabs back
+      - event: hbc_flows_status
+        event_data:
+          state: restoring
+          result: "{{ dict(plan, **out) }}"
+      - &hbc_flows_stop_batteries
+        if: "{{ is_state('input_select.hbc_master_mode', 'Full control') and states('input_number.house_battery_count') | int(0) > 0 }}"
+        then:
+          # v2.0: through the driver, so every battery type stops in its own way
+          - action: script.hbc_battery_command
+            continue_on_error: true
+            data:
+              slots: >-
+                {%- set ns = namespace(l=[]) -%}
+                {%- for i in range(1, 7) if states('input_select.hbc_b' ~ i ~ '_type') not in ['Measure only', 'Not used', 'unknown', 'unavailable'] -%}
+                  {%- set ns.l = ns.l + [i] -%}
+                {%- endfor -%}
+                {{ ns.l }}
+              mode: stop
+      # empty again: when the command below gives no answer, the one of the update must not count
+      - variables:
+          answer: {}
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: restore_failed
+        response_variable: answer
+      - variables:
+          out: *hbc_flows_out
+          t1: "{{ now().timestamp() }}"
+      # only tabs of the original HBC are back: those report nothing, so the last report of the HBC+ tabs has to go
+      - &hbc_flows_clear_report
+        if: "{{ out.ok and out.hbc_tabs | default([]) | count > 0 and out.expect | default([]) | count == 0 }}"
+        then:
+          - action: mqtt.publish
+            continue_on_error: true
+            data:
+              topic: hbc/health
+              payload: '{"status": "unknown"}'
+              retain: true
+      - wait_template: >-
+          {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {%- set run = states.sensor.hbc_last_run -%}
+          {#- tabs before v1.3 do not report a version, and those of v1.3.0 are named 'v1.3' -#}
+          {%- set old = plan.from_version | default('', true) -%}
+          {{ (run is not none and run.last_changed.timestamp() > t1) if beat
+             else version(old or '0') < '1.3' or h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'match', old) | list | count > 0 }}
+        timeout: "00:02:30"
+        continue_on_timeout: true
+      - variables:
+          back: "{{ out.ok and wait.completed }}"
+          text: >-
+            The new HBC+ tabs did not start working within 2.5 minutes.
+            {{ 'The previous tabs are back and work.' if back
+               else 'The previous tabs are back, but do not report themselves yet. Open Node-RED and look at its log.' if out.ok
+               else 'Putting the previous tabs back failed too: ' ~ out.message ~ ' Open Node-RED and replace the tabs by hand. The backup is in /config/hbc_plus_backup.' }}
+      - event: hbc_flows_status
+        event_data:
+          state: "{{ 'restored' if back else 'failed' }}"
+          result: "{{ dict(plan, **dict(out, code='rolled_back' if back else 'failed', message=text)) }}"
+      - action: persistent_notification.create
+        data:
+          notification_id: hbc_flows
+          title: "HBC+: the Node-RED tabs were not updated"
+          message: "{{ text }}"
+      - action: script.hbc_notify
+        continue_on_error: true
+        data:
+          title: "HBC+: the Node-RED tabs were not updated"
+          message: "{{ text }}"
+
+  hbc_flows_restore:
+    alias: "HBC+: put the previous Node-RED tabs back"
+    description: "Replaces the HBC+ tabs in Node-RED with those of the last backup. Other tabs stay as they are now."
+    icon: mdi:backup-restore
+    mode: single
+    sequence:
+      - condition: template
+        value_template: "{{ is_state('script.hbc_flows_update', 'off') }}"
+      - *hbc_flows_selftest
+      - variables:
+          answer: {}
+          beat: *hbc_flows_beat
+      - event: hbc_flows_status
+        event_data:
+          state: restoring
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: restore
+        response_variable: answer
+      - variables:
+          out: *hbc_flows_out
+          t0: "{{ now().timestamp() }}"   # a heartbeat after this comes from the tabs just sent
+          # tabs of the original HBC send no heartbeat: with only those back there is nothing to wait for
+          beat: "{{ beat and out.expect | default([]) | count > 0 }}"
+      - if: "{{ not out.ok and out.changed == 'no' }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result: "{{ out }}"
+          - stop: "Nothing was changed"
+      - *hbc_flows_clear_report
+      - wait_template: >-
+          {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
+          {%- set run = states.sensor.hbc_last_run -%}
+          {#- tabs before v1.3 do not report a version, and those of v1.3.0 are named 'v1.3' -#}
+          {%- set old = out.to_version | default('', true) -%}
+          {{ (run is not none and run.last_changed.timestamp() > t0) if beat
+             else version(old or '0') < '1.3' or h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'match', old) | list | count > 0 }}
+        timeout: "00:02:30"
+        continue_on_timeout: true
+      - if: "{{ wait.completed }}"
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: restored
+              result: "{{ out }}"
+        else:
+          - *hbc_flows_stop_batteries
+          - variables:
+              text: "The previous HBC+ tabs did not start working within 2.5 minutes. {{ 'The batteries are stopped. ' if is_state('input_select.hbc_master_mode', 'Full control') }}Open Node-RED and look at its log. The backups are in /config/hbc_plus_backup."
+          - event: hbc_flows_status
+            event_data:
+              state: failed
+              result: "{{ dict(out, ok=false, code='failed', message=text) }}"
+          - action: persistent_notification.create
+            data:
+              notification_id: hbc_flows
+              title: "HBC+: the previous Node-RED tabs do not work"
+              message: "{{ text }}"
+          - action: script.hbc_notify
+            continue_on_error: true
+            data:
+              title: "HBC+: the previous Node-RED tabs do not work"
+              message: "{{ text }}"
+
   # ---- hbc_strategy_arbiter ----
 ###########################################################################################################
 # HBC+ v1.3 - strategy requests from Home Assistant
@@ -3231,8 +3767,9 @@ mqtt:
       unique_id: hbc_health
       state_topic: hbc/health
       # v1.3.2: the message is retained, so without this the last status stayed when Node-RED stopped. HBC+ sends it at
-      # least every 5 minutes; after 15 minutes without one the sensor is unavailable.
-      expire_after: 900
+      # least every minute (v1.4, was 5 minutes); after 2.5 minutes without one (was 15) the sensor is unavailable, and the
+      # Node-RED log tile on the dashboard says 'not running'. Needs the v1.4 Start flow, which sends it that often.
+      expire_after: 150
       value_template: "{{ value_json.status | default('unknown') }}"
       json_attributes_topic: hbc/health
       icon: mdi:stethoscope

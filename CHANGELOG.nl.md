@@ -69,11 +69,19 @@ v1.3* in de gebruikershandleiding; een migratiescript neemt je instellingen over
   inhoud, de instellingen van het model en de kwartieren waarin ze verschillen (`sensor.hbc_replay_day`).
 
 ### Gewijzigd
-- **Dashboard: vijf tabbladen, vijf subweergaven** — *Info en handleidingen*, *Kalibratie en fasetest* (nieuwe view `battery-tests`),
-  *Historie*, *PID-regeling* en *Logging* zijn subweergaven met een pijl terug, die je opent met de badge op het Overzicht of vanaf
-  *Batterijen*, *Besparing* en *Instellingen* (*Geavanceerd*). Ze tonen alleen de badges *Gezondheid* en *Controller* (Logging ook
-  *Live*). *Batterijen* heeft een nieuw statusvak voor kalibratie en fasetest. De bestaande adressen blijven gelijk.
-  `input_boolean.hbc_show_info` is weg: *Info en handleidingen* is één view in plaats van een blok op vier plekken.
+- **Dashboard: de indeling van v1.4.1** — één Overzicht; *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Installatie*,
+  *Koppelingen*, *Tarief & prijsbewaking*, *PID-regeling* en *Node-RED log* zijn subweergaven, die je opent met de tegels onder
+  *Instellingen & details*. *Historie* open je vanaf *Besparing*. De badge *Info en handleidingen* toont de handleidingen weer op het
+  Overzicht (`input_boolean.hbc_show_info`). De batterijkaarten houden wat nieuw is in v2.0: het type in de kop, *Batterijtype* en
+  *Type toepassen*, de instellingen per type en de slijtagekosten.
+- **Overgenomen uit v1.4.0 en v1.4.1** — *Controleer Node-RED-tabbladen*, *Werk Node-RED-tabbladen bij* en *Zet de vorige tabbladen
+  terug* op *Installatie* (`script.hbc_flows_check` / `_update` / `_restore`, `hbc_update_flows.py`; vóór een update krijgt elke
+  batterij die HBC+ aanstuurt een stop), met *Herstart Home Assistant* als nieuwe packagebestanden nog niet geladen zijn; Price:
+  extra kwartieren als dat nodig is en energie sparen voor dure uren (de replay rekent deze twee nog niet mee); Charge en Sell:
+  stoppen na het bereiken van het doel; een eigen automaat per batterij (`input_boolean.hbc_bN_separate_breaker`,
+  `input_number.hbc_bN_breaker_w`); de gemiddelde prijs van de energie in de batterijen; fouten en waarschuwingen op *Node-RED log*;
+  de waarschuwing voor dubbele Node-RED-tabbladen; UI eXtension naast card-mod; rustiger regelen na een time-out; *Charge* schommelt
+  niet meer rond zijn doel.
 - **Nederlandse teksten in gewonere taal** — labels en uitleg op het Nederlandse dashboard, en de termen in de Nederlandse
   handleidingen. Onder meer *Minimum spread* heet nu *Minimaal prijsverschil*, *Netzekering per fase* *Hoofdzekering per fase*,
   *Venster vanaf* *Laden vanaf* en *Netvermogensgrens afname* *Maximale afname*. De meldingen van de fasebewaking en de tijdsduur
