@@ -20,7 +20,8 @@ What it changes:
   dashboard  the dash constants (header, version card, update card, Versions table), the version in the
              Overview heading 'Status & control (vX.Y.Z)', and the numbers in
              the visibility conditions of the version card and the update card (incl. the
-             'exactly this release' range above: N-1 / below: N+1)
+             'exactly this release' range above: N-1 / below: N+1), and in Info & guides the links
+             'Release Notes vX.Y' and 'Change log vX.Y.Z'
   manifest   versions.json, written from all of the above
 
 --released YYYY-MM-DD (release day, for the release in versions.json): the README 'Current version' line
@@ -41,7 +42,7 @@ TAB_REF_FILES = ['README.md', 'README.nl.md', 'node-red/README.md', 'docs/user-g
                  'dashboards/hbc_plus.yaml', 'dashboards/hbc_plus.nl.yaml']
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hbc_versions import (planned_leftovers, release_rules, manifest, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, FLOWS_COPY, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
+from hbc_versions import (planned_leftovers, release_rules, manifest, CHANGELOG_RE, NOTES_RE, NOTES_URL_RE, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, FLOWS_COPY, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
                           dump_flows, flow_files, full_num, load_flows, manifest_text, mm, num, package_names,
                           package_path, package_re, read, strings, tab_labels, write)
 
@@ -170,6 +171,9 @@ def main():
             s = CARD_RANGE_RE.sub(lambda m: m.group(1) + str(num(new) - 1) + m.group(3) + str(num(new) + 1), s)
             s = DASH_NUM_RE.sub(lambda m: m.group(1) + str(full_num(new)), s)
             s = HEADING_RE.sub(lambda m: m.group(1) + new + m.group(3), s)
+            s = CHANGELOG_RE.sub(lambda m: m.group(1) + new + m.group(3), s)
+            s = NOTES_RE.sub(lambda m: m.group(1) + mm(new) + m.group(3), s)
+            s = NOTES_URL_RE.sub(lambda m: m.group(1) + mm(new) + m.group(3), s)
             write(p, s)
             changed.append('dashboards/' + d)
     write(os.path.join(root, 'versions.json'), manifest_text(root))

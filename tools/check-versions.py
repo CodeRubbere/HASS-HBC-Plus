@@ -80,6 +80,8 @@ def check(root, tag=None):
             if k.startswith('release range') and x != (num(dash) - 1, num(dash) + 1):
                 errors.append(f'dashboard: {k} = above {x[0]} / below {x[1]}, should be '
                               f'above {num(dash) - 1} / below {num(dash) + 1}')
+            if k.startswith('notes link') and x != mm(dash):
+                errors.append(f'dashboard: {k} = {x}, should be {mm(dash)}')
             if k.startswith('update card') and x != full_num(dash):
                 errors.append(f'dashboard: {k} = {x}, should be {full_num(dash)}')
     # across parts

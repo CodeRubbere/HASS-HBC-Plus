@@ -83,6 +83,10 @@ CARD_RANGE_RE = re.compile(r'(entity: sensor\.hbc_release_number\n\s+above: )(\d
 HEADING_RE = re.compile(r'(heading: Status & (?:control|bediening) \(v)(' + VER + r')((?: - [^)\n]+)?\)\n)')   # optional ' - RC3' while in development
 SUFFIX_RE = re.compile(r'heading: Status & (?:control|bediening) \(v' + VER + r'( - [^)\n]+)\)')
 ANY_HEADING_RE = re.compile(r'(heading: Status & (?:control|bediening)\b[^\n]*)')   # every version heading, read or not
+# Info & guides: 'Release Notes vX.Y' with its link, and 'Change log vX.Y.Z' (NL: 'Changelog vX.Y.Z')
+NOTES_RE = re.compile(r'(heading: Release [Nn]otes v)(\d+\.\d+)(\n)')
+NOTES_URL_RE = re.compile(r'(url_path: \S+/docs/release-notes/v)(\d+\.\d+)((?:\.nl)?\.md\n)')
+CHANGELOG_RE = re.compile(r'(heading: Change ?log v)(' + VER + r')(\n)')
 DASHBOARDS = ['hbc_plus.yaml', 'hbc_plus.nl.yaml']   # English and Dutch dashboard: same version numbers
 DASH_NUM_RE = re.compile(r'(entity: sensor\.hbc_release_dashboard_number\n\s+above: )(\d+)')
 
@@ -151,6 +155,11 @@ def collect(root):
             out['dashboard'][f'update card number{t} #{i + 1}'] = int(m.group(2))
         for i, m in enumerate(HEADING_RE.finditer(s)):
             out['dashboard'][f'dash heading{t} #{i + 1}'] = m.group(2)
+        for i, m in enumerate(CHANGELOG_RE.finditer(s)):
+            out['dashboard'][f'dash changelog link{t} #{i + 1}'] = m.group(2)
+        for rx, what in ((NOTES_RE, 'text'), (NOTES_URL_RE, 'url')):
+            for i, m in enumerate(rx.finditer(s)):
+                out['dashboard'][f'notes link {what}{t} #{i + 1}'] = m.group(2)
         # v1.3: a heading HEADING_RE cannot read would otherwise be skipped silently; a development suffix such as
         # ' - RC3' is read (and only refused when tagging, see check-versions.py --tag)
         out.setdefault('bad_headings', []).extend(

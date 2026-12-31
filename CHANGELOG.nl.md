@@ -9,6 +9,8 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 ### Toegevoegd
 - **Link naar *HBC+ voor beginners*** — in *Info en handleidingen* op het Overzicht, onder *Gebruikershandleiding*. De handleidingen
   *voor dummies* heten nu *HBC+ voor beginners* / *HBC+ for beginners*.
+- **Links naar de release notes en de changelog** — *Release notes v1.4* en *Changelog v1.4.1* in *Info en handleidingen* op het
+  Overzicht, onder *Gebruikershandleiding* en *HBC+ voor beginners*.
 
 ### Opgelost
 - **Charge slingerde rond het laaddoel** — met *Daarna overschakelen naar* op *Self-consumption* of *Zero import* bleven de batterijen
