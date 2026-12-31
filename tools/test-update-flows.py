@@ -33,6 +33,9 @@ with open(RELEASE, encoding='utf-8') as f:
     REL = json.load(f)
 TYPES = sorted({n['type'] for n in REL} - {'tab', 'group', 'junction', 'global-config'})
 VERSION = next(n['label'] for n in REL if n['type'] == 'tab').rsplit(' v', 1)[1]
+# the package files can be newer than the flows: a patch release only replaces what changed (v1.4.2)
+with open(os.path.join(os.path.dirname(SCRIPT), 'hbc_control.yaml'), encoding='utf-8') as _f:
+    CONTROL_VERSION = re.search(r'unique_id: hbc_version_hbc_control\n.*\n\s*state: "([\d.]+)"', _f.read()).group(1)
 
 
 def rev(flows):
@@ -152,7 +155,8 @@ class Test(unittest.TestCase):
 
     def test_files_in_the_folder(self):
         out = self.run_it('files')
-        self.assertEqual((out['code'], out['version'], out['flows'], len(out['files'])), ('files', VERSION, VERSION, 6))
+        self.assertEqual((out['code'], out['version'], out['flows'], len(out['files'])), ('files', max(out['files'].values(), key=lambda v: [int(x) for x in v.split('.')]), VERSION, 6))
+        self.assertEqual(out['files']['hbc_control'], CONTROL_VERSION)
         self.assertEqual(self.run_it('check')['files'], out['files'])
         self.assertEqual(self.nr.posts, [])
 
@@ -163,12 +167,12 @@ class Test(unittest.TestCase):
                 if name.endswith(('.yaml', '.py', '.json')):
                     shutil.copy(os.path.join(src, name), d)
             with open(os.path.join(d, 'hbc_control.yaml'), encoding='utf-8') as f:
-                old = f.read().replace(f'state: "{VERSION}"', 'state: "1.3.2"')
+                old = f.read().replace(f'state: "{CONTROL_VERSION}"', 'state: "1.3.2"')
             with open(os.path.join(d, 'hbc_control_old.yaml'), 'w', encoding='utf-8') as f:
                 f.write(old)
             out = json.loads(subprocess.run([sys.executable, os.path.join(d, os.path.basename(SCRIPT)), 'files'],
                                             capture_output=True, text=True, check=True).stdout)
-            self.assertEqual(out['files']['hbc_control'], VERSION)
+            self.assertEqual(out['files']['hbc_control'], CONTROL_VERSION)
 
     def test_what_the_editor_changes_does_not_count(self):
         self.nr.flows = copy.deepcopy(REL) + copy.deepcopy(OWN)

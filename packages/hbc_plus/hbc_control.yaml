@@ -192,6 +192,11 @@ input_boolean:
     name: Save energy for expensive hours
     icon: mdi:battery-lock
 
+  # v1.4.2: on once automation hbc_discharging_cutoff_defaults has run. No 'initial', so it runs once per installation.
+  hbc_discharging_cutoff_defaults_set:
+    name: Discharging cutoff defaults set
+    icon: mdi:battery-check-outline
+
   # ---- hbc_import_limit_ratchet ----
   house_battery_control_power_limit_import_follow_peak:
     name: Follow month peak
@@ -669,6 +674,9 @@ input_number:
     mode: box
 
   # SoC limits
+  # v1.4.2: the discharging cutoff goes down to 0 % for batteries that may be used completely. Marstek advises 11 %.
+  # No 'initial': your choice is kept across restarts. A new helper starts at its minimum, so automation
+  # hbc_discharging_cutoff_defaults sets 11 % once.
   marstek_m1_charging_cutoff_capacity:
     name: "Marstek M1 Charging Cutoff Capacity"
     min: 80
@@ -681,7 +689,7 @@ input_number:
 
   marstek_m1_discharging_cutoff_capacity:
     name: "Marstek M1 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -700,7 +708,7 @@ input_number:
 
   marstek_m2_discharging_cutoff_capacity:
     name: "Marstek M2 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -719,7 +727,7 @@ input_number:
 
   marstek_m3_discharging_cutoff_capacity:
     name: "Marstek M3 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -738,7 +746,7 @@ input_number:
 
   marstek_m4_discharging_cutoff_capacity:
     name: "Marstek M4 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -757,7 +765,7 @@ input_number:
 
   marstek_m5_discharging_cutoff_capacity:
     name: "Marstek M5 Discharging Cutoff Capacity"
-    min: 12
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -776,7 +784,7 @@ input_number:
 
   marstek_m6_discharging_cutoff_capacity:
     name: "Marstek M6 Discharging Cutoff Capacity"
-    min: 12
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -1117,7 +1125,7 @@ template:
       - name: "HBC version hbc_control"
         unique_id: hbc_version_hbc_control
         icon: mdi:tag-outline
-        state: "1.4.1"
+        state: "1.4.2"
 
   # Summary: the NEWEST HBC+ version found in the packages (sensor.hbc_version_*) and the flows
   # (sensor.hbc_health, attribute flows_version). A minor release replaces every part; a patch release only
@@ -1478,7 +1486,7 @@ template:
         icon: mdi:clock-outline
         state: "{{ now().strftime('%H:%M') }}"
 
-  # Sensor that calculates how long the batteries can still discharge, keeping in mind that batteries should not go below 11%
+  # Sensor that calculates how long the batteries can still discharge, down to the discharging cutoff of each battery
   - sensor:
       # Total power delivered by all batteries
       # HBC+ v1.3 (2026-12-15): AC side (what the batteries draw from / give to the house), no longer the DC side
@@ -2260,6 +2268,35 @@ automation:
         data:
           topic: hbc/arbiter/result
           payload: "{{ trigger.event.data | to_json }}"
+
+  # ---- hbc_discharging_cutoff (v1.4.2) ----
+  # The discharging cutoffs can go down to 0 %, and a new helper starts at its minimum. A new installation therefore gets
+  # 11 % (Marstek's advice) once, at the first start. Cutoffs of 11 % or higher stay as they are, and after this first run
+  # every value you choose is kept. Only the switch hbc_discharging_cutoff_defaults_set remembers that it has run.
+  - id: hbc_discharging_cutoff_defaults
+    alias: "HBC+: discharging cutoff 11 % on first start"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hbc_discharging_cutoff_defaults_set
+        state: "off"
+    actions:
+      - repeat:
+          for_each: [1, 2, 3, 4, 5, 6]
+          sequence:
+            - if: "{{ states('input_number.marstek_m' ~ repeat.item ~ '_discharging_cutoff_capacity') | float(11) < 11 }}"
+              then:
+                - action: input_number.set_value
+                  target:
+                    entity_id: "input_number.marstek_m{{ repeat.item }}_discharging_cutoff_capacity"
+                  data:
+                    value: 11
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.hbc_discharging_cutoff_defaults_set
 
   # ---- hbc_goal_reached (v1.4) ----
   # 'Stop after reaching the goal' for Charge and Sell. Node-RED (node 'Decided' in both flows) fires hbc_goal_reached once

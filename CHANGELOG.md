@@ -3,13 +3,34 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.4.2] – planned (no date yet)
+
+A small release: the dashboard and `hbc_control.yaml` change.
+
+### Added
+- **Energy overview** — a new view with three charts, opened with a tile under *Settings & details*. Above the zero line: grid import,
+  battery discharge and solar. Below it: grid export and battery charge. Home use is purple. The totals in kWh are above and below each
+  chart, solar export included.
+  - *Power in a day, in W*: per 5 minutes, for today or a day you choose with the arrows or the calendar (needs apexcharts-card 3.0
+    or newer). Days older than about 10 days show the average per hour.
+  - *Last 30 days, kWh per day* and *Last 12 months, kWh per month*: one bar per day or per month.
+  - It reads the statistics Home Assistant already keeps, so earlier days show too, back to the first day HBC+ measured.
+- **Links to the release notes and the changelog** — *Release Notes v1.4* and *Change log v1.4.2* in *Info & guides* on the Overview,
+  below *User guide* and *HBC+ for beginners*.
+
+### Changed
+- **Discharging down to 0 %** — *Stop discharging at* (Batteries view, per battery) now goes from 0 to 80 % instead of from 11 %, for
+  batteries that may be used completely. For Marstek the advice stays 11 %. Your setting does not change with the update, and a new
+  installation still starts at 11 %. Did you lower the minimum in `hbc_control.yaml` yourself? Then a value below 11 % goes back to
+  11 % once, at the first start: set it again on the dashboard.
+- **Warning for a low discharge limit** — with *Stop discharging at* below 11 %, the Batteries view warns under the settings of that
+  battery that discharging below 10 % might damage the battery or shorten its lifetime. Your setting stays as you chose it.
+
 ## [1.4.1] – 31 December 2026
 
 ### Added
 - **Link to *HBC+ for beginners*** — in *Info & guides* on the Overview, under *User guide*. The *for dummies* guides are now called
   *HBC+ for beginners* / *HBC+ voor beginners*.
-- **Links to the release notes and the changelog** — *Release Notes v1.4* and *Change log v1.4.1* in *Info & guides* on the Overview,
-  below *User guide* and *HBC+ for beginners*.
 
 ### Fixed
 - **Charge oscillated around its goal** — with *Then switch to* on *Self-consumption* or *Zero import*, the batteries kept flipping

@@ -238,6 +238,7 @@ Alle details: [Overstappen van HBC](installatie.nl.md#overstappen-van-hbc).
 | **Fasebewaking** | Elke fase tegenover zijn zekering, en de zelftest |
 | **Peak shaving** | De netgrenzen, bijvoorbeeld voor een capaciteitstarief |
 | **Besparing** | Wat de batterijen je opleverden: vandaag, deze maand, dit jaar, en wat de energie erin heeft gekost |
+| **Energieoverzicht** (op het Overzicht, onder *Instellingen & details*) | Waar je energie vandaan komt en waar die heen gaat: net, batterijen, zon en thuisverbruik, door een dag heen, per dag en per maand |
 | **Installatie** | De installatiechecklist, versies en de installatiecontrole |
 | **Koppelingen** | EV-stoptrigger, MQTT-aanvragen en meldingen |
 | **Tarief & prijsbewaking** (de tegel *Tariefbron*) | Waar HBC+ zijn prijzen vandaan haalt, en wat de batterijen doen bij negatieve prijzen |

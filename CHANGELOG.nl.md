@@ -4,13 +4,36 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.4.2] – gepland (nog geen datum)
+
+Een kleine release: het dashboard en `hbc_control.yaml` veranderen.
+
+### Toegevoegd
+- **Energieoverzicht** — een nieuwe weergave met drie grafieken, die je opent met een tegel onder *Instellingen & details*. Boven de
+  nullijn: afname, batterijen ontladen en zon. Eronder: teruglevering en batterijen laden. Thuisverbruik is paars. De totalen in kWh
+  staan boven en onder elke grafiek, ook van de zon die je teruglevert.
+  - *Vermogen op een dag, in W*: per 5 minuten, voor vandaag of een dag die je kiest met de pijlen of de kalender (daarvoor is
+    apexcharts-card 3.0 of nieuwer nodig). Dagen ouder dan ongeveer 10 dagen tonen het gemiddelde per uur.
+  - *Laatste 30 dagen, kWh per dag* en *Laatste 12 maanden, kWh per maand*: één staaf per dag of per maand.
+  - De weergave leest de statistieken die Home Assistant al bijhoudt, dus ook eerdere dagen staan erin, tot de eerste dag die HBC+
+    heeft gemeten.
+- **Links naar de release notes en de changelog** — *Release notes v1.4* en *Changelog v1.4.2* in *Info en handleidingen* op het
+  Overzicht, onder *Gebruikershandleiding* en *HBC+ voor beginners*.
+
+### Gewijzigd
+- **Ontladen tot 0 %** — *Stoppen met ontladen bij* (weergave Batterijen, per batterij) gaat nu van 0 tot 80 % in plaats van vanaf
+  11 %, voor batterijen die je helemaal mag gebruiken. Voor Marstek blijft het advies 11 %. Je instelling verandert niet door de
+  update, en een nieuwe installatie begint nog steeds op 11 %. Had je het minimum in `hbc_control.yaml` zelf verlaagd? Dan gaat een
+  waarde onder 11 % bij de eerste start één keer terug naar 11 %: stel hem opnieuw in op het dashboard.
+- **Waarschuwing bij een lage ontlaadgrens** — staat *Stoppen met ontladen bij* onder 11 %, dan waarschuwt de weergave Batterijen onder
+  de instellingen van die batterij dat ontladen onder de 10 % de batterij kan beschadigen of de levensduur kan verkorten. Je
+  instelling blijft zoals je die koos.
+
 ## [1.4.1] – 31 december 2026
 
 ### Toegevoegd
 - **Link naar *HBC+ voor beginners*** — in *Info en handleidingen* op het Overzicht, onder *Gebruikershandleiding*. De handleidingen
   *voor dummies* heten nu *HBC+ voor beginners* / *HBC+ for beginners*.
-- **Links naar de release notes en de changelog** — *Release notes v1.4* en *Changelog v1.4.1* in *Info en handleidingen* op het
-  Overzicht, onder *Gebruikershandleiding* en *HBC+ voor beginners*.
 
 ### Opgelost
 - **Charge slingerde rond het laaddoel** — met *Daarna overschakelen naar* op *Self-consumption* of *Zero import* bleven de batterijen

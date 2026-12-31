@@ -238,6 +238,7 @@ Full details: [Migrating from HBC](installation.en.md#migrating-from-hbc).
 | **Phase guard** | Each phase against its fuse, and the self-test |
 | **Peak shaving** | The grid limits, for example for a capacity tariff |
 | **Savings** | What the batteries saved you: today, this month, this year, and what the energy in them cost |
+| **Energy overview** (on the Overview, under *Settings & details*) | Where your energy comes from and where it goes: grid, batteries, solar and home use, through a day, per day and per month |
 | **Setup** | The setup checklist, versions and the setup check |
 | **Connections** | EV stop trigger, MQTT requests and notifications |
 | **Tariff & price guard** (the *Tariff Source* tile) | Where HBC+ gets its prices, and what the batteries do while prices are negative |
