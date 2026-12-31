@@ -95,7 +95,7 @@ Every route ends with the same layout in Home Assistant. Only `hbc_config.yaml` 
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboard logo, served as /local/hbc-plus/…
 
-Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.4.0")
+Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.4.1")
 Dashboard   paste dashboards/hbc_plus.yaml (Dutch: hbc_plus.nl.yaml), URL home-battery-control-plus
 ```
 
@@ -171,7 +171,7 @@ Home Assistant restores these values after every later restart, so your own chan
    Click *Update*.
 4. **Deploy.** Click *Deploy* at the top right. The flows now run, but HBC+ does not steer the batteries yet: that only starts in [Step 6](#step-6--first-start).
 
-**Done when** the 16 tabs *HBC+ … v1.4.0* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
+**Done when** the 16 tabs *HBC+ … v1.4.1* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
 
 ### Step 4 — Dashboard
 
@@ -247,7 +247,7 @@ Pressing it where it does not work does no harm: HBC+ says that nothing was chan
 
 2. Press **Check Node-RED tabs**. This only reads. After a moment you see *Ready to update the Node-RED tabs*, with the old and the new version, what stays and what goes. Lines with ⚠️ need your attention.
 3. Press **Update Node-RED tabs** and confirm. HBC+ first makes a backup, then replaces its tabs and checks that they work. This usually takes about 1 minute, 5 at most. Do not restart Home Assistant or Node-RED while you see *Update running, please wait*.
-4. Wait for *Node-RED tabs updated to v1.4.0*. Then look at *Controller* on the Overview: does it not show **HBC+**, press it to let HBC+ steer the batteries again. Are you migrating from HBC, do that only in step 10 of [Migrating from HBC](#migrating-from-hbc).
+4. Wait for *Node-RED tabs updated to v1.4.1*. Then look at *Controller* on the Overview: does it not show **HBC+**, press it to let HBC+ steer the batteries again. Are you migrating from HBC, do that only in step 10 of [Migrating from HBC](#migrating-from-hbc).
 
 **Good to know**
 
@@ -271,7 +271,7 @@ For Node-RED that is not an app in Home Assistant, or when the button does not w
 
 Changes you made inside HBC+ tabs are gone. From v1.3 the notification targets live in *Notify targets* on the Connections view, outside the flows, so they stay (updating from v1.2 or older: see [Updating from v1.2](user-guide.en.md#updating-from-v12), step 5).
 
-**Done when** Node-RED has 16 tabs *HBC+ … v1.4.0*, each only once.
+**Done when** Node-RED has 16 tabs *HBC+ … v1.4.1*, each only once.
 
 ### From card-mod to UI eXtension
 
@@ -296,7 +296,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → delete    ├── hbc_config.yaml       ← your house_battery_control_config.yaml, renamed
 └── house_battery_control_config.yaml          └── hbc_plus/             ← copied from the release (six files)
                                                www/hbc-plus/             ← copied from the release (dashboard logo)
-Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.4.0"
+Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.4.1"
 Dashboard: URL home-battery                         → new dashboard, URL home-battery-control-plus
 ```
 

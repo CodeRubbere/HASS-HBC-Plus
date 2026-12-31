@@ -12,7 +12,7 @@ This project is designed for hobbyists who want full control over their home bat
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Current version: v1.4.0** (30 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
+**Current version: v1.4.1** (31 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
 
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
@@ -138,7 +138,7 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 
 Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for beginners](docs/hbc-plus-for-beginners.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor beginners](docs/hbc-plus-voor-beginners.nl.md).
 
-**Updating?** To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
+**Updating?** To v1.4.1 from v1.4.0: follow [Updating from v1.4.0](docs/user-guide.en.md#updating-from-v140). To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
 Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Questions: ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080).
 

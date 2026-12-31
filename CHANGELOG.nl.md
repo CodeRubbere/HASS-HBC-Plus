@@ -4,6 +4,28 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.4.1] – 31 december 2026
+
+### Toegevoegd
+- **Link naar *HBC+ voor beginners*** — in *Info en handleidingen* op het Overzicht, onder *Gebruikershandleiding*. De handleidingen
+  *voor dummies* heten nu *HBC+ voor beginners* / *HBC+ for beginners*.
+
+### Opgelost
+- **Charge slingerde rond het laaddoel** — met *Daarna overschakelen naar* op *Self-consumption* of *Zero import* bleven de batterijen
+  rond het doel wisselen tussen laden en ontladen, tot de Oscillation Guard ingreep. Charge stopt nog steeds op het doel, maar begint
+  pas opnieuw als de bruikbare energie van alle batterijen samen 3 % van hun maximum onder het doel zit. Een nieuw laadblok, een ander
+  doel of een doel dat je verhoogt laadt weer tot het volle doel. Bij *solar forecast* telt een hoger doel pas als de batterijen er meer
+  dan die marge onder zitten.
+- **Rustiger na een time-out** — geeft een strategie niet binnen 1 seconde antwoord, dan draait de regellus 30 seconden lang hooguit eens
+  per 3 seconden, zoals bij hoge belasting. Eerst merkte de begrenzer een time-out niet op.
+- **Valse meldingen bij een nieuwe installatie** — de installatiecontrole meldde *missing input_text.hbc_strategy_arbiter* zolang je nog
+  niet van strategie was gewisseld, en juist niet als de helper echt ontbrak. Buiten *Full control* is een ontbrekende heartbeat nu een
+  waarschuwing (*not checked yet*) in plaats van een fout, en *Softwareversies* zegt alleen nog dat Node-RED niet draait als ook
+  `sensor.hbc_health` geen waarde heeft.
+- **Duidelijkere logboekregel van *HBC health*** — er staat nu *in the 10 minutes before this entry* (in de 10 minuten vóór deze regel) in
+  plaats van *in the last 10 minutes*. De regel wordt één keer geschreven, als de status verandert, waardoor een oudere regel op een
+  actueel probleem leek.
+
 ## [1.4.0] – 30 december 2026
 
 Een minor release: elk onderdeel krijgt het nieuwe versienummer.

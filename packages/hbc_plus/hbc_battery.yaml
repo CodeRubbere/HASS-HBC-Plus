@@ -59,7 +59,7 @@
 #   sensor.hbc_self_test_open_warnings  the same for the warnings
 #
 # Part 1, the checks, runs in HA and does not move the batteries. Part 2, phase detection, needs Node-RED:
-# the tab 'HBC+ Self-test v1.4.0' (node-red/03 self-test (HBC+).json). The script holds the strategy
+# the tab 'HBC+ Self-test v1.4.1' (node-red/03 self-test (HBC+).json). The script holds the strategy
 # 'Self-test' through the Strategy arbiter (requester selftest, priority 90); Node-RED then lets one battery
 # at a time charge at 800 W for about 35 s and looks on which P1 phase the import rises. About 1 minute per
 # battery, up to 3 minutes when the house load changes during a measurement. Each battery takes about 9 Wh.
@@ -306,7 +306,7 @@ template:
       - name: "HBC version hbc_battery"
         unique_id: hbc_version_hbc_battery
         icon: mdi:tag-outline
-        state: "1.4.0"
+        state: "1.4.1"
 
   # HBC+ v1.3 (2026-12-17): power per battery, + = discharging (delivering to the house or the grid), - = charging.
   # Size from the AC side (|ac_power|), sign from DC battery_power (> 0 = charging), whatever sign the battery's
@@ -1404,7 +1404,7 @@ script:
         event_data:
           run_id: "{{ run_id }}"
           step: checks
-      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.4.0', group Flow check)
+      # --- what only Node-RED can see (tab 'HBC+ Self-test v1.4.1', group Flow check)
       - event: hbc_selftest_flow_check
         event_data:
           run_id: "{{ run_id }}"
@@ -1494,8 +1494,11 @@ script:
                  'info': mm if mm == 'Full control' else mm ~ ': HBC+ only drives the batteries in Full control'}] -%}
             {#- heartbeat and health -#}
             {%- set hb = states('binary_sensor.hbc_heartbeat_stale') -%}
-            {%- set ns.c = ns.c + [{'id': 'heartbeat', 'label': 'Node-RED heartbeat', 'result': 'ok' if hb == 'off' else 'error',
-                 'info': 'fresh' if hb == 'off' else ('no heartbeat for 5 minutes: is Node-RED running with Master battery mode Full control?' if hb == 'on'
+            {#- v1.4.1: the control loop, and so the heartbeat, only runs in Full control: before that, not an error -#}
+            {%- set hb_wait = hb == 'on' and mm != 'Full control' -%}
+            {%- set ns.c = ns.c + [{'id': 'heartbeat', 'label': 'Node-RED heartbeat', 'result': 'ok' if hb == 'off' else ('warning' if hb_wait else 'error'),
+                 'info': 'fresh' if hb == 'off' else 'not checked yet: HBC+ only sends a heartbeat in Full control (Controller on HBC+)' if hb_wait
+                         else ('no heartbeat for 5 minutes: is Node-RED running?' if hb == 'on'
                          else 'no heartbeat received: check MQTT and hbc_control.yaml')}] -%}
             {%- set h = states('sensor.hbc_health') -%}
             {%- set ns.c = ns.c + [{'id': 'health', 'label': 'HBC+ health', 'result': h if h in ['ok', 'warning', 'error'] else 'warning',
@@ -1505,9 +1508,9 @@ script:
             {#- Node-RED flow check -#}
             {%- if not flow -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
-                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.4.0' did not answer within 10 s: import the flows of this release (node-red/hbc-plus-all-flows.json) and deploy"
+                   'info': ("Node-RED runs, but the tab 'HBC+ Self-test v1.4.1' did not answer within 10 s: import the flows of this release (node-red/hbc-plus-all-flows.json) and deploy"
                             if is_state('binary_sensor.hbc_heartbeat_stale', 'off')
-                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.4.0' imported?")}] -%}
+                            else "no answer within 10 s: is Node-RED running, with the tab 'HBC+ Self-test v1.4.1' imported?")}] -%}
             {%- elif not flow.global_states -%}
               {%- set ns.c = ns.c + [{'id': 'flow', 'label': 'Node-RED self-test flow', 'result': 'error',
                    'info': "no HA states in global context: turn on 'Expose to global context' on the HA server node"}] -%}
@@ -1544,8 +1547,10 @@ script:
                              if dropped | select('match', '^device_tracker\\.') | list else ''))
                          if dropped else ((valid | join(', ')) if valid else 'notify.notify')}] -%}
             {#- Strategy arbiter package (hold/release scripts and saved state) -#}
-            {%- set arb_miss = ['input_text.hbc_strategy_arbiter', 'script.hbc_strategy_hold', 'script.hbc_strategy_release']
-                               | select('is_state', 'unknown') | list -%}
+            {#- v1.4.1: missing = the entity does not exist. The saved state is 'unknown' until the first strategy change,
+                which is normal on a new installation; is_state(..., 'unknown') is false for an entity that does not exist. -#}
+            {%- set arb_need = ['input_text.hbc_strategy_arbiter', 'script.hbc_strategy_hold', 'script.hbc_strategy_release'] -%}
+            {%- set arb_miss = arb_need | reject('in', expand(arb_need) | map(attribute='entity_id') | list) | list -%}
             {%- set ns.c = ns.c + [{'id': 'arbiter', 'label': 'Strategy arbiter', 'result': 'ok' if not arb_miss else 'error',
                  'info': 'hold and release scripts available' if not arb_miss
                          else 'missing ' ~ arb_miss | join(', ') ~ ': copy packages/hbc_plus/hbc_control.yaml (v1.3 or newer) and restart HA'}] -%}

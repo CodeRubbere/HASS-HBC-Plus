@@ -3,6 +3,27 @@
 All notable changes to HBC+ (Home Battery Control Plus). The user guide has the details: *What's new* and
 *Updating from …* per version ([English](docs/user-guide.en.md), [Nederlands](docs/gebruikershandleiding.nl.md)). Dutch version: [CHANGELOG.nl.md](CHANGELOG.nl.md).
 
+## [1.4.1] – 31 December 2026
+
+### Added
+- **Link to *HBC+ for beginners*** — in *Info & guides* on the Overview, under *User guide*. The *for dummies* guides are now called
+  *HBC+ for beginners* / *HBC+ voor beginners*.
+
+### Fixed
+- **Charge oscillated around its goal** — with *Then switch to* on *Self-consumption* or *Zero import*, the batteries kept flipping
+  between charging and discharging around the goal until the Oscillation Guard stepped in. Charge still stops at the goal, but starts
+  again only when the usable energy of all batteries together is 3 % of their maximum below it. A new charge block, another goal or a goal
+  you raise charges to the full goal again. With *solar forecast*, a higher goal counts once the batteries are more than that margin
+  below it.
+- **Calmer after a time-out** — when a strategy does not answer within 1 second, the control loop runs at most once every 3 seconds for
+  30 seconds, as with a high load. Before, the rate limiter did not notice a time-out.
+- **False alarms on a new installation** — the setup check reported *missing input_text.hbc_strategy_arbiter* until you changed the
+  strategy for the first time, and did not report it when the helper really was missing. Outside *Full control*, a missing heartbeat is
+  now a warning (*not checked yet*) instead of an error, and *Software versions* only says that Node-RED is not running when
+  `sensor.hbc_health` has no value either.
+- **Clearer logbook entry of *HBC health*** — it now says *in the 10 minutes before this entry* instead of *in the last 10 minutes*. The
+  entry is written once, when the status changes, so an older one looked like a current problem.
+
 ## [1.4.0] – 30 December 2026
 
 A minor release: every part has the new version.
