@@ -664,6 +664,7 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 - **Charge wisselt niet meer rond het laaddoel.** Het laden stopt op het doel en begint pas opnieuw als alle batterijen samen 3 % van hun maximum eronder zitten (zie [Charge en Sell](#charge-en-sell)).
 - **Rustiger na een time-out.** Geeft een strategie niet binnen 1 seconde antwoord, dan draait de regellus 30 seconden lang hooguit eens per 3 seconden (zie [De regellus](#de-regellus)).
 - **Geen valse meldingen bij een nieuwe installatie.** De installatiecontrole meldt niet meer dat de Strategy arbiter ontbreekt zolang je nog niet van strategie bent gewisseld, en buiten *Full control* is een ontbrekende heartbeat een waarschuwing in plaats van een fout (zie [Zelftest van de installatie](#zelftest-bij-installatie)). *Softwareversies* zegt niet meer dat Node-RED niet draait zolang Node-RED zijn status nog meldt.
+- **Duidelijkere logboekregel.** De regel van *HBC health* in het HA-logboek zegt *in the 10 minutes before this entry* (in de 10 minuten vóór deze regel) in plaats van *in the last 10 minutes*: hij wordt één keer geschreven, als de status verandert, en daarna niet bijgewerkt.
 - **HBC+ voor beginners.** *Info en handleidingen* op het Overzicht heeft een link naar deze handleiding in gewone taal, onder *Gebruikershandleiding*.
 
 ### Bijwerken vanaf v1.4.0

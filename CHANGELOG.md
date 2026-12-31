@@ -21,6 +21,8 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
   strategy for the first time, and did not report it when the helper really was missing. Outside *Full control*, a missing heartbeat is
   now a warning (*not checked yet*) instead of an error, and *Software versions* only says that Node-RED is not running when
   `sensor.hbc_health` has no value either.
+- **Clearer logbook entry of *HBC health*** — it now says *in the 10 minutes before this entry* instead of *in the last 10 minutes*. The
+  entry is written once, when the status changes, so an older one looked like a current problem.
 
 ## [1.4.0] – 30 December 2026
 

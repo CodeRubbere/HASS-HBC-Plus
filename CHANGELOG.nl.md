@@ -22,6 +22,9 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
   niet van strategie was gewisseld, en juist niet als de helper echt ontbrak. Buiten *Full control* is een ontbrekende heartbeat nu een
   waarschuwing (*not checked yet*) in plaats van een fout, en *Softwareversies* zegt alleen nog dat Node-RED niet draait als ook
   `sensor.hbc_health` geen waarde heeft.
+- **Duidelijkere logboekregel van *HBC health*** — er staat nu *in the 10 minutes before this entry* (in de 10 minuten vóór deze regel) in
+  plaats van *in the last 10 minutes*. De regel wordt één keer geschreven, als de status verandert, waardoor een oudere regel op een
+  actueel probleem leek.
 
 ## [1.4.0] – 30 december 2026
 

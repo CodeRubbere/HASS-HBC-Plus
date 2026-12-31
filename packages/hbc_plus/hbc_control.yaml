@@ -2588,6 +2588,7 @@ automation:
   # from the Start flow), and an MQTT message carries no Home Assistant context, so the activity details of the badge
   # always say 'No cause was recorded for this activity'. This entry sits right next to the change in the Activity
   # list: the counts, the last warning or error with its time, a version problem, and the fix hint.
+  # An entry is written once and never updated, so it says 'in the 10 minutes before this entry' (v1.4.1).
   - id: hbc_health_logbook
     alias: "HBC+: explain health changes in the logbook"
     mode: queued
@@ -2615,9 +2616,9 @@ automation:
             {%- set te = as_timestamp(a.get('last_error_at'), 0) -%}
             {%- set tw = as_timestamp(a.get('last_warning_at'), 0) -%}
             {%- if s == 'ok' -%}
-              ok{{ ' again' if was in ['warning', 'error'] }} · no errors or warnings in the last 10 minutes
+              ok{{ ' again' if was in ['warning', 'error'] }} · no errors or warnings in the 10 minutes before this entry
             {%- else -%}
-              {{ s }} · {{ e }} error{{ 's' if e != 1 }}, {{ w }} warning{{ 's' if w != 1 }} in the last 10 minutes
+              {{ s }} · {{ e }} error{{ 's' if e != 1 }}, {{ w }} warning{{ 's' if w != 1 }} in the 10 minutes before this entry
               {%- if e > 0 and a.get('last_error') %} · Last error{{ ' (' ~ te | timestamp_custom('%H:%M') ~ ')' if te }}: {{ a.get('last_error') | string | truncate(200) }}
               {%- elif a.get('last_warning') %} · Last warning{{ ' (' ~ tw | timestamp_custom('%H:%M') ~ ')' if tw }}: {{ a.get('last_warning') | string | truncate(200) }}
               {%- endif %}

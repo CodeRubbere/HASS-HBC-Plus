@@ -664,6 +664,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 - **Charge no longer flips around its goal.** It stops at the goal and starts again only when all batteries together are 3 % of their maximum below it (see [Charge and Sell](#charge-and-sell)).
 - **Calmer after a time-out.** When a strategy does not answer within 1 second, the control loop runs at most once every 3 seconds for 30 seconds (see [The control loop](#the-control-loop)).
 - **No false alarms on a new installation.** The setup check no longer reports a missing Strategy arbiter before your first strategy change, and outside *Full control* a missing heartbeat is a warning instead of an error (see [Setup self-test](#setup-self-test)). *Software versions* no longer says that Node-RED is not running while it still reports its health.
+- **Clearer logbook entry.** The entry of *HBC health* in the HA logbook says *in the 10 minutes before this entry* instead of *in the last 10 minutes*: it is written once, when the status changes, and is not updated afterwards.
 - **HBC+ for beginners.** *Info & guides* on the Overview has a link to this guide in plain words, under *User guide*.
 
 ### Updating from v1.4.0
