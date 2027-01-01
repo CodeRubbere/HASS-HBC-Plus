@@ -99,6 +99,19 @@ input_select:
     # HA restores the user's choice after a restart.
     options: ["Off", "Monitor", "On"]
 
+input_boolean:
+  # ---- hbc_gridclock ----
+  # HBC+ v1.4.2: both off by default and only used with Tariff data source = Grid Clock. No `initial:` on purpose -
+  # HA restores the user's choice after a restart.
+  # Hourly: for a supplier that bills per hour; every quarter gets the average price of its hour.
+  house_battery_gridclock_hourly:
+    name: Hourly prices
+    icon: mdi:clock-outline
+  # Own fees: use the fees below instead of the supplier's formula of Grid Clock.
+  house_battery_gridclock_own_fees:
+    name: Own fees
+    icon: mdi:cash-edit
+
 input_text:
   # ---- hbc_gridclock ----
   # The chosen supplier's slug (empty = market price). Written by Node-RED, do not edit.
@@ -120,7 +133,7 @@ template:
       - name: "HBC version hbc_prices"
         unique_id: hbc_version_hbc_prices
         icon: mdi:tag-outline
-        state: "1.4.0"
+        state: "1.4.2"
 
   # Status of the last feed fetch, from the event Node-RED fires after every fetch.
   # Entity id: sensor.hbc_grid_clock_feed (HA derives it from the name below; keep the name).
@@ -139,6 +152,9 @@ template:
           supplier: "{{ trigger.event.data.supplier | default(none) }}"
           grid_operator: "{{ trigger.event.data.grid_operator | default(none) }}"
           grid_ct_kwh: "{{ trigger.event.data.grid_ct_kwh | default(0) }}"
+          # HBC+ v1.4.2: on / off / not applied (no VAT and energy tax in the feed), and hourly prices
+          own_fees: "{{ trigger.event.data.own_fees | default('off') }}"
+          hourly: "{{ trigger.event.data.hourly | default(false) }}"
           prices_until: "{{ trigger.event.data.prices_until | default(none) }}"
           checked_at: "{{ trigger.event.data.checked_at | default(none) }}"
 
@@ -392,6 +408,35 @@ template:
             {%- endif -%}
 
 input_number:
+  # ---- hbc_gridclock ----
+  # HBC+ v1.4.2, used while input_boolean.house_battery_gridclock_own_fees is on. No `initial:`: a new helper starts at
+  # its minimum (0) and HA restores the value after a restart. That is why the bonus is a helper of its own.
+  #   buy  = market price x (1 + VAT) + energy tax + buy fee       sell = market price - sell fee + sell bonus
+  house_battery_gridclock_own_buy_fee:
+    name: Buy fee (incl. VAT)
+    icon: mdi:cash-plus
+    min: 0
+    max: 30
+    step: 0.01
+    mode: box
+    unit_of_measurement: ct/kWh
+  house_battery_gridclock_own_sell_fee:
+    name: Sell fee
+    icon: mdi:cash-minus
+    min: 0
+    max: 30
+    step: 0.01
+    mode: box
+    unit_of_measurement: ct/kWh
+  house_battery_gridclock_own_sell_bonus:
+    name: Sell bonus
+    icon: mdi:cash-plus
+    min: 0
+    max: 30
+    step: 0.01
+    mode: box
+    unit_of_measurement: ct/kWh
+
   # ---- hbc_price_guard ----
   # Below this buy price (ct/kWh) you are paid to import: charge. Starts at its minimum, 0.
   house_battery_price_guard_import_threshold:

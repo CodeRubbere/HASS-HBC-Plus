@@ -5,7 +5,7 @@ All notable changes to HBC+ (Home Battery Control Plus). The user guide has the 
 
 ## [1.4.2] – planned (no date yet)
 
-A small release: the dashboard and `hbc_control.yaml` change.
+A small release: the dashboard, the flows, `hbc_battery.yaml` (tab names only), `hbc_control.yaml` and `hbc_prices.yaml` change.
 
 ### Added
 - **Energy overview** — a new view with three charts, opened with a tile under *Settings & details*. Above the zero line: grid import,
@@ -15,6 +15,10 @@ A small release: the dashboard and `hbc_control.yaml` change.
     or newer). Days older than about 10 days show the average per hour.
   - *Last 30 days, kWh per day* and *Last 12 months, kWh per month*: one bar per day or per month.
   - It reads the statistics Home Assistant already keeps, so earlier days show too, back to the first day HBC+ measured.
+- **Hourly prices** — a switch under *Tariff source* (*Details*) for suppliers that bill per hour. Every quarter gets the average
+  price of its hour, so Price no longer picks on differences you do not pay. Only with Grid Clock.
+- **Own fees** — enter the buy fee (incl. VAT), sell fee and sell bonus of your contract yourself, instead of those of Grid Clock. VAT
+  and energy tax come from the feed. Both switches are off by default.
 - **Links to the release notes and the changelog** — *Release Notes v1.4* and *Change log v1.4.2* in *Info & guides* on the Overview,
   below *User guide* and *HBC+ for beginners*.
 

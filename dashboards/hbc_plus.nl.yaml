@@ -21457,6 +21457,15 @@ views:
                       je *Netbeheerder*. Tot je een leverancier kiest, gebruikt
                       HBC+ de marktprijs.
 
+                      - **Uurprijzen**: zet dit aan als je leverancier per uur
+                      afrekent. Elk kwartier krijgt dan de gemiddelde prijs van
+                      dat uur.
+
+                      - **Eigen vergoedingen**: vul de vergoedingen uit je
+                      contract in als die van Grid Clock niet kloppen. Kies wel
+                      een leverancier, want daar komen btw en energiebelasting
+                      vandaan.
+
                       - **Andere bronnen**: een prijsintegratie in Home
                       Assistant. Die geven geen terugleverprijs: HBC+ rekent bij
                       Sell dan met de inkoopprijs en de prijsbewaking kijkt
@@ -21540,6 +21549,11 @@ views:
               or states('input_select.house_battery_gridclock_zone') }}</font>{{
               ('<br><b>Netbeheerder:</b> <font color="grey">' ~ state_attr(f,
               'grid_operator') ~ '</font>') if state_attr(f, 'grid_operator')
+              }}{{ '<br><b>Uurprijzen:</b> <font color="grey">gemiddelde per uur</font>'
+              if state_attr(f, 'hourly') in [true, 'True', 'true'] }}{{
+              ('<br><b>Eigen vergoedingen:</b> <font color="grey">' ~ ('aan' if
+              state_attr(f, 'own_fees') == 'on' else 'niet toegepast, kies een leverancier')
+              ~ '</font>') if state_attr(f, 'own_fees') in ['on', 'not applied']
               }}<br>{{ until }}</ha-alert>
 
               {%- else -%}
@@ -21585,6 +21599,47 @@ views:
                     row:
                       entity: input_select.house_battery_gridclock_grid_operator
                       name: Netbeheerder
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_boolean.house_battery_gridclock_hourly
+                      name: Uurprijzen
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_boolean.house_battery_gridclock_own_fees
+                      name: Eigen vergoedingen
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_boolean.house_battery_gridclock_own_fees
+                        state: 'on'
+                    row:
+                      entity: input_number.house_battery_gridclock_own_buy_fee
+                      name: Inkoopvergoeding (incl. btw)
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_boolean.house_battery_gridclock_own_fees
+                        state: 'on'
+                    row:
+                      entity: input_number.house_battery_gridclock_own_sell_fee
+                      name: Terugleverkosten
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_boolean.house_battery_gridclock_own_fees
+                        state: 'on'
+                    row:
+                      entity: input_number.house_battery_gridclock_own_sell_bonus
+                      name: Terugleverbonus
                   - type: conditional
                     conditions:
                       - entity: input_select.house_battery_strategy_dynamic_data_source

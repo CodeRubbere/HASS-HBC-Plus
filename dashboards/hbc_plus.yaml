@@ -21091,6 +21091,14 @@ views:
                       BE) and *Supplier*; in Belgium also your *Grid operator*.
                       Until you choose a supplier, HBC+ uses the market price.
 
+                      - **Hourly prices**: turn this on if your supplier bills
+                      per hour. Every quarter then gets the average price of its
+                      hour.
+
+                      - **Own fees**: enter the fees of your contract if those
+                      of Grid Clock are not right. Do choose a supplier: VAT and
+                      energy tax come from there.
+
                       - **Other sources**: a price integration in Home
                       Assistant. These give no sell price: HBC+ values Sell at
                       the buy price and the price guard only checks the buy
@@ -21172,6 +21180,11 @@ views:
               or states('input_select.house_battery_gridclock_zone') }}</font>{{
               ('<br><b>Grid operator:</b> <font color="grey">' ~ state_attr(f,
               'grid_operator') ~ '</font>') if state_attr(f, 'grid_operator')
+              }}{{ '<br><b>Hourly prices:</b> <font color="grey">average per hour</font>'
+              if state_attr(f, 'hourly') in [true, 'True', 'true'] }}{{
+              ('<br><b>Own fees:</b> <font color="grey">' ~ ('on' if
+              state_attr(f, 'own_fees') == 'on' else 'not applied, choose a supplier')
+              ~ '</font>') if state_attr(f, 'own_fees') in ['on', 'not applied']
               }}<br>{{ until }}</ha-alert>
 
               {%- else -%}
@@ -21217,6 +21230,47 @@ views:
                     row:
                       entity: input_select.house_battery_gridclock_grid_operator
                       name: Grid operator
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_boolean.house_battery_gridclock_hourly
+                      name: Hourly prices
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                    row:
+                      entity: input_boolean.house_battery_gridclock_own_fees
+                      name: Own fees
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_boolean.house_battery_gridclock_own_fees
+                        state: 'on'
+                    row:
+                      entity: input_number.house_battery_gridclock_own_buy_fee
+                      name: Buy fee (incl. VAT)
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_boolean.house_battery_gridclock_own_fees
+                        state: 'on'
+                    row:
+                      entity: input_number.house_battery_gridclock_own_sell_fee
+                      name: Sell fee
+                  - type: conditional
+                    conditions:
+                      - entity: input_select.house_battery_strategy_dynamic_data_source
+                        state: Grid Clock
+                      - entity: input_boolean.house_battery_gridclock_own_fees
+                        state: 'on'
+                    row:
+                      entity: input_number.house_battery_gridclock_own_sell_bonus
+                      name: Sell bonus
                   - type: conditional
                     conditions:
                       - entity: input_select.house_battery_strategy_dynamic_data_source

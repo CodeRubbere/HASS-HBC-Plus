@@ -243,7 +243,7 @@ Alle HBC+-meldingen gaan via `script.hbc_notify` (`packages/hbc_plus/hbc_control
 
 | Waar | Stuurt een melding als |
 | --- | --- |
-| Node-RED, *HBC+ Battery Oscillation Guard v1.4.1*, node *Notify phone* | De batterijen slingeren en op *Full stop* worden gehouden |
+| Node-RED, *HBC+ Battery Oscillation Guard v1.4.2*, node *Notify phone* | De batterijen slingeren en op *Full stop* worden gehouden |
 | `packages/hbc_plus/hbc_control.yaml`, automatisering *hand batteries back to firmware when the HBC heartbeat is stale* | De regellus stopte of niet meer werkte, en de batterijen teruggingen naar hun firmware |
 | `packages/hbc_plus/hbc_control.yaml`, automatisering *alert when the control loop keeps logging errors* | HBC+ 5 minuten lang 3 of meer fouten in 10 minuten logde |
 | `packages/hbc_plus/hbc_control.yaml`, automatisering *alert when the tariff source delivers no prices* | De tariefbron 30 minuten geen geldige prijzen leverde |
@@ -514,7 +514,7 @@ De aanwijzer is `binary_sensor.hbc_managed_by_batterijplan`: aan als `switch.bat
 
 ### Grid Clock-feed
 
-*Tariefbron* **Grid Clock** (de Grid Clock-feed, nieuw in v1.2) leest all-in inkoop- en terugleverprijzen per kwartier voor je eigen leverancier uit de openbare bestanden van [Grid Clock](https://gridclock.eu). Grid Clock rekent ze uit met de formule van de leverancier, btw en de energiebelasting van het land. HBC+ gebruikt zijn terugleverprijs zoals hij is. HBC+ heeft zelf geen instellingen voor belasting of opslag.
+*Tariefbron* **Grid Clock** (de Grid Clock-feed, nieuw in v1.2) leest all-in inkoop- en terugleverprijzen per kwartier voor je eigen leverancier uit de openbare bestanden van [Grid Clock](https://gridclock.eu). Grid Clock rekent ze uit met de formule van de leverancier, btw en de energiebelasting van het land. HBC+ gebruikt zijn terugleverprijs zoals hij is. Klopt de vergoeding van je leverancier niet, of rekent die per uur af? Zie [Uurprijzen en eigen vergoedingen](#uurprijzen-en-eigen-vergoedingen) (v1.4.2).
 
 **Instellen.**
 
@@ -530,6 +530,26 @@ De aanwijzer is `binary_sensor.hbc_managed_by_batterijplan`: aan als `switch.bat
 **Na een herstart.** Zone, leverancier en netbeheerder blijven onthouden. Vlak na een herstart van Home Assistant kan het dashboard even *Market price (no supplier)* en *None* tonen; zodra Node-RED de leverancierslijst opnieuw heeft geladen (meestal binnen enkele seconden) staat je keuze er weer. De prijzen gebruiken intussen gewoon je leverancier.
 
 Testen tegen de staging-bestanden van Grid Clock: zet de omgevingsvariabele `GRIDCLOCK_FEED_URL` op het tabblad *HBC+ Strategy Price* (standaard `https://cdn.gridclock.eu/v1/hbc`).
+
+#### Uurprijzen en eigen vergoedingen
+
+*Nieuw in v1.4.2.* Twee schakelaars voor de *Tariefbron* **Grid Clock**, allebei standaard uit. **Waar:** tik op het Overzicht op de tegel *Tariefbron* en open *Details*.
+
+- **Uurprijzen** (`input_boolean.house_battery_gridclock_hourly`). De feed heeft een prijs per kwartier. Rekent je leverancier per uur af, zet dit dan aan: elk kwartier krijgt de gemiddelde prijs van zijn uur, voor inkoop, teruglevering en de marktprijs. Anders kiest Price kwartieren op verschillen die je niet betaalt.
+- **Eigen vergoedingen** (`input_boolean.house_battery_gridclock_own_fees`). HBC+ rekent dan met de vergoedingen uit je contract in plaats van met de formule van Grid Clock. Vul alle drie de velden in; een veld dat je niet nodig hebt, blijft 0.
+
+| Veld | Wat je invult, in ct/kWh |
+| --- | --- |
+| *Inkoopvergoeding (incl. btw)* | Wat je leverancier per afgenomen kWh bovenop de marktprijs rekent, **inclusief btw** |
+| *Terugleverkosten* | Wat je leverancier per teruggeleverde kWh van de marktprijs aftrekt |
+| *Terugleverbonus* | Wat je leverancier per teruggeleverde kWh bovenop de marktprijs betaalt |
+
+- Inkoopprijs = marktprijs × (1 + btw) + energiebelasting + inkoopvergoeding. In België komen de kosten van je netbeheerder er nog bij.
+- Terugleverprijs = marktprijs − terugleverkosten + terugleverbonus. Op een dag waarop je nog mag salderen is het de inkoopprijs.
+- Btw en energiebelasting komen uit de feed van de gekozen leverancier. Kies dus een leverancier; staat de jouwe er niet bij, kies dan een andere uit je eigen land. Zonder leverancier zegt het statusvak *niet toegepast, kies een leverancier* en blijft HBC+ de marktprijs gebruiken.
+- Een wijziging werkt meteen: HBC+ haalt de prijzen opnieuw op.
+
+Voorbeeld: marktprijs 10 ct, btw 21 %, energiebelasting 10,65 ct en een inkoopvergoeding van 2 ct geven een inkoopprijs van 12,10 + 10,65 + 2 = 24,75 ct. Met 1,5 ct terugleverkosten is de terugleverprijs 8,5 ct.
 
 ### Inkoop- en terugleverprijs
 
@@ -576,7 +596,7 @@ Deze instellingen staan op de subweergave **Batterijen**, onder *Levensduur batt
 
 ### Zelftest bij installatie
 
-*Nieuw in v1.3; sinds v1.3.1 twee secties.* De zelftest heeft twee delen, elk met een eigen sectie, uitslag en datum (`packages/hbc_plus/hbc_battery.yaml` en het Node-RED-tabblad *HBC+ Self-test v1.4.1*):
+*Nieuw in v1.3; sinds v1.3.1 twee secties.* De zelftest heeft twee delen, elk met een eigen sectie, uitslag en datum (`packages/hbc_plus/hbc_battery.yaml` en het Node-RED-tabblad *HBC+ Self-test v1.4.2*):
 
 - **Installatiecontrole** — subweergave *Installatie*, knop **Installatie controleren**: is alles wat HBC+ nodig heeft er en werkt het (deel 1, zonder laden). Titel: *Alle 13 controles geslaagd* of *2 controles vragen aandacht*, met wat je eraan doet. *Toon details installatie* toont elke controle.
 - **Fasetest batterijen** — subweergave *Fasebewaking* (tot en met v1.3 op *Batterijen*), knop **Fasen meten**: draait eerst de installatiecontrole en meet dan op welke fase elke batterij is aangesloten (deel 2). Titel: *Alle batterijen op de verwachte fase*, *M2 op een andere fase*, *Niet gemeten*, *Fasetest gestopt*. *Toon details fasen* opent de fasetabel (*Fasekaart*, *Gemeten*, *Gemeten stijging (W)*). Draai je alleen de installatiecontrole, dan blijft de laatste fase-uitslag staan.
@@ -701,16 +721,20 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 *In ontwikkeling — release gepland op een latere datum*
 
 - **Energieoverzicht.** Een nieuwe weergave die laat zien waar je energie vandaan komt en waar die heen gaat: door een dag die je kiest, per dag voor de laatste 30 dagen en per maand voor de laatste 12 maanden (zie [Energieoverzicht](#energieoverzicht)).
+- **Uurprijzen.** Voor leveranciers die per uur afrekenen: elk kwartier krijgt de gemiddelde prijs van zijn uur (zie [Uurprijzen en eigen vergoedingen](#uurprijzen-en-eigen-vergoedingen)).
+- **Eigen vergoedingen.** Vul zelf de inkoopvergoeding, terugleverkosten en terugleverbonus van je contract in, als die van Grid Clock niet kloppen.
 - **Release notes en changelog.** *Info en handleidingen* op het Overzicht heeft links naar allebei, met hun versie.
 - **Ontladen tot 0 %.** *Stoppen met ontladen bij* (weergave Batterijen, bij de instellingen van elke batterij) gaat van 0 tot 80 % in plaats van vanaf 11 %, voor batterijen die je helemaal mag gebruiken. Voor Marstek blijft het advies 11 %. Een nieuwe installatie begint op 11 %. Onder 11 % toont het dashboard een waarschuwing (zie *Cutoff-capaciteiten* in deze handleiding).
 
 ### Bijwerken vanaf v1.4.1
 
-1. **Packages:** vervang `hbc_control.yaml` in `packages/hbc_plus/`. Kies *Configuratie controleren* en herstart HA.
+1. **Packages:** vervang `hbc_battery.yaml`, `hbc_control.yaml`, `hbc_prices.yaml` en `hbc-plus-all-flows.json` in `packages/hbc_plus/`. Kies *Configuratie controleren* en herstart HA.
 2. **Dashboard:** plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor.
-3. **apexcharts-card** (optioneel): werk hem bij naar 3.0 of nieuwer om in *Energieoverzicht* een dag te kiezen.
+3. **Flows:** druk op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en daarna op *Werk Node-RED-tabbladen bij*. Zonder de Node-RED-app: verwijder elk tabblad waarvan de naam met *HBC+* begint, importeer `node-red/hbc-plus-all-flows.json` één keer en deploy.
+4. **Uurprijzen** (optioneel): rekent je leverancier per uur af, zet dan *Uurprijzen* aan (zie [Uurprijzen en eigen vergoedingen](#uurprijzen-en-eigen-vergoedingen)).
+5. **apexcharts-card** (optioneel): werk hem bij naar 3.0 of nieuwer om in *Energieoverzicht* een dag te kiezen.
 
-De andere packages en de flows zijn niet veranderd, en je hoeft niets in te stellen. Had je het minimum van de ontlaadgrens in `hbc_control.yaml` zelf verlaagd? Dan gaat een waarde onder 11 % bij de eerste start één keer terug naar 11 %: stel *Stoppen met ontladen bij* opnieuw in op de weergave Batterijen. Kom je van v1.4.0? Volg dan [Bijwerken vanaf v1.4.0](#bijwerken-vanaf-v140) met de bestanden van v1.4.2.
+De andere packages zijn niet veranderd, en je hoeft niets in te stellen. Had je het minimum van de ontlaadgrens in `hbc_control.yaml` zelf verlaagd? Dan gaat een waarde onder 11 % bij de eerste start één keer terug naar 11 %: stel *Stoppen met ontladen bij* opnieuw in op de weergave Batterijen. Kom je van v1.4.0? Volg dan [Bijwerken vanaf v1.4.0](#bijwerken-vanaf-v140) met de bestanden van v1.4.2.
 
 ### Bijwerken vanaf v1.4.0
 
@@ -797,7 +821,7 @@ In de eerste week zakt het batterijrendement stap voor stap een paar procent: he
 
 1. **Back-up maken** zoals in [Stap 1](installatie.nl.md#stap-1--back-up-maken).
 2. **Packages:** v1.3 heeft zes packagebestanden, in een eigen map: `packages/hbc_plus/`. Verwijder elk HBC+-packagebestand van v1.2 uit de map `packages/` van HA (`hbc_control.yaml`, `hbc_deadline_charge.yaml`, `hbc_heartbeat.yaml`, `hbc_phase_guard.yaml`, `hbc_gridclock.yaml`, `hbc_price_guard.yaml`, `hbc_strategy_arbiter.yaml`), maar **houd `hbc_config.yaml`**: dat is van jou. Kopieer daarna de map `hbc_plus/` naar de map `packages/` van HA. Een oud bestand naast de nieuwe geeft dubbele sleutels en *Setup of package … failed* bij het controleren van de configuratie, die het bestand noemt; *HBC+ health* noemt de meeste ook (*old package file: delete it*), maar niet `hbc_strategy_arbiter.yaml`. Nieuw in v1.3: meldingen, batterijkalibratie, besparing, de zelftest, de verbruiksvoorspelling, de Batterijplan-aanwijzer en de dashboardhelpers; elk bestand heeft een eigen versie. *Configuratie controleren* en HA herstarten. Je instellingen blijven: de entiteit-id's zijn niet veranderd.
-3. **Flows:** verwijder elk tabblad waarvan de naam met *HBC+* begint, importeer `node-red/hbc-plus-all-flows.json` en deploy, zoals in [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken). Nieuw tabblad *HBC+ Self-test v1.4.1*; de Strategy arbiter kent de aanvrager `selftest` (prioriteit 90).
+3. **Flows:** verwijder elk tabblad waarvan de naam met *HBC+* begint, importeer `node-red/hbc-plus-all-flows.json` en deploy, zoals in [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken). Nieuw tabblad *HBC+ Self-test v1.4.2*; de Strategy arbiter kent de aanvrager `selftest` (prioriteit 90).
 4. **Dashboard:** maak het *Alleen beheerder* (zie [Stap 4](installatie.nl.md#stap-4--dashboard)), installeer **fold-entity-row** en **browser_mod** via Marketplace (zie [Voor je begint](installatie.nl.md#marketplace-dashboard-en-prijzen); browser_mod heeft ook een herstart en *Integratie toevoegen* → *Browser Mod* nodig) en herlaad de browser, plak dan `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor. De indeling is nieuw (zie [Dashboard](#dashboard)); je strategie komt terug als control mode en modus. *Dashboard mode* staat aan na elke herstart: zet die uit met zijn badge om alle instellingen te zien.
 5. **Meldingen:** had je een eigen notify-actie ingesteld (bijvoorbeeld `notify.mobile_app_<telefoon>`)? Zet die bij *Notify targets* op de subweergave *Koppelingen* en druk op *Stuur een testmelding*.
 6. **Draai de zelftest** één keer: *Fasebewaking* → *Fasetest batterijen* → *Fasen meten* (die draait eerst de installatiecontrole van de subweergave *Installatie*).
@@ -1128,22 +1152,22 @@ Tot v1.3 waren dit zeven bestanden direct in `packages/` (plus je eigen `hbc_con
 | Bestand | Tabblad | Wat het doet |
 | --- | --- | --- |
 | `hbc-plus-all-flows.json` | Alle 16 hieronder | Eén importbestand met alle tabbladen en de HA-servernode |
-| `00 master-switch-flow (HBC+).json` | HBC+ Home Battery Master Switch v1.4.1 | Bepaalt wie de Marsteks aanstuurt (RS485, werkmodus); geeft per gedeelde fase maar één batterij terug aan de firmware |
-| `00 presets-switch-flow (HBC+).json` | HBC+ Home Battery PID presets v1.4.1 | Zet een PID-preset (Very safe, Safe, Regular) op de PID-helpers |
-| `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.4.1 | De regellus: leest de batterijen, telt de totalen, draait phase planner, strategie en phase guard, schrijft de setpoints, en publiceert de heartbeat |
-| `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.4.1 | Laadt van het net tot een doel (vol, SoC, energie of zonneverwachting) |
-| `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.4.1 | Laadt tot een doel vóór een deadline, in de goedkoopste kwartieren |
-| `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.4.1 | Zet alle batterijen op stop |
-| `02 strategy-helios (HBC+).json` | HBC+ Strategy Helios v1.4.1 | Voert het plan van de HELIOS Optimizer uit (substrategie, en het geplande vermogen voor Charge en Sell) als *Helios* gekozen is; *Full stop* als `binary_sensor.hbc_helios_plan_ok` uit is |
-| `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.4.1 | Charge PV, Zero import en Standby / peak shave |
-| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.4.1 | Kiest een strategie per prijsperiode (goedkoop, duur, normaal); bevat de gedeelde prijsophaling |
-| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.4.1 | Draait een strategie per tijdvak (A t/m E) |
-| `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.4.1 | PID-regelaar die het netvermogen op het doel houdt; verdeelt het vermogen over de batterijen |
-| `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.4.1 | Ontlaadt naar het net tot een doel |
-| `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.4.1 | Herkent laad/ontlaad-golven en houdt via de arbiter Full stop vast |
-| `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.4.1 | Alleen-lezen: publiceert de fasestatus via MQTT voor het dashboard |
-| `03 self-test (HBC+).json` | HBC+ Self-test v1.4.1 | Zelftest bij installatie (v1.3): beantwoordt de flowcontrole, meet de fase van elke batterij, voert de strategie *Self-test* uit |
-| `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v1.4.1 | Enige schrijver van de strategiekeuze; kiest tussen je eigen keuze, eigen flows en de Oscillation Guard |
+| `00 master-switch-flow (HBC+).json` | HBC+ Home Battery Master Switch v1.4.2 | Bepaalt wie de Marsteks aanstuurt (RS485, werkmodus); geeft per gedeelde fase maar één batterij terug aan de firmware |
+| `00 presets-switch-flow (HBC+).json` | HBC+ Home Battery PID presets v1.4.2 | Zet een PID-preset (Very safe, Safe, Regular) op de PID-helpers |
+| `01 start-flow (HBC+).json` | HBC+ Home Battery Start v1.4.2 | De regellus: leest de batterijen, telt de totalen, draait phase planner, strategie en phase guard, schrijft de setpoints, en publiceert de heartbeat |
+| `02 strategy-charge (HBC+).json` | HBC+ Strategy Charge v1.4.2 | Laadt van het net tot een doel (vol, SoC, energie of zonneverwachting) |
+| `02 strategy-charge-deadline (HBC+).json` | HBC+ Strategy Charge Deadline v1.4.2 | Laadt tot een doel vóór een deadline, in de goedkoopste kwartieren |
+| `02 strategy-full-stop (HBC+).json` | HBC+ Strategy Full stop v1.4.2 | Zet alle batterijen op stop |
+| `02 strategy-helios (HBC+).json` | HBC+ Strategy Helios v1.4.2 | Voert het plan van de HELIOS Optimizer uit (substrategie, en het geplande vermogen voor Charge en Sell) als *Helios* gekozen is; *Full stop* als `binary_sensor.hbc_helios_plan_ok` uit is |
+| `02 strategy-partials (HBC+).json` | HBC+ Strategy Partials v1.4.2 | Charge PV, Zero import en Standby / peak shave |
+| `02 strategy-price (HBC+).json` | HBC+ Strategy Price v1.4.2 | Kiest een strategie per prijsperiode (goedkoop, duur, normaal); bevat de gedeelde prijsophaling |
+| `02 strategy-schedule (HBC+).json` | HBC+ Strategy Schedule v1.4.2 | Draait een strategie per tijdvak (A t/m E) |
+| `02 strategy-self-consumption (HBC+).json` | HBC+ Strategy Self-consumption v1.4.2 | PID-regelaar die het netvermogen op het doel houdt; verdeelt het vermogen over de batterijen |
+| `02 strategy-sell (HBC+).json` | HBC+ Strategy Sell v1.4.2 | Ontlaadt naar het net tot een doel |
+| `03 battery-oscillation-guard (HBC+).json` | HBC+ Battery Oscillation Guard v1.4.2 | Herkent laad/ontlaad-golven en houdt via de arbiter Full stop vast |
+| `03 phase-monitor (HBC+).json` | HBC+ Phase monitor v1.4.2 | Alleen-lezen: publiceert de fasestatus via MQTT voor het dashboard |
+| `03 self-test (HBC+).json` | HBC+ Self-test v1.4.2 | Zelftest bij installatie (v1.3): beantwoordt de flowcontrole, meet de fase van elke batterij, voert de strategie *Self-test* uit |
+| `03 strategy-arbiter (HBC+).json` | HBC+ Strategy arbiter v1.4.2 | Enige schrijver van de strategiekeuze; kiest tussen je eigen keuze, eigen flows en de Oscillation Guard |
 | `README.md` | — | Overzicht van de Node-RED-bestanden en installatie |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | Voorbeeld van de gedeelde prijsophaling; zit niet in het all-flows-bestand |
 
@@ -1273,7 +1297,10 @@ De template-sensoren en het alarm draaien alleen in Home Assistant en blijven du
 | `input_select.house_battery_gridclock_provider` | `hbc_prices.yaml` | Leverancier; de keuzes vult Node-RED uit `index.json` |
 | `input_select.house_battery_gridclock_grid_operator` | `hbc_prices.yaml` | Netbeheerder (BE); zijn ct/kWh komt bij de inkoopprijs |
 | `input_text.house_battery_gridclock_provider_slug`, `…_grid_operator_name` | `hbc_prices.yaml` | De onthouden keuzes (geschreven door Node-RED) |
-| `sensor.hbc_grid_clock_feed` | `hbc_prices.yaml` | Laatste ophaalpoging: `ok`, `not modified` of `error`; attributen reden, leverancier, prijzen tot |
+| `input_boolean.house_battery_gridclock_hourly` | `hbc_prices.yaml` | v1.4.2: elk kwartier krijgt de gemiddelde prijs van zijn uur (standaard uit) |
+| `input_boolean.house_battery_gridclock_own_fees` | `hbc_prices.yaml` | v1.4.2: eigen vergoedingen in plaats van de formule van Grid Clock (standaard uit) |
+| `input_number.house_battery_gridclock_own_buy_fee`, `…_own_sell_fee`, `…_own_sell_bonus` | `hbc_prices.yaml` | v1.4.2: inkoopvergoeding incl. btw, terugleverkosten en terugleverbonus (0–30 ct/kWh, standaard 0) |
+| `sensor.hbc_grid_clock_feed` | `hbc_prices.yaml` | Laatste ophaalpoging: `ok`, `not modified` of `error`; attributen reden, leverancier, prijzen tot, `own_fees` (`on`, `off`, `not applied`) en `hourly` |
 | `sensor.hbc_energy_export_price_now` | `hbc_prices.yaml` | Terugleverprijs van het huidige kwartier |
 | `sensor.hbc_energy_market_price_now` | `hbc_prices.yaml` | v1.3: kale marktprijs van het huidige kwartier (Grid Clock `spot`); unavailable bij andere bronnen |
 | `binary_sensor.hbc_sell_prices_separate` | `hbc_prices.yaml` | Aan als de prijslijst terugleverprijzen heeft die van de inkoopprijzen verschillen |
@@ -1458,7 +1485,7 @@ De twee balken per fase volgen vanzelf de instellingen van de fasebewaking, in %
 | Symptoom | Waarschijnlijke oorzaak | Oplossing |
 | --- | --- | --- |
 | *External* + *HELIOS* gekozen, maar de batterijen stoppen (*HELIOS heeft geen plan*) | HELIOS schreef geen plan, een onbekende substrategie, of meer dan 45 minuten niets | Controleer `binary_sensor.hbc_helios_plan_ok`, attribuut `reason`; bij `stale`: controleer of de HELIOS Optimizer draait (elke 15 minuten) |
-| Subweergave Phase guard toont *unknown* bij de actieve batterij | MQTT niet ingesteld, of Phase monitor-tabblad uitgeschakeld | Controleer de MQTT-integratie; schakel *HBC+ Phase monitor v1.4.1* in |
+| Subweergave Phase guard toont *unknown* bij de actieve batterij | MQTT niet ingesteld, of Phase monitor-tabblad uitgeschakeld | Controleer de MQTT-integratie; schakel *HBC+ Phase monitor v1.4.2* in |
 | *Read HA states (fast)* geel: `fallback to old reads` | *Expose to global context* staat uit op de servernode | Zet het aan in *HA System*, Deploy |
 | Plannerstatus toont niets of `guard off` | Guard-modus staat op Off | Zet Monitor of Enforce |
 | Laadruimte altijd 0 of veel te laag | Verkeerd teken op de P1-fasesensoren of het batterijvermogen | Maak import en laden positief (Vereisten) |

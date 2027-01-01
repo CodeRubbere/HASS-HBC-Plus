@@ -6,7 +6,8 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 
 ## [1.4.2] – gepland (nog geen datum)
 
-Een kleine release: het dashboard en `hbc_control.yaml` veranderen.
+Een kleine release: het dashboard, de flows, `hbc_battery.yaml` (alleen de tabbladnamen), `hbc_control.yaml` en `hbc_prices.yaml`
+veranderen.
 
 ### Toegevoegd
 - **Energieoverzicht** — een nieuwe weergave met drie grafieken, die je opent met een tegel onder *Instellingen & details*. Boven de
@@ -17,6 +18,10 @@ Een kleine release: het dashboard en `hbc_control.yaml` veranderen.
   - *Laatste 30 dagen, kWh per dag* en *Laatste 12 maanden, kWh per maand*: één staaf per dag of per maand.
   - De weergave leest de statistieken die Home Assistant al bijhoudt, dus ook eerdere dagen staan erin, tot de eerste dag die HBC+
     heeft gemeten.
+- **Uurprijzen** — een schakelaar onder *Tariefbron* (*Details*) voor leveranciers die per uur afrekenen. Elk kwartier krijgt de
+  gemiddelde prijs van zijn uur, zodat Price niet meer kiest op verschillen die je niet betaalt. Alleen met Grid Clock.
+- **Eigen vergoedingen** — vul zelf de inkoopvergoeding (incl. btw), terugleverkosten en terugleverbonus van je contract in, in
+  plaats van die van Grid Clock. Btw en energiebelasting komen uit de feed. Beide schakelaars staan standaard uit.
 - **Links naar de release notes en de changelog** — *Release notes v1.4* en *Changelog v1.4.2* in *Info en handleidingen* op het
   Overzicht, onder *Gebruikershandleiding* en *HBC+ voor beginners*.
 
