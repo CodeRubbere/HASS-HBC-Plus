@@ -4,6 +4,17 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.5.0] – gepland (nog geen datum)
+
+Een minorrelease: elk onderdeel heeft de nieuwe versie.
+
+### Toegevoegd
+- **Upgradestappen in een popup** — na een upgrade opent het Overzicht *Rond de upgrade af*, met de stappen die klaar zijn en die je nog
+  moet doen (packagebestanden, herstart, dashboard, Node-RED-tabbladen) en wat alleen die release nodig heeft. *Niet meer tonen*
+  verbergt hem voor die release op elk apparaat. Hij opent alleen vanzelf voor beheerders, en niet bij een nieuwe installatie. *Toon
+  de upgradestappen* op de weergave *Installatie* opent hem opnieuw. Nodig: browser_mod 2.7 of nieuwer. Voor beheerders van HBC+:
+  elke release bevat nu het dashboard, en `tools/check-versions.py --tag` vraagt om de tekst van die release in de popup.
+
 ## [1.4.2] – gepland (nog geen datum)
 
 Een kleine release: het dashboard en `hbc_control.yaml` veranderen.

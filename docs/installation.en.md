@@ -1,4 +1,4 @@
-# HBC+ v1.4 — Installation guide
+# HBC+ v1.5 — Installation guide
 
 *30 December 2026* · 🇳🇱 [Nederlandse versie](installatie.nl.md) · [User guide](user-guide.en.md)
 
@@ -48,7 +48,7 @@ Install these five from Marketplace (*Settings* → *Marketplace* → search →
 2. **UI eXtension** (UIX, [Lint-Free-Technology/uix](https://github.com/Lint-Free-Technology/uix)), type *Integration*: styles the dashboard, such as the frames around the charts and the green or red border of the *Health* badge. Check afterwards that *UI eXtension* is listed under *Settings* → *Devices & services*; if not, restart Home Assistant and add it there with *Add integration*. It replaces **card-mod** since v1.4 and does not work next to it: do you have card-mod, see [From card-mod to UI eXtension](#from-card-mod-to-ui-extension). UI eXtension 9.2 and newer needs Home Assistant 2026.12.
 3. **apexcharts-card** ([RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card)), type *Dashboard*: draws the price and history charts. Version 2.3 or newer is required: on 2.2.x the price charts stay empty.
 4. **fold-entity-row** ([thomasloven/lovelace-fold-entity-row](https://github.com/thomasloven/lovelace-fold-entity-row)), type *Dashboard*: folds the *Details* under *Tariff data source* on the Tariff & price guard view (the *Tariff Source* tile on the Overview), where you choose the Grid Clock zone, supplier and grid operator.
-5. **browser_mod** ([thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)), type *Integration*: opens the info popup when you tap a grey heading on the dashboard (headings that open another view or a link keep doing that). After downloading, restart Home Assistant and add it under *Settings* → *Devices & services* → *Add integration* → *Browser Mod*.
+5. **browser_mod** ([thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)), type *Integration*: opens the upgrade popup (v1.5) and the info popup when you tap a grey heading on the dashboard (headings that open another view or a link keep doing that). Version 2.7 or newer is required. After downloading, restart Home Assistant and add it under *Settings* → *Devices & services* → *Add integration* → *Browser Mod*.
 
 After installing, reload the browser (in the Home Assistant app: close and reopen it), so the dashboard finds the cards.
 
@@ -95,7 +95,7 @@ Every route ends with the same layout in Home Assistant. Only `hbc_config.yaml` 
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboard logo, served as /local/hbc-plus/…
 
-Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.4.1")
+Node-RED    import node-red/hbc-plus-all-flows.json (16 tabs, all named "HBC+ … v1.5.0")
 Dashboard   paste dashboards/hbc_plus.yaml (Dutch: hbc_plus.nl.yaml), URL home-battery-control-plus
 ```
 
@@ -171,7 +171,7 @@ Home Assistant restores these values after every later restart, so your own chan
    Click *Update*.
 4. **Deploy.** Click *Deploy* at the top right. The flows now run, but HBC+ does not steer the batteries yet: that only starts in [Step 6](#step-6--first-start).
 
-**Done when** the 16 tabs *HBC+ … v1.4.1* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
+**Done when** the 16 tabs *HBC+ … v1.5.0* are there, no node has a red triangle (missing setting) and the deploy succeeded without an error.
 
 ### Step 4 — Dashboard
 
@@ -216,7 +216,7 @@ A new HBC+ version comes as a new release on the [Releases page](https://github.
 1. **Back up** as in Step 1.
 2. **Read the release notes** for files that were renamed or removed, and delete those from your HA `packages/` folder (v1.4: none; in v1.3: the seven package files became six in `packages/hbc_plus/`, see [Updating from v1.2](user-guide.en.md#updating-from-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` and `nodered_heartbeat.yaml` became `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` and `hbc_heartbeat.yaml`).
 3. **Packages:** delete the folder `hbc_plus/` in your HA `packages/` folder and copy the new one in its place. Leave `hbc_config.yaml` alone: that one is yours and is never replaced. Replacing the whole folder makes sure no file of an older release stays behind. If you changed a package yourself, carry that change over into the new file. Then *Check configuration* and restart HA: it loads new package files only when it starts.
-4. **Dashboard:** if the release changed `dashboards/hbc_plus.yaml`, paste it again in the raw configuration editor. Copy `www/hbc-plus/` again as well when the release changed it.
+4. **Dashboard:** if the release changed `dashboards/hbc_plus.yaml`, paste it again in the raw configuration editor. Copy `www/hbc-plus/` again as well when the release changed it. From v1.5, a popup then shows the steps that are left ([Upgrade popup](user-guide.en.md#upgrade-popup)).
 5. **Flows:** with the Node-RED app, use the button on the *Setup* view: [Installing the flows with the button](#installing-the-flows-with-the-button). Otherwise: [Installing the flows by hand](#installing-the-flows-by-hand).
 6. **New settings:** a helper that is new in a release starts at its minimum. Set it right after the update; the release notes name it (for example *Battery circuit per phase*). Running *HBC+ phase guard: apply defaults* also sets it, but resets the phase map too.
 
@@ -247,7 +247,7 @@ Pressing it where it does not work does no harm: HBC+ says that nothing was chan
 
 2. Press **Check Node-RED tabs**. This only reads. After a moment you see *Ready to update the Node-RED tabs*, with the old and the new version, what stays and what goes. Lines with ⚠️ need your attention.
 3. Press **Update Node-RED tabs** and confirm. HBC+ first makes a backup, then replaces its tabs and checks that they work. This usually takes about 1 minute, 5 at most. Do not restart Home Assistant or Node-RED while you see *Update running, please wait*.
-4. Wait for *Node-RED tabs updated to v1.4.1*. Then look at *Controller* on the Overview: does it not show **HBC+**, press it to let HBC+ steer the batteries again. Are you migrating from HBC, do that only in step 10 of [Migrating from HBC](#migrating-from-hbc).
+4. Wait for *Node-RED tabs updated to v1.5.0*. Then look at *Controller* on the Overview: does it not show **HBC+**, press it to let HBC+ steer the batteries again. Are you migrating from HBC, do that only in step 10 of [Migrating from HBC](#migrating-from-hbc).
 
 **Good to know**
 
@@ -271,7 +271,7 @@ For Node-RED that is not an app in Home Assistant, or when the button does not w
 
 Changes you made inside HBC+ tabs are gone. From v1.3 the notification targets live in *Notify targets* on the Connections view, outside the flows, so they stay (updating from v1.2 or older: see [Updating from v1.2](user-guide.en.md#updating-from-v12), step 5).
 
-**Done when** Node-RED has 16 tabs *HBC+ … v1.4.1*, each only once.
+**Done when** Node-RED has 16 tabs *HBC+ … v1.5.0*, each only once.
 
 ### From card-mod to UI eXtension
 
@@ -296,7 +296,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → delete    ├── hbc_config.yaml       ← your house_battery_control_config.yaml, renamed
 └── house_battery_control_config.yaml          └── hbc_plus/             ← copied from the release (six files)
                                                www/hbc-plus/             ← copied from the release (dashboard logo)
-Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.4.1"
+Node-RED: tabs "Home Battery …", "Strategy … v4.x"   → deleted, replaced by the 16 tabs "HBC+ … v1.5.0"
 Dashboard: URL home-battery                         → new dashboard, URL home-battery-control-plus
 ```
 

@@ -1,4 +1,4 @@
-# HBC+ v1.4 — Installatiehandleiding
+# HBC+ v1.5 — Installatiehandleiding
 
 *30 december 2026* · 🇬🇧 [English version](installation.en.md) · [Gebruikershandleiding](gebruikershandleiding.nl.md)
 
@@ -48,7 +48,7 @@ Installeer deze vijf via Marketplace (*Instellingen* → *Marketplace* → zoeke
 2. **UI eXtension** (UIX, [Lint-Free-Technology/uix](https://github.com/Lint-Free-Technology/uix)), type *Integration*: geeft het dashboard zijn opmaak, zoals de kaders rond de grafieken en de groene of rode rand van de badge *Health*. Controleer daarna of *UI eXtension* bij *Instellingen* → *Apparaten & diensten* staat; zo niet, herstart Home Assistant en voeg het daar toe met *Integratie toevoegen*. Het vervangt **card-mod** sinds v1.4 en werkt er niet naast: heb je card-mod, zie [Van card-mod naar UI eXtension](#van-card-mod-naar-ui-extension). UI eXtension 9.2 en nieuwer heeft Home Assistant 2026.12 nodig.
 3. **apexcharts-card** ([RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card)), type *Dashboard*: tekent de prijs- en historiegrafieken. Versie 2.3 of nieuwer is nodig: met 2.2.x blijven de prijsgrafieken leeg.
 4. **fold-entity-row** ([thomasloven/lovelace-fold-entity-row](https://github.com/thomasloven/lovelace-fold-entity-row)), type *Dashboard*: klapt de *Details* onder *Tariff data source* op de subweergave Tariff & price guard (de tegel *Tariefbron* op het Overzicht) in en uit; daar kies je de zone, leverancier en netbeheerder van Grid Clock.
-5. **browser_mod** ([thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)), type *Integration*: opent de infopopup als je op een grijs kopje in het dashboard tikt (kopjes die een andere weergave of een link openen, blijven dat doen). Herstart na het downloaden Home Assistant en voeg hem toe via *Instellingen* → *Apparaten & diensten* → *Integratie toevoegen* → *Browser Mod*.
+5. **browser_mod** ([thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)), type *Integration*: opent de upgrade-popup (v1.5) en de infopopup als je op een grijs kopje in het dashboard tikt (kopjes die een andere weergave of een link openen, blijven dat doen). Versie 2.7 of nieuwer is nodig. Herstart na het downloaden Home Assistant en voeg hem toe via *Instellingen* → *Apparaten & diensten* → *Integratie toevoegen* → *Browser Mod*.
 
 Herlaad na het installeren de browser (in de Home Assistant-app: sluit en open hem opnieuw), zodat het dashboard de kaarten vindt.
 
@@ -95,7 +95,7 @@ Elke route eindigt met dezelfde indeling in Home Assistant. Alleen `hbc_config.y
     └── hbc-plus/
         └── hbc-plus-dashboard.svg    dashboardlogo, aangeboden als /local/hbc-plus/…
 
-Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.4.1")
+Node-RED    importeer node-red/hbc-plus-all-flows.json (16 tabbladen, allemaal "HBC+ … v1.5.0")
 Dashboard   plak dashboards/hbc_plus.nl.yaml (Engels: hbc_plus.yaml), URL home-battery-control-plus
 ```
 
@@ -171,7 +171,7 @@ Home Assistant zet deze waarden na elke volgende herstart terug; je eigen wijzig
    Klik op *Update*.
 4. **Deployen.** Klik rechtsboven op *Deploy*. De flows draaien nu, maar HBC+ stuurt de batterijen nog niet: dat begint pas in [Stap 6](#stap-6--eerste-start).
 
-**Klaar als** de 16 tabbladen *HBC+ … v1.4.1* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
+**Klaar als** de 16 tabbladen *HBC+ … v1.5.0* er staan, geen node een rood driehoekje heeft (ontbrekende instelling) en de deploy zonder foutmelding lukte.
 
 ### Stap 4 — Dashboard
 
@@ -216,7 +216,7 @@ Een nieuwe HBC+-versie komt als nieuwe release op de [Releases-pagina](https://g
 1. **Maak een back-up** zoals in stap 1.
 2. **Lees de release notes** op hernoemde of verwijderde bestanden, en verwijder die uit de map `packages/` van HA (v1.4: geen; in v1.3: de zeven packagebestanden werden er zes in `packages/hbc_plus/`, zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12); in v1.0: `house_battery_control.yaml`, `house_battery_control_config.yaml`, `house_battery_deadline_charge.yaml` en `nodered_heartbeat.yaml` werden `hbc_control.yaml`, `hbc_config.yaml`, `hbc_deadline_charge.yaml` en `hbc_heartbeat.yaml`).
 3. **Packages:** verwijder de map `hbc_plus/` in de map `packages/` van HA en kopieer de nieuwe op zijn plaats. Laat `hbc_config.yaml` staan: dat bestand is van jou en wordt nooit vervangen. Door de hele map te vervangen blijft er zeker geen bestand van een oudere release achter. Heb je zelf een package aangepast, neem die wijziging dan over in het nieuwe bestand. Daarna *Configuratie controleren* en HA herstarten: het laadt nieuwe packagebestanden alleen bij het opstarten.
-4. **Dashboard:** heeft de release `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`) gewijzigd, plak hem dan opnieuw in de ruwe configuratie-editor. Kopieer ook `www/hbc-plus/` opnieuw als de release die map heeft gewijzigd.
+4. **Dashboard:** heeft de release `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml`) gewijzigd, plak hem dan opnieuw in de ruwe configuratie-editor. Kopieer ook `www/hbc-plus/` opnieuw als de release die map heeft gewijzigd. Vanaf v1.5 toont een popup daarna de stappen die nog over zijn ([Upgrade-popup](gebruikershandleiding.nl.md#upgrade-popup)).
 5. **Flows:** gebruik met de Node-RED-app de knop op de weergave *Installatie*: [De flows installeren met de knop](#de-flows-installeren-met-de-knop). Anders: [De flows met de hand installeren](#de-flows-met-de-hand-installeren).
 6. **Nieuwe instellingen:** een helper die nieuw is in een release start op zijn minimum. Stel hem direct na het bijwerken in; de release notes noemen hem (bijvoorbeeld *Batterijgroep*). *HBC+ phase guard: apply defaults* zet hem ook, maar zet ook de fasekaart terug.
 
@@ -247,7 +247,7 @@ Drukken waar het niet werkt kan geen kwaad: HBC+ zegt dan dat er niets is gewijz
 
 2. Druk op **Controleer Node-RED-tabbladen**. Dat leest alleen. Even later zie je *Klaar om de Node-RED-tabbladen bij te werken*, met de oude en de nieuwe versie, wat blijft en wat verdwijnt. Regels met ⚠️ vragen je aandacht.
 3. Druk op **Werk Node-RED-tabbladen bij** en bevestig. HBC+ maakt eerst een back-up, vervangt dan zijn tabbladen en controleert of ze werken. Dat duurt meestal ongeveer 1 minuut, hooguit 5. Herstart Home Assistant en Node-RED niet zolang je *Update bezig, even wachten* ziet.
-4. Wacht op *Node-RED-tabbladen bijgewerkt naar v1.4.1*. Kijk daarna bij *Controller* op het Overzicht: staat daar niet **HBC+**, druk er dan op om HBC+ de batterijen weer te laten sturen. Stap je over van HBC, doe dat dan pas in stap 10 van [Overstappen van HBC](#overstappen-van-hbc).
+4. Wacht op *Node-RED-tabbladen bijgewerkt naar v1.5.0*. Kijk daarna bij *Controller* op het Overzicht: staat daar niet **HBC+**, druk er dan op om HBC+ de batterijen weer te laten sturen. Stap je over van HBC, doe dat dan pas in stap 10 van [Overstappen van HBC](#overstappen-van-hbc).
 
 **Goed om te weten**
 
@@ -271,7 +271,7 @@ Voor een Node-RED die geen app in Home Assistant is, of als de knop niet werkt. 
 
 Wijzigingen die je in HBC+-tabbladen maakte zijn weg. Vanaf v1.3 staan de meldingsdoelen in *Meldingsdoelen* op de subweergave Koppelingen, buiten de flows, dus die blijven staan (bijwerken vanaf v1.2 of ouder: zie [Bijwerken vanaf v1.2](gebruikershandleiding.nl.md#bijwerken-vanaf-v12), stap 5).
 
-**Klaar als** Node-RED 16 tabbladen *HBC+ … v1.4.1* heeft, elk maar één keer.
+**Klaar als** Node-RED 16 tabbladen *HBC+ … v1.5.0* heeft, elk maar één keer.
 
 ### Van card-mod naar UI eXtension
 
@@ -296,7 +296,7 @@ packages/                                      packages/
 ├── house_battery_control.yaml     → verwijder ├── hbc_config.yaml       ← je house_battery_control_config.yaml, hernoemd
 └── house_battery_control_config.yaml          └── hbc_plus/             ← gekopieerd uit de release (zes bestanden)
                                                www/hbc-plus/             ← gekopieerd uit de release (dashboardlogo)
-Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.4.1"
+Node-RED: tabbladen "Home Battery …", "Strategy … v4.x"  → verwijderd, vervangen door de 16 tabbladen "HBC+ … v1.5.0"
 Dashboard: URL home-battery                              → nieuw dashboard, URL home-battery-control-plus
 ```
 

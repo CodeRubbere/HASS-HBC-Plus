@@ -1,7 +1,7 @@
-# HBC+ - complete Node-RED flow set (v1.4, released 2026-12-30)
+# HBC+ - complete Node-RED flow set (v1.5, release planned later)
 
 Everything Node-RED needs for HBC+ (Home Battery Control Plus), a standalone home battery controller with the phase guard for
-2 batteries per phase. All tabs are named `HBC+ ... v1.4.1`. Node-RED cannot replace a flow tab on import (it skips it or
+2 batteries per phase. All tabs are named `HBC+ ... v1.5.0`. Node-RED cannot replace a flow tab on import (it skips it or
 imports a copy), so delete the old HBC+ tabs before you import a new version (see *Install*).
 
 **Quickest install:** import `hbc-plus-all-flows.json` (all 16 tabs, HA server config node once).
@@ -96,7 +96,7 @@ The table above shows each tab's changes compared with HBC. New in v1.1 (details
 Flows of your own can request a strategy through the *Strategy arbiter* (link call to *Strategy request*, `msg.arbiter = {requester, action: 'hold' | 'release', strategy, reason}`); see the arbiter tab's Info. Priorities: Oscillation Guard 100, `selftest` 90, any other requester 50, `calibration` 40. From v1.3 Home Assistant automations can do the same with `script.hbc_strategy_hold` / `script.hbc_strategy_release`.
 
 ## Documentation
-Every tab has a **📖 How this flow works - HBC+ v1.4.1** comment (open it and look in the Info sidebar):
+Every tab has a **📖 How this flow works - HBC+ v1.5.0** comment (open it and look in the Info sidebar):
 what the flow does, how it runs, and what HBC+ changes or does not change in it.
 
 ## Safety rules built in

@@ -14,6 +14,8 @@ This project is designed for hobbyists who want full control over their home bat
 
 **Current version: v1.4.1** (31 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
 
+**Next: v1.5**, planned for a later date · [What's new in v1.5](docs/user-guide.en.md#whats-new-in-hbc-v15) · [Release notes](docs/release-notes/v1.5.md)
+
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
 > 🇳🇱 Nederlands: [README.nl.md](README.nl.md) · [installatiehandleiding](docs/installatie.nl.md) · [gebruikershandleiding](docs/gebruikershandleiding.nl.md) · [release notes v1.4](docs/release-notes/v1.4.nl.md) · [changelog](CHANGELOG.nl.md)
@@ -68,6 +70,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **New dashboard** — choose in two steps (*Control mode*: Manual, Schedule, Price or External; then the mode), with badges on every view for who decides (*Controller*), the control mode and what runs now (*Strategy*). A calm *Dashboard mode* after every restart, one-line alerts you tap for details, info popups behind the grey headings with a link to the matching section of the user guide, and seven views instead of nine.
 - **Market, buy and sell price for other flows** — with Grid Clock, every quarter in `sensor.hbc_energy_prices_data` carries the bare market price next to the buy and sell price, for flows such as HELIOS.
 - **Batterijplan and HELIOS on the dashboard** — choose either with control mode *External*; HBC+ switches Batterijplan *Live* on and off for you. The *Control mode* badge, a *Managed by* line and the price chart show who decides and what they plan.
+- **Upgrade steps in a popup** (v1.5) — after an upgrade the Overview shows which steps are done and which are left, until you tick *Do not show again*.
 - **Update and version check** — the Overview says when a newer release is out, and which part of your installation is of another version; the Setup view also checks the Marketplace items HBC+ needs, and whether MQTT and Node-RED work.
 - **Follow month peak** — for a capacity tariff: once this month's 15-minute import peak is billed anyway, the import limit follows it for the rest of the month, so the batteries keep their energy; your own limit comes back on the 1st. Off by default.
 - **Newer versions of what HBC+ uses** — a blue line under *Status & control* says when a Marketplace item, the Mosquitto broker or Node-RED app, or Batterijplan or HELIOS has a newer version.
@@ -139,7 +142,7 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 
 Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for beginners](docs/hbc-plus-for-beginners.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor beginners](docs/hbc-plus-voor-beginners.nl.md).
 
-**Updating?** To v1.4.2 from v1.4.1: follow [Updating from v1.4.1](docs/user-guide.en.md#updating-from-v141). To v1.4.1 from v1.4.0: follow [Updating from v1.4.0](docs/user-guide.en.md#updating-from-v140). To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
+**Updating?** To v1.5 from v1.4: follow [Updating from v1.4](docs/user-guide.en.md#updating-from-v14). To v1.4.2 from v1.4.1: follow [Updating from v1.4.1](docs/user-guide.en.md#updating-from-v141). To v1.4.1 from v1.4.0: follow [Updating from v1.4.0](docs/user-guide.en.md#updating-from-v140). To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
 Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Questions: ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080).
 

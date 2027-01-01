@@ -13,6 +13,8 @@ Rules:
   - Every tab is identical in node-red/hbc-plus-all-flows.json and in its own file, and packages/hbc_plus/ has the
     same hbc-plus-all-flows.json (v1.4, for the button Update Node-RED tabs).
   - versions.json (the release manifest) matches the files.
+  - The upgrade popup (v1.5) checks the parts of this release, and the dashboard has the version of the release. With
+    --tag its 'upgrade-extra' text must be written for the release, in both dashboards.
   - With --tag: the newest version in the repository equals the tag (v prefix optional), and no doc still
     calls that release 'planned' or 'in development' (tools/set-version.py --released fixes that).
 Exit code 0 = consistent, 1 = not (every problem is listed).
@@ -23,7 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hbc_versions import (planned_leftovers, check_flow_files, collect, full_num, key, manifest_text, mm, num,  # noqa: E402
-                          package_names, read)
+                          package_names, read, upgrade_parts)
 
 
 def check(root, tag=None):
@@ -84,6 +86,13 @@ def check(root, tag=None):
                 errors.append(f'dashboard: {k} = {x}, should be {mm(dash)}')
             if k.startswith('update card') and x != full_num(dash):
                 errors.append(f'dashboard: {k} = {x}, should be {full_num(dash)}')
+    # the upgrade popup checks the versions of this release (v1.5)
+    for f, x in (v.get('upgrade_parts') or {}).items():
+        if x != upgrade_parts(root):
+            errors.append(f'dashboards/{f}: the upgrade popup checks {x}, should be {upgrade_parts(root)}: run tools/set-version.py')
+    for f, x in (v.get('upgrade_extra') or {}).items():
+        if x is None:
+            errors.append(f'dashboards/{f}: no "upgrade-extra vX.Y.Z" comment in the upgrade popup')
     # across parts
     if parts:
         mms = sorted({mm(x) for x in parts.values()}, key=key)
@@ -103,7 +112,11 @@ def check(root, tag=None):
     newest = max(parts.values(), key=key) if parts else None
     if tag and newest and tag.lstrip('vV') != newest:
         errors.append(f'tag {tag} does not match the newest version in the repository ({newest})')
+    if newest and parts.get('dashboard') not in (None, newest):
+        errors.append(f'dashboard {parts["dashboard"]} is older than the release {newest}: the upgrade popup would not open')
     if tag and newest:
+        errors += [f'dashboards/{f}: the upgrade popup still has the "upgrade-extra" text of v{x}: write it for v{newest}'
+                   for f, x in (v.get('upgrade_extra') or {}).items() if x and x != newest]
         errors += [f'{x} (run tools/set-version.py --released YYYY-MM-DD)' for x in planned_leftovers(root, newest)]
     return parts, newest, errors
 

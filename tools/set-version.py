@@ -21,7 +21,9 @@ What it changes:
              Overview heading 'Status & control (vX.Y.Z)', and the numbers in
              the visibility conditions of the version card and the update card (incl. the
              'exactly this release' range above: N-1 / below: N+1), and in Info & guides the links
-             'Release Notes vX.Y' and 'Change log vX.Y.Z'
+             'Release Notes vX.Y' and 'Change log vX.Y.Z', and the upgrade popup (its release and the version of
+             every part). Every release sets the dashboard: its version opens the popup (v1.5). The text 'Only for
+             this release' in the popup is written by hand, next to its 'upgrade-extra vX.Y.Z' comment
   manifest   versions.json, written from all of the above
 
 --released YYYY-MM-DD (release day, for the release in versions.json): the README 'Current version' line
@@ -42,7 +44,7 @@ TAB_REF_FILES = ['README.md', 'README.nl.md', 'node-red/README.md', 'docs/user-g
                  'dashboards/hbc_plus.yaml', 'dashboards/hbc_plus.nl.yaml']
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hbc_versions import (planned_leftovers, release_rules, manifest, CHANGELOG_RE, NOTES_RE, NOTES_URL_RE, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, FLOWS_COPY, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
+from hbc_versions import (planned_leftovers, release_rules, manifest, CHANGELOG_RE, NOTES_RE, NOTES_URL_RE, CARD_NUM_RE, CARD_RANGE_RE, CONST_RE, DASH_NUM_RE, DASH_RE, DASHBOARDS, EXPECTED_RE, UPGRADE_PARTS_RE, UPGRADE_RES, upgrade_parts, FLOWS_COPY, HEADING_RE, PKG_LIST_RE, collect,  # noqa: E402
                           dump_flows, flow_files, full_num, load_flows, manifest_text, mm, num, package_names,
                           package_path, package_re, read, strings, tab_labels, write)
 
@@ -100,6 +102,9 @@ def main():
         print(f'{current} -> {new} is a new minor version: setting every part.')
     if minor or 'all' in parts:
         parts = pk + ['flows', 'dashboard']
+    if 'dashboard' not in parts:   # v1.5: the upgrade popup opens for a new dashboard version, so every release has one
+        print('Adding the dashboard: its version opens the upgrade popup.')
+        parts = parts + ['dashboard']
     changed = []
     # packages
     for name in pk:
@@ -174,12 +179,23 @@ def main():
             s = CHANGELOG_RE.sub(lambda m: m.group(1) + new + m.group(3), s)
             s = NOTES_RE.sub(lambda m: m.group(1) + mm(new) + m.group(3), s)
             s = NOTES_URL_RE.sub(lambda m: m.group(1) + mm(new) + m.group(3), s)
+            for rx in UPGRADE_RES:
+                s = rx.sub(lambda m: m.group(1) + new + m.group(3), s)
             write(p, s)
             changed.append('dashboards/' + d)
+    # the upgrade popup knows the version of every part of this release
+    need = json.dumps(upgrade_parts(root))
+    for d in DASHBOARDS:
+        p = os.path.join(root, 'dashboards', d)
+        if os.path.exists(p):
+            s0 = read(p)
+            s1 = UPGRADE_PARTS_RE.sub(lambda m: m.group(1) + need + m.group(3), s0)
+            if s1 != s0:
+                write(p, s1)
     write(os.path.join(root, 'versions.json'), manifest_text(root))
     changed.append('versions.json')
     print(f'Set {new} in:\n  ' + '\n  '.join(changed))
-    print('Next: tools/check-versions.py, then CHANGELOG.md and both user guides (by hand).')
+    print('Next: tools/check-versions.py, then CHANGELOG.md, both user guides and the "upgrade-extra" text of the upgrade popup (by hand).')
 
 
 if __name__ == '__main__':

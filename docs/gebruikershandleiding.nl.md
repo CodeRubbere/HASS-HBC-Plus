@@ -1,12 +1,12 @@
-# HBC+ v1.4 — Gebruikershandleiding
+# HBC+ v1.5 — Gebruikershandleiding
 
-*30 december 2026* · 🇬🇧 [English version](user-guide.en.md) · [Installatiehandleiding](installatie.nl.md)
+*In ontwikkeling* · 🇬🇧 [English version](user-guide.en.md) · [Installatiehandleiding](installatie.nl.md)
 
 > **HBC+ installeren, bijwerken of overstappen van HBC?** Begin bij de [Installatiehandleiding](installatie.nl.md).
 
 ## Wat HBC+ is
 
-HBC+ (Home Battery Control Plus) v1.4 stuurt tot zes thuisbatterijen aan vanuit Home Assistant en Node-RED, en laat twee batterijen één fase delen zonder de hoofdzekering van die fase te overbelasten. Met de phase guard op *Off* of *Monitor* worden de batterijen aangestuurd zonder faseregels; alleen *Enforce* past ze toe.
+HBC+ (Home Battery Control Plus) v1.5 stuurt tot zes thuisbatterijen aan vanuit Home Assistant en Node-RED, en laat twee batterijen één fase delen zonder de hoofdzekering van die fase te overbelasten. Met de phase guard op *Off* of *Monitor* worden de batterijen aangestuurd zonder faseregels; alleen *Enforce* past ze toe.
 
 Naast de fasebewaking brengt HBC+ verbeteringen op drie vlakken:
 
@@ -643,6 +643,43 @@ Daarnaast zou het plannerplafond de som van alle batterijen zijn (6 × 2500 = 15
 - **Tekens:** batterijvermogen is positief bij laden, P1-fasevermogen is positief bij import.
 - **AC-kant.** Het batterijvermogen per fase is wat de batterij uit het huisnet haalt of eraan levert, het vermogen dat de batterijgroep en de hoofdzekering dragen. HBC+ neemt de grootte uit het AC-vermogen (`sensor.marstek_mN_ac_power`) en het teken uit het DC-vermogen naar de cellen (`sensor.marstek_mN_battery_power`, positief bij laden), omdat het AC-vermogen bij laden ook positief is. Het DC-vermogen is bij laden lager door het omvormerverlies en wordt alleen op zichzelf gebruikt als het AC-vermogen niet beschikbaar is.
 - **Eerst Monitor.** De fasebewaking kan al draaien met één batterij per fase; dan verandert er niets en test je de koppeling gratis, voordat er een tweede batterij op een fase komt.
+
+## Nieuw in HBC+ v1.5
+
+*In ontwikkeling — release gepland op een latere datum*
+
+- **Upgradestappen in een popup.** Na een upgrade opent het Overzicht een popup met de stappen om hem af te ronden, en die laat zien welke al klaar zijn (zie [Upgrade-popup](#upgrade-popup)).
+
+### Upgrade-popup
+
+*Nieuw in v1.5.* De popup *Rond de upgrade af* opent vanzelf op het Overzicht zodra het nieuwe dashboard erin staat. De stappen werken zichzelf bij terwijl hij open is:
+
+| Stap | Klaar (✅) als |
+| --- | --- |
+| 1. Kopieer de packagebestanden | De bestanden van de release in de map `packages/hbc_plus/` staan. HBC+ kijkt elke 5 minuten |
+| 2. Herstart Home Assistant | Home Assistant met die bestanden draait |
+| 3. Plak het dashboard | Het dashboard niet van een oudere minorrelease is dan de packages |
+| 4. Werk de Node-RED-tabbladen bij | Elk HBC+-tabblad de versie van de release heeft, en er geen dubbel staat |
+
+Onder de stappen staat wat alleen die release nodig heeft, en een link naar de release notes.
+
+- **Niet meer tonen** verbergt de popup voor deze release, op elk apparaat. Bij de volgende release opent hij weer, met de stappen van die release. Tik er nog eens op om het ongedaan te maken. Vóór de herstart van stap 2 is het vinkje er nog niet.
+- **Gesloten zonder vinkje?** Dan opent hij weer als je het dashboard opnieuw laadt. Tot je het vinkje zet, staat op het Overzicht ook een regel *Rond de upgrade af*.
+- **Zelf openen:** *Toon de upgradestappen* op de weergave *Installatie*, onder *Softwareversies*.
+- **Wie hem ziet:** hij opent alleen vanzelf voor beheerders. Anderen zien wel de regel op het Overzicht.
+- **Nieuwe installatie:** hij opent niet. De eerste popup komt bij de volgende release.
+
+De popup heeft browser_mod 2.7 of nieuwer nodig.
+
+### Bijwerken vanaf v1.4
+
+1. **Maak een back-up** zoals in [Stap 1](installatie.nl.md#stap-1--back-up-maken).
+2. **Packages:** vervang de map `packages/hbc_plus/`, zoals bij [HBC+ bijwerken](installatie.nl.md#hbc-bijwerken), en houd `hbc_config.yaml`. Kies *Configuratie controleren* en herstart HA.
+3. **Dashboard:** plak `dashboards/hbc_plus.nl.yaml` (of `hbc_plus.yaml` voor Engels) opnieuw in de raw-configuratie-editor. Herlaad de pagina: de popup met de andere stappen opent.
+4. **Flows:** druk op de weergave *Installatie* op *Controleer Node-RED-tabbladen* en daarna op *Werk Node-RED-tabbladen bij* (zie [De Node-RED-tabbladen bijwerken](#de-node-red-tabbladen-bijwerken)). Zonder de Node-RED-app: verwijder elk tabblad waarvan de naam met *HBC+* begint, importeer `node-red/hbc-plus-all-flows.json` één keer en deploy.
+5. **Controle:** de popup zegt *Alle stappen zijn klaar*. Vink *Niet meer tonen* aan.
+
+Je hoeft niets in te stellen. Kom je van v1.4.1 of ouder? Dan brengt v1.5 ook wat er [nieuw is in v1.4.2](#nieuw-in-v142).
 
 ## Nieuw in HBC+ v1.4
 
@@ -1300,6 +1337,7 @@ De template-sensoren en het alarm draaien alleen in Home Assistant en blijven du
 | `input_select.house_battery_calibration_mode` | `hbc_battery.yaml` | Off · Notify · Auto (standaard) |
 | `input_number.house_battery_calibration_days`, `input_datetime.house_battery_calibration_deadline` | `hbc_battery.yaml` | Kalibreren na (standaard 14 dagen), vol om (standaard 07:00) |
 | `sensor.hbc_m1_last_full` … `_m6_` | `hbc_battery.yaml` | Wanneer de batterij voor het laatst zijn laadgrens haalde |
+| `input_text.hbc_upgrade_ticked` | `hbc_control.yaml` | v1.5: de release waarvan de upgrade-popup is afgevinkt met *Niet meer tonen*; automatisering `hbc_upgrade_new_installation` vult hem bij een nieuwe installatie |
 | `input_boolean.hbc_discharging_cutoff_defaults_set` | `hbc_control.yaml` | v1.4.2: aan zodra automatisering `hbc_discharging_cutoff_defaults` de ontlaadgrenzen van een nieuwe installatie op 11 % heeft gezet; niet wijzigen |
 | `sensor.hbc_m1_usable_soc` … `_m6_` | `hbc_battery.yaml` | Netto laadtoestand, als *Netto SoC* op de batterijkaarten van het Overzicht (badge naast *Batterijwaarden*; standaard staat de bruto SoC van de batterij, `input_boolean.hbc_show_usable_soc`): 0 % bij de ontlaadgrens, 100 % bij de laadgrens, negatief onder de ontlaadgrens (attributen `soc`, `cutoff`) |
 | `sensor.hbc_battery_fleet_usable_soc` | `hbc_battery.yaml` | Netto SoC van alle batterijen samen (bruikbare energie / maximale bruikbare energie); de schaal van de SoC-velden van Charge, Sell en Charge Deadline |

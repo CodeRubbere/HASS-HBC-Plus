@@ -1,12 +1,12 @@
-# HBC+ v1.4 — User guide
+# HBC+ v1.5 — User guide
 
-*30 December 2026* · 🇳🇱 [Nederlandse versie](gebruikershandleiding.nl.md) · [Installation guide](installation.en.md)
+*In development* · 🇳🇱 [Nederlandse versie](gebruikershandleiding.nl.md) · [Installation guide](installation.en.md)
 
 > **Installing HBC+, updating it or migrating from HBC?** Start with the [Installation guide](installation.en.md).
 
 ## What HBC+ is
 
-HBC+ (Home Battery Control Plus) v1.4 controls up to six home batteries from Home Assistant and Node-RED, and lets two batteries share one phase without overloading that phase's main fuse. With the phase guard in *Off* or *Monitor* the batteries are controlled without phase rules; only *Enforce* applies them.
+HBC+ (Home Battery Control Plus) v1.5 controls up to six home batteries from Home Assistant and Node-RED, and lets two batteries share one phase without overloading that phase's main fuse. With the phase guard in *Off* or *Monitor* the batteries are controlled without phase rules; only *Enforce* applies them.
 
 Besides the phase guard, HBC+ brings improvements in three areas:
 
@@ -643,6 +643,43 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 - **Signs:** battery power is positive while charging, P1 phase power is positive on import.
 - **AC side.** Battery power per phase is what the battery draws from or gives to the house, the power the battery circuit and the grid fuse carry. HBC+ takes its size from the AC power (`sensor.marstek_mN_ac_power`) and its sign from the DC power into the cells (`sensor.marstek_mN_battery_power`, positive while charging), because the AC power also reads positive while charging. The DC power is lower while charging by the inverter loss and is only used on its own when the AC power is unavailable.
 - **Monitor first.** The phase guard can run with one battery per phase; then nothing changes and you test the plumbing for free, before a second battery joins a phase.
+
+## What's new in HBC+ v1.5
+
+*In development — release planned for a later date*
+
+- **Upgrade steps in a popup.** After an upgrade, the Overview opens a popup with the steps to finish it, and shows which ones are done (see [Upgrade popup](#upgrade-popup)).
+
+### Upgrade popup
+
+*New in v1.5.* The popup *Finish the upgrade* opens by itself on the Overview once the new dashboard is in. The steps update while it is open:
+
+| Step | Done (✅) when |
+| --- | --- |
+| 1. Copy the package files | The files of the release are in the folder `packages/hbc_plus/`. HBC+ looks every 5 minutes |
+| 2. Restart Home Assistant | Home Assistant runs those files |
+| 3. Paste the dashboard | The dashboard is not of an older minor release than the packages |
+| 4. Update the Node-RED tabs | Every HBC+ tab has the version of the release, and none is there twice |
+
+Below the steps is what only that release needs, and a link to the release notes.
+
+- **Do not show again** hides the popup for this release, on every device. At the next release it opens again with the steps of that release. Tap it once more to undo it. Before the restart of step 2 the checkbox is not there yet.
+- **Closed without ticking?** It opens again the next time you load the dashboard. Until you tick the checkbox, the Overview also has a line *Finish the upgrade*.
+- **Opening it yourself:** *Show the upgrade steps* on the *Setup* view, under *Software versions*.
+- **Who sees it:** it only opens by itself for administrators. Others do see the line on the Overview.
+- **New installation:** it does not open. Your first popup comes with the next release.
+
+The popup needs browser_mod 2.7 or newer.
+
+### Updating from v1.4
+
+1. **Back up** as in [Step 1](installation.en.md#step-1--back-up).
+2. **Packages:** replace the folder `packages/hbc_plus/`, as in [Updating HBC+](installation.en.md#updating-hbc), and keep `hbc_config.yaml`. *Check configuration* and restart HA.
+3. **Dashboard:** paste `dashboards/hbc_plus.yaml` again in the raw configuration editor. Reload the page: the popup with the other steps opens.
+4. **Flows:** on the *Setup* view, press *Check Node-RED tabs* and then *Update Node-RED tabs* (see [Updating the Node-RED tabs](#updating-the-node-red-tabs)). Without the Node-RED app: delete every tab whose name starts with *HBC+*, import `node-red/hbc-plus-all-flows.json` once and deploy.
+5. **Check:** the popup says *All steps are done*. Tick *Do not show again*.
+
+There is nothing to set. Coming from v1.4.1 or older? Then v1.5 also brings what is [new in v1.4.2](#new-in-v142).
 
 ## What's new in HBC+ v1.4
 
@@ -1300,6 +1337,7 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | `input_select.house_battery_calibration_mode` | `hbc_battery.yaml` | Off · Notify · Auto (default) |
 | `input_number.house_battery_calibration_days`, `input_datetime.house_battery_calibration_deadline` | `hbc_battery.yaml` | Calibrate after (default 14 days), full by (default 07:00) |
 | `sensor.hbc_m1_last_full` … `_m6_` | `hbc_battery.yaml` | When the battery last reached its charge cutoff |
+| `input_text.hbc_upgrade_ticked` | `hbc_control.yaml` | v1.5: the release whose upgrade popup was ticked off with *Do not show again*; automation `hbc_upgrade_new_installation` fills it on a new installation |
 | `input_boolean.hbc_discharging_cutoff_defaults_set` | `hbc_control.yaml` | v1.4.2: on once automation `hbc_discharging_cutoff_defaults` has set the discharging cutoffs of a new installation to 11 %; do not change |
 | `sensor.hbc_m1_usable_soc` … `_m6_` | `hbc_battery.yaml` | Usable state of charge, shown as *Usable SoC* on the Overview battery cards (badge next to *Battery values*; default is the battery's own SoC, `input_boolean.hbc_show_usable_soc`): 0 % at the discharging cutoff, 100 % at the charging cutoff, negative below the discharging cutoff (attributes `soc`, `cutoff`) |
 | `sensor.hbc_battery_fleet_usable_soc` | `hbc_battery.yaml` | Usable SoC of all batteries (usable energy / max usable energy); the scale of the SoC fields of Charge, Sell and Charge Deadline |

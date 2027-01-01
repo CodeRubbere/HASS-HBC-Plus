@@ -896,6 +896,14 @@ input_text:
     icon: mdi:identifier
     max: 20
 
+  # ---- hbc_upgrade (v1.5) ----
+  # The release whose upgrade popup was ticked off with 'Do not show again', for every device. The dashboard opens the
+  # popup while this is not its own version. No 'initial': the choice is kept after a restart.
+  hbc_upgrade_ticked:
+    name: Upgrade popup ticked off for
+    icon: mdi:clipboard-check-outline
+    max: 20
+
 input_select:
   # ---- hbc_captar (v1.3) ----
   # Instant = the v1.3 import limit as before (instant power). Quarter budget = the limit as an energy budget
@@ -2297,6 +2305,38 @@ automation:
       - action: input_boolean.turn_on
         target:
           entity_id: input_boolean.hbc_discharging_cutoff_defaults_set
+
+  # ---- hbc_upgrade (v1.5) ----
+  # A new installation is no upgrade: the version it starts with counts as ticked off, so the upgrade popup first opens at
+  # the next release. An existing installation has finished the onboarding, and keeps the empty value until the user ticks.
+  - id: hbc_upgrade_new_installation
+    alias: "HBC+: no upgrade popup on a new installation"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.house_battery_control_onboarding_finished
+        state: "off"
+      - condition: template
+        value_template: "{{ states('input_text.hbc_upgrade_ticked') in ['', 'unknown'] }}"
+    actions:
+      # the newest version in the folder, the flows included: Node-RED may not have them yet
+      - wait_template: "{{ states('sensor.hbc_package_files') is match('^[0-9]+[.][0-9]+[.][0-9]+$') }}"
+        timeout: "00:02:00"
+        continue_on_timeout: true
+      - variables:
+          installed: >-
+            {{ [states('sensor.hbc_package_files'), states('sensor.hbc_package_version')]
+               | select('match', '^[0-9]+[.][0-9]+[.][0-9]+$') | first | default('') }}
+      - condition: template
+        value_template: "{{ installed != '' }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.hbc_upgrade_ticked
+        data:
+          value: "{{ installed }}"
 
   # ---- hbc_goal_reached (v1.4) ----
   # 'Stop after reaching the goal' for Charge and Sell. Node-RED (node 'Decided' in both flows) fires hbc_goal_reached once

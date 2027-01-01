@@ -956,6 +956,86 @@ views:
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
+          - type: vertical-stack
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: input_boolean.house_battery_control_onboarding_finished
+                state: 'on'
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: input_text.hbc_upgrade_ticked
+                    state_not:
+                      - unavailable
+                      - '1.5.0'
+                  - condition: numeric_state
+                    entity: sensor.hbc_release_number
+                    below: 105
+                  - condition: numeric_state
+                    entity: sensor.hbc_release_number
+                    above: 105
+            cards:
+              - type: tile
+                entity: sensor.hbc_package_version
+                name: Rond de upgrade af
+                icon: mdi:clipboard-list-outline
+                color: blue
+                hide_state: true
+                vertical: false
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      popup_card_id: hbc_upgrade
+                icon_tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      popup_card_id: hbc_upgrade
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: rgba(var(--rgb-info-color, 3, 155, 229), 0.15) !important;
+                      border: none !important;
+                    }
+              - type: custom:apexcharts-card
+                header:
+                  show: false
+                card_mod:
+                  style: |
+                    ha-card {
+                      height: 1px !important;
+                      min-height: 0 !important;
+                      overflow: hidden !important;
+                      opacity: 0;
+                      border: none !important;
+                      background: none !important;
+                      box-shadow: none !important;
+                      pointer-events: none;
+                    }
+                apex_config:
+                  chart:
+                    height: 20
+                series:
+                  - entity: sensor.hbc_package_version
+                    data_generator: |
+                      // HBC+ v1.5: not a chart. This card is only there while the upgrade popup was not ticked off, and it opens that
+                      // popup: once per page load, for administrators. browser_mod cannot open a popup by itself.
+                      const upgrade = '1.5.0';
+                      if (hass.user && hass.user.is_admin && window.hbcUpgradePopup !== upgrade) {
+                        window.hbcUpgradePopup = upgrade;
+                        const open = (tries) => {
+                          if (window.browser_mod && window.browser_mod.service) {
+                            window.browser_mod.service('popup', { popup_card_id: 'hbc_upgrade' });
+                          } else if (tries > 0) setTimeout(() => open(tries - 1), 500);
+                        };
+                        setTimeout(() => open(20), 500);
+                      }
+                      return [];
           - type: tile
             entity: sensor.hbc_health
             name: Dashboardversie wijkt af
@@ -20332,6 +20412,247 @@ views:
                 ha-card {
                   border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
                 }
+          - type: tile
+            entity: sensor.hbc_package_version
+            name: Toon de upgradestappen
+            icon: mdi:clipboard-list-outline
+            hide_state: true
+            vertical: false
+            grid_options:
+              columns: full
+              rows: 1
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: hbc_upgrade
+            icon_tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  popup_card_id: hbc_upgrade
+            card_mod:
+              style: |
+                ha-card {
+                  border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                }
+          - type: custom:popup-card
+            popup_card_id: hbc_upgrade
+            title: Rond de upgrade af
+            card:
+              type: vertical-stack
+              cards:
+                - type: markdown
+                  text_only: true
+                  content: |-
+                    {#- HBC+ v1.5: the steps of an upgrade, checked live. 'need' = the version of every part of this release (tools/set-version.py) -#}
+                    {%- set dash = '1.5.0' -%}
+                    {%- set need = {"flows": "1.5.0", "hbc_battery": "1.5.0", "hbc_control": "1.5.0", "hbc_dashboard": "1.5.0", "hbc_deadline_charge": "1.5.0", "hbc_prices": "1.5.0", "hbc_savings": "1.5.0"} -%}
+                    {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+                    {%- set box = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+                    {%- set boxfl = state_attr('sensor.hbc_package_files', 'flows') | default('', true) | string -%}
+                    {%- set inst = states('sensor.hbc_package_version') -%}
+                    {%- set dn = (dash.split('.')[0] | int) * 100 + (dash.split('.')[1] | int) -%}
+                    {%- set pasted = states('sensor.hbc_release_number') | int(0) <= dn -%}
+                    {%- set V = '^[0-9]+[.][0-9]+[.][0-9]+$' -%}
+                    {%- set ns = namespace(copy=[], load=0) -%}
+                    {%- for part, want in need.items() if part != 'flows' -%}
+                    {%- set l = have.get(part, '') | string -%}{%- set b = box.get(part, '') | string -%}
+                    {%- if not (l is match(V) and version(l) >= version(want)) -%}
+                    {%- set ns.load = ns.load + 1 -%}
+                    {%- if not (b is match(V) and version(b) >= version(want)) -%}{%- set ns.copy = ns.copy + [part ~ '.yaml'] -%}{%- endif -%}
+                    {%- endif -%}
+                    {%- endfor -%}
+                    {%- set wantfl = boxfl if boxfl is match(V) and version(boxfl) > version(need.flows) else need.flows -%}
+                    {%- set tabs = (state_attr('sensor.hbc_health', 'flow_versions') or {}).values() | map('string') | list -%}
+                    {%- set dup = state_attr('sensor.hbc_health', 'duplicate_tabs') or [] -%}
+                    {%- set nt = namespace(old=[]) -%}
+                    {%- for t in tabs if not (t is match(V) and version(t) >= version(wantfl)) -%}{%- set nt.old = nt.old + [t] -%}{%- endfor -%}
+                    {%- set oldtabs = nt.old | select('match', '^[0-9]') | unique | list -%}
+                    {%- set flows = tabs | count > 0 and nt.old | count == 0 and dup | count == 0 -%}
+                    {%- if not flows and boxfl is match(V) and version(boxfl) < version(need.flows) -%}{%- set ns.copy = ns.copy + ['hbc-plus-all-flows.json'] -%}{%- endif -%}
+                    {%- set copied = ns.copy | count == 0 -%}
+                    {%- set loaded = ns.load == 0 and not is_state('binary_sensor.hbc_restart_needed', 'on') -%}
+                    {%- set todo = [copied, loaded, pasted, flows] | reject | list | count -%}
+                    {%- if todo == 0 -%}
+                    <ha-alert alert-type="success" title="Alle stappen zijn klaar"><br>Vink hieronder <b>Niet meer tonen</b> aan. Bij de volgende release krijg je de stappen van die release.</ha-alert>
+                    {%- else -%}
+                    <ha-alert alert-type="info" title="Nog {{ todo }} stap{{ 'pen' if todo != 1 }}"><br>De stappen werken zichzelf bij. Doe ze in deze volgorde.</ha-alert>
+                    {%- endif %}
+
+                    {{ '✅' if copied else '⬜' }} <b>1. Kopieer de packagebestanden</b>{% if not copied %}<br>Vervang de map <b>packages/hbc_plus</b> door die van v{{ dash }}. Houd je eigen <b>hbc_config.yaml</b>. HBC+ kijkt elke 5 minuten in de map. Nog niet aanwezig: <font color="grey">{{ ns.copy | join(', ') }}</font>{% endif %}
+
+                    {{ '✅' if loaded else '⬜' }} <b>2. Herstart Home Assistant</b>{% if not loaded %}<br>Home Assistant laadt nieuwe packagebestanden alleen bij het opstarten.{% endif %}
+
+                    {{ '✅' if pasted else '⬜' }} <b>3. Plak het dashboard</b>{% if not pasted %}<br>Home Assistant draait v{{ inst }} en dit dashboard is v{{ dash }}. Plak <b>dashboards/hbc_plus.nl.yaml</b> van v{{ inst }} in de raw-configuratie-editor.{% endif %}
+
+                    {{ '✅' if flows else '⬜' }} <b>4. Werk de Node-RED-tabbladen bij</b>{% if not flows %}<br>{% if dup | count > 0 %}Er staan dubbele HBC+-tabbladen in Node-RED.{% elif tabs | count > 0 %}Node-RED heeft nog tabbladen van {{ 'v' ~ (oldtabs | join(', v')) if oldtabs else 'een oudere versie' }}.{% else %}Node-RED meldt zijn tabbladen niet. Draait het?{% endif %} {% if loaded %}Druk op de weergave <b>Installatie</b> op <b>Controleer Node-RED-tabbladen</b> en daarna op <b>Werk Node-RED-tabbladen bij</b>. Zonder de Node-RED-app: <a href="https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/installatie.nl.md#de-flows-met-de-hand-installeren" target="_blank">met de hand</a>.{% else %}Doe dit na de herstart.{% endif %}{% endif %}
+                - type: tile
+                  entity: sensor.hbc_package_version
+                  name: Herstart Home Assistant
+                  icon: mdi:restart
+                  hide_state: true
+                  vertical: false
+                  grid_options:
+                    columns: full
+                    rows: 1
+                  tap_action:
+                    action: perform-action
+                    perform_action: homeassistant.restart
+                    confirmation:
+                      text: >-
+                        Home Assistant herstarten? Het controleert eerst de configuratie en herstart niet als daar een fout in zit. HBC+ stuurt de batterijen niet aan tot Home Assistant terug is.
+                  icon_tap_action:
+                    action: perform-action
+                    perform_action: homeassistant.restart
+                    confirmation:
+                      text: >-
+                        Home Assistant herstarten? Het controleert eerst de configuratie en herstart niet als daar een fout in zit. HBC+ stuurt de batterijen niet aan tot Home Assistant terug is.
+                  visibility:
+                    - condition: or
+                      conditions:
+                        - condition: state
+                          entity: script.hbc_flows_check
+                          state: unavailable
+                        - condition: state
+                          entity: binary_sensor.hbc_restart_needed
+                          state: 'on'
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                      }
+                - type: tile
+                  entity: script.hbc_flows_check
+                  name: Open de weergave Installatie
+                  icon: mdi:cog-outline
+                  hide_state: true
+                  vertical: false
+                  grid_options:
+                    columns: full
+                    rows: 1
+                  tap_action:
+                    action: fire-dom-event
+                    browser_mod:
+                      service: browser_mod.sequence
+                      data:
+                        sequence:
+                          - service: browser_mod.close_popup
+                            data: {}
+                          - service: browser_mod.navigate
+                            data:
+                              path: setup
+                  icon_tap_action:
+                    action: fire-dom-event
+                    browser_mod:
+                      service: browser_mod.sequence
+                      data:
+                        sequence:
+                          - service: browser_mod.close_popup
+                            data: {}
+                          - service: browser_mod.navigate
+                            data:
+                              path: setup
+                  visibility:
+                    - condition: state
+                      entity: script.hbc_flows_check
+                      state_not: unavailable
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                      }
+                - type: markdown
+                  text_only: true
+                  content: |-
+                    {#- upgrade-extra v1.5.0: what only this release needs, in both dashboards. New release: rewrite the text, or leave only this
+                    comment when there is nothing extra, and set the version here. tools/check-versions.py --tag refuses an older one. -#}
+                    **Alleen voor deze release**
+
+                    **Had je het minimum van de ontlaadgrens in `hbc_control.yaml` zelf verlaagd, en kom je van v1.4.1 of ouder?** Dan ging een waarde onder 11 % terug naar 11 %. Stel *Stoppen met ontladen bij* opnieuw in op de weergave *Batterijen*.
+                - type: markdown
+                  text_only: true
+                  content: |-
+                    {%- set dash = '1.5.0' -%}
+                    [Release notes](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/release-notes/v{{ dash.split('.')[:2] | join('.') }}.nl.md) · [Een release overgeslagen? Lees ook die release notes](https://github.com/CodeRubbere/HASS-HBC-Plus/releases)
+                - type: tile
+                  entity: input_text.hbc_upgrade_ticked
+                  name: Niet meer tonen
+                  icon: mdi:checkbox-blank-outline
+                  hide_state: true
+                  vertical: false
+                  grid_options:
+                    columns: full
+                    rows: 1
+                  tap_action:
+                    action: perform-action
+                    perform_action: input_text.set_value
+                    target:
+                      entity_id: input_text.hbc_upgrade_ticked
+                    data:
+                      value: '1.5.0'
+                  icon_tap_action:
+                    action: perform-action
+                    perform_action: input_text.set_value
+                    target:
+                      entity_id: input_text.hbc_upgrade_ticked
+                    data:
+                      value: '1.5.0'
+                  visibility:
+                    - condition: not
+                      conditions:
+                        - condition: numeric_state
+                          entity: sensor.hbc_release_number
+                          above: 105
+                    - condition: state
+                      entity: input_text.hbc_upgrade_ticked
+                      state_not:
+                        - unavailable
+                        - '1.5.0'
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                      }
+                - type: tile
+                  entity: input_text.hbc_upgrade_ticked
+                  name: Niet meer tonen
+                  icon: mdi:checkbox-marked
+                  hide_state: true
+                  vertical: false
+                  grid_options:
+                    columns: full
+                    rows: 1
+                  tap_action:
+                    action: perform-action
+                    perform_action: input_text.set_value
+                    target:
+                      entity_id: input_text.hbc_upgrade_ticked
+                    data:
+                      value: ''
+                  icon_tap_action:
+                    action: perform-action
+                    perform_action: input_text.set_value
+                    target:
+                      entity_id: input_text.hbc_upgrade_ticked
+                    data:
+                      value: ''
+                  visibility:
+                    - condition: not
+                      conditions:
+                        - condition: numeric_state
+                          entity: sensor.hbc_release_number
+                          above: 105
+                    - condition: state
+                      entity: input_text.hbc_upgrade_ticked
+                      state: '1.5.0'
+                  card_mod:
+                    style: |
+                      ha-card {
+                        border: 2px solid rgba(var(--rgb-primary-text-color), 0.22) !important;
+                      }
           - type: tile
             entity: input_boolean.hbc_show_alert_info
             name: Toon details softwareversies

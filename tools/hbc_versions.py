@@ -88,6 +88,15 @@ NOTES_RE = re.compile(r'(heading: Release [Nn]otes v)(\d+\.\d+)(\n)')
 NOTES_URL_RE = re.compile(r'(url_path: \S+/docs/release-notes/v)(\d+\.\d+)((?:\.nl)?\.md\n)')
 CHANGELOG_RE = re.compile(r'(heading: Change ?log v)(' + VER + r')(\n)')
 DASHBOARDS = ['hbc_plus.yaml', 'hbc_plus.nl.yaml']   # English and Dutch dashboard: same version numbers
+# Upgrade popup (v1.5): its own release in the visibility conditions, the checkbox and the card that opens it; the version
+# of every part it checks; and the release its 'only for this release' text was written for (by hand)
+UPGRADE_RES = [
+    re.compile(r"(entity: input_text\.hbc_upgrade_ticked\n\s+state: ')(" + VER + r")(')"),
+    re.compile(r"(entity: input_text\.hbc_upgrade_ticked\n\s+state_not:\n\s+- unavailable\n\s+- ')(" + VER + r")(')"),
+    re.compile(r"(entity_id: input_text\.hbc_upgrade_ticked\n\s+data:\n\s+value: ')(" + VER + r")(')"),
+    re.compile(r"(const upgrade = ')(" + VER + r")(';)")]
+UPGRADE_PARTS_RE = re.compile(r'(\{%- set need = )(\{[^}]*\})( -%\})')
+UPGRADE_EXTRA_RE = re.compile(r'\{#- upgrade-extra v(' + VER + r'):')
 DASH_NUM_RE = re.compile(r'(entity: sensor\.hbc_release_dashboard_number\n\s+above: )(\d+)')
 
 
@@ -157,6 +166,16 @@ def collect(root):
             out['dashboard'][f'dash heading{t} #{i + 1}'] = m.group(2)
         for i, m in enumerate(CHANGELOG_RE.finditer(s)):
             out['dashboard'][f'dash changelog link{t} #{i + 1}'] = m.group(2)
+        for j, rx in enumerate(UPGRADE_RES):
+            found = list(rx.finditer(s))
+            if not found:
+                out['dashboard'][f'dash upgrade popup{t} #{j + 1} missing'] = None
+            for i, m in enumerate(found):
+                out['dashboard'][f'dash upgrade popup{t} #{j + 1}.{i + 1}'] = m.group(2)
+        m = UPGRADE_PARTS_RE.search(s)
+        out.setdefault('upgrade_parts', {})[d] = json.loads(m.group(2)) if m else None
+        m = UPGRADE_EXTRA_RE.search(s)
+        out.setdefault('upgrade_extra', {})[d] = m.group(1) if m else None
         for rx, what in ((NOTES_RE, 'text'), (NOTES_URL_RE, 'url')):
             for i, m in enumerate(rx.finditer(s)):
                 out['dashboard'][f'notes link {what}{t} #{i + 1}'] = m.group(2)
@@ -188,6 +207,11 @@ def manifest(root):
     ok = [x for x in p.values() if x]
     return {'release': max(ok, key=key) if ok else None,
             'parts': {k: p[k] for k in sorted(p, key=lambda k: (k.startswith('hbc_'), k))}}
+
+
+def upgrade_parts(root):
+    """The parts the upgrade popup checks: every part but the dashboard itself."""
+    return {k: v for k, v in manifest(root)['parts'].items() if k != 'dashboard'}
 
 
 def manifest_text(root):
@@ -291,7 +315,7 @@ def release_rules(rel, date):
         ('CHANGELOG.nl.md', r'^(## \[' + v + r'\]) – gepland [^\n]*', r'\1 – ' + nl),
         ('docs/user-guide.en.md', r'^\*In development — release planned for [^*]*\*', f'*Released {en}*'),
         ('docs/gebruikershandleiding.nl.md', r'^\*In ontwikkeling — release gepland op [^*]*\*', f'*Uitgebracht op {nl}*'),
-        ('node-red/README.md', r'\(v' + mmv + r', release planned [0-9-]+\)', f'(v{mm(rel)}, released {date})'),
+        ('node-red/README.md', r'\(v' + mmv + r', release planned [^)]+\)', f'(v{mm(rel)}, released {date})'),
     ]
 
 
