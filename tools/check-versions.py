@@ -11,7 +11,7 @@ Rules:
     patch numbers may differ between parts.
   - EXPECTED_PACKAGES in 'HBC+ health' lists exactly the package files in packages/hbc_plus/.
   - Every tab is identical in node-red/hbc-plus-all-flows.json and in its own file, and packages/hbc_plus/ has the
-    same hbc-plus-all-flows.json (v1.5, for the button Update Node-RED tabs).
+    same hbc-plus-all-flows.json (v1.4, for the button Update Node-RED tabs).
   - versions.json (the release manifest) matches the files.
   - With --tag: the newest version in the repository equals the tag (v prefix optional), and no doc still
     calls that release 'planned' or 'in development' (tools/set-version.py --released fixes that).
@@ -80,6 +80,8 @@ def check(root, tag=None):
             if k.startswith('release range') and x != (num(dash) - 1, num(dash) + 1):
                 errors.append(f'dashboard: {k} = above {x[0]} / below {x[1]}, should be '
                               f'above {num(dash) - 1} / below {num(dash) + 1}')
+            if k.startswith('notes link') and x != mm(dash):
+                errors.append(f'dashboard: {k} = {x}, should be {mm(dash)}')
             if k.startswith('update card') and x != full_num(dash):
                 errors.append(f'dashboard: {k} = {x}, should be {full_num(dash)}')
     # across parts

@@ -12,9 +12,7 @@ This project is designed for hobbyists who want full control over their home bat
 ![License](https://img.shields.io/github/license/gitcodebob/marstek-venus-rs485-node-red)
 [![GitHub stars](https://img.shields.io/github/stars/CodeRubbere/HASS-HBC-Plus?style=flat)](https://github.com/CodeRubbere/HASS-HBC-Plus/stargazers)
 
-**Current version: v1.4.0** (30 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
-
-**Next: v1.5**, planned for a later date · [What's new in v1.5](docs/user-guide.en.md#whats-new-in-hbc-v15) · [Release notes](docs/release-notes/v1.5.md)
+**Current version: v1.4.1** (31 December 2026) · [Download](https://github.com/CodeRubbere/HASS-HBC-Plus/releases/latest) · [What's new in v1.4](docs/user-guide.en.md#whats-new-in-hbc-v14) · [Release notes](docs/release-notes/v1.4.md) · [Changelog](CHANGELOG.md)
 
 **Installing:** [Installation guide](docs/installation.en.md) (requirements, new installation, updating, migrating from HBC)
 
@@ -51,6 +49,8 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Save energy for expensive hours** — Price can keep the stored energy for the most expensive hours, and sell only what is left over. Off by default.
 - **Stop after reaching the goal** — with *Manual*, Charge and Sell can stop for good once their goal is reached. Off by default.
 - **Average price of the energy in the batteries** — the *Savings* view shows what a stored kWh cost you, with solar at 0 ct, and how much of the stored energy is solar. Only with Grid Clock.
+- **Separate breaker per battery** — batteries on the same phase that each have a breaker of their own can each get their own limit; the main fuse still counts everything. Off by default.
+- **Update the Node-RED tabs with a button** — no more deleting and importing tabs by hand, with a backup and a way back. Only with the Node-RED app in Home Assistant.
 - **One Overview instead of tabs** — tiles under *Settings & details* show the status of every other view and open it.
 - **Clearer warnings** — HBC+ names duplicate Node-RED tabs, and the *Node-RED log* tile says when Node-RED is not running.
 - **UI eXtension replaces card-mod** for the dashboard styling; card-mod still works.
@@ -58,6 +58,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 **New in v1.3**:
 
 - **Savings** — what your energy cost with the batteries compared with without them, per day, month and year, and the measured round-trip efficiency with a suggested *Minimum spread*.
+- **Energy overview** — grid import and export, battery charge and discharge, solar and home use in three charts: through a day you choose, per day for the last 30 days and per month for the last 12 months.
 - **Battery calibration** — a battery that has not been full for 14 days is charged to 100 % once, in the cheapest block of the night.
 - **Setup self-test** — one button checks the setup and measures on which phase each battery is connected.
 - **Load forecast** — HBC+ learns how much the house uses per quarter; optionally Price charges only what the expensive quarters need.
@@ -104,7 +105,7 @@ With the phase guard on *Off* or *Monitor*, HBC+ controls the batteries without 
 - **Node-RED palette** `node-red-contrib-time-range-switch`.
 - **MQTT**: the MQTT integration in HA with a broker.
 - **Batteries**: Marstek Venus E, up to 6, entities named `marstek_mN_*` (RS485 or Modbus TCP).
-- **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import.
+- **Grid meter**: `sensor.p1_meter_power` and per-phase power `sensor.p1_meter_power_phase_1` … `_3`, positive on import. Single-phase connection: only the total and phase 1.
 - **Dashboard URL**: `home-battery-control-plus`, as the guides use. Since v1.4 the buttons also work with another URL; the URL cannot be changed later.
 - **Dashboard**: `apexcharts-card` (2.3 or newer), `UI eXtension` (replaces `card-mod`), `fold-entity-row` and `browser_mod` (all Marketplace; browser_mod opens the info popups).
 - **Prices**: the [Cheapest Energy Hours](https://github.com/TheFes/cheapest-energy-hours) macro (Marketplace) and a price integration, for Price and Charge Deadline.
@@ -136,9 +137,9 @@ After installing, your Home Assistant config folder looks like this; only `hbc_c
 8. Press **HBC+** under *Controller* on the Overview to let HBC+ steer, and pick a *Control mode* (*Manual* → *Self-consumption* is a safe start).
 9. Run the phase guard in **Monitor** for a few days, then switch to **Enforce**.
 
-Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for dummies](docs/hbc-plus-for-dummies.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor dummies](docs/hbc-plus-voor-dummies.nl.md).
+Full instructions: **[New installation](docs/installation.en.md#new-installation)** in the user guide. New to Home Assistant or Node-RED? Start with **[HBC+ for beginners](docs/hbc-plus-for-beginners.en.md)**: installing, setting up and using HBC+ in plain words. 🇳🇱 [HBC+ voor beginners](docs/hbc-plus-voor-beginners.nl.md).
 
-**Updating?** To v1.5 from v1.4: follow [Updating from v1.4](docs/user-guide.en.md#updating-from-v14). To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
+**Updating?** To v1.4.2 from v1.4.1: follow [Updating from v1.4.1](docs/user-guide.en.md#updating-from-v141). To v1.4.1 from v1.4.0: follow [Updating from v1.4.0](docs/user-guide.en.md#updating-from-v140). To v1.4 from v1.3: follow [Updating from v1.3](docs/user-guide.en.md#updating-from-v13). To v1.3.2 from v1.3.1: follow [Updating from v1.3.1](docs/user-guide.en.md#updating-from-v131). From v1.2: follow [Updating from v1.2](docs/user-guide.en.md#updating-from-v12): delete the seven old HBC+ package files from `packages/` (keep `hbc_config.yaml`) and copy the folder `hbc_plus/` in their place; delete the old HBC+ tabs before the import, because Node-RED cannot replace a flow on import. Then check your SoC targets: they are now usable SoC. The general steps for every release: [Updating HBC+](docs/installation.en.md#updating-hbc).
 
 Bugs: [report a problem](https://github.com/CodeRubbere/HASS-HBC-Plus/issues/new?template=bug_report.yml) with the form. Questions: ask on [Discord](https://discord.com/channels/1422227123925680228/1422227124391252080).
 
@@ -149,9 +150,9 @@ Ideas: see the [feature requests](https://github.com/CodeRubbere/HASS-HBC-Plus/i
 Already running House Battery Control (HBC) by CodeBob? You can switch to HBC+ without starting over: HBC+ uses the same helper names, so your strategy, Timed, Price, Charge, Sell and PID settings carry over. What changes:
 
 - **Packages:** delete `house_battery_control.yaml`, rename your own `house_battery_control_config.yaml` to `hbc_config.yaml` and add the per-phase sensors to it, then copy the folder `packages/hbc_plus/` next to it (the `hbc_config.yaml` in this repository is for new installations; do not copy it over yours). Copy `www/hbc-plus/` into your HA `www/` folder.
-- **Grid meter:** HBC+ also needs per-phase power (`sensor.p1_meter_power_phase_1` … `_3`).
+- **Grid meter:** HBC+ also needs per-phase power (`sensor.p1_meter_power_phase_1` … `_3`). Single-phase connection: only phase 1.
 - **New requirements:** MQTT, `UI eXtension`, `fold-entity-row` and `browser_mod`; `node-red-node-smooth` is no longer needed.
-- **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs; never run both.
+- **Flows:** all HBC tabs are deleted and replaced by the HBC+ tabs, with the Node-RED app by a button; never run both.
 - **Dashboard:** a new dashboard with the URL `home-battery-control-plus`.
 
 The switch takes about 45 minutes and the batteries stay on their own firmware until you set *Full control* again. Step by step: **[Migrating from HBC](docs/installation.en.md#migrating-from-hbc)** · 🇳🇱 [Overstappen van HBC](docs/installatie.nl.md#overstappen-van-hbc).
@@ -172,7 +173,7 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
    package file such as `hbc_battery`). It also writes `versions.json`.
 2. **Write the docs.** A `## [X.Y.Z]` entry in `CHANGELOG.md` and `CHANGELOG.nl.md`, and the same change in both guides
    (English and Dutch); `python3 tools/check-docs.py` checks that they are in step (also the CHANGELOG entry, the
-   release notes, the READMEs and the *for dummies* guides).
+   release notes, the READMEs and the *for beginners* guides).
 3. **Check before you tag.** On release day `python3 tools/set-version.py --released YYYY-MM-DD` turns every
    *planned* / *in development* line (READMEs, CHANGELOGs, guides, Node-RED README) into the release date. Then
    `python3 tools/check-versions.py --tag vX.Y.Z` (refuses while a *planned* line is left) and
@@ -186,6 +187,12 @@ Every part of HBC+ carries its own version; `tools/` keeps them right. Once per 
 7. **After a merge between feature branches** (for example `main` into `feature/v1.3`): resolve version
    conflicts in favour of the branch's own version, then `python3 tools/set-version.py <branch version>` and
    `python3 tools/check-versions.py`.
+
+**Supporters on Ko-fi:** after a new donation, change the number `supporters` in
+[`assets/ko-fi.json`](https://github.com/CodeRubbere/HASS-HBC-Plus/edit/main/assets/ko-fi.json) on `main` (through a pull request).
+Add a name to `names` only when that person agreed to be listed, for example `"names": ["First name", "Nickname"]`; a name stays
+in the Git history after you remove it. Every dashboard reads the file there, so no release is needed: the number follows within
+minutes, the names within 6 hours.
 
 **Testing the update check before a release:** push the branch with its `versions.json`, then in Home Assistant
 set `sensor.hbc_latest_version` to the branch name (*Developer tools* → *States*, for example `feature/v1.3`).

@@ -192,6 +192,11 @@ input_boolean:
     name: Save energy for expensive hours
     icon: mdi:battery-lock
 
+  # v1.4.2: on once automation hbc_discharging_cutoff_defaults has run. No 'initial', so it runs once per installation.
+  hbc_discharging_cutoff_defaults_set:
+    name: Discharging cutoff defaults set
+    icon: mdi:battery-check-outline
+
   # ---- hbc_import_limit_ratchet ----
   house_battery_control_power_limit_import_follow_peak:
     name: Follow month peak
@@ -669,6 +674,9 @@ input_number:
     mode: box
 
   # SoC limits
+  # v1.4.2: the discharging cutoff goes down to 0 % for batteries that may be used completely. Marstek advises 11 %.
+  # No 'initial': your choice is kept across restarts. A new helper starts at its minimum, so automation
+  # hbc_discharging_cutoff_defaults sets 11 % once.
   marstek_m1_charging_cutoff_capacity:
     name: "Marstek M1 Charging Cutoff Capacity"
     min: 80
@@ -681,7 +689,7 @@ input_number:
 
   marstek_m1_discharging_cutoff_capacity:
     name: "Marstek M1 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -700,7 +708,7 @@ input_number:
 
   marstek_m2_discharging_cutoff_capacity:
     name: "Marstek M2 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -719,7 +727,7 @@ input_number:
 
   marstek_m3_discharging_cutoff_capacity:
     name: "Marstek M3 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -738,7 +746,7 @@ input_number:
 
   marstek_m4_discharging_cutoff_capacity:
     name: "Marstek M4 Discharging Cutoff Capacity"
-    min: 11
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -757,7 +765,7 @@ input_number:
 
   marstek_m5_discharging_cutoff_capacity:
     name: "Marstek M5 Discharging Cutoff Capacity"
-    min: 12
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -776,7 +784,7 @@ input_number:
 
   marstek_m6_discharging_cutoff_capacity:
     name: "Marstek M6 Discharging Cutoff Capacity"
-    min: 12
+    min: 0
     max: 80
     step: 1
     unit_of_measurement: "%"
@@ -1339,9 +1347,10 @@ template:
 
   # HBC+ v1.3: the apps and services HBC+ needs. MQTT: set up (it owns entities) and connected (HBC+'s own MQTT
   # sensors turn unavailable when the broker connection drops; sensor.hbc_last_run, which never expires). Node-RED: running, judged by the heartbeat
-  # (sensor.hbc_last_run, a new timestamp every run), so no heartbeat for 11 minutes means it stopped. Not by
-  # sensor.hbc_health: HA's MQTT sensor does not write an unchanged payload again, so its last_reported stands
-  # still while Node-RED keeps republishing the same health report. With the Supervisor, the Mosquitto broker
+  # (sensor.hbc_last_run, a new timestamp every run) or, since v1.4.1, by sensor.hbc_health having a value: the
+  # heartbeat only comes in Full control, the health report always, and that sensor turns unavailable 2.5 minutes
+  # after the last one (expire_after). Not by the age of sensor.hbc_health: HA's MQTT sensor does not write an
+  # unchanged payload again, so its last_reported stands still while Node-RED keeps republishing. With the Supervisor, the Mosquitto broker
   # and Node-RED apps also show their version, from their update entity; without one (an external broker or a
   # standalone Node-RED) that is information, not a problem. MQTT is built into Home Assistant and has no version
   # of its own: it shows the Home Assistant Core version (from update.home_assistant_core_update, if present). State: how many required ones do not work.
@@ -1354,8 +1363,9 @@ template:
           {%- set h = states.sensor.hbc_last_run -%}
           {%- set mq_up = mq and h is not none and h.state != 'unavailable' -%}
           {%- set r = states.sensor.hbc_last_run -%}
-          {%- set nr = r is not none and r.state not in ['unknown', 'unavailable', '']
-                       and (now() - r.last_reported).total_seconds() < 660 -%}
+          {%- set nr = (r is not none and r.state not in ['unknown', 'unavailable', '']
+                        and (now() - r.last_reported).total_seconds() < 660)
+                       or states('sensor.hbc_health') in ['ok', 'warning', 'error'] -%}
           {{ (0 if mq_up else 1) + (0 if nr or not mq_up else 1) }}
         attributes:
           items: >
@@ -1365,7 +1375,7 @@ template:
             {%- set r = states.sensor.hbc_last_run -%}
             {%- set age = ((now() - r.last_reported).total_seconds() / 60) | round(0) | int
                           if r is not none and r.state not in ['unknown', 'unavailable', ''] else none -%}
-            {%- set nr = age is not none and age < 11 -%}
+            {%- set nr = (age is not none and age < 11) or states('sensor.hbc_health') in ['ok', 'warning', 'error'] -%}
             {%- set a = namespace(mo=none, no=none, core=none) -%}
             {%- for s in states.update if s.state not in ['unavailable', 'unknown'] -%}
               {%- set t = (s.attributes.get('title') or '') | lower -%}
@@ -1476,7 +1486,7 @@ template:
         icon: mdi:clock-outline
         state: "{{ now().strftime('%H:%M') }}"
 
-  # Sensor that calculates how long the batteries can still discharge, keeping in mind that batteries should not go below 11%
+  # Sensor that calculates how long the batteries can still discharge, down to the discharging cutoff of each battery
   - sensor:
       # Total power delivered by all batteries
       # HBC+ v1.3 (2026-12-15): AC side (what the batteries draw from / give to the house), no longer the DC side
@@ -1935,7 +1945,7 @@ template:
           {{ e is none or e.state in ['unknown', 'unavailable', '']
              or (now() - e.last_reported).total_seconds() > 300 }}
 
-  # ---- hbc_flows (v1.5) ----
+  # ---- hbc_flows (v1.4) ----
   # Result of the last check or update of the HBC+ tabs in Node-RED (script.hbc_flows_check, _update, _restore).
   # State: checking, ready (an update is possible), current, blocked (nothing was changed, 'message' says why),
   # updating, updated, restoring, restored, failed, interrupted (Home Assistant restarted during an update).
@@ -1951,19 +1961,79 @@ template:
         state: >-
           {%- set old = this.state | default('unknown') -%}
           {{ trigger.event.data.state if trigger.platform == 'event'
-             else ('interrupted' if old in ['updating', 'restoring'] else 'unknown' if old == 'checking' else old) }}
+             else ('interrupted' if old in ['updating', 'restoring'] else 'unknown' if old in ['checking', 'ready', 'blocked'] else old) }}
         attributes:
           code: "{{ trigger.event.data.result.code | default('') if trigger.platform == 'event' else (this.attributes.code | default('')) }}"
           message: "{{ trigger.event.data.result.message | default('') if trigger.platform == 'event' else (this.attributes.message | default('')) }}"
           result: "{{ trigger.event.data.result | default({}) if trigger.platform == 'event' else (this.attributes.result | default({})) }}"
           time: "{{ now().isoformat() if trigger.platform == 'event' else (this.attributes.time | default(none)) }}"
-      # version of the backup that 'Put the previous tabs back' would use, or 'no'
+          # Node-RED has the tabs of the original HBC and none of HBC+: {name: 'HBC v4.15.1', tabs: [...]}, otherwise {}.
+          # Those tabs report no version themselves. The dashboard uses this only while no HBC+ tab reports.
+          original: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- set r = d.result | default({}) if d else {} -%}
+            {%- if d and d.state in ['updated', 'current'] -%}{{ {} }}
+            {%- elif d and d.state in ['ready', 'restored'] -%}
+              {%- set back = d.state == 'restored' -%}
+              {%- set plus = r.to_version | default(none) if back else r.from_version | default(none) -%}
+              {{ {'name': (r.to_name if back else r.from_name) | default('HBC', true), 'tabs': r.hbc_tabs}
+                 if r.hbc_tabs | default([]) and not plus else {} }}
+            {%- else -%}{{ this.attributes.original | default({}) }}{%- endif -%}
+      # what 'Put the previous tabs back' would put back: a version, 'HBC v4.15.1' for the original HBC, or 'no'
       - name: "HBC Node-RED tabs previous"
         unique_id: hbc_node_red_tabs_previous
         icon: mdi:backup-restore
         state: >-
           {%- set r = (trigger.event.data.result | default({})) if trigger.platform == 'event' else {} -%}
-          {{ 'v' ~ r.previous if r.previous | default(none) else 'no' if 'previous' in r else this.state | default('no') }}
+          {{ ('' if (r.previous | string)[:3] == 'HBC' else 'v') ~ r.previous if r.previous | default(none) else 'no' if 'previous' in r else this.state | default('no') }}
+
+  # Versions of the files in packages/hbc_plus, read from the folder. Home Assistant loads package files only when it
+  # starts: after copying a new release this sensor is ahead of sensor.hbc_package_version until the restart.
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/5"
+    actions:
+      - action: shell_command.hbc_flows
+        continue_on_error: true
+        data:
+          command: files
+        response_variable: answer
+      - variables:
+          out: >-
+            {%- set t = (answer.stdout | default('', true) | trim) if answer is defined and answer is mapping else '' -%}
+            {{ t | from_json if t[:1] == '{' else {} }}
+    sensor:
+      - name: "HBC package files"
+        unique_id: hbc_package_files
+        icon: mdi:folder-outline
+        state: "{{ out.version | default('unknown', true) }}"
+        attributes:
+          files: "{{ out.files | default({}) }}"
+          flows: "{{ out.flows | default(none) }}"
+  - binary_sensor:
+      - name: "HBC restart needed"
+        unique_id: hbc_restart_needed
+        icon: mdi:restart-alert
+        # only a package file that both sides know, with another version: a file or a version that is not known (yet),
+        # for example while Home Assistant starts, is no reason to restart
+        state: >-
+          {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+          {%- set new = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+          {%- set ns = namespace(n=0) -%}
+          {%- for k, v in have.items() if new.get(k, v) != v -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
+          {{ ns.n > 0 }}
+        attributes:
+          # the files that differ: 'hbc_prices.yaml v1.3.2 → v1.4.0'
+          parts: >-
+            {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+            {%- set new = state_attr('sensor.hbc_package_files', 'files') or {} -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for k, v in have.items() if new.get(k, v) != v -%}
+              {%- set ns.l = ns.l + [k ~ '.yaml v' ~ v ~ ' → v' ~ new[k]] -%}
+            {%- endfor -%}
+            {{ ns.l }}
 
   # ---- hbc_notify ----
 ###########################################################################################################
@@ -2013,6 +2083,53 @@ rest:
         value_template: "{{ value_json.release | default('unknown') if value_json is defined and has_value('sensor.hbc_latest_version') else 'unknown' }}"
         json_attributes:
           - parts
+
+  # HBC+ v1.4: open problem reports and feature requests on GitHub, by the label that each form sets
+  # (.github/ISSUE_TEMPLATE). Shown in brackets behind the links under Info & guides on the Overview. Asked at Home
+  # Assistant start and every 6 hours; no account, token or personal data is sent. No answer: no number.
+  - resource: https://api.github.com/search/issues
+    params:
+      q: "repo:CodeRubbere/HASS-HBC-Plus is:issue is:open label:bug"
+      per_page: "1"
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC open problem reports"
+        unique_id: hbc_open_problem_reports
+        icon: mdi:bug-outline
+        value_template: "{{ value_json.total_count | default('unknown') if value_json is defined else 'unknown' }}"
+  - resource: https://api.github.com/search/issues
+    params:
+      q: "repo:CodeRubbere/HASS-HBC-Plus is:issue is:open label:enhancement"
+      per_page: "1"
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC open feature requests"
+        unique_id: hbc_open_feature_requests
+        icon: mdi:lightbulb-on-outline
+        value_template: "{{ value_json.total_count | default('unknown') if value_json is defined else 'unknown' }}"
+
+  # HBC+ v1.4: supporters on Ko-fi, from assets/ko-fi.json on GitHub (kept by hand). 'names' holds only the people who
+  # agreed to be listed; they are shown below the Ko-fi button under Info & guides. Asked at start and every 6 hours.
+  - resource: https://raw.githubusercontent.com/CodeRubbere/HASS-HBC-Plus/main/assets/ko-fi.json
+    scan_interval: 21600
+    timeout: 15
+    headers:
+      User-Agent: HBC-Plus-Home-Assistant
+    sensor:
+      - name: "HBC supporters"
+        unique_id: hbc_supporters
+        icon: mdi:coffee-outline
+        value_template: "{{ value_json.supporters | default('unknown') if value_json is defined else 'unknown' }}"
+        json_attributes:
+          - names
 
 automation:
   # ---- hbc_control ----
@@ -2151,6 +2268,35 @@ automation:
         data:
           topic: hbc/arbiter/result
           payload: "{{ trigger.event.data | to_json }}"
+
+  # ---- hbc_discharging_cutoff (v1.4.2) ----
+  # The discharging cutoffs can go down to 0 %, and a new helper starts at its minimum. A new installation therefore gets
+  # 11 % (Marstek's advice) once, at the first start. Cutoffs of 11 % or higher stay as they are, and after this first run
+  # every value you choose is kept. Only the switch hbc_discharging_cutoff_defaults_set remembers that it has run.
+  - id: hbc_discharging_cutoff_defaults
+    alias: "HBC+: discharging cutoff 11 % on first start"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.hbc_discharging_cutoff_defaults_set
+        state: "off"
+    actions:
+      - repeat:
+          for_each: [1, 2, 3, 4, 5, 6]
+          sequence:
+            - if: "{{ states('input_number.marstek_m' ~ repeat.item ~ '_discharging_cutoff_capacity') | float(11) < 11 }}"
+              then:
+                - action: input_number.set_value
+                  target:
+                    entity_id: "input_number.marstek_m{{ repeat.item }}_discharging_cutoff_capacity"
+                  data:
+                    value: 11
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.hbc_discharging_cutoff_defaults_set
 
   # ---- hbc_goal_reached (v1.4) ----
   # 'Stop after reaching the goal' for Charge and Sell. Node-RED (node 'Decided' in both flows) fires hbc_goal_reached once
@@ -2479,6 +2625,7 @@ automation:
   # from the Start flow), and an MQTT message carries no Home Assistant context, so the activity details of the badge
   # always say 'No cause was recorded for this activity'. This entry sits right next to the change in the Activity
   # list: the counts, the last warning or error with its time, a version problem, and the fix hint.
+  # An entry is written once and never updated, so it says 'in the 10 minutes before this entry' (v1.4.1).
   - id: hbc_health_logbook
     alias: "HBC+: explain health changes in the logbook"
     mode: queued
@@ -2506,9 +2653,9 @@ automation:
             {%- set te = as_timestamp(a.get('last_error_at'), 0) -%}
             {%- set tw = as_timestamp(a.get('last_warning_at'), 0) -%}
             {%- if s == 'ok' -%}
-              ok{{ ' again' if was in ['warning', 'error'] }} · no errors or warnings in the last 10 minutes
+              ok{{ ' again' if was in ['warning', 'error'] }} · no errors or warnings in the 10 minutes before this entry
             {%- else -%}
-              {{ s }} · {{ e }} error{{ 's' if e != 1 }}, {{ w }} warning{{ 's' if w != 1 }} in the last 10 minutes
+              {{ s }} · {{ e }} error{{ 's' if e != 1 }}, {{ w }} warning{{ 's' if w != 1 }} in the 10 minutes before this entry
               {%- if e > 0 and a.get('last_error') %} · Last error{{ ' (' ~ te | timestamp_custom('%H:%M') ~ ')' if te }}: {{ a.get('last_error') | string | truncate(200) }}
               {%- elif a.get('last_warning') %} · Last warning{{ ' (' ~ tw | timestamp_custom('%H:%M') ~ ')' if tw }}: {{ a.get('last_warning') | string | truncate(200) }}
               {%- endif %}
@@ -2748,6 +2895,9 @@ recorder:
       - sensor.hbc_phase_l1_grid_load
       - sensor.hbc_phase_l2_grid_load
       - sensor.hbc_phase_l3_grid_load
+      - sensor.hbc_phase_l1_circuit_power
+      - sensor.hbc_phase_l2_circuit_power
+      - sensor.hbc_phase_l3_circuit_power
       - sensor.hbc_phase_l1_circuit_load
       - sensor.hbc_phase_l2_circuit_load
       - sensor.hbc_phase_l3_circuit_load
@@ -2817,19 +2967,25 @@ recorder:
       - input_number.house_battery_deadline_*_power
 
 shell_command:
-  # ---- hbc_flows (v1.5) ----
+  # ---- hbc_flows (v1.4) ----
   # Reads or replaces the HBC+ tabs in Node-RED: see hbc_update_flows.py. Used by the scripts hbc_flows_* below.
-  # Only the known commands get through, and of the revision only letters and digits.
+  # Only the known commands get through, of the revision only letters and digits, of the version only digits and dots.
+  # Is the script not there (packages in another folder)? Then 'files', which runs every 5 minutes, ends without an error
+  # in the log; the buttons still report it.
   hbc_flows: >-
-    python3 /config/packages/hbc_plus/hbc_update_flows.py
-    {{ 'update --rev ' ~ (rev | default('') | string | regex_replace('[^A-Za-z0-9]', '') or 'none') if command | default('') == 'update'
+    sh -c 'f=/config/packages/hbc_plus/hbc_update_flows.py;
+    if [ -f "$f" ]; then exec python3 "$f" "$@"; fi;
+    echo "$f not found" >&2; [ "$1" = files ]' hbc_flows
+    {{ 'update --rev ' ~ (rev | default('') | string | regex_replace('[^A-Za-z0-9]', '') or 'none')
+         ~ ' --to ' ~ (to | default('') | string | regex_replace('[^0-9.]', '') or 'none') if command | default('') == 'update'
+       else 'files' if command | default('') == 'files'
        else 'restore' if command | default('') == 'restore'
        else 'restore --failed' if command | default('') == 'restore_failed' else 'check' }}
 
 script:
-  # ---- hbc_flows (v1.5) ----
+  # ---- hbc_flows (v1.4) ----
 ###########################################################################################################
-# HBC+ v1.5 - replace the HBC+ tabs in Node-RED from Home Assistant (Node-RED app only)
+# HBC+ v1.4 - replace the HBC+ tabs in Node-RED from Home Assistant (Node-RED app only)
 #
 # The buttons are on the Setup view. hbc_flows_check only reads. hbc_flows_update makes a backup in
 # /config/hbc_plus_backup, replaces the tabs in one request and then waits until the new tabs report themselves
@@ -2862,6 +3018,23 @@ script:
             {{ t | from_json if t[:1] == '{' else
                {'ok': false, 'code': 'no_script', 'changed': 'unknown',
                 'message': 'hbc_update_flows.py gave no answer. Is the whole folder packages/hbc_plus of this release in /config/packages? The Home Assistant log has the details.'} }}
+      # new package files in the folder that Home Assistant did not load yet: restart first, then the flows
+      - if: >-
+          {%- set have = state_attr('sensor.hbc_package_version', 'files') or {} -%}
+          {%- set new = out.files | default({}) -%}
+          {%- set ns = namespace(n=0) -%}
+          {%- for k, v in have.items() if new.get(k, v) != v -%}{%- set ns.n = ns.n + 1 -%}{%- endfor -%}
+          {{ out.ok and ns.n > 0 }}
+        then:
+          - event: hbc_flows_status
+            event_data:
+              state: blocked
+              result:
+                ok: false
+                code: restart
+                changed: "no"
+                message: "The new package files are in the folder, but Home Assistant did not load them yet. Restart Home Assistant first."
+          - stop: "Restart Home Assistant first"
       - event: hbc_flows_status
         event_data:
           state: "{{ 'blocked' if not out.ok else 'current' if out.code == 'current' else 'ready' }}"
@@ -2869,7 +3042,7 @@ script:
 
   hbc_flows_update:
     alias: "HBC+: update the Node-RED tabs"
-    description: "Replaces the HBC+ tabs in Node-RED with those of this release, after script.hbc_flows_check. Makes a backup first, checks the result and puts the previous tabs back when it does not work."
+    description: "Replaces the HBC+ tabs in Node-RED, and those of the original HBC, with those of this release, after script.hbc_flows_check. Makes a backup first, checks the result and puts the previous tabs back when it does not work."
     icon: mdi:sitemap
     mode: single
     sequence:
@@ -2881,7 +3054,8 @@ script:
           # only ask for a running control loop when it ran before the update
           beat: &hbc_flows_beat >-
             {{ is_state('input_select.marstek_master_battery_mode', 'Full control') and is_state('binary_sensor.hbc_heartbeat_stale', 'off') }}
-      - if: "{{ is_state('script.hbc_selftest_run', 'on') }}"
+      - &hbc_flows_selftest
+        if: "{{ is_state('script.hbc_selftest_run', 'on') }}"
         then:
           - event: hbc_flows_status
             event_data:
@@ -2901,6 +3075,7 @@ script:
         data:
           command: update
           rev: "{{ plan.rev }}"
+          to: "{{ plan.to_version }}"
         response_variable: answer
       - variables:
           out: *hbc_flows_out
@@ -2926,11 +3101,11 @@ script:
           - event: hbc_flows_status
             event_data:
               state: updated
-              result: "{{ dict(dict(plan, previous=plan.from_version), **out) }}"
+              result: "{{ dict(dict(plan, previous=plan.from_name), **out) }}"
           - action: logbook.log
             data:
               name: HBC+ Node-RED tabs
-              message: "updated from v{{ plan.from_version }} to v{{ plan.to_version }}"
+              message: "updated from {{ 'v' if plan.from_version }}{{ plan.from_name }} to v{{ plan.to_version }}{{ ', tabs of the original HBC removed' if plan.hbc_tabs }}"
           - stop: "Updated"
       # it did not work: stop the batteries (they keep their last command otherwise) and put the previous tabs back
       - event: hbc_flows_status
@@ -2959,11 +3134,23 @@ script:
       - variables:
           out: *hbc_flows_out
           t1: "{{ now().timestamp() }}"
+      # only tabs of the original HBC are back: those report nothing, so the last report of the HBC+ tabs has to go
+      - &hbc_flows_clear_report
+        if: "{{ out.ok and out.hbc_tabs | default([]) | count > 0 and out.expect | default([]) | count == 0 }}"
+        then:
+          - action: mqtt.publish
+            continue_on_error: true
+            data:
+              topic: hbc/health
+              payload: '{"status": "unknown"}'
+              retain: true
       - wait_template: >-
           {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
           {%- set run = states.sensor.hbc_last_run -%}
+          {#- tabs before v1.3 do not report a version, and those of v1.3.0 are named 'v1.3' -#}
+          {%- set old = plan.from_version | default('', true) -%}
           {{ (run is not none and run.last_changed.timestamp() > t1) if beat
-             else h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'eq', plan.from_version) | list | count > 0 }}
+             else version(old or '0') < '1.3' or h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'match', old) | list | count > 0 }}
         timeout: "00:02:30"
         continue_on_timeout: true
       - variables:
@@ -2996,6 +3183,7 @@ script:
     sequence:
       - condition: template
         value_template: "{{ is_state('script.hbc_flows_update', 'off') }}"
+      - *hbc_flows_selftest
       - variables:
           answer: {}
           beat: *hbc_flows_beat
@@ -3010,6 +3198,8 @@ script:
       - variables:
           out: *hbc_flows_out
           t0: "{{ now().timestamp() }}"   # a heartbeat after this comes from the tabs just sent
+          # tabs of the original HBC send no heartbeat: with only those back there is nothing to wait for
+          beat: "{{ beat and out.expect | default([]) | count > 0 }}"
       - if: "{{ not out.ok and out.changed == 'no' }}"
         then:
           - event: hbc_flows_status
@@ -3017,11 +3207,14 @@ script:
               state: blocked
               result: "{{ out }}"
           - stop: "Nothing was changed"
+      - *hbc_flows_clear_report
       - wait_template: >-
           {%- set h = state_attr('sensor.hbc_health', 'flow_versions') or {} -%}
           {%- set run = states.sensor.hbc_last_run -%}
+          {#- tabs before v1.3 do not report a version, and those of v1.3.0 are named 'v1.3' -#}
+          {%- set old = out.to_version | default('', true) -%}
           {{ (run is not none and run.last_changed.timestamp() > t0) if beat
-             else h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'eq', out.to_version | default('')) | list | count > 0 }}
+             else version(old or '0') < '1.3' or h.items() | selectattr('0', 'in', out.expect | default([])) | selectattr('1', 'match', old) | list | count > 0 }}
         timeout: "00:02:30"
         continue_on_timeout: true
       - if: "{{ wait.completed }}"
@@ -3033,7 +3226,7 @@ script:
         else:
           - *hbc_flows_stop_batteries
           - variables:
-              text: "The previous HBC+ tabs did not start working within 2.5 minutes. The batteries are stopped. Open Node-RED and look at its log. The backups are in /config/hbc_plus_backup."
+              text: "The previous HBC+ tabs did not start working within 2.5 minutes. {{ 'The batteries are stopped. ' if is_state('input_select.marstek_master_battery_mode', 'Full control') }}Open Node-RED and look at its log. The backups are in /config/hbc_plus_backup."
           - event: hbc_flows_status
             event_data:
               state: failed

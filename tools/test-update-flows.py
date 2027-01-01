@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test packages/hbc_plus/hbc_update_flows.py against a pretend Node-RED (HBC+ v1.5).
+"""Test packages/hbc_plus/hbc_update_flows.py against a pretend Node-RED (HBC+ v1.4).
 
   python3 tools/test-update-flows.py
 
@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,9 @@ with open(RELEASE, encoding='utf-8') as f:
     REL = json.load(f)
 TYPES = sorted({n['type'] for n in REL} - {'tab', 'group', 'junction', 'global-config'})
 VERSION = next(n['label'] for n in REL if n['type'] == 'tab').rsplit(' v', 1)[1]
+# the package files can be newer than the flows: a patch release only replaces what changed (v1.4.2)
+with open(os.path.join(os.path.dirname(SCRIPT), 'hbc_control.yaml'), encoding='utf-8') as _f:
+    CONTROL_VERSION = re.search(r'unique_id: hbc_version_hbc_control\n.*\n\s*state: "([\d.]+)"', _f.read()).group(1)
 
 
 def rev(flows):
@@ -73,7 +77,7 @@ class Fake(BaseHTTPRequestHandler):
         self.answer(200, {'rev': rev(s.flows)})
 
 
-def old_release(version='1.4.0'):
+def old_release(version='1.3.2'):
     """The flows of this release as an older one: other version, one changed node, one node that is gone now."""
     flows = json.loads(json.dumps(REL).replace(f'v{VERSION}', f'v{version}').replace(f"'{VERSION}'", f"'{version}'"))
     tab = next(n['id'] for n in flows if n['type'] == 'tab')
@@ -85,6 +89,20 @@ OWN = [{'id': 'owntab', 'type': 'tab', 'label': 'My lights', 'disabled': False, 
        {'id': 'own1', 'type': 'inject', 'z': 'owntab', 'name': 'Go', 'wires': [['own2']]},
        {'id': 'own2', 'type': 'api-call-service', 'z': 'owntab', 'name': 'Light', 'server': '176d29a.6f648d6', 'wires': [[]]},
        {'id': 'owncfg', 'type': 'mqtt-broker', 'name': 'Broker'}]
+
+
+HBC_LABELS = ['Home Battery Master Switch', 'Home Battery PID presets', 'Home Battery Start - deprecated ',
+              'Home Battery Start v4.15.1'] + [f'Strategy {n} v4.15.1' for n in (
+                  'Partials', 'Charge', 'Dynamic', 'Full stop', 'Self-consumption', 'Sell', 'Timed')]
+
+
+def original_hbc():
+    """The tabs of HBC v4.15.1 (the names of its all-flows-in-one-file.json), each with one node."""
+    out = [{'id': f'hbc{i}', 'type': 'tab', 'label': n, 'disabled': 'deprecated' in n, 'info': '', 'env': []}
+           for i, n in enumerate(HBC_LABELS)]
+    return out + [{'id': f'hbcn{i}', 'type': 'api-current-state', 'z': f'hbc{i}', 'name': 'Read', 'server': 'hbcserver',
+                   'entity_id': 'input_select.house_battery_strategy', 'wires': [[]]} for i in range(len(HBC_LABELS))
+                  ] + [{'id': 'hbcserver', 'type': 'server', 'name': 'Home Assistant', 'enableGlobalContextStore': True}]
 
 
 def second_copy(flows):
@@ -135,9 +153,64 @@ class Test(unittest.TestCase):
         self.assertEqual((out['ok'], out['code'], out['changed']), (False, code, 'no'), out)
         self.assertEqual(self.nr.flows, self.before)
 
+    def test_files_in_the_folder(self):
+        out = self.run_it('files')
+        self.assertEqual((out['code'], out['version'], out['flows'], len(out['files'])), ('files', max(out['files'].values(), key=lambda v: [int(x) for x in v.split('.')]), VERSION, 6))
+        self.assertEqual(out['files']['hbc_control'], CONTROL_VERSION)
+        self.assertEqual(self.run_it('check')['files'], out['files'])
+        self.assertEqual(self.nr.posts, [])
+
+    def test_a_copy_of_a_package_file_does_not_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.dirname(SCRIPT)
+            for name in os.listdir(src):
+                if name.endswith(('.yaml', '.py', '.json')):
+                    shutil.copy(os.path.join(src, name), d)
+            with open(os.path.join(d, 'hbc_control.yaml'), encoding='utf-8') as f:
+                old = f.read().replace(f'state: "{CONTROL_VERSION}"', 'state: "1.3.2"')
+            with open(os.path.join(d, 'hbc_control_old.yaml'), 'w', encoding='utf-8') as f:
+                f.write(old)
+            out = json.loads(subprocess.run([sys.executable, os.path.join(d, os.path.basename(SCRIPT)), 'files'],
+                                            capture_output=True, text=True, check=True).stdout)
+            self.assertEqual(out['files']['hbc_control'], CONTROL_VERSION)
+
+    def test_what_the_editor_changes_does_not_count(self):
+        self.nr.flows = copy.deepcopy(REL) + copy.deepcopy(OWN)
+        for n in self.nr.flows[:len(REL)]:
+            if n['type'] == 'tab':
+                n.setdefault('env', [])
+                n.pop('disabled')
+            elif n['type'] == 'group':
+                n['nodes'].reverse()
+                n['style'] = {}
+            elif n['type'] == 'debug':
+                n['active'] = not n['active']
+            elif n['type'] == 'link in':
+                n['links'] = n['links'] + ['own1']
+            elif n['type'] == 'link out':
+                n['links'] = n['links'][::-1]
+            if 'x' in n:
+                n['x'] += 20
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['differs']), ('current', []))
+
+    def test_a_real_difference_at_the_same_version(self):
+        self.nr.flows = copy.deepcopy(REL) + copy.deepcopy(OWN)
+        f = next(n for n in self.nr.flows if n['type'] == 'function' and n.get('name'))
+        f['func'] += '\n// mine'
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['differs_count']), ('ready', 1))
+        self.assertTrue(out['differs'][0].endswith(': ' + f['name']), out['differs'])
+        self.assertTrue(self.update()['ok'])
+        self.assertEqual(self.run_it('check')['code'], 'current')
+
+    def test_files_changed_since_the_check(self):
+        self.before = self.nr.flows
+        self.refused(self.run_it('update', '--rev', self.run_it('check')['rev'], '--to', '9.9.9'), 'files_changed')
+
     def test_check_only_reads(self):
         out = self.run_it('check')
-        self.assertEqual((out['code'], out['from_version'], out['to_version'], out['own_tabs']), ('ready', '1.4.0', VERSION, 1))
+        self.assertEqual((out['code'], out['from_version'], out['to_version'], out['own_tabs']), ('ready', '1.3.2', VERSION, 1))
         self.assertEqual(self.nr.posts, [])
         self.assertFalse(os.path.exists(self.backups))
 
@@ -151,7 +224,7 @@ class Test(unittest.TestCase):
         self.assertIsNone(self.node('goneinnew'))
         self.assertEqual([n['name'] for n in self.nr.flows if n['type'] == 'server'], ['My server'])
         again = self.run_it('check')
-        self.assertEqual((again['code'], again['previous']), ('current', '1.4.0'))
+        self.assertEqual((again['code'], again['previous']), ('current', '1.3.2'))
         self.assertEqual(os.stat(os.path.join(self.backups, out['backup'])).st_mode & 0o777, 0o600)
 
     def test_duplicates_go(self):
@@ -196,7 +269,7 @@ class Test(unittest.TestCase):
         self.update()
         self.nr.flows.append({'id': 'own3', 'type': 'comment', 'z': 'owntab', 'name': 'added later', 'wires': []})
         out = self.run_it('restore')
-        self.assertEqual((out['ok'], out['to_version']), (True, '1.4.0'), out)
+        self.assertEqual((out['ok'], out['to_version']), (True, '1.3.2'), out)
         self.assertIsNotNone(self.node('own3'))
         by = lambda f: sorted((n for n in f if n['id'] != 'own3'), key=lambda n: n['id'])
         self.assertEqual(by(self.nr.flows), by(start))
@@ -255,12 +328,44 @@ class Test(unittest.TestCase):
         self.refused(self.update(), 'backup')
         self.assertEqual(self.nr.posts, [])
 
-    def test_original_hbc(self):
+    def test_renamed_tab(self):
         for n in self.nr.flows:
             if n['type'] == 'tab' and n['label'].startswith('HBC+ Home Battery Start'):
-                n['label'] = 'Home Battery Start v4.2'
+                n['label'] = 'My battery start'
         self.before = copy.deepcopy(self.nr.flows)
         self.refused(self.run_it('check'), 'clash')
+
+    def test_from_the_original_hbc(self):
+        self.nr.flows = start = copy.deepcopy(OWN[:1] + original_hbc() + OWN[1:2])
+        # only the name is like HBC: a tab of the user
+        self.nr.flows += [{'id': 'like', 'type': 'tab', 'label': 'Strategy Charge', 'disabled': False, 'info': '', 'env': []},
+                          {'id': 'like1', 'type': 'inject', 'z': 'like', 'name': 'Car', 'wires': []},
+                          {'id': 'ownlink', 'type': 'link call', 'z': 'owntab', 'name': 'Ask HBC', 'links': ['hbcn5'], 'wires': [[]]}]
+        start = copy.deepcopy(start)
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['from_version'], out['from_name'], out['own_tabs']), ('ready', None, 'HBC v4.15.1', 2), out)
+        self.assertEqual(out['hbc_tabs'], [n.strip() for n in HBC_LABELS])
+        self.assertEqual(out['broken_links'], ['Ask HBC'])
+        out = self.update()
+        self.assertEqual((out['ok'], out['changed'], out['previous'], len(out['expect'])), (True, 'yes', 'HBC v4.15.1', 16), out)
+        self.assertEqual(labels(self.nr.flows), ['My lights'] + labels(REL) + ['Strategy Charge'])
+        self.assertEqual({n['server'] for n in self.nr.flows if n.get('server')}, {'hbcserver'})
+        again = self.run_it('check')
+        self.assertEqual((again['code'], again['hbc_tabs'], again['previous']), ('current', [], 'HBC v4.15.1'))
+        out = self.run_it('restore')
+        self.assertEqual((out['ok'], out['to_version'], out['to_name'], out['expect']), (True, None, 'HBC v4.15.1', []), out)
+        by = lambda f: sorted(f, key=lambda n: n['id'])
+        self.assertEqual(by(self.nr.flows), by(start))
+
+    def test_original_hbc_next_to_hbc_plus(self):
+        self.nr.flows = [n for n in copy.deepcopy(REL)] + original_hbc()
+        out = self.run_it('check')
+        self.assertEqual((out['code'], out['from_name'], len(out['hbc_tabs'])), ('ready', VERSION, 11), out)
+        self.assertTrue(self.update()['ok'])
+        self.assertEqual(labels(self.nr.flows), labels(REL))
+        self.assertEqual(self.run_it('check')['code'], 'current')
+        self.assertTrue(self.run_it('restore')['ok'])
+        self.assertEqual(len(labels(self.nr.flows)), 27)
 
     def test_no_tabs_and_newer(self):
         self.nr.flows = self.before = copy.deepcopy(OWN)

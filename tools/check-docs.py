@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the English and the Dutch docs are in step, and that the CHANGELOG has the release
 (HBC+ v1.3). Pairs: the user guides, the CHANGELOG entry of the release, the release notes of the release,
-the READMEs, the 'for dummies' guides and the installation guides.
+the READMEs, the 'for beginners' guides and the installation guides.
 
   python3 tools/check-docs.py [repo folder]
 
@@ -24,7 +24,7 @@ from hbc_versions import manifest, read  # noqa: E402
 
 GUIDES = ('docs/user-guide.en.md', 'docs/gebruikershandleiding.nl.md')
 PAIRS = [('README.md', 'README.nl.md'),
-         ('docs/hbc-plus-for-dummies.en.md', 'docs/hbc-plus-voor-dummies.nl.md'),
+         ('docs/hbc-plus-for-beginners.en.md', 'docs/hbc-plus-voor-beginners.nl.md'),
          ('docs/installation.en.md', 'docs/installatie.nl.md')]   # + release notes, see check()
 
 
@@ -145,7 +145,7 @@ def main():
         for e in errors:
             print('  - ' + e)
         sys.exit(1)
-    print('Docs in step (EN/NL: guides, CHANGELOG entry, release notes, READMEs, dummies, installation), CHANGELOG has the release.')
+    print('Docs in step (EN/NL: guides, CHANGELOG entry, release notes, READMEs, beginners, installation), CHANGELOG has the release.')
 
 
 if __name__ == '__main__':

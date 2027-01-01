@@ -286,7 +286,15 @@ template:
             {%- elif eff == 'Helios' -%}
               HELIOS plan
             {%- else -%}
-              unchanged
+              {#- v1.4: a direct strategy (Manual) keeps running; the buy price of that quarter follows in brackets. -#}
+              {%- set ns = namespace(p=none) -%}
+              {%- for iv in state_attr('sensor.hbc_energy_prices_data', 'marks') or [] -%}
+                {%- if iv.start is defined and iv.end is defined
+                       and as_timestamp(iv.start, 0) <= t < as_timestamp(iv.end, 0) -%}
+                  {%- set ns.p = iv.get('price') -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {{ 'unchanged' ~ (' (%.1f ct/kWh)' | format(ns.p) if ns.p is number else '') }}
             {%- endif -%}
           reason_nl: >-
             {%- set r = state_attr('sensor.hbc_next_quarter_strategy', 'reason') or '' -%}

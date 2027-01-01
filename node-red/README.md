@@ -1,7 +1,7 @@
-# HBC+ - complete Node-RED flow set (v1.5, release planned later)
+# HBC+ - complete Node-RED flow set (v1.4, released 2026-12-30)
 
 Everything Node-RED needs for HBC+ (Home Battery Control Plus), a standalone home battery controller with the phase guard for
-2 batteries per phase. All tabs are named `HBC+ ... v1.5.0`. Node-RED cannot replace a flow tab on import (it skips it or
+2 batteries per phase. All tabs are named `HBC+ ... v1.4.1`. Node-RED cannot replace a flow tab on import (it skips it or
 imports a copy), so delete the old HBC+ tabs before you import a new version (see *Install*).
 
 **Quickest install:** import `hbc-plus-all-flows.json` (all 16 tabs, HA server config node once).
@@ -35,14 +35,14 @@ bump `VERSION` in every *HBC+ version* node, in *HBC+ health* and in `packages/h
 | `hbc-plus-all-flows.json` | all of the above | one import file |
 | `examples/price-fetch-example.json` | HBC+ Example: price fetch | **new** - example of the shared price fetch (dynamic link call, reading the price now); not in the all-flows file |
 
-## Changes in v1.5
-- **All tabs:** names end in v1.5.0.
-- **Update with a button:** with the Node-RED app, *Update Node-RED tabs* on the Setup view replaces the tabs, so an update does not need
-  step 3 below. It uses the copy of `hbc-plus-all-flows.json` in `packages/hbc_plus/`; both files are identical.
-- **Start:** the hints of *HBC+ health* for old or duplicate tabs name that button.
-
 ## Changes in v1.4
-- **All tabs:** names end in v1.4.0.
+- **All tabs:** names end in v1.4.1.
+- **Update with a button:** with the Node-RED app, *Update Node-RED tabs* on the Setup view replaces the tabs, so an update does not need
+  step 3 below. It also removes the tabs of the original HBC. It uses the copy of `hbc-plus-all-flows.json` in `packages/hbc_plus/`; both files are identical.
+- **Start:** the hints of *HBC+ health* for old or duplicate tabs name that button.
+- **Start / Charge / Sell / Self-consumption / Phase monitor:** a battery with *Separate breaker* on
+  (`input_boolean.marstek_mN_separate_breaker`) gets the limit of its own breaker (`input_number.marstek_mN_breaker_w`, 0 = battery circuit)
+  instead of a share of the battery circuit. The grid fuse still counts every battery.
 - **Price:** *Determine price strategy* step 3c adds regular quarters between cheap ones when the cheap quarters cannot
   fill the batteries (optional, `input_boolean.house_battery_dynamic_add_regular`; switch off: identical marks). Added
   quarters have `joined: true` in `marks`; the calculation is in `regular_added` on `sensor.hbc_energy_prices_data`.
@@ -96,7 +96,7 @@ The table above shows each tab's changes compared with HBC. New in v1.1 (details
 Flows of your own can request a strategy through the *Strategy arbiter* (link call to *Strategy request*, `msg.arbiter = {requester, action: 'hold' | 'release', strategy, reason}`); see the arbiter tab's Info. Priorities: Oscillation Guard 100, `selftest` 90, any other requester 50, `calibration` 40. From v1.3 Home Assistant automations can do the same with `script.hbc_strategy_hold` / `script.hbc_strategy_release`.
 
 ## Documentation
-Every tab has a **📖 How this flow works - HBC+ v1.5.0** comment (open it and look in the Info sidebar):
+Every tab has a **📖 How this flow works - HBC+ v1.4.1** comment (open it and look in the Info sidebar):
 what the flow does, how it runs, and what HBC+ changes or does not change in it.
 
 ## Safety rules built in

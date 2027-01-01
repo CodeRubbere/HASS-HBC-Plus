@@ -4,24 +4,69 @@ Alle noemenswaardige wijzigingen in HBC+ (Home Battery Control Plus). De gebruik
 *Nieuw in …* en *Bijwerken vanaf …* per versie ([Nederlands](docs/gebruikershandleiding.nl.md),
 [English](docs/user-guide.en.md)). Engelse versie: [CHANGELOG.md](CHANGELOG.md).
 
-## [1.5.0] – gepland (nog geen datum)
+## [1.4.2] – gepland (nog geen datum)
 
-Een minor release: elk onderdeel krijgt het nieuwe versienummer.
+Een kleine release: het dashboard en `hbc_control.yaml` veranderen.
 
 ### Toegevoegd
-- **De Node-RED-tabbladen bijwerken met een knop** — *Controleer Node-RED-tabbladen*, *Werk Node-RED-tabbladen bij* en *Zet de vorige
-  tabbladen terug* op de weergave *Installatie*. Het bijwerken maakt een back-up, vervangt elk HBC+-tabblad in één keer, verwijdert
-  dubbele kopieën, controleert of de nieuwe tabbladen werken en zet anders de vorige terug. Andere tabbladen, de servernode,
-  wachtwoorden en de omgevingsvariabelen van de HBC+-tabbladen blijven. Alleen met de Node-RED-app in Home Assistant. Nieuw:
-  `hbc_update_flows.py` en een kopie van `hbc-plus-all-flows.json` in `packages/hbc_plus/`; scripts `hbc_flows_check`,
-  `hbc_flows_update` en `hbc_flows_restore`, `shell_command.hbc_flows` en twee sensors in `hbc_control.yaml`. De tips van *HBC+ health*
-  noemen de knop.
+- **Energieoverzicht** — een nieuwe weergave met drie grafieken, die je opent met een tegel onder *Instellingen & details*. Boven de
+  nullijn: afname, batterijen ontladen en zon. Eronder: teruglevering en batterijen laden. Thuisverbruik is paars. De totalen in kWh
+  staan boven en onder elke grafiek, ook van de zon die je teruglevert.
+  - *Vermogen op een dag, in W*: per 5 minuten, voor vandaag of een dag die je kiest met de pijlen of de kalender (daarvoor is
+    apexcharts-card 3.0 of nieuwer nodig). Dagen ouder dan ongeveer 10 dagen tonen het gemiddelde per uur.
+  - *Laatste 30 dagen, kWh per dag* en *Laatste 12 maanden, kWh per maand*: één staaf per dag of per maand.
+  - De weergave leest de statistieken die Home Assistant al bijhoudt, dus ook eerdere dagen staan erin, tot de eerste dag die HBC+
+    heeft gemeten.
+- **Links naar de release notes en de changelog** — *Release notes v1.4* en *Changelog v1.4.2* in *Info en handleidingen* op het
+  Overzicht, onder *Gebruikershandleiding* en *HBC+ voor beginners*.
+
+### Gewijzigd
+- **Ontladen tot 0 %** — *Stoppen met ontladen bij* (weergave Batterijen, per batterij) gaat nu van 0 tot 80 % in plaats van vanaf
+  11 %, voor batterijen die je helemaal mag gebruiken. Voor Marstek blijft het advies 11 %. Je instelling verandert niet door de
+  update, en een nieuwe installatie begint nog steeds op 11 %. Had je het minimum in `hbc_control.yaml` zelf verlaagd? Dan gaat een
+  waarde onder 11 % bij de eerste start één keer terug naar 11 %: stel hem opnieuw in op het dashboard.
+- **Waarschuwing bij een lage ontlaadgrens** — staat *Stoppen met ontladen bij* onder 11 %, dan waarschuwt de weergave Batterijen onder
+  de instellingen van die batterij dat ontladen onder de 10 % de batterij kan beschadigen of de levensduur kan verkorten. Je
+  instelling blijft zoals je die koos.
+
+## [1.4.1] – 31 december 2026
+
+### Toegevoegd
+- **Link naar *HBC+ voor beginners*** — in *Info en handleidingen* op het Overzicht, onder *Gebruikershandleiding*. De handleidingen
+  *voor dummies* heten nu *HBC+ voor beginners* / *HBC+ for beginners*.
+
+### Opgelost
+- **Charge slingerde rond het laaddoel** — met *Daarna overschakelen naar* op *Self-consumption* of *Zero import* bleven de batterijen
+  rond het doel wisselen tussen laden en ontladen, tot de Oscillation Guard ingreep. Charge stopt nog steeds op het doel, maar begint
+  pas opnieuw als de bruikbare energie van alle batterijen samen 3 % van hun maximum onder het doel zit. Een nieuw laadblok, een ander
+  doel of een doel dat je verhoogt laadt weer tot het volle doel. Bij *solar forecast* telt een hoger doel pas als de batterijen er meer
+  dan die marge onder zitten.
+- **Rustiger na een time-out** — geeft een strategie niet binnen 1 seconde antwoord, dan draait de regellus 30 seconden lang hooguit eens
+  per 3 seconden, zoals bij hoge belasting. Eerst merkte de begrenzer een time-out niet op.
+- **Valse meldingen bij een nieuwe installatie** — de installatiecontrole meldde *missing input_text.hbc_strategy_arbiter* zolang je nog
+  niet van strategie was gewisseld, en juist niet als de helper echt ontbrak. Buiten *Full control* is een ontbrekende heartbeat nu een
+  waarschuwing (*not checked yet*) in plaats van een fout, en *Softwareversies* zegt alleen nog dat Node-RED niet draait als ook
+  `sensor.hbc_health` geen waarde heeft.
+- **Duidelijkere logboekregel van *HBC health*** — er staat nu *in the 10 minutes before this entry* (in de 10 minuten vóór deze regel) in
+  plaats van *in the last 10 minutes*. De regel wordt één keer geschreven, als de status verandert, waardoor een oudere regel op een
+  actueel probleem leek.
 
 ## [1.4.0] – 30 december 2026
 
 Een minor release: elk onderdeel krijgt het nieuwe versienummer.
 
 ### Toegevoegd
+- **De Node-RED-tabbladen bijwerken met een knop** — *Controleer Node-RED-tabbladen*, *Werk Node-RED-tabbladen bij* en *Zet de vorige
+  tabbladen terug* op de weergave *Installatie*. Het bijwerken maakt een back-up, vervangt elk HBC+-tabblad in één keer, verwijdert
+  dubbele kopieën, controleert of de nieuwe tabbladen werken en zet anders de vorige terug. Het verwijdert ook de
+  tabbladen van de oorspronkelijke HBC (CodeBob), dus het kan het Node-RED-deel van een overstap doen. Andere tabbladen, de servernode,
+  wachtwoorden en de omgevingsvariabelen van de HBC+-tabbladen blijven. Alleen met de Node-RED-app in Home Assistant. Nieuw:
+  `hbc_update_flows.py` en een kopie van `hbc-plus-all-flows.json` in `packages/hbc_plus/`; scripts `hbc_flows_check`,
+  `hbc_flows_update` en `hbc_flows_restore`, `shell_command.hbc_flows` en twee sensors in `hbc_control.yaml`. De tips van *HBC+ health*
+  noemen de knop.
+- **De weergave Installatie toont de volgende stap van een update** — nieuwe packagebestanden staan in de map maar zijn nog niet geladen
+  (met een knop *Herstart Home Assistant*), de packages zijn geladen en de Node-RED-flows zijn aan de beurt, of alles is actueel.
+  Nieuw: `sensor.hbc_package_files` en `binary_sensor.hbc_restart_needed` in `hbc_control.yaml`.
 - **Price: *Extra kwartieren toevoegen indien nodig*** — met deze schakelaar aan laadt Price ook in gewone kwartieren die tussen goedkope
   vallen, als de goedkope kwartieren de batterijen binnen de afnamegrens niet vol krijgen. De prijs beslist: hoogstens
   1 ct/kWh boven de goedkope kwartieren eromheen, hoe lang het gat ook is, eerst de goedkoopste en niet meer dan nodig. Goedkope kwartieren vallen
@@ -45,22 +90,42 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   informatie, HBC+ stuurt er niet op.
 - **Waarschuwing bij dubbele Node-RED-tabbladen** — *HBC+ health* noemt elk HBC+-tabblad dat meer dan één keer in Node-RED staat en
   zegt hoe je het oplost, ook op de weergave *Installatie*. Een tweede kopie legt de aansturing stil. Nieuw attribuut `duplicate_tabs` op `sensor.hbc_health`.
+- **Eigen automaat per batterij** — voor twee of meer batterijen op één fase die elk een eigen automaat hebben. Met de schakelaar aan
+  telt de batterij niet meer mee op *Batterijgroep* maar krijgt ze een eigen limiet in *Waarde automaat* (W; 0 = de waarde van
+  *Batterijgroep*). De hoofdzekering telt nog steeds alle batterijen plus het huis. Standaard uit. Kies *Shared headroom* om de
+  batterijen tegelijk te laten draaien. Nieuw: `input_boolean.marstek_m1_separate_breaker` … `m6`, `input_number.marstek_m1_breaker_w` … `m6`
+  en `sensor.hbc_phase_l1_circuit_power` … `l3` in `hbc_battery.yaml`; de flows Start, Charge, Sell, Self-consumption en Phase monitor
+  veranderen mee.
 
 ### Gewijzigd
-- **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Prijsbewaking*,
+- **Installatiecontrole: geen waarschuwing bij een eenfasige aansluiting** — *P1 power per phase* is nu OK als de sensoren van fase 2 en 3
+  niet bestaan, L1 gelijk is aan het totaal en elke batterij op *L1* of *Own circuit* staat. In andere gevallen blijft de waarschuwing en
+  zegt ze wat je kunt doen, want bij een driefasige aansluiting kan de fasebewaking een fase zonder sensor niet beschermen. *Fasen
+  meten* zegt dan *1-fase-aansluiting* in plaats van *Niet gemeten* (`hbc_battery.yaml` en het dashboard).
+- **Price: uitleg bij *Kies strategie* gebruikt de namen uit de keuzelijst** — *Charge PV* is wat elders op het dashboard *Solar only*
+  heet, en de uitleg zegt nu per strategie wat er met zonne-overschot gebeurt.
+- **Dashboard: één Overzicht in plaats van zeven tabbladen** — *Batterijen*, *Fasebewaking*, *Peak shaving*, *Besparing*, *Tarief & prijsbewaking*,
   *Koppelingen*, *PID-regeling*, *Node-RED log* en *Installatie* zijn subweergaven. Je opent ze met drie rijen tegels onder
   *Instellingen & details* op het Overzicht, en elke tegel toont een status, zoals de SoC, de modus van de fasebewaking of de besparing van
   deze maand. De pijl terug brengt je naar waar je was. De adressen van de bestaande weergaven blijven gelijk, dus links blijven werken.
 - **Dashboard: tegeliconen tonen de status in kleur** — *Batterijen* naar laadniveau (groen vanaf 70 %, geel vanaf 30 %, daaronder rood),
-  *Besparing* groen als het bedrag positief is en rood als het negatief is, *Fasebewaking* en *Prijsbewaking* geel op *Monitor* en groen op
+  *Besparing* groen als het bedrag positief is en rood als het negatief is, *Fasebewaking* en *Tariefbron* (de prijsbewaking) geel op *Monitor* en groen op
   *Enforce* of *On*, *Peak shaving* groen als er een grens aan staat, *PID-regeling* groen zolang de PID draait, *Node-RED log* groen als het ok is, geel bij
   waarschuwingen en rood bij fouten of *draait niet*, *Installatie* groen als alles klaar en ok is, geel bij waarschuwingen en rood bij fouten.
 - **Dashboard: nieuwe en hernoemde weergaven** — *Peak shaving* hoorde bij *Fasebewaking*. *Installatie* (installatiestappen,
   installatiecontrole, softwareversies) en *Koppelingen* (EV-stoptrigger, MQTT-aanvragen, meldingen) hoorden bij *Instellingen*. Wat er van
-  *Instellingen* overbleef heet nu *Prijsbewaking*, en *Logging* heet nu *Node-RED log*.
+  *Instellingen* overbleef heet nu *Tarief & prijsbewaking*, en *Logging* heet nu *Node-RED log*.
 - **Dashboard: verplaatste onderdelen** — *Batterijrendement*, met het voorgestelde *Minimaal prijsverschil* en *Slijtagekosten*, ging van
   *Besparing* naar *Batterijen*. *Fasetest batterijen* ging van *Batterijen* naar *Fasebewaking*; de meldingen die ernaar verwijzen
   (`hbc_battery.yaml`) zijn aangepast. *Nu kalibreren* staat nu onder *Instellingen batterijkalibratie*.
+- **Dashboard: tariefbron op de weergave *Tarief & prijsbewaking*** — de sectie *Tariefbron* staat niet meer op het Overzicht maar in de 1e
+  kolom van de weergave *Tarief & prijsbewaking*, met de instellingen van de prijsbewaking ernaast. Ze is nu ook te zien in *Dashboard mode*.
+  De tegel op het Overzicht die de weergave opent, heet *Tariefbron* en toont de gekozen bron; de kleur van het icoon volgt de
+  prijsbewaking.
+- **Dashboard: externe controller naast *Control mode*** — met control mode *External* staat de gekozen controller (*HELIOS* of
+  *Batterijplan*) rechts van de kop *Control mode*.
+- **Dashboard: actieve strategie naast *Strategie*** — bij *Full control* staat de strategie die nu draait rechts van de kop
+  *Strategie*, met dezelfde naam als de badge *Strategie* bovenaan.
 - **Batterijrendement: eenvoudiger onderdeel** — één statusvak en één kaart. De tabel per batterij is weg: de kaart van elke batterij
   toont haar rendement met de energie erin en eruit, en het statusvak toont het totaal en legt een ⚠️ uit. *Voorgesteld minimaal
   prijsverschil* met *Overnemen* verschijnt alleen als het voorstel afwijkt van je instelling.
@@ -71,8 +136,11 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   Start-flow en `hbc_control.yaml` samen bij: met een oudere Start-flow zegt de tegel tussendoor *draait niet*.
 - **Prijsgrafiek: prijsklasse altijd zichtbaar** — een kwartier waarin terugleveren geld kost heeft een paarse stip onder de
   staaf in plaats van een paarse staaf, zodat je ziet of het goedkoop, gewoon of duur is. Extra kwartieren zijn lichtgroen.
+- **Prijsgrafiek: terugleverprijs zichtbaar buiten de staven** — waar achter de terugleverlijn geen staaf staat (onder 0 ct of boven de
+  inkoopprijs), heeft ze de tekstkleur van je thema, dus wit op een donker thema. Eerst was ze overal zwart. Over de staven blijft ze zwart.
 - **Volgend kwartier toont de prijs** — onder Price geeft de tegel na de prijsklasse de koopprijs van dat kwartier, bijvoorbeeld
-  *normale prijs (23.4 ct/kWh)* (`hbc_dashboard.yaml`).
+  *normale prijs (23.4 ct/kWh)*. Bij een strategie die je zelf kiest (Manual) staat er *ongewijzigd (23.4 ct/kWh)*
+  (`hbc_dashboard.yaml`).
 - **Overzicht: *Charge gebruiken* en *Sell gebruiken*** — een inforegel onder beide koppen opent een popup met elke instelling, het
   vermogen en een voorbeeld, net als *Charge Deadline gebruiken*.
 - **Overzicht: *Strategieën* begint met de strategie zelf** — met Dashboard mode uit zijn de kop *Strategieën* en *Strategieën gebruiken*
@@ -85,6 +153,11 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   schuiven. *PID-regeling* en *Node-RED log* hebben dezelfde badges als de andere weergaven.
 - **Info en handleidingen zonder de link *Logging*** — de tegel *Node-RED log* opent die weergave.
 - **Info en handleidingen: *Probleem melden* en *Nieuwe functie voorstellen*** — onder *Problemen oplossen*, openen de formulieren op GitHub. Het formulier voor problemen is nieuw; beide formulieren zijn in het Engels en Nederlands.
+  Het getal tussen haakjes is hoeveel er openstaan op GitHub, opgevraagd bij het opstarten en elke 6 uur; zonder antwoord staat er geen
+  getal. Klik op het getal om die lijst op GitHub te openen. Nieuw: `sensor.hbc_open_problem_reports` en `sensor.hbc_open_feature_requests` in `hbc_control.yaml`.
+- **Info en handleidingen: Ko-fi-knop in de stijl van de GitHub-sterren** — dezelfde kleine knop in plaats van de grote groene,
+  met het aantal supporters ernaast (`assets/ko-fi.json` op GitHub, met de hand bijgewerkt).
+  Supporters die dat goed vinden, staan met hun naam onder de knop. Nieuw: `sensor.hbc_supporters` in `hbc_control.yaml`.
 - **Dashboardlinks** — de links tussen weergaven blijven in het dashboard waarin je bent, dus de URL hoeft niet meer
   `home-battery-control-plus` te zijn.
 - **UI eXtension vervangt card-mod** — de opmaak van het dashboard komt nu van UI eXtension (UIX), dat vóór de kaarten laadt.
@@ -96,8 +169,12 @@ Een minor release: elk onderdeel krijgt het nieuwe versienummer.
   HBC+ gebruikt de terugleverprijs van de feed zoals hij is. In België komen de kosten van je *Netbeheerder* daardoor alleen bij de
   inkoopprijs: eerst kwamen ze bij de marktprijs zonder leverancier ook bij de terugleverprijs. Een leverancier zonder terugleverprijs
   toont er nu geen; Price en *Besparing* rekenen dan met de inkoopprijs, net als bij andere bronnen. In Nederland veranderen de prijzen niet.
-- **Documentatie** — alle handleidingen beschrijven v1.4. Nieuw in de installatiehandleiding: *Van card-mod naar UI eXtension*, met hoe je
-  controleert op een regel `extra_module_url`, en wat je doet als het dashboard geen kleuren of kaders toont.
+- **Meldingen over overbelasting noemen de automaat** — de melding dat de batterijgroep overbelast is, toont per fase het vermogen en de
+  limiet van de automaat die erboven zit, en *Gedeelde fase zonder bescherming* kijkt ook naar de hoofdzekering en de eigen automaat van een batterij.
+- **Documentatie** — alle handleidingen beschrijven v1.4. Nieuw in de installatiehandleiding: de flows installeren met de knop of met de
+  hand, waarbij het dashboard nu bij elke update vóór de flows komt, en *Van card-mod naar UI eXtension*, met hoe je
+  controleert op een regel `extra_module_url`, en wat je doet als het dashboard geen kleuren of kaders toont. De gebruikershandleiding
+  zegt welke instellingen van HBC+ Batterijplan vanaf 2.0 kan wijzigen.
 
 ### Opgelost
 - **Waarschuwing bij verlopen prijzen** — stopte Node-RED, dan bleef de tariefkaart groen met de prijzen van gisteren en een lege
