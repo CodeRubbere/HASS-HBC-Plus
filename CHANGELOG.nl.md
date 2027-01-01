@@ -34,6 +34,10 @@ veranderen.
   de instellingen van die batterij dat ontladen onder de 10 % de batterij kan beschadigen of de levensduur kan verkorten. Je
   instelling blijft zoals je die koos.
 
+### Opgelost
+- **Links in meldingen en kaarten werken weer** — *Open Node-RED log*, *Open Fasebewaking*, *Open Installatie* en *Instellingen
+  prijsbewaking* op het dashboard deden niets: Home Assistant haalde het adres weg. Ze openen nu de juiste weergave.
+
 ## [1.4.1] – 31 december 2026
 
 ### Toegevoegd

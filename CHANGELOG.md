@@ -30,6 +30,10 @@ A small release: the dashboard, the flows, `hbc_battery.yaml` (tab names only), 
 - **Warning for a low discharge limit** — with *Stop discharging at* below 11 %, the Batteries view warns under the settings of that
   battery that discharging below 10 % might damage the battery or shorten its lifetime. Your setting stays as you chose it.
 
+### Fixed
+- **Links in notices and cards work again** — *Open Node-RED log*, *Open Phase guard*, *Open Setup* and *Price guard settings* on the
+  dashboard did nothing: Home Assistant removed the address. They now open the right view.
+
 ## [1.4.1] – 31 December 2026
 
 ### Added

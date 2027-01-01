@@ -639,7 +639,7 @@ views:
               {%- endif %}
 
 
-              [Open Node-RED log](problem-solver)
+              [Open Node-RED log](./problem-solver)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -712,7 +712,7 @@ views:
               {%- else -%} Check that Node-RED runs. {%- endif %}</ha-alert>
 
 
-              [Open Node-RED log](problem-solver)
+              [Open Node-RED log](./problem-solver)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -771,7 +771,7 @@ views:
               load and the active batteries.</ha-alert>
 
 
-              [Open Phase guard](phases)
+              [Open Phase guard](./phases)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -828,7 +828,7 @@ views:
               <b>Guard mode</b> is on Enforce.</ha-alert>
 
 
-              [Open Phase guard](phases)
+              [Open Phase guard](./phases)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -941,7 +941,7 @@ views:
               'until') -%} {%- if u %} until {{ as_timestamp(u) |
               timestamp_custom('%H:%M') }}{% endif %} ({{ {'export_negative':
               'feeding in costs money',
-                  'import_negative': 'you are paid to import'}.get(states('sensor.hbc_price_state'), 'low prices') }}) · [Price guard settings](advanced-settings)
+                  'import_negative': 'you are paid to import'}.get(states('sensor.hbc_price_state'), 'low prices') }}) · [Price guard settings](./advanced-settings)
             visibility:
               - condition: state
                 entity: sensor.hbc_price_guard
@@ -1321,8 +1321,8 @@ views:
 
 
               {% if items | rejectattr('id', 'eq', 'phase_map') | list %}[Open
-              Setup](setup){% endif %}{% if items | selectattr('id', 'eq',
-              'phase_map') | list %} [Open Phase guard](phases){% endif %}
+              Setup](./setup){% endif %}{% if items | selectattr('id', 'eq',
+              'phase_map') | list %} [Open Phase guard](./phases){% endif %}
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_selftest_details
@@ -1394,7 +1394,7 @@ views:
               batteries.</ha-alert>
 
 
-              [Open Phase guard](phases)
+              [Open Phase guard](./phases)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -1555,7 +1555,7 @@ views:
               setup on the Setup view.</ha-alert>
 
 
-              [Open Setup](setup)
+              [Open Setup](./setup)
             visibility:
               - condition: state
                 entity: input_boolean.house_battery_control_onboarding_finished
@@ -14549,7 +14549,7 @@ views:
 
 
 
-              [Open Setup](setup)
+              [Open Setup](./setup)
 
               {%- endif %}
           - type: tile
