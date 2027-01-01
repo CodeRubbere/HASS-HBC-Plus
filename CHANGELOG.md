@@ -9,7 +9,7 @@ A minor release: every part has the new version.
 
 ### Added
 - **Upgrade steps in a popup** — after an upgrade the Overview opens *Finish the upgrade*, with the steps that are done and still to do
-  (package files, restart, dashboard, Node-RED tabs) and what only that release needs. *Do not show again* hides it for that release
+  (package files, restart, dashboard, Node-RED tabs) and what only that release needs. *Do not show this popup again* hides it for that release
   on every device. It opens by itself for administrators only, and not on a new installation. *Show the upgrade steps* on the *Setup*
   view opens it again. Needs browser_mod 2.7 or newer. For maintainers: every release now includes the dashboard, and
   `tools/check-versions.py --tag` asks for the text of that release in the popup.

@@ -642,7 +642,7 @@ views:
               {%- endif %}
 
 
-              [Open Node-RED log](problem-solver)
+              [Open Node-RED log](./problem-solver)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -717,7 +717,7 @@ views:
               %}</ha-alert>
 
 
-              [Open Node-RED log](problem-solver)
+              [Open Node-RED log](./problem-solver)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -776,7 +776,7 @@ views:
               het verbruik in huis en de actieve batterijen.</ha-alert>
 
 
-              [Open Fasebewaking](phases)
+              [Open Fasebewaking](./phases)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -833,7 +833,7 @@ views:
               dat <b>Bewakingsmodus</b> op Enforce staat.</ha-alert>
 
 
-              [Open Fasebewaking](phases)
+              [Open Fasebewaking](./phases)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -946,7 +946,7 @@ views:
               'until') -%} {%- if u %} tot {{ as_timestamp(u) |
               timestamp_custom('%H:%M') }}{% endif %} ({{ {'export_negative':
               'terugleveren kost geld',
-                  'import_negative': 'je krijgt geld toe bij afname'}.get(states('sensor.hbc_price_state'), 'lage prijzen') }}) · [Instellingen prijsbewaking](advanced-settings)
+                  'import_negative': 'je krijgt geld toe bij afname'}.get(states('sensor.hbc_price_state'), 'lage prijzen') }}) · [Instellingen prijsbewaking](./advanced-settings)
             visibility:
               - condition: state
                 entity: sensor.hbc_price_guard
@@ -1409,8 +1409,8 @@ views:
 
 
               {% if items | rejectattr('id', 'eq', 'phase_map') | list %}[Open
-              Installatie](setup){% endif %}{% if items | selectattr('id', 'eq',
-              'phase_map') | list %} [Open Fasebewaking](phases){% endif %}
+              Installatie](./setup){% endif %}{% if items | selectattr('id', 'eq',
+              'phase_map') | list %} [Open Fasebewaking](./phases){% endif %}
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_selftest_details
@@ -1482,7 +1482,7 @@ views:
               batterijen.</ha-alert>
 
 
-              [Open Fasebewaking](phases)
+              [Open Fasebewaking](./phases)
             visibility:
               - condition: state
                 entity: input_boolean.hbc_show_alert_info
@@ -1644,7 +1644,7 @@ views:
               de installatie af op de subweergave Installatie.</ha-alert>
 
 
-              [Open Installatie](setup)
+              [Open Installatie](./setup)
             visibility:
               - condition: state
                 entity: input_boolean.house_battery_control_onboarding_finished
@@ -14918,7 +14918,7 @@ views:
 
 
 
-              [Open Installatie](setup)
+              [Open Installatie](./setup)
 
               {%- endif %}
           - type: tile
@@ -20477,7 +20477,7 @@ views:
                     {%- set loaded = ns.load == 0 and not is_state('binary_sensor.hbc_restart_needed', 'on') -%}
                     {%- set todo = [copied, loaded, pasted, flows] | reject | list | count -%}
                     {%- if todo == 0 -%}
-                    <ha-alert alert-type="success" title="Alle stappen zijn klaar"><br>Vink hieronder <b>Niet meer tonen</b> aan. Bij de volgende release krijg je de stappen van die release.</ha-alert>
+                    <ha-alert alert-type="success" title="Alle stappen zijn klaar"><br>Vink hieronder <b>Deze popup niet meer tonen</b> aan. Bij de volgende release krijg je de stappen van die release.</ha-alert>
                     {%- else -%}
                     <ha-alert alert-type="info" title="Nog {{ todo }} stap{{ 'pen' if todo != 1 }}"><br>De stappen werken zichzelf bij. Doe ze in deze volgorde.</ha-alert>
                     {%- endif %}
@@ -20579,7 +20579,7 @@ views:
                     [Release notes](https://github.com/CodeRubbere/HASS-HBC-Plus/blob/main/docs/release-notes/v{{ dash.split('.')[:2] | join('.') }}.nl.md) · [Een release overgeslagen? Lees ook die release notes](https://github.com/CodeRubbere/HASS-HBC-Plus/releases)
                 - type: tile
                   entity: input_text.hbc_upgrade_ticked
-                  name: Niet meer tonen
+                  name: Deze popup niet meer tonen
                   icon: mdi:checkbox-blank-outline
                   hide_state: true
                   vertical: false
@@ -20618,7 +20618,7 @@ views:
                       }
                 - type: tile
                   entity: input_text.hbc_upgrade_ticked
-                  name: Niet meer tonen
+                  name: Deze popup niet meer tonen
                   icon: mdi:checkbox-marked
                   hide_state: true
                   vertical: false

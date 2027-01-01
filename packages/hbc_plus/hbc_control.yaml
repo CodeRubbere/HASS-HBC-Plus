@@ -897,7 +897,7 @@ input_text:
     max: 20
 
   # ---- hbc_upgrade (v1.5) ----
-  # The release whose upgrade popup was ticked off with 'Do not show again', for every device. The dashboard opens the
+  # The release whose upgrade popup was ticked off with 'Do not show this popup again', for every device. The dashboard opens the
   # popup while this is not its own version. No 'initial': the choice is kept after a restart.
   hbc_upgrade_ticked:
     name: Upgrade popup ticked off for

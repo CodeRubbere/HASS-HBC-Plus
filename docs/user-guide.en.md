@@ -663,7 +663,7 @@ On top of that, the planner ceiling would be the sum of all batteries (6 × 2500
 
 Below the steps is what only that release needs, and a link to the release notes.
 
-- **Do not show again** hides the popup for this release, on every device. At the next release it opens again with the steps of that release. Tap it once more to undo it. Before the restart of step 2 the checkbox is not there yet.
+- **Do not show this popup again** hides the popup for this release, on every device. At the next release it opens again with the steps of that release. Tap it once more to undo it. Before the restart of step 2 the checkbox is not there yet.
 - **Closed without ticking?** It opens again the next time you load the dashboard. Until you tick the checkbox, the Overview also has a line *Finish the upgrade*.
 - **Opening it yourself:** *Show the upgrade steps* on the *Setup* view, under *Software versions*.
 - **Who sees it:** it only opens by itself for administrators. Others do see the line on the Overview.
@@ -677,7 +677,7 @@ The popup needs browser_mod 2.7 or newer.
 2. **Packages:** replace the folder `packages/hbc_plus/`, as in [Updating HBC+](installation.en.md#updating-hbc), and keep `hbc_config.yaml`. *Check configuration* and restart HA.
 3. **Dashboard:** paste `dashboards/hbc_plus.yaml` again in the raw configuration editor. Reload the page: the popup with the other steps opens.
 4. **Flows:** on the *Setup* view, press *Check Node-RED tabs* and then *Update Node-RED tabs* (see [Updating the Node-RED tabs](#updating-the-node-red-tabs)). Without the Node-RED app: delete every tab whose name starts with *HBC+*, import `node-red/hbc-plus-all-flows.json` once and deploy.
-5. **Check:** the popup says *All steps are done*. Tick *Do not show again*.
+5. **Check:** the popup says *All steps are done*. Tick *Do not show this popup again*.
 
 There is nothing to set. Coming from v1.4.1 or older? Then v1.5 also brings what is [new in v1.4.2](#new-in-v142).
 
@@ -1337,7 +1337,7 @@ The template sensors and the alarm run in Home Assistant only, so they keep work
 | `input_select.house_battery_calibration_mode` | `hbc_battery.yaml` | Off · Notify · Auto (default) |
 | `input_number.house_battery_calibration_days`, `input_datetime.house_battery_calibration_deadline` | `hbc_battery.yaml` | Calibrate after (default 14 days), full by (default 07:00) |
 | `sensor.hbc_m1_last_full` … `_m6_` | `hbc_battery.yaml` | When the battery last reached its charge cutoff |
-| `input_text.hbc_upgrade_ticked` | `hbc_control.yaml` | v1.5: the release whose upgrade popup was ticked off with *Do not show again*; automation `hbc_upgrade_new_installation` fills it on a new installation |
+| `input_text.hbc_upgrade_ticked` | `hbc_control.yaml` | v1.5: the release whose upgrade popup was ticked off with *Do not show this popup again*; automation `hbc_upgrade_new_installation` fills it on a new installation |
 | `input_boolean.hbc_discharging_cutoff_defaults_set` | `hbc_control.yaml` | v1.4.2: on once automation `hbc_discharging_cutoff_defaults` has set the discharging cutoffs of a new installation to 11 %; do not change |
 | `sensor.hbc_m1_usable_soc` … `_m6_` | `hbc_battery.yaml` | Usable state of charge, shown as *Usable SoC* on the Overview battery cards (badge next to *Battery values*; default is the battery's own SoC, `input_boolean.hbc_show_usable_soc`): 0 % at the discharging cutoff, 100 % at the charging cutoff, negative below the discharging cutoff (attributes `soc`, `cutoff`) |
 | `sensor.hbc_battery_fleet_usable_soc` | `hbc_battery.yaml` | Usable SoC of all batteries (usable energy / max usable energy); the scale of the SoC fields of Charge, Sell and Charge Deadline |
