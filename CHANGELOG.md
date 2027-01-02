@@ -33,6 +33,8 @@ A small release: the dashboard, the flows, `hbc_battery.yaml` (tab names only), 
 ### Fixed
 - **Links in notices and cards work again** — *Open Node-RED log*, *Open Phase guard*, *Open Setup* and *Price guard settings* on the
   dashboard did nothing: Home Assistant removed the address. They now open the right view.
+- **No HELIOS warning right after a restart** — HELIOS calculates its first plan shortly after Home Assistant has started. Until then
+  HBC+ still runs *Full stop*, but the warning *HELIOS has no plan* now comes only when there is still no plan after 3 minutes.
 
 ## [1.4.1] – 31 December 2026
 

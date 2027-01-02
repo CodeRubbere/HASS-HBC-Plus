@@ -37,6 +37,8 @@ veranderen.
 ### Opgelost
 - **Links in meldingen en kaarten werken weer** — *Open Node-RED log*, *Open Fasebewaking*, *Open Installatie* en *Instellingen
   prijsbewaking* op het dashboard deden niets: Home Assistant haalde het adres weg. Ze openen nu de juiste weergave.
+- **Geen HELIOS-waarschuwing vlak na een herstart** — HELIOS berekent zijn eerste plan kort nadat Home Assistant is gestart. Tot die
+  tijd draait HBC+ nog steeds *Full stop*, maar de waarschuwing *HELIOS has no plan* komt pas als er na 3 minuten nog geen plan is.
 
 ## [1.4.1] – 31 december 2026
 
