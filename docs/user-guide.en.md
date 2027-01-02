@@ -453,21 +453,22 @@ All three charts are read the same way:
 
 | Side | Totals, from left to right |
 | --- | --- |
-| Above the zero line: energy in | *Grid import* (blue), *Battery discharge* (green), solar (yellow) |
+| Above the zero line: energy in | *Grid import* (blue), *Battery discharge* (green), solar (yellow), *Solar used at home* (yellow, total only) |
 | Below the zero line: energy out | *Grid export* (light blue), *Battery charge* (light green), *Solar export* (light yellow, total only), *Home use* (purple) |
 
 - **Totals.** The kWh totals of the day, the 30 days or the 12 months are above and below the chart, on the side they belong to.
 - **Values.** Point at or tap the chart for the values. The popup starts with the day and time, the day or the month.
+- **Where did your solar power go?** *Solar used at home* is what the house used directly, *Solar export* is what went to the grid. The rest went into the batteries. The house counts first, then the batteries. *Solar used at home* is a part of the solar total next to it, so don't add the two together.
 - **Solar export** is the part of your solar production that went to the grid. It is a part of *Grid export*, so don't add the two together; it has no color of its own in the chart. When the batteries discharge while you export, the export counts as battery energy first.
 - **Solar power sensor.** Solar needs your solar power sensor (*Setup*, step 3). Without it solar stays empty, and *Home use* leaves out the solar power you used directly; the view then says so.
 
 **Power in a day, in W** runs from 00:00 to 24:00, with one bar per 5 minutes. *Home use* is the purple line.
 
 - **Choose a day.** The chart opens on today. The arrows go a day back or forward, and the calendar opens any day: pick the same date for *From* and *To*. *Today* goes back. This needs apexcharts-card 3.0 or newer; with an older version the chart always shows today.
-- **Own solar use** is your solar production minus *Solar export*. Solar that goes into the batteries counts as own use, and selling from the batteries does not lower it.
+- **Own solar use** is your solar production minus *Solar export*. Solar that goes into the batteries counts as own use, so this is more than *Solar used at home* when the batteries charge from the sun, and selling from the batteries does not lower it.
 - **Bars higher than the line?** The rest went into the batteries, or from the batteries or the panels to the grid. Below the zero line you see how much.
 
-**Last 30 days, kWh per day** shows one bar per day, and **Last 12 months, kWh per month** one bar per month. Here *Solar* is all your solar production, and *Home use* is part of the bar below the zero line, so both sides of a bar are about equally high. Today and this month run up to the last full hour. *Solar export* is counted per hour here, so it can differ a little from the totals of the day chart.
+**Last 30 days, kWh per day** shows one bar per day, and **Last 12 months, kWh per month** one bar per month. Here *Solar* is all your solar production, and *Home use* is part of the bar below the zero line, so both sides of a bar are about equally high. Today and this month run up to the last full hour. *Solar used at home* and *Solar export* are counted per hour here, so they can differ a little from the totals of the day chart.
 
 **How far back can you look?** To the first day HBC+ measured on your system. Earlier days and months stay empty.
 

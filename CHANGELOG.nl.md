@@ -12,7 +12,7 @@ veranderen.
 ### Toegevoegd
 - **Energieoverzicht** — een nieuwe weergave met drie grafieken, die je opent met een tegel onder *Instellingen & details*. Boven de
   nullijn: afname, batterijen ontladen en zon. Eronder: teruglevering en batterijen laden. Thuisverbruik is paars. De totalen in kWh
-  staan boven en onder elke grafiek, ook van de zon die je teruglevert.
+  staan boven en onder elke grafiek, en laten zien hoeveel van je zonnestroom het huis direct gebruikte en hoeveel naar het net ging.
   - *Vermogen op een dag, in W*: per 5 minuten, voor vandaag of een dag die je kiest met de pijlen of de kalender (daarvoor is
     apexcharts-card 3.0 of nieuwer nodig). Dagen ouder dan ongeveer 10 dagen tonen het gemiddelde per uur.
   - *Laatste 30 dagen, kWh per dag* en *Laatste 12 maanden, kWh per maand*: één staaf per dag of per maand.
@@ -24,6 +24,8 @@ veranderen.
   plaats van die van Grid Clock. Btw en energiebelasting komen uit de feed. Beide schakelaars staan standaard uit.
 - **Links naar de release notes en de changelog** — *Release notes v1.4* en *Changelog v1.4.2* in *Info en handleidingen* op het
   Overzicht, onder *Gebruikershandleiding* en *HBC+ voor beginners*.
+- **Link naar de app HBC+ Installer** — de melding dat er een nieuwe HBC+-versie is, linkt naar de app *HBC+ Installer*, als die app
+  is geïnstalleerd.
 
 ### Gewijzigd
 - **Ontladen tot 0 %** — *Stoppen met ontladen bij* (weergave Batterijen, per batterij) gaat nu van 0 tot 80 % in plaats van vanaf

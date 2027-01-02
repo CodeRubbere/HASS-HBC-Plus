@@ -453,21 +453,22 @@ Je leest alle drie de grafieken op dezelfde manier:
 
 | Kant | Totalen, van links naar rechts |
 | --- | --- |
-| Boven de nullijn: energie erin | *Afname van het net* (blauw), *Batterijen ontladen* (groen), zon (geel) |
+| Boven de nullijn: energie erin | *Afname van het net* (blauw), *Batterijen ontladen* (groen), zon (geel), *Zon thuis gebruikt* (geel, alleen een totaal) |
 | Onder de nullijn: energie eruit | *Teruglevering* (lichtblauw), *Batterijen laden* (lichtgroen), *Zon teruggeleverd* (lichtgeel, alleen een totaal), *Thuisverbruik* (paars) |
 
 - **Totalen.** De totalen in kWh van de dag, de 30 dagen of de 12 maanden staan boven en onder de grafiek, aan de kant waar ze bij horen.
 - **Waarden.** Wijs de grafiek aan of tik erop voor de waarden. De pop-up begint met de dag en tijd, de dag of de maand.
+- **Waar ging je zonnestroom heen?** *Zon thuis gebruikt* is wat het huis direct gebruikte, *Zon teruggeleverd* is wat naar het net ging. De rest ging naar de batterijen. Het huis telt eerst, daarna de batterijen. *Zon thuis gebruikt* is een deel van het zontotaal ernaast, dus tel die twee niet bij elkaar op.
 - **Zon teruggeleverd** is het deel van je zonproductie dat naar het net ging. Het is een deel van *Teruglevering*, dus tel die twee niet bij elkaar op; het heeft geen eigen kleur in de grafiek. Ontladen de batterijen terwijl je teruglevert, dan telt de teruglevering eerst als energie uit de batterijen.
 - **Sensor voor zonnevermogen.** Voor zon is je sensor voor zonnevermogen nodig (*Installatie*, stap 3). Zonder die sensor blijft zon leeg en ontbreekt in *Thuisverbruik* de zon die je direct gebruikte; de weergave zegt dat dan.
 
 **Vermogen op een dag, in W** loopt van 00:00 tot 24:00, met één staaf per 5 minuten. *Thuisverbruik* is de paarse lijn.
 
 - **Een dag kiezen.** De grafiek opent op vandaag. De pijlen gaan een dag terug of vooruit, en de kalender opent elke dag: kies dezelfde datum voor begin en einde. De knop voor vandaag gaat terug. Hiervoor is apexcharts-card 3.0 of nieuwer nodig; met een oudere versie toont de grafiek altijd vandaag.
-- **Eigen zonverbruik** is je zonproductie min *Zon teruggeleverd*. Zon die naar de batterijen gaat, telt als eigen verbruik, en verkopen uit de batterijen verlaagt het niet.
+- **Eigen zonverbruik** is je zonproductie min *Zon teruggeleverd*. Zon die naar de batterijen gaat, telt als eigen verbruik, dus dit is meer dan *Zon thuis gebruikt* als de batterijen op zon laden, en verkopen uit de batterijen verlaagt het niet.
 - **Staven hoger dan de lijn?** De rest ging naar de batterijen, of van de batterijen of de panelen naar het net. Onder de nullijn zie je hoeveel.
 
-**Laatste 30 dagen, kWh per dag** toont één staaf per dag, en **Laatste 12 maanden, kWh per maand** één staaf per maand. *Zon* is hier je hele zonproductie en *Thuisverbruik* is een deel van de staaf onder de nullijn, dus beide kanten van een staaf zijn ongeveer even hoog. Vandaag en deze maand lopen tot het laatste hele uur. *Zon teruggeleverd* wordt hier per uur geteld en kan daarom een beetje afwijken van de totalen in de daggrafiek.
+**Laatste 30 dagen, kWh per dag** toont één staaf per dag, en **Laatste 12 maanden, kWh per maand** één staaf per maand. *Zon* is hier je hele zonproductie en *Thuisverbruik* is een deel van de staaf onder de nullijn, dus beide kanten van een staaf zijn ongeveer even hoog. Vandaag en deze maand lopen tot het laatste hele uur. *Zon thuis gebruikt* en *Zon teruggeleverd* worden hier per uur geteld en kunnen daarom een beetje afwijken van de totalen in de daggrafiek.
 
 **Hoe ver kun je terugkijken?** Tot de eerste dag die HBC+ op jouw systeem heeft gemeten. Eerdere dagen en maanden blijven leeg.
 

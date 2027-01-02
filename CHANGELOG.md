@@ -10,7 +10,7 @@ A small release: the dashboard, the flows, `hbc_battery.yaml` (tab names only), 
 ### Added
 - **Energy overview** — a new view with three charts, opened with a tile under *Settings & details*. Above the zero line: grid import,
   battery discharge and solar. Below it: grid export and battery charge. Home use is purple. The totals in kWh are above and below each
-  chart, solar export included.
+  chart, and show how much of your solar power the house used directly and how much went to the grid.
   - *Power in a day, in W*: per 5 minutes, for today or a day you choose with the arrows or the calendar (needs apexcharts-card 3.0
     or newer). Days older than about 10 days show the average per hour.
   - *Last 30 days, kWh per day* and *Last 12 months, kWh per month*: one bar per day or per month.
@@ -21,6 +21,8 @@ A small release: the dashboard, the flows, `hbc_battery.yaml` (tab names only), 
   and energy tax come from the feed. Both switches are off by default.
 - **Links to the release notes and the changelog** — *Release Notes v1.4* and *Change log v1.4.2* in *Info & guides* on the Overview,
   below *User guide* and *HBC+ for beginners*.
+- **Link to the HBC+ Installer app** — the message that a new HBC+ version is available links to the *HBC+ Installer* app, when that app
+  is installed.
 
 ### Changed
 - **Discharging down to 0 %** — *Stop discharging at* (Batteries view, per battery) now goes from 0 to 80 % instead of from 11 %, for

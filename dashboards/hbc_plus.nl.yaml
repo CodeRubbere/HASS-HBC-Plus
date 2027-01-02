@@ -1218,6 +1218,31 @@ views:
 
 
               [Open release notes]({{ state_attr(u, 'release_url') }})
+
+
+              {%- set slug = '7494bb94_hbc_plus_installer' -%}
+
+              {%- set app = states.update | selectattr('attributes.entity_picture', 'search', slug) | list | first -%}
+
+              {%- if app and latest is match('^1\.\d+\.\d+$') -%}
+
+              {{ '\n\n' }}
+
+              {%- set want = latest.split('.') | map('int') | list -%}
+
+              {%- set has = (app.attributes.installed_version ~ '').split('.')[:3] | map('int', 0) | list -%}
+
+              {%- set can = (app.attributes.latest_version ~ '').split('.')[:3] | map('int', 0) | list -%}
+
+              {%- if has >= want %}[Bijwerken met HBC+ Installer](/{{ slug }})
+
+              {%- elif can >= want %}[Werk eerst de app HBC+ Installer bij](/config/app/{{ slug }}), en werk daarna HBC+ ermee bij.
+
+              {%- else %}De app HBC+ Installer krijgt v{{ latest }} binnen een paar uur.
+
+              {%- endif -%}
+
+              {%- endif %}
           - type: tile
             entity: sensor.hbc_self_test_open_errors
             name: 'Zelftest: fouten gevonden'
@@ -16665,8 +16690,9 @@ views:
 
 
                       De totalen in kWh staan boven en onder de grafiek, elk in de kleur van zijn
-                      deel. Zon teruggeleverd is het deel van de teruglevering dat van je panelen
-                      kwam, en heeft daarom alleen een totaal.
+                      deel. Twee totalen laten zien waar je zonnestroom heen ging: Zon thuis gebruikt
+                      is wat het huis direct gebruikte, en Zon teruggeleverd is het deel van de
+                      teruglevering dat van je panelen kwam. De rest ging naar de batterijen.
 
 
                       Wijs de grafiek aan of tik erop voor de waarden, met de dag en tijd, de dag of
@@ -16746,15 +16772,15 @@ views:
                   display: grid !important;
                   grid-template-columns: repeat(4, minmax(0, 1fr));
                 }
-                ha-card #header__states > #states__state:nth-child(n+4) {
+                ha-card #header__states > #states__state:nth-child(n+5) {
                   position: absolute;
                   bottom: 8px;
                   width: calc((100% - 22px) / 4 - 4px);
                 }
-                ha-card #header__states > #states__state:nth-child(4) { left: 11px; }
-                ha-card #header__states > #states__state:nth-child(5) { left: calc(11px + (100% - 22px) * 1 / 4); }
-                ha-card #header__states > #states__state:nth-child(6) { left: calc(11px + (100% - 22px) * 2 / 4); }
-                ha-card #header__states > #states__state:nth-child(7) { left: calc(11px + (100% - 22px) * 3 / 4); }
+                ha-card #header__states > #states__state:nth-child(5) { left: 11px; }
+                ha-card #header__states > #states__state:nth-child(6) { left: calc(11px + (100% - 22px) * 1 / 4); }
+                ha-card #header__states > #states__state:nth-child(7) { left: calc(11px + (100% - 22px) * 2 / 4); }
+                ha-card #header__states > #states__state:nth-child(8) { left: calc(11px + (100% - 22px) * 3 / 4); }
                 @media (max-width: 600px) {
                   ha-card #header__states > #states__state {
                     font-size: 11px;
@@ -16928,6 +16954,45 @@ views:
                     const t = new Date(x.start).getTime();
                     const sun = Math.max(0, x.mean || 0);
                     return [t, Math.max(0, sun - Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)))];
+                  }));
+                  // Total of the period in kWh, for the numbers above the chart
+                  return rows.length ? [[rows[rows.length - 1][0], rows.reduce((s, x) => s + Math.abs(x[1]), 0) * step / 3.6e9]] : [];
+              - entity: sensor.hbc_pv_power
+                name: Zon thuis gebruikt
+                type: line
+                color: '#ffca28'
+                unit: kWh
+                float_precision: 1
+                show:
+                  in_chart: false
+                  in_header: true
+                data_generator: |
+                  // Solar used at home = what is left of the solar production after the export, up to what the house used. The rest of
+                  // the solar production went into the batteries.
+                  const ids = ['sensor.hbc_pv_power', 'sensor.hbc_grid_export_energy', 'sensor.hbc_battery_discharge_energy',
+                    'sensor.hbc_home_power'];
+                  const from = new Date(start).getTime();
+                  const to = new Date(end).getTime();
+                  const get = (period) => hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(),
+                    end_time: new Date(to).toISOString(), statistic_ids: ids, period, types: ['change', 'mean'],
+                    units: { energy: 'kWh', power: 'W' } });
+                  // Home Assistant keeps the 5 minutes for about 10 days; before that, and for more than 2 days, use the hours
+                  const long = to - from > 50 * 3600000;
+                  const step = long ? 3600000 : 300000;
+                  let r = long ? {} : await get('5minute');
+                  const first = Math.min(...ids.map((id) => (r[id] || []).length ? new Date(r[id][0].start).getTime() : Infinity));
+                  const hourly = long || (to < Date.now() && !(first < from + 3600000));
+                  if (hourly) r = await get('hour');
+                  const watts = hourly ? 1000 : 12000; // kWh in the period to W
+                  const split = (list) => (hourly && !long ? list.flatMap(([t, v]) => Array.from({ length: 12 }, (_, i) => [t + i * step, v])) : list);
+                  const watt = (id) => new Map((r[id] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0) * watts]));
+                  const exp = watt(ids[1]);
+                  const dis = watt(ids[2]);
+                  const home = new Map((r[ids[3]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0)]));
+                  const rows = split((r[ids[0]] || []).map((x) => {
+                    const t = new Date(x.start).getTime();
+                    const sun = Math.max(0, x.mean || 0);
+                    return [t, Math.min(home.get(t) || 0, Math.max(0, sun - Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))))];
                   }));
                   // Total of the period in kWh, for the numbers above the chart
                   return rows.length ? [[rows[rows.length - 1][0], rows.reduce((s, x) => s + Math.abs(x[1]), 0) * step / 3.6e9]] : [];
@@ -17413,6 +17478,34 @@ views:
                   }
                   // Total of the 30 days, for the numbers above the chart
                   return [[out[out.length - 1][0], out.reduce((s, x) => s + x[1], 0)]];
+              - entity: sensor.hbc_pv_power
+                name: Zon thuis gebruikt
+                type: line
+                color: '#ffca28'
+                unit: kWh
+                float_precision: 1
+                show:
+                  in_chart: false
+                  in_header: true
+                data_generator: |
+                  // Solar used at home = what is left of the solar production after the export, up to what the house used. The rest of
+                  // the solar production went into the batteries. Counted per hour.
+                  const ids = ['sensor.hbc_pv_power', 'sensor.hbc_grid_export_energy', 'sensor.hbc_battery_discharge_energy',
+                    'sensor.hbc_home_power'];
+                  const day = (n) => { const d = new Date(end); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+                  const r = await hass.callWS({ type: 'recorder/statistics_during_period', start_time: day(29).toISOString(),
+                    end_time: day(-1).toISOString(), statistic_ids: ids, period: 'hour', types: ['change', 'mean'],
+                    units: { energy: 'kWh', power: 'W' } });
+                  const kwh = (id) => new Map((r[id] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
+                  const exp = kwh(ids[1]);
+                  const dis = kwh(ids[2]);
+                  const home = new Map((r[ids[3]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
+                  const sum = (r[ids[0]] || []).reduce((s, x) => {
+                    const t = new Date(x.start).getTime();
+                    const sun = Math.max(0, x.mean || 0) / 1000;
+                    return s + Math.min(home.get(t) || 0, Math.max(0, sun - Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                  }, 0);
+                  return [[day(0).getTime(), sum]];
               - entity: sensor.hbc_grid_export_energy
                 name: Teruglevering
                 type: line
@@ -17698,15 +17791,15 @@ views:
                   display: grid !important;
                   grid-template-columns: repeat(4, minmax(0, 1fr));
                 }
-                ha-card #header__states > #states__state:nth-child(n+4) {
+                ha-card #header__states > #states__state:nth-child(n+5) {
                   position: absolute;
                   bottom: 8px;
                   width: calc((100% - 22px) / 4 - 4px);
                 }
-                ha-card #header__states > #states__state:nth-child(4) { left: 11px; }
-                ha-card #header__states > #states__state:nth-child(5) { left: calc(11px + (100% - 22px) * 1 / 4); }
-                ha-card #header__states > #states__state:nth-child(6) { left: calc(11px + (100% - 22px) * 2 / 4); }
-                ha-card #header__states > #states__state:nth-child(7) { left: calc(11px + (100% - 22px) * 3 / 4); }
+                ha-card #header__states > #states__state:nth-child(5) { left: 11px; }
+                ha-card #header__states > #states__state:nth-child(6) { left: calc(11px + (100% - 22px) * 1 / 4); }
+                ha-card #header__states > #states__state:nth-child(7) { left: calc(11px + (100% - 22px) * 2 / 4); }
+                ha-card #header__states > #states__state:nth-child(8) { left: calc(11px + (100% - 22px) * 3 / 4); }
                 @media (max-width: 600px) {
                   ha-card #header__states > #states__state {
                     font-size: 11px;
@@ -17785,10 +17878,11 @@ views:
                   in_header: true
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -17799,7 +17893,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -17807,17 +17901,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).imp;
+                  const sum = (await window.hbcEnergyMonths.data).imp;
                   return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
               - entity: sensor.hbc_battery_discharge_energy
                 name: Batterijen ontladen
@@ -17830,10 +17928,11 @@ views:
                   in_header: true
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -17844,7 +17943,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -17852,17 +17951,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).dis;
+                  const sum = (await window.hbcEnergyMonths.data).dis;
                   return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
               - entity: sensor.hbc_pv_power
                 name: Zon
@@ -17875,10 +17978,11 @@ views:
                   in_header: true
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -17889,7 +17993,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -17897,17 +18001,71 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).sun;
+                  const sum = (await window.hbcEnergyMonths.data).sun;
+                  return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
+              - entity: sensor.hbc_pv_power
+                name: Zon thuis gebruikt
+                type: line
+                color: '#ffca28'
+                unit: kWh
+                float_precision: 0
+                show:
+                  in_chart: false
+                  in_header: true
+                data_generator: |
+                  // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
+                  const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
+                  const slot = Math.floor(Date.now() / 600000);
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
+                    const load = async () => {
+                      const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
+                        dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
+                      const get = (period, keys) => hass.callWS({ type: 'recorder/statistics_during_period', start_time: month(11).toISOString(),
+                        end_time: month(-1).toISOString(), statistic_ids: keys.map((k) => ids[k]), period, types: ['change', 'mean'],
+                        units: { energy: 'kWh', power: 'W' } });
+                      const [m, h] = await Promise.all([get('month', ['imp', 'cha']), get('hour', ['exp', 'dis', 'sun', 'home'])]);
+                      const first = month(11);
+                      const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
+                      const sum = {};
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
+                      const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
+                      for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
+                      for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
+                      for (const k of ['sun', 'home']) for (const x of h[ids[k]] || []) add(k, x.start, x.mean / 1000);
+                      const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
+                      const exp = map('exp');
+                      const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
+                      for (const x of h[ids.sun] || []) {
+                        const t = new Date(x.start).getTime();
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
+                      }
+                      return sum;
+                    };
+                    const data = load();
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
+                  }
+                  const sum = (await window.hbcEnergyMonths.data).sunhome;
                   return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
               - entity: sensor.hbc_grid_export_energy
                 name: Teruglevering
@@ -17920,10 +18078,11 @@ views:
                   in_header: true
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -17934,7 +18093,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -17942,17 +18101,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).exp;
+                  const sum = (await window.hbcEnergyMonths.data).exp;
                   return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
               - entity: sensor.hbc_battery_charge_energy
                 name: Batterijen laden
@@ -17965,10 +18128,11 @@ views:
                   in_header: true
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -17979,7 +18143,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -17987,17 +18151,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).cha;
+                  const sum = (await window.hbcEnergyMonths.data).cha;
                   return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
               - entity: sensor.hbc_pv_power
                 name: Zon teruggeleverd
@@ -18010,10 +18178,11 @@ views:
                   in_header: true
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18024,7 +18193,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18032,17 +18201,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).sunexp;
+                  const sum = (await window.hbcEnergyMonths.data).sunexp;
                   return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
               - entity: sensor.hbc_home_power
                 name: Thuisverbruik
@@ -18055,10 +18228,11 @@ views:
                   in_header: true
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18069,7 +18243,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18077,17 +18251,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).home;
+                  const sum = (await window.hbcEnergyMonths.data).home;
                   return [[month(0).getTime(), sum.reduce((s, v) => s + v, 0)]];
               - entity: sensor.hbc_grid_import_energy
                 name: Afname van het net
@@ -18100,10 +18278,11 @@ views:
                   legend_value: false
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18114,7 +18293,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18122,17 +18301,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).imp;
+                  const sum = (await window.hbcEnergyMonths.data).imp;
                   return sum.map((v, i) => [month(11 - i).getTime(), v]);
               - entity: sensor.hbc_battery_discharge_energy
                 name: Batterijen ontladen
@@ -18145,10 +18328,11 @@ views:
                   legend_value: false
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18159,7 +18343,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18167,17 +18351,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).dis;
+                  const sum = (await window.hbcEnergyMonths.data).dis;
                   return sum.map((v, i) => [month(11 - i).getTime(), v]);
               - entity: sensor.hbc_pv_power
                 name: Zon
@@ -18190,10 +18378,11 @@ views:
                   legend_value: false
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18204,7 +18393,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18212,17 +18401,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).sun;
+                  const sum = (await window.hbcEnergyMonths.data).sun;
                   return sum.map((v, i) => [month(11 - i).getTime(), v]);
               - entity: sensor.hbc_grid_export_energy
                 name: Teruglevering
@@ -18235,10 +18428,11 @@ views:
                   legend_value: false
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18249,7 +18443,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18257,17 +18451,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).exp;
+                  const sum = (await window.hbcEnergyMonths.data).exp;
                   return sum.map((v, i) => [month(11 - i).getTime(), -v]);
               - entity: sensor.hbc_battery_charge_energy
                 name: Batterijen laden
@@ -18280,10 +18478,11 @@ views:
                   legend_value: false
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18294,7 +18493,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18302,17 +18501,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).cha;
+                  const sum = (await window.hbcEnergyMonths.data).cha;
                   return sum.map((v, i) => [month(11 - i).getTime(), -v]);
               - entity: sensor.hbc_home_power
                 name: Thuisverbruik
@@ -18325,10 +18528,11 @@ views:
                   legend_value: false
                 data_generator: |
                   // The last 12 months in kWh, from the statistics Home Assistant keeps for good. All values of this chart share one request,
-                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first.
+                  // kept for 10 minutes. Solar export is counted per hour: what the batteries discharge counts as exported first,
+                  // and the house uses the solar that is left before the batteries do.
                   const month = (n) => { const d = new Date(end); return new Date(d.getFullYear(), d.getMonth() - n, 1); };
                   const slot = Math.floor(Date.now() / 600000);
-                  if (!window.hbcEnergyYear || window.hbcEnergyYear.slot !== slot) {
+                  if (!window.hbcEnergyMonths || window.hbcEnergyMonths.slot !== slot) {
                     const load = async () => {
                       const ids = { imp: 'sensor.hbc_grid_import_energy', cha: 'sensor.hbc_battery_charge_energy', exp: 'sensor.hbc_grid_export_energy',
                         dis: 'sensor.hbc_battery_discharge_energy', sun: 'sensor.hbc_pv_power', home: 'sensor.hbc_home_power' };
@@ -18339,7 +18543,7 @@ views:
                       const first = month(11);
                       const spot = (t) => { const d = new Date(t); return (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth(); };
                       const sum = {};
-                      for (const k of [...Object.keys(ids), 'sunexp']) sum[k] = Array(12).fill(0);
+                      for (const k of [...Object.keys(ids), 'sunexp', 'sunhome']) sum[k] = Array(12).fill(0);
                       const add = (k, t, v) => { const i = spot(t); if (i >= 0 && i < 12) sum[k][i] += Math.max(0, v || 0); };
                       for (const k of ['imp', 'cha']) for (const x of m[ids[k]] || []) add(k, x.start, x.change);
                       for (const k of ['exp', 'dis']) for (const x of h[ids[k]] || []) add(k, x.start, x.change);
@@ -18347,17 +18551,21 @@ views:
                       const map = (k) => new Map((h[ids[k]] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.change || 0)]));
                       const exp = map('exp');
                       const dis = map('dis');
+                      const use = new Map((h[ids.home] || []).map((x) => [new Date(x.start).getTime(), Math.max(0, x.mean || 0) / 1000]));
                       for (const x of h[ids.sun] || []) {
                         const t = new Date(x.start).getTime();
-                        add('sunexp', t, Math.min(Math.max(0, x.mean || 0) / 1000, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0))));
+                        const sun = Math.max(0, x.mean || 0) / 1000;
+                        const out = Math.min(sun, Math.max(0, (exp.get(t) || 0) - (dis.get(t) || 0)));
+                        add('sunexp', t, out);
+                        add('sunhome', t, Math.min(sun - out, use.get(t) || 0));
                       }
                       return sum;
                     };
                     const data = load();
-                    window.hbcEnergyYear = { slot, data };
-                    data.catch(() => { window.hbcEnergyYear = null; }); // try again at the next refresh
+                    window.hbcEnergyMonths = { slot, data };
+                    data.catch(() => { window.hbcEnergyMonths = null; }); // try again at the next refresh
                   }
-                  const sum = (await window.hbcEnergyYear.data).home;
+                  const sum = (await window.hbcEnergyMonths.data).home;
                   return sum.map((v, i) => [month(11 - i).getTime(), -v]);
             grid_options:
               columns: full
@@ -18373,15 +18581,15 @@ views:
                   display: grid !important;
                   grid-template-columns: repeat(4, minmax(0, 1fr));
                 }
-                ha-card #header__states > #states__state:nth-child(n+4) {
+                ha-card #header__states > #states__state:nth-child(n+5) {
                   position: absolute;
                   bottom: 8px;
                   width: calc((100% - 22px) / 4 - 4px);
                 }
-                ha-card #header__states > #states__state:nth-child(4) { left: 11px; }
-                ha-card #header__states > #states__state:nth-child(5) { left: calc(11px + (100% - 22px) * 1 / 4); }
-                ha-card #header__states > #states__state:nth-child(6) { left: calc(11px + (100% - 22px) * 2 / 4); }
-                ha-card #header__states > #states__state:nth-child(7) { left: calc(11px + (100% - 22px) * 3 / 4); }
+                ha-card #header__states > #states__state:nth-child(5) { left: 11px; }
+                ha-card #header__states > #states__state:nth-child(6) { left: calc(11px + (100% - 22px) * 1 / 4); }
+                ha-card #header__states > #states__state:nth-child(7) { left: calc(11px + (100% - 22px) * 2 / 4); }
+                ha-card #header__states > #states__state:nth-child(8) { left: calc(11px + (100% - 22px) * 3 / 4); }
                 @media (max-width: 600px) {
                   ha-card #header__states > #states__state {
                     font-size: 11px;
